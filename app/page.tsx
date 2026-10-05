@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-static';
+
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bell, Bookmark, Check, ChevronDown, ExternalLink, Filter, Heart, Info, Menu, PackageSearch, Search, ShieldCheck, SlidersHorizontal, Sparkles, TrendingDown, X } from 'lucide-react';
 import { taiwanProducts } from './taiwan-products';
