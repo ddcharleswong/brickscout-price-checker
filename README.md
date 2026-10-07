@@ -16,7 +16,7 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
-Tower Bridge (21067) currently has a HobbyDigi Hong Kong offer recorded at HK$1,769 (regular price HK$2,299), checked 7 October 2026; the retailer page showed the item in stock and new. The supplied Carousell URL is a seller profile/storefront, not a set-specific Tower Bridge listing, so it is not shown as a priced offer until an exact listing and asking price can be verified.
+Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. [Exact Carousell listing](https://www.carousell.com.hk/p/%F0%9F%92%AF%E6%95%B8%E5%8D%83%E5%A5%BD%E8%A9%95-%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89-lego-21067-tower-bridge-%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B-%E6%AD%A3%E7%89%88%E6%AD%A3%E8%B2%A8-%E6%AD%A3%E5%83%B9-2299-1453894421/).
 
 ## Features
 
