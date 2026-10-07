@@ -23,8 +23,16 @@ Prices and availability can change. Retailer records are matched by LEGO set num
 - Switch between UK, Hong Kong, and Taiwan prices
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
+- Product cards use the LEGO UK official price as the prominent benchmark and list separately verified retailer offers with their market, currency, source link, and check date; no cross-currency savings are inferred
+- Price history is shown only when dated, source-backed observations exist; otherwise the product page displays an explicit empty state
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
+
+## Price data and refresh status
+
+Retailer offers are independent, source-specific observations, not a single blended market price. The UK benchmark is the LEGO UK official price/RRP in GBP. Hong Kong and Taiwan offers, when verified, remain in HKD and TWD. Savings are shown only when the offer and benchmark share a currency and market. User-provided example prices are not treated as observed offers.
+
+Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Historical charts remain empty until dated observations have actually been collected. Retailer asking prices are not sold-price evidence.
 
 ## Development
 
@@ -41,7 +49,7 @@ Create a production build with:
 npm run build
 ```
 
-The static website is written to `dist/client`.
+The static website is written to `dist/client`. `npm run lint` is also available for lint checks.
 
 ## Hostinger deployment
 
@@ -52,7 +60,7 @@ Hostinger is connected to the `main` branch of this repository and automatically
 - Build command: `npm run build`
 - Output directory: `dist/client`
 
-The project includes a small Hostinger compatibility step because Hostinger blocks the localhost request Vinext normally uses while prerendering. The fallback is generated from a verified static build and restores `index.html` and `index.rsc` after the framework build without changing the user-facing site.
+The project includes a small Hostinger compatibility step because Hostinger blocks the localhost request Vinext normally uses while prerendering. The fallback is generated from a verified static build and restores `index.html` and `index.rsc` after the framework build without changing the user-facing site. This configuration is documented in the repository; confirm deployment completion on the live site after each push.
 
 ## Disclaimer
 
