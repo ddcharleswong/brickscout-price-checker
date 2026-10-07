@@ -18,6 +18,8 @@ Prices and availability can change. Retailer records are matched by LEGO set num
 
 Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. [Exact Carousell listing](https://www.carousell.com.hk/p/%F0%9F%92%AF%E6%95%B8%E5%8D%83%E5%A5%BD%E8%A9%95-%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89-lego-21067-tower-bridge-%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B-%E6%AD%A3%E7%89%88%E6%AD%A3%E8%B2%A8-%E6%AD%A3%E5%83%B9-2299-1453894421/).
 
+Additional Hong Kong Carousell asking-price observations checked 7 October 2026 are recorded separately by seller and set number: @nobrickdeal — 11382 Hubble Space Telescope HK$740, 21372 La Catrina HK$720, and 72537 Derpy Tiger and Sussie Bird HK$370; @toysdotcom — 40924 Megatron Robot & Vehicle HK$180. The first three direct listing pages show Brand new and fixed prices; the 40924 price and condition are from Carousell's indexed listing snippet because its direct page could not be fully retrieved. These are asking prices, not completed-sale evidence; confirm current stock and price with each seller. Each card links to the seller offer and uses an official LEGO product image. The sample is not a complete seller inventory.
+
 ## Features
 
 - Search by set number, product name, or theme
@@ -27,14 +29,14 @@ Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked
 - Switch between UK, Hong Kong, and Taiwan prices
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
-- Product cards use the LEGO UK official price as the prominent benchmark and list separately verified retailer offers with their market, currency, source link, and check date; no cross-currency savings are inferred
+- Product cards use the LEGO UK official price as the prominent benchmark and list separately sourced retailer and Carousell asking prices with their market, currency, source link, seller, and check date; no cross-currency savings are inferred
 - Price history is shown only when dated, source-backed observations exist; otherwise the product page displays an explicit empty state
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
 ## Price data and refresh status
 
-Retailer offers are independent, source-specific observations, not a single blended market price. The UK benchmark is the LEGO UK official price/RRP in GBP. Hong Kong and Taiwan offers, when verified, remain in HKD and TWD. Savings are shown only when the offer and benchmark share a currency and market. User-provided example prices are not treated as observed offers.
+Retailer offers are independent, source-specific observations, not a single blended market price. The UK benchmark is the LEGO UK official price/RRP in GBP. Hong Kong and Taiwan offers, when verified, remain in HKD and TWD. Carousell seller asking prices are kept distinct from official RRP and sold-price evidence. Savings are shown only when the offer and benchmark share a currency and market. User-provided example prices are not treated as observed offers unless independently verified against their source.
 
 Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Historical charts remain empty until dated observations have actually been collected. Retailer asking prices are not sold-price evidence.
 
