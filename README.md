@@ -16,11 +16,14 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
+Tower Bridge (21067) currently has a HobbyDigi Hong Kong offer recorded at HK$1,769 (regular price HK$2,299), checked 7 October 2026; the retailer page showed the item in stock and new. The supplied Carousell URL is a seller profile/storefront, not a set-specific Tower Bridge listing, so it is not shown as a priced offer until an exact listing and asking price can be verified.
+
 ## Features
 
 - Search by set number, product name, or theme
 - Browse LEGO categories and October 2026 releases
-- Retirement forecast section with a small, explicitly third-party-attributed sample from Brick Fanatics’ August 2026 update
+- Retirement directory separates a dated, selected sample of LEGO UK “Last Chance to Buy” listings from third-party retirement forecasts
+- Home-page featured carousel for curated product picks, with Dragon Ball: Shenron & Goku first in the rotation
 - Switch between UK, Hong Kong, and Taiwan prices
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
@@ -35,7 +38,7 @@ Retailer offers are independent, source-specific observations, not a single blen
 
 Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Historical charts remain empty until dated observations have actually been collected. Retailer asking prices are not sold-price evidence.
 
-The retiring-set page currently presents a selected sample of three sets from Brick Fanatics’ 3 August 2026 forecast. It does not reproduce that publication’s full list, and the forecast is not an official LEGO retirement schedule. Each entry links to the article and LEGO UK product page; LEGO UK “Retiring Soon” category membership was not individually verified for these sets. Article prices are not presented as current verified offers.
+The retirement directory contains a selected sample of entries observed on LEGO UK’s official “Last Chance to Buy” category on 7 October 2026. It does not reproduce the category’s full 329 products; category-page prices are not represented as separately rechecked current offers. Three additional entries from Brick Fanatics’ 3 August 2026 forecast remain in a separate, explicitly third-party section. The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
 
 ## Development
 
