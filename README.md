@@ -68,7 +68,7 @@ Hostinger is connected to the `main` branch of this repository and automatically
 - Build command: `npm run build`
 - Output directory: `dist/client`
 
-The project includes a small Hostinger compatibility step because Hostinger blocks the localhost request Vinext normally uses while prerendering. The fallback is generated from a verified static build and restores `index.html` and `index.rsc` after the framework build without changing the user-facing site. This configuration is documented in the repository; confirm deployment completion on the live site after each push.
+The project includes a Hostinger compatibility step because Hostinger's static hosting needs stable, root-relative asset references. The post-build scripts preserve Vinext's generated `index.html` and `index.rsc` when present, restore the bundled fallback only if the HTML output is missing, and retarget hashed assets. Confirm deployment completion on the live site after each push.
 
 ## Disclaimer
 
