@@ -17,6 +17,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'BrickScout — New LEGO Product Intelligence',
   description: 'Research new and upcoming LEGO sets with verified UK sources, honest Hong Kong data gaps, price evidence and market context.',
+  metadataBase: new URL('https://yellow-fox-979107.hostingersite.com/'),
+  icons: { icon: '/brickscout-logo.svg' },
   openGraph: {
     title: 'BrickScout — New LEGO Product Intelligence',
     description: 'Research new and upcoming LEGO sets with source confidence and transparent price evidence.',

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">BrickScout mark</title>
+  <desc id="desc">Three blue building blocks forming a rising scout marker.</desc>
+  <rect width="64" height="64" rx="16" fill="#1768e5"/>
+  <path d="M11 37h13v16H11z" fill="#b9e1ff"/><path d="M25.5 23h13v30h-13z" fill="#fff"/><path d="M40 31h13v22H40z" fill="#b9e1ff"/>
+  <path d="M11 29a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v5H11zm14.5-14a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v5h-13zm14.5 8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v4H40z" fill="#fff"/>
+</svg>
