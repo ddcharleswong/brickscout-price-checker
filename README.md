@@ -10,6 +10,8 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 ## Data sources
 
 - UK catalogue and official product information: LEGO UK and selected UK retailers
+- LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
+- Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
 - Hong Kong price reference: [HobbyDigi](https://www.hobbydigi.com/en_us/brands/lego) and a user-provided Hong Kong listings snapshot
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - LEGO set-theme classifications: [Rebrickable's downloadable LEGO catalog](https://rebrickable.com/downloads) (`sets.csv.gz` and `themes.csv.gz`, checked 8 October 2026)
@@ -23,7 +25,9 @@ Product names use the format `Lego {set number} {English product name}` (for exa
 
 The product catalogue is broader than the market-price coverage: a product record does not imply that an offer is available in every market. Offers retain the source, market, currency, and any available list/special-price distinction. HobbyDigi prices are retailer offers, not LEGO official RRP or completed-sale prices; availability is only as current as the captured source record.
 
-Product categories are matched by set number to Rebrickable's official-set/theme data and grouped under the parent theme (for example, Technic, Ideas, or Star Wars). A small number of generic `Other` records are assigned a descriptive category from the product itself (such as Gaming or Home & Decor); LEGO part-design numbers are labelled `Parts` rather than treated as set themes. Rebrickable is acknowledged as the source of the theme data; see its [catalog download terms](https://rebrickable.com/downloads).
+Product names, release years, piece counts, set images, and categories for records without those details are matched by exact set number to Rebrickable's downloadable LEGO-set catalogue (`sets.csv.gz` and `themes.csv.gz`); images are stored locally as `public/product-images/{set}.jpg`. Age recommendations are marked unverified when the source catalogue does not provide them. Categories are grouped under parent themes (for example, Technic, Ideas, or Star Wars). A small number of generic `Other` records are assigned a descriptive category from the product itself (such as Gaming or Home & Decor); LEGO part-design numbers are labelled `Parts` rather than treated as set themes. Rebrickable is acknowledged as the source of the catalog data and images; see its [catalog download terms](https://rebrickable.com/downloads).
+
+As of 8 October 2026, 1,210 of 1,214 catalogue products have a local JPEG image. The four image gaps are LEGO part-design records (2417, 2423, 24866, and 32607), not boxed sets; the catalogue shows an unavailable-image state rather than substituting unrelated product art.
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
@@ -43,14 +47,18 @@ A user-provided Hong Kong listings snapshot dated 7 October 2026 added 105 askin
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
-- Product cards use the LEGO UK official price as the prominent benchmark and list retailer or Hong Kong asking prices with their market, currency, and check date; seller purchase links are not shown for Hong Kong listing snapshots, and no cross-currency savings are inferred
+- Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
 - Price history is shown only when dated, source-backed observations exist; otherwise the product page displays an explicit empty state
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
 ## Price data and refresh status
 
-Retailer offers are independent, source-specific observations, not a single blended market price. The UK benchmark is the LEGO UK official price/RRP in GBP. Hong Kong and Taiwan offers, when recorded, remain in HKD and TWD. Hong Kong listing asks are kept distinct from official RRP and sold-price evidence; user-provided snapshots are labelled as such and are not independently live-verified. Savings are shown only when the offer and benchmark share a currency and market.
+Retailer offers are independent, source-specific observations, not a single blended market price. The UK benchmark is the LEGO UK official price in GBP; Hong Kong and Taiwan offers, when recorded, remain in HKD and TWD. Hong Kong listing asks are kept distinct from official RRP and sold-price evidence; user-provided snapshots are labelled as such and are not independently live-verified. Savings are shown only when the offer and benchmark share a currency and market.
+
+LEGO UK product pages were checked on 8 October 2026 by exact set number. The catalogue contains 1,171 verified LEGO UK GBP list prices for 1,214 distinct products; values and their official source URLs are stored in `app/lego-uk-official-prices.ts`. This is the LEGO UK market, not a Hong Kong price or a currency-converted estimate. Prices are the official list-price field, not a discounted checkout price, and do not imply that a product is currently available. The other 43 products have no verifiable GBP list price on a matching LEGO UK product page (for example, retired pages that are unavailable or pages without a price field) and remain unverified rather than being assigned an inferred historical price.
+
+The LEGO UK “New LEGO Sets and Toys” page listed 137 products when checked on 8 October 2026. Its exact product IDs, listed GBP prices, product-page URLs, and store availability are recorded in `app/lego-uk-new-store-snapshot.ts`. Ninety entries matched existing catalogue products by exact product ID; all 90 listed prices already agreed with the catalogue’s official-price records, and their store availability is now shown separately. The remaining 47 page items are not in this set catalogue (including non-set merchandise); they were not added or matched by name alone. Availability such as “Pre-order”, “Back order”, or “Coming Soon” describes LEGO UK’s listing at the checked time, not stock in another market.
 
 Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Historical charts remain empty until dated observations have actually been collected. Retailer asking prices are not sold-price evidence.
 
