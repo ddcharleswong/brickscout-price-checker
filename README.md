@@ -14,6 +14,14 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Upcoming 2026 releases: [Jay's Brick Blog](https://jaysbrickblog.com/complete-list-of-upcoming-2026-lego-sets/)
 
+## Product catalogue and name format
+
+The catalogue combines the core LEGO product list with regional-only products that have a source-backed listing. Products are deduplicated by LEGO set number so a set sold in multiple markets appears as one product with separate market offers. HobbyDigi Hong Kong listings can add a product even when it is not yet in the core catalogue; non-LEGO accessories such as display cases, lighting kits, loose minifigures, and parts are excluded from the LEGO set catalogue.
+
+Product names use the format `Lego {set number} {English product name}` (for example, `Lego 11383 Mayor Manor`). Names are maintained in English; where a verified descriptive name is not available, the set-number-only name is used rather than an invented title. Set numbers are the matching key across product and offer records.
+
+The product catalogue is broader than the market-price coverage: a product record does not imply that an offer is available in every market. Offers retain the source, market, currency, and any available list/special-price distinction. HobbyDigi prices are retailer offers, not LEGO official RRP or completed-sale prices; availability is only as current as the captured source record.
+
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
 Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. Seller listings are not linked as purchase offers in the catalogue.
@@ -29,6 +37,7 @@ A user-provided Hong Kong listings snapshot dated 7 October 2026 added 105 askin
 - Retirement directory separates a dated, selected sample of LEGO UK “Last Chance to Buy” listings from third-party retirement forecasts
 - Home-page featured carousel for curated product picks, with Dragon Ball: Shenron & Goku first in the rotation
 - Switch between UK, Hong Kong, and Taiwan prices
+- Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
 - Product cards use the LEGO UK official price as the prominent benchmark and list retailer or Hong Kong asking prices with their market, currency, and check date; seller purchase links are not shown for Hong Kong listing snapshots, and no cross-currency savings are inferred
