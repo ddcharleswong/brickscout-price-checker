@@ -1971,7 +1971,7 @@ const hkListingOffersBySet = new Map<string, PriceOffer[]>();
 for (const record of hkListingSnapshot) {
   const offers = hkListingOffersBySet.get(record.set) || [];
   offers.push({
-    retailer: 'Hong Kong price',
+    retailer: "nobrickdeal (In's Point)",
     country: 'HK',
     currency: 'HKD',
     price: record.price,
@@ -2010,7 +2010,7 @@ const hkOnlyProducts: Product[] = hkListingSnapshot
     source: 'Carousell Hong Kong listing snapshot',
     offers: [
       {
-        retailer: 'Hong Kong price',
+        retailer: "nobrickdeal (In's Point)",
         country: 'HK' as const,
         currency: 'HKD' as const,
         price: r.price,
@@ -3124,7 +3124,7 @@ function ProductOfferList({ p }: { p: Product }) {
         });
         const canLink =
           Boolean(o.url) && !o.retailer.toLowerCase().includes('carousell');
-        const source = o.country === 'HK' ? 'Hong Kong price' : o.retailer;
+        const source = o.retailer;
         return (
           <div
             className="price-offer"
@@ -3486,7 +3486,7 @@ function OfferPriceRow({ offer }: { offer: PriceOffer }) {
   }).format(offer.price);
   const canLink =
     Boolean(offer.url) && !offer.retailer.toLowerCase().includes('carousell');
-  const source = offer.country === 'HK' ? 'Hong Kong price' : offer.retailer;
+  const source = offer.retailer;
   return (
     <div className="comp-row">
       <b>
