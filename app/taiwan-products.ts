@@ -68,7 +68,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '910054',
     name: 'Lego 910054 The Art Factory',
-    theme: 'Art',
+    theme: 'BrickLink',
     price: 15000,
     listPrice: 15000,
     source: 'https://www.bidbuy4u.com.tw/products/910054',
@@ -354,7 +354,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '60510',
     name: 'Lego 60510 LEGO City Advent Calendar 2026',
-    theme: 'City',
+    theme: 'Seasonal',
     price: 760,
     listPrice: 949,
     source: 'https://www.bidbuy4u.com.tw/products/60510',
@@ -365,7 +365,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31387',
     name: 'Lego 31387 Iconic Pirate Ship',
-    theme: 'Classic',
+    theme: 'Creator',
     price: 2960,
     listPrice: 3699,
     source: 'https://www.bidbuy4u.com.tw/products/31387',
@@ -376,7 +376,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31389',
     name: 'Lego 31389 Iconic Ferris Wheel',
-    theme: 'Classic',
+    theme: 'Creator',
     price: 2800,
     listPrice: 3499,
     source: 'https://www.bidbuy4u.com.tw/products/31389',
@@ -387,7 +387,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '60506',
     name: 'Lego 60506 Classic Beach Streetcar',
-    theme: 'Classic',
+    theme: 'City',
     price: 2160,
     listPrice: 2699,
     source: 'https://www.bidbuy4u.com.tw/products/60506',
@@ -398,7 +398,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31383',
     name: 'Lego 31383 Floral Decor Perfume Bottle',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 880,
     listPrice: 1099,
     source: 'https://www.bidbuy4u.com.tw/products/31383',
@@ -409,7 +409,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31386',
     name: 'Lego 31386 Wild Animals: Majestic Lion',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 2000,
     listPrice: 2499,
     source: 'https://www.bidbuy4u.com.tw/products/31386',
@@ -420,7 +420,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31388',
     name: 'Lego 31388 Wild Animals: Family of Koalas',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 4050,
     listPrice: 4499,
     source: 'https://www.bidbuy4u.com.tw/products/31388',
@@ -431,7 +431,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31390',
     name: 'Lego 31390 Floral Art Decor Painting',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 880,
     listPrice: 1099,
     source: 'https://www.bidbuy4u.com.tw/products/31390',
@@ -442,7 +442,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31391',
     name: 'Lego 31391 Art Fashion Bag with Storage',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 880,
     listPrice: 1099,
     source: 'https://www.bidbuy4u.com.tw/products/31391',
@@ -453,7 +453,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '31392',
     name: 'Lego 31392 Music Decor Piano & Cats',
-    theme: 'Creator 3-in-1',
+    theme: 'Creator',
     price: 1200,
     listPrice: 1499,
     source: 'https://www.bidbuy4u.com.tw/products/31392',
@@ -574,7 +574,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43298',
     name: 'Lego 43298 Disney Princess Advent Calendar 2026',
-    theme: 'Disney',
+    theme: 'Seasonal',
     price: 1040,
     listPrice: 1299,
     source: 'https://www.bidbuy4u.com.tw/products/43298',
@@ -651,7 +651,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10462',
     name: "Lego 10462 Elsa and Olaf's Frozen Creative Box",
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 600,
     listPrice: 749,
     source: 'https://www.bidbuy4u.com.tw/products/10462',
@@ -662,7 +662,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10464',
     name: 'Lego 10464 Team Spidey Web Spinner Headquarters',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/10464',
@@ -673,7 +673,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10469',
     name: 'Lego 10469 Mum and Bingo Play: Pizza Girl',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 1250,
     listPrice: 1559,
     source: 'https://www.bidbuy4u.com.tw/products/10469',
@@ -684,7 +684,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10472',
     name: 'Lego 10472 Animal Building Game',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/10472',
@@ -695,7 +695,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10478',
     name: 'Lego 10478 3-in-1 Creative Ramps and Vehicles',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 2160,
     listPrice: 2699,
     source: 'https://www.bidbuy4u.com.tw/products/10478',
@@ -706,7 +706,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10479',
     name: 'Lego 10479 Colorful Creative Box',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 600,
     listPrice: 749,
     source: 'https://www.bidbuy4u.com.tw/products/10479',
@@ -717,7 +717,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '10480',
     name: 'Lego 10480 Forest and Wild Animals Exploration',
-    theme: 'Duplo',
+    theme: 'DUPLO',
     price: 2400,
     listPrice: 2999,
     source: 'https://www.bidbuy4u.com.tw/products/10480',
@@ -728,7 +728,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11045',
     name: 'Lego 11045 Creative Colorful Brick Set',
-    theme: 'Duplo',
+    theme: 'Classic',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/11045',
@@ -739,7 +739,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43011',
     name: 'Lego 43011 Football Highlights – Messi',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/43011',
@@ -750,7 +750,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43012',
     name: 'Lego 43012 Football Highlights – Cristiano Ronaldo',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/43012',
@@ -761,7 +761,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43013',
     name: 'Lego 43013 Football Highlights – Mbappé',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/43013',
@@ -772,7 +772,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43014',
     name: 'Lego 43014 Scuderia Ferrari HP Charles Leclerc Helmet',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/43014',
@@ -783,7 +783,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43015',
     name: 'Lego 43015 Football Legend – Messi',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2240,
     listPrice: 2799,
     source: 'https://www.bidbuy4u.com.tw/products/43015',
@@ -794,7 +794,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43016',
     name: 'Lego 43016 Football Legend – Cristiano Ronaldo',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2240,
     listPrice: 2799,
     source: 'https://www.bidbuy4u.com.tw/products/43016',
@@ -805,7 +805,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43017',
     name: 'Lego 43017 McLaren Mastercard F1 Team Oscar Piastri Helmet',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/43017',
@@ -816,7 +816,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43018',
     name: 'Lego 43018 Lionel Messi – Celebration',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 5440,
     listPrice: 6799,
     source: 'https://www.bidbuy4u.com.tw/products/43018',
@@ -827,7 +827,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43022',
     name: 'Lego 43022 Scuderia Ferrari HP Lewis Hamilton Helmet',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/43022',
@@ -838,7 +838,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43023',
     name: 'Lego 43023 McLaren Mastercard F1 Team Lando Norris Helmet',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/43023',
@@ -849,7 +849,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43024',
     name: 'Lego 43024 Ayrton Senna Helmet',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/43024',
@@ -860,7 +860,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43027',
     name: 'Lego 43027 Football Highlights – Vini Jr.',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/43027',
@@ -871,7 +871,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43028',
     name: "Lego 43028 Olivia Rodrigo's Vinyl",
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 880,
     listPrice: 1099,
     source: 'https://www.bidbuy4u.com.tw/products/43028',
@@ -882,7 +882,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43029',
     name: "Lego 43029 Olivia Rodrigo's Concert Moon",
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/43029',
@@ -893,7 +893,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43030',
     name: "Lego 43030 Olivia Rodrigo's Secret Storage",
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 2400,
     listPrice: 2999,
     source: 'https://www.bidbuy4u.com.tw/products/43030',
@@ -904,7 +904,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43031',
     name: "Lego 43031 Olivia Rodrigo's Dual Guitar",
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 3600,
     listPrice: 4499,
     source: 'https://www.bidbuy4u.com.tw/products/43031',
@@ -915,7 +915,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43032',
     name: 'Lego 43032 FIFA World Cup 2026 Official Emblem',
-    theme: 'Editions Sports',
+    theme: 'Editions',
     price: 680,
     listPrice: 849,
     source: 'https://www.bidbuy4u.com.tw/products/43032',
@@ -1036,7 +1036,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '42698',
     name: 'Lego 42698 Friends Advent Calendar 2026',
-    theme: 'Friends',
+    theme: 'Seasonal',
     price: 760,
     listPrice: 949,
     source: 'https://www.bidbuy4u.com.tw/products/42698',
@@ -1102,7 +1102,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11212',
     name: "Lego 11212 Kitty Fairy's Garden House",
-    theme: 'Gabby’s Dollhouse',
+    theme: "Gabby's Dollhouse",
     price: 465,
     listPrice: 579,
     source: 'https://www.bidbuy4u.com.tw/products/11212',
@@ -1113,7 +1113,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11214',
     name: 'Lego 11214 Pixie Roller Coaster and Tea Party',
-    theme: 'Gabby’s Dollhouse',
+    theme: "Gabby's Dollhouse",
     price: 1040,
     listPrice: 1299,
     source: 'https://www.bidbuy4u.com.tw/products/11214',
@@ -1201,7 +1201,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40808',
     name: 'Lego 40808 Easter Bunny and Chick Egg Hunt',
-    theme: 'Iconic',
+    theme: 'Seasonal',
     price: 385,
     listPrice: 479,
     source: 'https://www.bidbuy4u.com.tw/products/40808',
@@ -1212,7 +1212,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40816',
     name: 'Lego 40816 Easter Egg Decorations',
-    theme: 'Iconic',
+    theme: 'Seasonal',
     price: 585,
     listPrice: 729,
     source: 'https://www.bidbuy4u.com.tw/products/40816',
@@ -1223,7 +1223,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40871',
     name: 'Lego 40871 Gift Box Celebration',
-    theme: 'Iconic',
+    theme: 'Seasonal',
     price: 630,
     listPrice: 699,
     source: 'https://www.bidbuy4u.com.tw/products/40871',
@@ -1234,7 +1234,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40902',
     name: 'Lego 40902 Tribute to Leonardo da Vinci',
-    theme: 'Iconic',
+    theme: 'Art',
     price: 900,
     listPrice: 900,
     source: 'https://www.bidbuy4u.com.tw/products/40902',
@@ -1245,7 +1245,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40921',
     name: 'Lego 40921 Up-Scaled Blue Astronaut Minifigure',
-    theme: 'Iconic',
+    theme: 'Minifigures',
     price: 1800,
     listPrice: 1999,
     source: 'https://www.bidbuy4u.com.tw/products/40921',
@@ -1256,7 +1256,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40926',
     name: 'Lego 40926 SEGA Mega Drive Game Console',
-    theme: 'Iconic',
+    theme: 'Gaming',
     price: 1260,
     listPrice: 1399,
     source: 'https://www.bidbuy4u.com.tw/products/40926',
@@ -1267,7 +1267,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40953',
     name: 'Lego 40953 London Bus',
-    theme: 'Iconic',
+    theme: 'Creator',
     price: 630,
     listPrice: 699,
     source: 'https://www.bidbuy4u.com.tw/products/40953',
@@ -1278,7 +1278,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40954',
     name: 'Lego 40954 Germany Postcard',
-    theme: 'Iconic',
+    theme: 'Creator',
     price: 495,
     listPrice: 549,
     source: 'https://www.bidbuy4u.com.tw/products/40954',
@@ -1289,7 +1289,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40955',
     name: 'Lego 40955 Maersk Dual-Fuel Container Vessel',
-    theme: 'Iconic',
+    theme: 'Ships & Boats',
     price: 4500,
     listPrice: 4999,
     source: 'https://www.bidbuy4u.com.tw/products/40955',
@@ -1300,7 +1300,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40958',
     name: 'Lego 40958 Christmas Stocking',
-    theme: 'Iconic',
+    theme: 'Seasonal',
     price: 1040,
     listPrice: 1299,
     source: 'https://www.bidbuy4u.com.tw/products/40958',
@@ -1311,7 +1311,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40975',
     name: 'Lego 40975 Mini Hogwarts Castle',
-    theme: 'Iconic',
+    theme: 'Harry Potter',
     price: 1260,
     listPrice: 1399,
     source: 'https://www.bidbuy4u.com.tw/products/40975',
@@ -1432,7 +1432,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11503',
     name: 'Lego 11503 Flower Wall',
-    theme: 'Icons',
+    theme: 'Botanicals',
     price: 2560,
     listPrice: 3199,
     source: 'https://www.bidbuy4u.com.tw/products/11503',
@@ -1443,7 +1443,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11505',
     name: 'Lego 11505 Woodland Mushrooms',
-    theme: 'Icons',
+    theme: 'Botanicals',
     price: 2400,
     listPrice: 2999,
     source: 'https://www.bidbuy4u.com.tw/products/11505',
@@ -1454,7 +1454,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11506',
     name: 'Lego 11506 Rocking Plants',
-    theme: 'Icons',
+    theme: 'Botanicals',
     price: 560,
     listPrice: 699,
     source: 'https://www.bidbuy4u.com.tw/products/11506',
@@ -1465,7 +1465,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11507',
     name: "Lego 11507 Olivia Rodrigo's Flower Bouquet",
-    theme: 'Icons',
+    theme: 'Editions',
     price: 1360,
     listPrice: 1699,
     source: 'https://www.bidbuy4u.com.tw/products/11507',
@@ -1476,7 +1476,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11511',
     name: 'Lego 11511 Water Lilies',
-    theme: 'Icons',
+    theme: 'Botanicals',
     price: 1200,
     listPrice: 1499,
     source: 'https://www.bidbuy4u.com.tw/products/11511',
@@ -1487,7 +1487,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11514',
     name: 'Lego 11514 Cosmos Flowers',
-    theme: 'Icons',
+    theme: 'Botanicals',
     price: 440,
     listPrice: 549,
     source: 'https://www.bidbuy4u.com.tw/products/11514',
@@ -1663,7 +1663,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11209',
     name: 'Lego 11209 Ultron vs. Iron Man',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 565,
     listPrice: 749,
     source: 'https://www.bidbuy4u.com.tw/products/11209',
@@ -1674,7 +1674,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '11211',
     name: 'Lego 11211 Loki vs. Iron Man Team',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 1425,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/11211',
@@ -1685,7 +1685,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76331',
     name: 'Lego 76331 Batman v Superman: Batmobile',
-    theme: 'Marvel & DC',
+    theme: 'DC',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/76331',
@@ -1696,7 +1696,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76332',
     name: 'Lego 76332 The Batman: Batmobile',
-    theme: 'Marvel & DC',
+    theme: 'DC',
     price: 840,
     listPrice: 1049,
     source: 'https://www.bidbuy4u.com.tw/products/76332',
@@ -1707,7 +1707,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76339',
     name: 'Lego 76339 The Fantastic Four: H.E.R.B.I.E.',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 2160,
     listPrice: 2699,
     source: 'https://www.bidbuy4u.com.tw/products/76339',
@@ -1718,7 +1718,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76340',
     name: 'Lego 76340 Super Heroes Advent Calendar 2026',
-    theme: 'Marvel & DC',
+    theme: 'Seasonal',
     price: 1040,
     listPrice: 1299,
     source: 'https://www.bidbuy4u.com.tw/products/76340',
@@ -1729,7 +1729,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76345',
     name: 'Lego 76345 Doctor Doom Bust',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/76345',
@@ -1740,7 +1740,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76346',
     name: 'Lego 76346 Spider-Man Hero Figure',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 2960,
     listPrice: 3699,
     source: 'https://www.bidbuy4u.com.tw/products/76346',
@@ -1751,7 +1751,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76347',
     name: 'Lego 76347 Avengers: Doomsday Quinjet',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 1840,
     listPrice: 2299,
     source: 'https://www.bidbuy4u.com.tw/products/76347',
@@ -1762,7 +1762,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76348',
     name: 'Lego 76348 Epic Battle: Avengers: Doomsday',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 2960,
     listPrice: 3699,
     source: 'https://www.bidbuy4u.com.tw/products/76348',
@@ -1773,7 +1773,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76349',
     name: 'Lego 76349 Spider-Man Prison Transport Chase',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 1520,
     listPrice: 1899,
     source: 'https://www.bidbuy4u.com.tw/products/76349',
@@ -1784,7 +1784,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76350',
     name: 'Lego 76350 Spider-Man vs. Hulk Epic Clash',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 2800,
     listPrice: 3499,
     source: 'https://www.bidbuy4u.com.tw/products/76350',
@@ -1795,7 +1795,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76352',
     name: 'Lego 76352 Avengers: Doomsday New Avengers Tower',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 3440,
     listPrice: 4299,
     source: 'https://www.bidbuy4u.com.tw/products/76352',
@@ -1806,7 +1806,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76354',
     name: 'Lego 76354 S.H.I.E.L.D. Helicarrier',
-    theme: 'Marvel & DC',
+    theme: 'Marvel',
     price: 11200,
     listPrice: 13999,
     source: 'https://www.bidbuy4u.com.tw/products/76354',
@@ -1817,7 +1817,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '76355',
     name: 'Lego 76355 Batman Returns: Batmobile',
-    theme: 'Marvel & DC',
+    theme: 'DC',
     price: 7200,
     listPrice: 7999,
     source: 'https://www.bidbuy4u.com.tw/products/76355',
@@ -1916,7 +1916,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '43026',
     name: 'Lego 43026 Nike Air Force 1',
-    theme: 'Nike',
+    theme: 'Editions',
     price: 3330,
     listPrice: 3699,
     source: 'https://www.bidbuy4u.com.tw/products/43026',
@@ -2180,7 +2180,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '40923',
     name: 'Lego 40923 Shrek, Donkey and Gingy Figures',
-    theme: 'Shrek',
+    theme: 'BrickHeadz',
     price: 855,
     listPrice: 949,
     source: 'https://www.bidbuy4u.com.tw/products/40923',
@@ -2191,7 +2191,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '71053',
     name: 'Lego 71053 Minifigures Shrek Series (Box of 36)',
-    theme: 'Shrek',
+    theme: 'Minifigures',
     price: 3960,
     listPrice: 5004,
     source: 'https://www.bidbuy4u.com.tw/products/71053-box',
@@ -2422,7 +2422,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   {
     set: '75456',
     name: 'Lego 75456 Star Wars Advent Calendar 2026',
-    theme: 'Star Wars',
+    theme: 'Seasonal',
     price: 1040,
     listPrice: 1299,
     source: 'https://www.bidbuy4u.com.tw/products/75456',

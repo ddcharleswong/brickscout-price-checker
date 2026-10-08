@@ -12,6 +12,7 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - UK catalogue and official product information: LEGO UK and selected UK retailers
 - Hong Kong price reference: [HobbyDigi](https://www.hobbydigi.com/en_us/brands/lego) and a user-provided Hong Kong listings snapshot
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
+- LEGO set-theme classifications: [Rebrickable's downloadable LEGO catalog](https://rebrickable.com/downloads) (`sets.csv.gz` and `themes.csv.gz`, checked 8 October 2026)
 - Upcoming 2026 releases: [Jay's Brick Blog](https://jaysbrickblog.com/complete-list-of-upcoming-2026-lego-sets/)
 
 ## Product catalogue and name format
@@ -21,6 +22,8 @@ The catalogue combines the core LEGO product list with regional-only products th
 Product names use the format `Lego {set number} {English product name}` (for example, `Lego 11383 Mayor Manor`). Names are maintained in English; where a verified descriptive name is not available, the set-number-only name is used rather than an invented title. Set numbers are the matching key across product and offer records.
 
 The product catalogue is broader than the market-price coverage: a product record does not imply that an offer is available in every market. Offers retain the source, market, currency, and any available list/special-price distinction. HobbyDigi prices are retailer offers, not LEGO official RRP or completed-sale prices; availability is only as current as the captured source record.
+
+Product categories are matched by set number to Rebrickable's official-set/theme data and grouped under the parent theme (for example, Technic, Ideas, or Star Wars). A small number of generic `Other` records are assigned a descriptive category from the product itself (such as Gaming or Home & Decor); LEGO part-design numbers are labelled `Parts` rather than treated as set themes. Rebrickable is acknowledged as the source of the theme data; see its [catalog download terms](https://rebrickable.com/downloads).
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
