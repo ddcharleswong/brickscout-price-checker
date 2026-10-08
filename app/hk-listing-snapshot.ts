@@ -74,7 +74,7 @@ export const hkListingSnapshot: {
     set: '10294',
     price: 4800,
     condition: 'Brand new',
-    name: 'Titanic 鐵達尼號',
+    name: 'Lego 10294 Titanic',
     theme: 'Creator',
   },
   {
@@ -158,7 +158,7 @@ export const hkListingSnapshot: {
     set: '10312',
     price: 1350,
     condition: 'Brand new',
-    name: 'Jazz Club 爵士俱樂部',
+    name: 'Lego 10312 Jazz Club',
     theme: 'Icons',
   },
   {
@@ -186,7 +186,7 @@ export const hkListingSnapshot: {
     set: '10318',
     price: 1200,
     condition: 'Brand new',
-    name: 'Concorde 和諧號客機',
+    name: 'Lego 10318 Concorde',
     theme: 'Icons',
   },
   {
@@ -207,7 +207,7 @@ export const hkListingSnapshot: {
     set: '10325',
     price: 849,
     condition: 'Brand new',
-    name: 'Icons : 阿爾卑斯山小屋',
+    name: 'Lego 10325 Alpine Lodge',
     theme: 'Icons',
   },
   {
@@ -291,7 +291,7 @@ export const hkListingSnapshot: {
     set: '10338',
     price: 510,
     condition: 'Brand new',
-    name: 'Icons : 大黃蜂《變形金剛》',
+    name: 'Lego 10338 Bumblebee (Transformers)',
     theme: 'Icons',
   },
   {
@@ -305,7 +305,7 @@ export const hkListingSnapshot: {
     set: '10340',
     price: 560,
     condition: 'New',
-    name: 'Wreath 花圈',
+    name: 'Lego 10340 Wreath',
     theme: 'Icons',
   },
   {
@@ -326,7 +326,7 @@ export const hkListingSnapshot: {
     set: '10343',
     price: 660,
     condition: 'Brand new',
-    name: '（一次過四盒）梅蘭菊竹10369 10368 10344全新行貨正版未開',
+    name: 'Lego 10343 Mini Orchid (Set of 4)',
     theme: 'Other',
   },
   {
@@ -487,14 +487,14 @@ export const hkListingSnapshot: {
     set: '10370',
     price: 320,
     condition: 'Brand new',
-    name: 'Poinsettia 紅',
+    name: 'Lego 10370 Poinsettia',
     theme: 'Icons',
   },
   {
     set: '10372',
     price: 389,
     condition: 'Brand new',
-    name: 'Hibiscus 木槿',
+    name: 'Lego 10372 Hibiscus',
     theme: 'Botanicals',
   },
   {
@@ -704,7 +704,7 @@ export const hkListingSnapshot: {
     set: '11380',
     price: 845,
     condition: 'Brand new',
-    name: 'Road Bike 公路單車',
+    name: 'Lego 11380 Road Bike',
     theme: 'Icons',
   },
   {
@@ -970,7 +970,7 @@ export const hkListingSnapshot: {
     set: '21330',
     price: 1790,
     condition: 'Brand new',
-    name: 'Home Alone 寶貝智多星',
+    name: 'Lego 21330 Home Alone',
     theme: 'Ideas',
   },
   {
@@ -1033,7 +1033,7 @@ export const hkListingSnapshot: {
     set: '21343',
     price: 1000,
     condition: 'Brand new',
-    name: '未開盒 1dea viking Village 1盒',
+    name: 'Lego 21343 Viking Village',
     theme: 'Other',
   },
   {
@@ -1068,21 +1068,21 @@ export const hkListingSnapshot: {
     set: '21348',
     price: 2799,
     condition: 'Brand new',
-    name: 'ldeas 龍 與地下城全新行貨靚盒末開連外啡箱 （官價 ＄2599）',
+    name: "Lego 21348 Dungeons & Dragons: Red Dragon's Tale",
     theme: 'Other',
   },
   {
     set: '21349',
     price: 620,
     condition: 'Brand new',
-    name: 'Tuxedo Cat 賓士貓',
+    name: 'Lego 21349 Tuxedo Cat',
     theme: 'Ideas',
   },
   {
     set: '21350',
     price: 940,
     condition: 'Brand new',
-    name: 'Jaws 《大白鯊》',
+    name: 'Lego 21350 Jaws',
     theme: 'Ideas',
   },
   {
@@ -1138,7 +1138,7 @@ export const hkListingSnapshot: {
     set: '21358',
     price: 1050,
     condition: 'Brand new',
-    name: '全新未開 % IDEAS 樂高人仔扭蛋機',
+    name: 'Lego 21358 Minifigure Vending Machine',
     theme: 'Ideas',
   },
   {
@@ -1194,7 +1194,7 @@ export const hkListingSnapshot: {
     set: '21368',
     price: 530,
     condition: 'Brand new',
-    name: 'IDEAS : 花生漫畫：史努比 的狗屋',
+    name: "Lego 21368 Peanuts: Snoopy's Doghouse",
     theme: 'Ideas',
   },
   {
@@ -1376,7 +1376,7 @@ export const hkListingSnapshot: {
     set: '30707',
     price: 45,
     condition: 'Brand new',
-    name: 'Marvel 袋裝 : 毒魔搶劫博物館 《蜘蛛俠》',
+    name: "Lego 30707 Marvel Polybag: Venom's Museum Robbery",
     theme: 'Marvel',
   },
   {
@@ -1390,7 +1390,7 @@ export const hkListingSnapshot: {
     set: '30726',
     price: 45,
     condition: 'Brand new',
-    name: 'Batman DC 袋裝 : 蝙蝠俠：布魯斯韋恩 和蝙蝠裝',
+    name: 'Lego 30726 DC Polybag: Batman: Bruce Wayne and Batsuit',
     theme: 'DC',
   },
   {
@@ -1411,7 +1411,7 @@ export const hkListingSnapshot: {
     set: '31143',
     price: 180,
     condition: 'Brand new',
-    name: 'Birdhouse 鳥屋',
+    name: 'Lego 31143 Birdhouse',
     theme: 'Creator',
   },
   {
@@ -1446,7 +1446,7 @@ export const hkListingSnapshot: {
     set: '31165',
     price: 220,
     condition: 'Brand new',
-    name: '樂高創意系列 野生動物：熊貓家庭',
+    name: 'Lego 31165 Wild Animals: Panda Family',
     theme: 'Other',
   },
   {
@@ -1474,7 +1474,7 @@ export const hkListingSnapshot: {
     set: '31213',
     price: 580,
     condition: 'Brand new',
-    name: 'Mona Lisa 蒙娜麗莎',
+    name: 'Lego 31213 Mona Lisa',
     theme: 'Art',
   },
   {
@@ -1614,7 +1614,7 @@ export const hkListingSnapshot: {
     set: '40460',
     price: 85,
     condition: 'Brand new',
-    name: 'creator Roses 玫瑰',
+    name: 'Lego 40460 Roses',
     theme: 'Creator',
   },
   {
@@ -1691,7 +1691,7 @@ export const hkListingSnapshot: {
     set: '40506',
     price: 1400,
     condition: 'Brand new',
-    name: '「致敬樂高Fabuland」',
+    name: 'Lego 40506 Tribute to LEGO Fabuland',
     theme: 'Other',
   },
   {
@@ -1873,7 +1873,7 @@ export const hkListingSnapshot: {
     set: '40596',
     price: 160,
     condition: 'Brand new',
-    name: '魔術迷宮」（Magic Maze）',
+    name: 'Lego 40596 Magic Maze',
     theme: 'Other',
   },
   {
@@ -1901,14 +1901,14 @@ export const hkListingSnapshot: {
     set: '40601',
     price: 240,
     condition: 'Brand new',
-    name: '限定商品 : Majisto 的魔法工坊',
+    name: "Lego 40601 Majisto's Magical Workshop",
     theme: 'Other',
   },
   {
     set: '40602',
     price: 99,
     condition: 'Brand new',
-    name: '限定商品 : 冬季攤位巿場 40601 40659',
+    name: 'Lego 40602 Winter Market Stall',
     theme: 'Other',
   },
   {
@@ -1964,7 +1964,7 @@ export const hkListingSnapshot: {
     set: '40648',
     price: 150,
     condition: 'Brand new',
-    name: 'Money Tree 搖錢樹',
+    name: 'Lego 40648 Money Tree',
     theme: 'Seasonal',
   },
   {
@@ -1992,7 +1992,7 @@ export const hkListingSnapshot: {
     set: '40659',
     price: 270,
     condition: 'Brand new',
-    name: 'Disney : 迷你汽船威利號',
+    name: 'Lego 40659 Mini Steamboat Willie',
     theme: 'Disney',
   },
   {
@@ -2104,7 +2104,7 @@ export const hkListingSnapshot: {
     set: '40700',
     price: 120,
     condition: 'Brand new',
-    name: '冬季假期列車 火車 winter holiday train',
+    name: 'Lego 40700 Winter Holiday Train',
     theme: 'Other',
   },
   {
@@ -2160,7 +2160,7 @@ export const hkListingSnapshot: {
     set: '40728',
     price: 398,
     condition: 'Brand new',
-    name: '1套 ，+ 40760 + 40884 一套',
+    name: 'Lego 40728 Brite Bomber (Set)',
     theme: 'Other',
   },
   {
@@ -2230,7 +2230,7 @@ export const hkListingSnapshot: {
     set: '40759',
     price: 70,
     condition: 'Brand new',
-    name: '限定商品 : 情人節禮盒',
+    name: "Lego 40759 Valentine's Gift Box",
     theme: 'Other',
   },
   {
@@ -2391,14 +2391,14 @@ export const hkListingSnapshot: {
     set: '40797',
     price: 69,
     condition: 'Brand new',
-    name: '屹耳 Eeyore',
+    name: 'Lego 40797 Eeyore',
     theme: 'Other',
   },
   {
     set: '40798',
     price: 65,
     condition: 'Brand new',
-    name: 'BrickHeadz 美美紅熊貓《熊抱青春記》',
+    name: 'Lego 40798 Red Panda Mei',
     theme: 'BrickHeadz',
   },
   {
@@ -2433,14 +2433,14 @@ export const hkListingSnapshot: {
     set: '40813',
     price: 190,
     condition: 'Brand new',
-    name: 'Lucky Cat 招財貓',
+    name: 'Lego 40813 Lucky Cat',
     theme: 'Other',
   },
   {
     set: '40815',
     price: 115,
     condition: 'Brand new',
-    name: '限定商品 : 生日派對蛋糕',
+    name: 'Lego 40815 Birthday Party Cake',
     theme: 'Other',
   },
   {
@@ -2587,14 +2587,14 @@ export const hkListingSnapshot: {
     set: '40915',
     price: 150,
     condition: 'Brand new',
-    name: 'Lion Dance 舞獅',
+    name: 'Lego 40915 Lion Dance',
     theme: 'Other',
   },
   {
     set: '40916',
     price: 145,
     condition: 'Brand new',
-    name: 'Botanicals 花卉相框',
+    name: 'Lego 40916 Botanicals Flower Frame',
     theme: 'Botanicals',
   },
   {
@@ -2629,7 +2629,7 @@ export const hkListingSnapshot: {
     set: '40953',
     price: 145,
     condition: 'Brand new',
-    name: 'London bus 倫敦巴士',
+    name: 'Lego 40953 London Bus',
     theme: 'Other',
   },
   {
@@ -2993,7 +2993,7 @@ export const hkListingSnapshot: {
     set: '43019',
     price: 690,
     condition: 'Brand new',
-    name: 'Football 足球',
+    name: 'Lego 43019 Football',
     theme: 'Editions',
   },
   {
@@ -3133,7 +3133,7 @@ export const hkListingSnapshot: {
     set: '43237',
     price: 260,
     condition: 'Brand new',
-    name: 'Disney : 伊莎貝拉的花盆',
+    name: "Lego 43237 Isabela's Flowerpot",
     theme: 'Disney',
   },
   {
@@ -3154,7 +3154,7 @@ export const hkListingSnapshot: {
     set: '43249',
     price: 360,
     condition: 'Brand new',
-    name: '全新：Disney : 史迪仔',
+    name: 'Lego 43249 Stitch',
     theme: 'Disney',
   },
   {
@@ -3168,7 +3168,7 @@ export const hkListingSnapshot: {
     set: '43257',
     price: 345,
     condition: 'Brand new',
-    name: 'Angel 安琪',
+    name: 'Lego 43257 Angel',
     theme: 'Disney',
   },
   {
@@ -3413,7 +3413,7 @@ export const hkListingSnapshot: {
     set: '60460',
     price: 270,
     condition: 'Brand new',
-    name: '樂高城市系列 無極限賽車斜坡賽道',
+    name: 'Lego 60460 City Racing Ramp Track',
     theme: 'Other',
   },
   {
@@ -3546,14 +3546,14 @@ export const hkListingSnapshot: {
     set: '71034',
     price: 580,
     condition: 'Brand new',
-    name: '全新 已開袋確認 末砌71034 series 23 full set minifigures 全套12款 人仔，齊蛋紙 蛋袋底板配件',
+    name: 'Lego 71034 Minifigures Series 23 (Set of 12)',
     theme: 'Minifigures',
   },
   {
     set: '71037',
     price: 80,
     condition: 'Brand new',
-    name: '全新已開袋確認未砌71037 series 24 minifigures -no.3太空人+bb人 仔，有蛋紙 蛋袋底板',
+    name: 'Lego 71037 Minifigures Series 24 (Space Astronaut)',
     theme: 'Minifigures',
   },
   {
@@ -3707,7 +3707,7 @@ export const hkListingSnapshot: {
     set: '71426',
     price: 380,
     condition: 'Brand new',
-    name: '超級瑪利歐 吞食花',
+    name: 'Lego 71426 Piranha Plant',
     theme: 'Other',
   },
   {
@@ -4001,21 +4001,21 @@ export const hkListingSnapshot: {
     set: '72034',
     price: 160,
     condition: 'Brand new',
-    name: 'Mario Kart 瑪利歐賽車－瑪利歐寶寶vs路易吉寶寶',
+    name: 'Lego 72034 Mario Kart: Baby Mario vs Baby Luigi',
     theme: 'Art',
   },
   {
     set: '72035',
     price: 230,
     condition: 'Brand new',
-    name: 'Mario Kart 瑪利歐賽車－奇諾比奧的車庫',
+    name: "Lego 72035 Mario Kart: Toad's Garage",
     theme: 'Art',
   },
   {
     set: '72036',
     price: 450,
     condition: 'Brand new',
-    name: 'Mario Kart 瑪利歐賽車－碧姬寶寶與大獎賽組合',
+    name: 'Lego 72036 Mario Kart: Baby Peach & Grand Prix Set',
     theme: 'Art',
   },
   {
@@ -4050,14 +4050,14 @@ export const hkListingSnapshot: {
     set: '72150',
     price: 480,
     condition: 'Brand new',
-    name: 'Munchlax 小卡比獸',
+    name: 'Lego 72150 Munchlax',
     theme: 'Pokémon',
   },
   {
     set: '72151',
     price: 460,
     condition: 'Brand new',
-    name: 'Pokmon : 伊貝',
+    name: 'Lego 72151 Eevee',
     theme: 'Pokémon',
   },
   {
@@ -4071,7 +4071,7 @@ export const hkListingSnapshot: {
     set: '72153',
     price: 5300,
     condition: 'Brand new',
-    name: '順豐送上門，/ Pokemon 御三家，奇異花、噴火龍和水箭龜',
+    name: 'Lego 72153 Venusaur, Charizard and Blastoise',
     theme: 'Pokémon',
   },
   {
@@ -4085,14 +4085,14 @@ export const hkListingSnapshot: {
     set: '72160',
     price: 650,
     condition: 'Brand new',
-    name: 'Arcanine 風速狗',
+    name: 'Lego 72160 Arcanine',
     theme: 'Pokémon',
   },
   {
     set: '72168',
     price: 1280,
     condition: 'Brand new',
-    name: 'Rayquaza 烈空坐',
+    name: 'Lego 72168 Rayquaza',
     theme: 'Pokémon',
   },
   {
@@ -4288,14 +4288,14 @@ export const hkListingSnapshot: {
     set: '75375',
     price: 495,
     condition: 'Brand new',
-    name: '樂高 Star Wars 千年鷹號',
+    name: 'Lego 75375 Millennium Falcon',
     theme: 'Star Wars',
   },
   {
     set: '75376',
     price: 470,
     condition: 'Brand new',
-    name: '樂高 Tantive IV',
+    name: 'Lego 75376 Tantive IV',
     theme: 'Star Wars',
   },
   {
@@ -4540,7 +4540,7 @@ export const hkListingSnapshot: {
     set: '75418',
     price: 200,
     condition: 'Brand new',
-    name: '星際大戰 2025 年倒數日曆 (Star Wars）',
+    name: 'Lego 75418 Star Wars Advent Calendar 2025',
     theme: 'Star Wars',
   },
   {
@@ -4792,7 +4792,7 @@ export const hkListingSnapshot: {
     set: '75978',
     price: 2680,
     condition: 'Brand new',
-    name: '、、《哈利波特》斜角巷！魔幻商店街正式登場',
+    name: 'Lego 75978 Diagon Alley',
     theme: 'Harry Potter',
   },
   {
@@ -5352,7 +5352,7 @@ export const hkListingSnapshot: {
     set: '76356',
     price: 349,
     condition: 'Brand new',
-    name: 'Venom Bust 猛毒胸像',
+    name: 'Lego 76356 Venom Bust',
     theme: 'Marvel',
   },
   {
@@ -5401,7 +5401,7 @@ export const hkListingSnapshot: {
     set: '76427',
     price: 355,
     condition: 'Brand new',
-    name: 'Buckbeak 巴嘴',
+    name: 'Lego 76427 Buckbeak',
     theme: 'Harry Potter',
   },
   {
@@ -5674,14 +5674,14 @@ export const hkListingSnapshot: {
     set: '76966',
     price: 540,
     condition: 'Brand new',
-    name: '樂高侏羅紀世界系列 恐龍任務：異特龍運輸車',
+    name: 'Lego 76966 Dinosaur Missions: Allosaurus Transport Truck',
     theme: 'Jurassic World',
   },
   {
     set: '76968',
     price: 1680,
     condition: 'Brand new',
-    name: 't.rex Skeleton 恐龍化石：暴龍',
+    name: 'Lego 76968 Dinosaur Fossils: Tyrannosaurus Rex',
     theme: 'Jurassic World',
   },
   {

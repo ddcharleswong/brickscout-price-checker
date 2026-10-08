@@ -1444,7 +1444,7 @@ const baseProducts: Product[] = [
   // === HobbyDigi Hong Kong products ===
   {
     set: '10185',
-    name: 'LEGO Set 10185',
+    name: 'Lego 10185',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1468,7 +1468,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10190',
-    name: 'LEGO Set 10190',
+    name: 'Lego 10190',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1492,7 +1492,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10194',
-    name: 'LEGO Set 10194',
+    name: 'Lego 10194',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1516,7 +1516,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10211',
-    name: 'LEGO Set 10211',
+    name: 'Lego 10211',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1540,7 +1540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10214',
-    name: 'LEGO Set 10214',
+    name: 'Lego 10214',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1564,7 +1564,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10219',
-    name: 'LEGO Set 10219',
+    name: 'Lego 10219',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1588,7 +1588,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10220',
-    name: 'LEGO Set 10220',
+    name: 'Lego 10220',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1612,7 +1612,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10228',
-    name: 'LEGO Set 10228',
+    name: 'Lego 10228',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1636,7 +1636,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10233',
-    name: 'LEGO Set 10233',
+    name: 'Lego 10233',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1660,7 +1660,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10241',
-    name: 'LEGO Set 10241',
+    name: 'Lego 10241',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1684,7 +1684,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10243',
-    name: 'LEGO Set 10243',
+    name: 'Lego 10243',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1708,7 +1708,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10244',
-    name: 'LEGO Set 10244',
+    name: 'Lego 10244',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1732,7 +1732,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10247',
-    name: 'LEGO Set 10247',
+    name: 'Lego 10247',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1756,7 +1756,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10252',
-    name: 'LEGO Set 10252',
+    name: 'Lego 10252',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1780,7 +1780,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10254',
-    name: 'LEGO Set 10254',
+    name: 'Lego 10254',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1804,7 +1804,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10255',
-    name: 'LEGO Set 10255',
+    name: 'Lego 10255',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1828,7 +1828,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10256',
-    name: 'LEGO Set 10256',
+    name: 'Lego 10256',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1852,7 +1852,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10257',
-    name: 'LEGO Set 10257',
+    name: 'Lego 10257',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1876,7 +1876,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10258',
-    name: 'LEGO Set 10258',
+    name: 'Lego 10258',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1900,7 +1900,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10260',
-    name: 'LEGO Set 10260',
+    name: 'Lego 10260',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1924,7 +1924,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10262',
-    name: 'LEGO Set 10262',
+    name: 'Lego 10262',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1948,7 +1948,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10264',
-    name: 'LEGO Set 10264',
+    name: 'Lego 10264',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1972,7 +1972,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10265',
-    name: 'LEGO Set 10265',
+    name: 'Lego 10265',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -1996,7 +1996,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10267',
-    name: 'LEGO Set 10267',
+    name: 'Lego 10267',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2020,7 +2020,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10269',
-    name: 'LEGO Set 10269',
+    name: 'Lego 10269',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2044,7 +2044,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10275',
-    name: 'LEGO Set 10275',
+    name: 'Lego 10275',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2068,7 +2068,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10311',
-    name: 'LEGO Set 10311',
+    name: 'Lego 10311',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2092,7 +2092,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10315',
-    name: 'LEGO Set 10315',
+    name: 'Lego 10315',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2116,7 +2116,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10318',
-    name: 'LEGO Set 10318',
+    name: 'Lego 10318',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2140,7 +2140,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10321',
-    name: 'LEGO Set 10321',
+    name: 'Lego 10321',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2164,7 +2164,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10323',
-    name: 'LEGO Set 10323',
+    name: 'Lego 10323',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2188,7 +2188,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10326',
-    name: 'LEGO Set 10326',
+    name: 'Lego 10326',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2212,7 +2212,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10328',
-    name: 'LEGO Set 10328',
+    name: 'Lego 10328',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2236,7 +2236,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10329',
-    name: 'LEGO Set 10329',
+    name: 'Lego 10329',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2260,7 +2260,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10330',
-    name: 'LEGO Set 10330',
+    name: 'Lego 10330',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2284,7 +2284,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10334',
-    name: 'LEGO Set 10334',
+    name: 'Lego 10334',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2308,7 +2308,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10335',
-    name: 'LEGO Set 10335',
+    name: 'Lego 10335',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2332,7 +2332,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10340',
-    name: 'LEGO Set 10340',
+    name: 'Lego 10340',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2356,7 +2356,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10341',
-    name: 'LEGO Set 10341',
+    name: 'Lego 10341',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2380,7 +2380,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10343',
-    name: 'LEGO Set 10343',
+    name: 'Lego 10343',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2404,7 +2404,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10344',
-    name: 'LEGO Set 10344',
+    name: 'Lego 10344',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2428,7 +2428,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10348',
-    name: 'LEGO Set 10348',
+    name: 'Lego 10348',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2452,7 +2452,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10349',
-    name: 'LEGO Set 10349',
+    name: 'Lego 10349',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2476,7 +2476,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10350',
-    name: 'LEGO Set 10350',
+    name: 'Lego 10350',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2500,7 +2500,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10352',
-    name: 'LEGO Set 10352',
+    name: 'Lego 10352',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2524,7 +2524,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10353',
-    name: 'LEGO Set 10353',
+    name: 'Lego 10353',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2548,7 +2548,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10355',
-    name: 'LEGO Set 10355',
+    name: 'Lego 10355',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2572,7 +2572,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10360',
-    name: 'LEGO Set 10360',
+    name: 'Lego 10360',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2596,7 +2596,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10361',
-    name: 'LEGO Set 10361',
+    name: 'Lego 10361',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2620,7 +2620,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10366',
-    name: 'LEGO Set 10366',
+    name: 'Lego 10366',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2644,7 +2644,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10367',
-    name: 'LEGO Set 10367',
+    name: 'Lego 10367',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2668,7 +2668,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10368',
-    name: 'LEGO Set 10368',
+    name: 'Lego 10368',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2692,7 +2692,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10369',
-    name: 'LEGO Set 10369',
+    name: 'Lego 10369',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2716,7 +2716,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10371',
-    name: 'LEGO Set 10371',
+    name: 'Lego 10371',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2740,7 +2740,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10372',
-    name: 'LEGO Set 10372',
+    name: 'Lego 10372',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2764,7 +2764,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10375',
-    name: 'LEGO Set 10375',
+    name: 'Lego 10375',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2788,7 +2788,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10391',
-    name: 'LEGO Set 10391',
+    name: 'Lego 10391',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2812,7 +2812,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10696',
-    name: 'LEGO Set 10696',
+    name: 'Lego 10696',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2836,7 +2836,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10698',
-    name: 'LEGO Set 10698',
+    name: 'Lego 10698',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2860,7 +2860,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10884',
-    name: 'LEGO Set 10884',
+    name: 'Lego 10884',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2884,7 +2884,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '10937',
-    name: 'LEGO Set 10937',
+    name: 'Lego 10937',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2908,7 +2908,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11036',
-    name: 'LEGO Set 11036',
+    name: 'Lego 11036',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2932,7 +2932,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11039',
-    name: 'LEGO Set 11039',
+    name: 'Lego 11039',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2956,7 +2956,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11040',
-    name: 'LEGO Set 11040',
+    name: 'Lego 11040',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -2980,7 +2980,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11206',
-    name: 'LEGO Set 11206',
+    name: 'Lego 11206',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3004,7 +3004,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11207',
-    name: 'LEGO Set 11207',
+    name: 'Lego 11207',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3028,7 +3028,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11209',
-    name: 'LEGO Set 11209',
+    name: 'Lego 11209',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3052,7 +3052,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11214',
-    name: 'LEGO Set 11214',
+    name: 'Lego 11214',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3076,7 +3076,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11370',
-    name: 'LEGO Set 11370',
+    name: 'Lego 11370',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3100,7 +3100,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11371',
-    name: 'LEGO Set 11371',
+    name: 'Lego 11371',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3124,7 +3124,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11372',
-    name: 'LEGO Set 11372',
+    name: 'Lego 11372',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3148,7 +3148,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11373',
-    name: 'LEGO Set 11373',
+    name: 'Lego 11373',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3172,7 +3172,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11375',
-    name: 'LEGO Set 11375',
+    name: 'Lego 11375',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3196,7 +3196,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11378',
-    name: 'LEGO Set 11378',
+    name: 'Lego 11378',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3220,7 +3220,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11380',
-    name: 'LEGO Set 11380',
+    name: 'Lego 11380',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3244,7 +3244,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11382',
-    name: 'LEGO Set 11382',
+    name: 'Lego 11382',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3268,7 +3268,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11384',
-    name: 'LEGO Set 11384',
+    name: 'Lego 11384',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3292,7 +3292,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11387',
-    name: 'LEGO Set 11387',
+    name: 'Lego 11387',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3316,7 +3316,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11389',
-    name: 'LEGO Set 11389',
+    name: 'Lego 11389',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3340,7 +3340,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11502',
-    name: 'LEGO Set 11502',
+    name: 'Lego 11502',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3364,7 +3364,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11503',
-    name: 'LEGO Set 11503',
+    name: 'Lego 11503',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3388,7 +3388,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11506',
-    name: 'LEGO Set 11506',
+    name: 'Lego 11506',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3412,7 +3412,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11507',
-    name: 'LEGO Set 11507',
+    name: 'Lego 11507',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3436,7 +3436,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11508',
-    name: 'LEGO Set 11508',
+    name: 'Lego 11508',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3460,7 +3460,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11509',
-    name: 'LEGO Set 11509',
+    name: 'Lego 11509',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3484,7 +3484,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11511',
-    name: 'LEGO Set 11511',
+    name: 'Lego 11511',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3508,7 +3508,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11512',
-    name: 'LEGO Set 11512',
+    name: 'Lego 11512',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3532,7 +3532,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11513',
-    name: 'LEGO Set 11513',
+    name: 'Lego 11513',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3556,7 +3556,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11514',
-    name: 'LEGO Set 11514',
+    name: 'Lego 11514',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3580,7 +3580,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21006',
-    name: 'LEGO Set 21006',
+    name: 'Lego 21006',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3604,7 +3604,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21027',
-    name: 'LEGO Set 21027',
+    name: 'Lego 21027',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3628,7 +3628,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21028',
-    name: 'LEGO Set 21028',
+    name: 'Lego 21028',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3652,7 +3652,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21035',
-    name: 'LEGO Set 21035',
+    name: 'Lego 21035',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3676,7 +3676,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21043',
-    name: 'LEGO Set 21043',
+    name: 'Lego 21043',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3700,7 +3700,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21045',
-    name: 'LEGO Set 21045',
+    name: 'Lego 21045',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3724,7 +3724,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21046',
-    name: 'LEGO Set 21046',
+    name: 'Lego 21046',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3748,7 +3748,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21047',
-    name: 'LEGO Set 21047',
+    name: 'Lego 21047',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3772,7 +3772,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21062',
-    name: 'LEGO Set 21062',
+    name: 'Lego 21062',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3796,7 +3796,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21064',
-    name: 'LEGO Set 21064',
+    name: 'Lego 21064',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3820,7 +3820,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21272',
-    name: 'LEGO Set 21272',
+    name: 'Lego 21272',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3844,7 +3844,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21273',
-    name: 'LEGO Set 21273',
+    name: 'Lego 21273',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3868,7 +3868,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21274',
-    name: 'LEGO Set 21274',
+    name: 'Lego 21274',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3892,7 +3892,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21276',
-    name: 'LEGO Set 21276',
+    name: 'Lego 21276',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3916,7 +3916,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21277',
-    name: 'LEGO Set 21277',
+    name: 'Lego 21277',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3940,7 +3940,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21302',
-    name: 'LEGO Set 21302',
+    name: 'Lego 21302',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3964,7 +3964,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21316',
-    name: 'LEGO Set 21316',
+    name: 'Lego 21316',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -3988,7 +3988,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21317',
-    name: 'LEGO Set 21317',
+    name: 'Lego 21317',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4012,7 +4012,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21318',
-    name: 'LEGO Set 21318',
+    name: 'Lego 21318',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4036,7 +4036,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21320',
-    name: 'LEGO Set 21320',
+    name: 'Lego 21320',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4060,7 +4060,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21322',
-    name: 'LEGO Set 21322',
+    name: 'Lego 21322',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4084,7 +4084,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21324',
-    name: 'LEGO Set 21324',
+    name: 'Lego 21324',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4108,7 +4108,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21327',
-    name: 'LEGO Set 21327',
+    name: 'Lego 21327',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4132,7 +4132,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21332',
-    name: 'LEGO Set 21332',
+    name: 'Lego 21332',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4156,7 +4156,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21343',
-    name: 'LEGO Set 21343',
+    name: 'Lego 21343',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4180,7 +4180,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21345',
-    name: 'LEGO Set 21345',
+    name: 'Lego 21345',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4204,7 +4204,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21349',
-    name: 'LEGO Set 21349',
+    name: 'Lego 21349',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4228,7 +4228,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21351',
-    name: 'LEGO Set 21351',
+    name: 'Lego 21351',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4252,7 +4252,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21357',
-    name: 'LEGO Set 21357',
+    name: 'Lego 21357',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4276,7 +4276,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21358',
-    name: 'LEGO Set 21358',
+    name: 'Lego 21358',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4300,7 +4300,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21359',
-    name: 'LEGO Set 21359',
+    name: 'Lego 21359',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4324,7 +4324,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21360',
-    name: 'LEGO Set 21360',
+    name: 'Lego 21360',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4348,7 +4348,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21361',
-    name: 'LEGO Set 21361',
+    name: 'Lego 21361',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4372,7 +4372,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21370',
-    name: 'LEGO Set 21370',
+    name: 'Lego 21370',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4396,7 +4396,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21376',
-    name: 'LEGO Set 21376',
+    name: 'Lego 21376',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4420,7 +4420,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21583',
-    name: 'LEGO Set 21583',
+    name: 'Lego 21583',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4444,7 +4444,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21584',
-    name: 'LEGO Set 21584',
+    name: 'Lego 21584',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4468,7 +4468,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21585',
-    name: 'LEGO Set 21585',
+    name: 'Lego 21585',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4492,7 +4492,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21589',
-    name: 'LEGO Set 21589',
+    name: 'Lego 21589',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4516,7 +4516,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21595',
-    name: 'LEGO Set 21595',
+    name: 'Lego 21595',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4540,7 +4540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21598',
-    name: 'LEGO Set 21598',
+    name: 'Lego 21598',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4564,7 +4564,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '2417',
-    name: 'LEGO Set 2417',
+    name: 'Lego 2417',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4588,7 +4588,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '2423',
-    name: 'LEGO Set 2423',
+    name: 'Lego 2423',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4612,7 +4612,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '24866',
-    name: 'LEGO Set 24866',
+    name: 'Lego 24866',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4636,7 +4636,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '30727',
-    name: 'LEGO Set 30727',
+    name: 'Lego 30727',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4660,7 +4660,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '30729',
-    name: 'LEGO Set 30729',
+    name: 'Lego 30729',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4684,7 +4684,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '30730',
-    name: 'LEGO Set 30730',
+    name: 'Lego 30730',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4708,7 +4708,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31145',
-    name: 'LEGO Set 31145',
+    name: 'Lego 31145',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4732,7 +4732,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31147',
-    name: 'LEGO Set 31147',
+    name: 'Lego 31147',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4756,7 +4756,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31161',
-    name: 'LEGO Set 31161',
+    name: 'Lego 31161',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4780,7 +4780,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31167',
-    name: 'LEGO Set 31167',
+    name: 'Lego 31167',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4804,7 +4804,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31168',
-    name: 'LEGO Set 31168',
+    name: 'Lego 31168',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4828,7 +4828,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31215',
-    name: 'LEGO Set 31215',
+    name: 'Lego 31215',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4852,7 +4852,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31218',
-    name: 'LEGO Set 31218',
+    name: 'Lego 31218',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4876,7 +4876,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31220',
-    name: 'LEGO Set 31220',
+    name: 'Lego 31220',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4900,7 +4900,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31376',
-    name: 'LEGO Set 31376',
+    name: 'Lego 31376',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4924,7 +4924,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31377',
-    name: 'LEGO Set 31377',
+    name: 'Lego 31377',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4948,7 +4948,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31383',
-    name: 'LEGO Set 31383',
+    name: 'Lego 31383',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4972,7 +4972,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31385',
-    name: 'LEGO Set 31385',
+    name: 'Lego 31385',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -4996,7 +4996,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31389',
-    name: 'LEGO Set 31389',
+    name: 'Lego 31389',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5020,7 +5020,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31390',
-    name: 'LEGO Set 31390',
+    name: 'Lego 31390',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5044,7 +5044,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '31394',
-    name: 'LEGO Set 31394',
+    name: 'Lego 31394',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5068,7 +5068,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '32607',
-    name: 'LEGO Set 32607',
+    name: 'Lego 32607',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5092,7 +5092,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40335',
-    name: 'LEGO Set 40335',
+    name: 'Lego 40335',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5116,7 +5116,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40468',
-    name: 'LEGO Set 40468',
+    name: 'Lego 40468',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5140,7 +5140,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40469',
-    name: 'LEGO Set 40469',
+    name: 'Lego 40469',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5164,7 +5164,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40499',
-    name: 'LEGO Set 40499',
+    name: 'Lego 40499',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5188,7 +5188,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40524',
-    name: 'LEGO Set 40524',
+    name: 'Lego 40524',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5212,7 +5212,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40594',
-    name: 'LEGO Set 40594',
+    name: 'Lego 40594',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5236,7 +5236,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40613',
-    name: 'LEGO Set 40613',
+    name: 'Lego 40613',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5260,7 +5260,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40616',
-    name: 'LEGO Set 40616',
+    name: 'Lego 40616',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5284,7 +5284,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40617',
-    name: 'LEGO Set 40617',
+    name: 'Lego 40617',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5308,7 +5308,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40622',
-    name: 'LEGO Set 40622',
+    name: 'Lego 40622',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5332,7 +5332,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40647',
-    name: 'LEGO Set 40647',
+    name: 'Lego 40647',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5356,7 +5356,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40668',
-    name: 'LEGO Set 40668',
+    name: 'Lego 40668',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5380,7 +5380,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40669',
-    name: 'LEGO Set 40669',
+    name: 'Lego 40669',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5404,7 +5404,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40674',
-    name: 'LEGO Set 40674',
+    name: 'Lego 40674',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5428,7 +5428,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40676',
-    name: 'LEGO Set 40676',
+    name: 'Lego 40676',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5452,7 +5452,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40687',
-    name: 'LEGO Set 40687',
+    name: 'Lego 40687',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5476,7 +5476,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40696',
-    name: 'LEGO Set 40696',
+    name: 'Lego 40696',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5500,7 +5500,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40705',
-    name: 'LEGO Set 40705',
+    name: 'Lego 40705',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5524,7 +5524,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40711',
-    name: 'LEGO Set 40711',
+    name: 'Lego 40711',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5548,7 +5548,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40725',
-    name: 'LEGO Set 40725',
+    name: 'Lego 40725',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5572,7 +5572,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40728',
-    name: 'LEGO Set 40728',
+    name: 'Lego 40728',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5596,7 +5596,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40747',
-    name: 'LEGO Set 40747',
+    name: 'Lego 40747',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5620,7 +5620,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40748',
-    name: 'LEGO Set 40748',
+    name: 'Lego 40748',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5644,7 +5644,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40762',
-    name: 'LEGO Set 40762',
+    name: 'Lego 40762',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5668,7 +5668,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40767',
-    name: 'LEGO Set 40767',
+    name: 'Lego 40767',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5692,7 +5692,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40768',
-    name: 'LEGO Set 40768',
+    name: 'Lego 40768',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5716,7 +5716,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40771',
-    name: 'LEGO Set 40771',
+    name: 'Lego 40771',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5740,7 +5740,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40773',
-    name: 'LEGO Set 40773',
+    name: 'Lego 40773',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5764,7 +5764,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40774',
-    name: 'LEGO Set 40774',
+    name: 'Lego 40774',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5788,7 +5788,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40775',
-    name: 'LEGO Set 40775',
+    name: 'Lego 40775',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5812,7 +5812,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40776',
-    name: 'LEGO Set 40776',
+    name: 'Lego 40776',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5836,7 +5836,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40791',
-    name: 'LEGO Set 40791',
+    name: 'Lego 40791',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5860,7 +5860,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40796',
-    name: 'LEGO Set 40796',
+    name: 'Lego 40796',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5884,7 +5884,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40798',
-    name: 'LEGO Set 40798',
+    name: 'Lego 40798',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5908,7 +5908,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40799',
-    name: 'LEGO Set 40799',
+    name: 'Lego 40799',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5932,7 +5932,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40800',
-    name: 'LEGO Set 40800',
+    name: 'Lego 40800',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5956,7 +5956,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40801',
-    name: 'LEGO Set 40801',
+    name: 'Lego 40801',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -5980,7 +5980,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40802',
-    name: 'LEGO Set 40802',
+    name: 'Lego 40802',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6004,7 +6004,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40804',
-    name: 'LEGO Set 40804',
+    name: 'Lego 40804',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6028,7 +6028,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40805',
-    name: 'LEGO Set 40805',
+    name: 'Lego 40805',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6052,7 +6052,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40806',
-    name: 'LEGO Set 40806',
+    name: 'Lego 40806',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6076,7 +6076,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40808',
-    name: 'LEGO Set 40808',
+    name: 'Lego 40808',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6100,7 +6100,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40809',
-    name: 'LEGO Set 40809',
+    name: 'Lego 40809',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6124,7 +6124,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40812',
-    name: 'LEGO Set 40812',
+    name: 'Lego 40812',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6148,7 +6148,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40813',
-    name: 'LEGO Set 40813',
+    name: 'Lego 40813',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6172,7 +6172,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40814',
-    name: 'LEGO Set 40814',
+    name: 'Lego 40814',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6196,7 +6196,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40819',
-    name: 'LEGO Set 40819',
+    name: 'Lego 40819',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6220,7 +6220,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40820',
-    name: 'LEGO Set 40820',
+    name: 'Lego 40820',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6244,7 +6244,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40822',
-    name: 'LEGO Set 40822',
+    name: 'Lego 40822',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6268,7 +6268,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40825',
-    name: 'LEGO Set 40825',
+    name: 'Lego 40825',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6292,7 +6292,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40860',
-    name: 'LEGO Set 40860',
+    name: 'Lego 40860',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6316,7 +6316,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40867',
-    name: 'LEGO Set 40867',
+    name: 'Lego 40867',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6340,7 +6340,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40878',
-    name: 'LEGO Set 40878',
+    name: 'Lego 40878',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6364,7 +6364,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40881',
-    name: 'LEGO Set 40881',
+    name: 'Lego 40881',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6388,7 +6388,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40892',
-    name: 'LEGO Set 40892',
+    name: 'Lego 40892',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6412,7 +6412,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40893',
-    name: 'LEGO Set 40893',
+    name: 'Lego 40893',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6436,7 +6436,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40901',
-    name: 'LEGO Set 40901',
+    name: 'Lego 40901',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6460,7 +6460,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40913',
-    name: 'LEGO Set 40913',
+    name: 'Lego 40913',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6484,7 +6484,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40920',
-    name: 'LEGO Set 40920',
+    name: 'Lego 40920',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6508,7 +6508,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40923',
-    name: 'LEGO Set 40923',
+    name: 'Lego 40923',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6532,7 +6532,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40924',
-    name: 'LEGO Set 40924',
+    name: 'Lego 40924',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6556,7 +6556,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40925',
-    name: 'LEGO Set 40925',
+    name: 'Lego 40925',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6580,7 +6580,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40953',
-    name: 'LEGO Set 40953',
+    name: 'Lego 40953',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6604,7 +6604,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40957',
-    name: 'LEGO Set 40957',
+    name: 'Lego 40957',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6628,7 +6628,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '41620',
-    name: 'LEGO Set 41620',
+    name: 'Lego 41620',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6652,7 +6652,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42030',
-    name: 'LEGO Set 42030',
+    name: 'Lego 42030',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6676,7 +6676,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42107',
-    name: 'LEGO Set 42107',
+    name: 'Lego 42107',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6700,7 +6700,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42115',
-    name: 'LEGO Set 42115',
+    name: 'Lego 42115',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6724,7 +6724,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42125',
-    name: 'LEGO Set 42125',
+    name: 'Lego 42125',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6748,7 +6748,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42130',
-    name: 'LEGO Set 42130',
+    name: 'Lego 42130',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6772,7 +6772,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42151',
-    name: 'LEGO Set 42151',
+    name: 'Lego 42151',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6796,7 +6796,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42153',
-    name: 'LEGO Set 42153',
+    name: 'Lego 42153',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6820,7 +6820,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42161',
-    name: 'LEGO Set 42161',
+    name: 'Lego 42161',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6844,7 +6844,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42162',
-    name: 'LEGO Set 42162',
+    name: 'Lego 42162',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6868,7 +6868,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42171',
-    name: 'LEGO Set 42171',
+    name: 'Lego 42171',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6892,7 +6892,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42172',
-    name: 'LEGO Set 42172',
+    name: 'Lego 42172',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6916,7 +6916,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42176',
-    name: 'LEGO Set 42176',
+    name: 'Lego 42176',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6940,7 +6940,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42177',
-    name: 'LEGO Set 42177',
+    name: 'Lego 42177',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6964,7 +6964,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42197',
-    name: 'LEGO Set 42197',
+    name: 'Lego 42197',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -6988,7 +6988,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42202',
-    name: 'LEGO Set 42202',
+    name: 'Lego 42202',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7012,7 +7012,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42203',
-    name: 'LEGO Set 42203',
+    name: 'Lego 42203',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7036,7 +7036,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42204',
-    name: 'LEGO Set 42204',
+    name: 'Lego 42204',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7060,7 +7060,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42206',
-    name: 'LEGO Set 42206',
+    name: 'Lego 42206',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7084,7 +7084,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42207',
-    name: 'LEGO Set 42207',
+    name: 'Lego 42207',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7108,7 +7108,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42210',
-    name: 'LEGO Set 42210',
+    name: 'Lego 42210',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7132,7 +7132,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42212',
-    name: 'LEGO Set 42212',
+    name: 'Lego 42212',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7156,7 +7156,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42213',
-    name: 'LEGO Set 42213',
+    name: 'Lego 42213',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7180,7 +7180,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42215',
-    name: 'LEGO Set 42215',
+    name: 'Lego 42215',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7204,7 +7204,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42218',
-    name: 'LEGO Set 42218',
+    name: 'Lego 42218',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7228,7 +7228,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42221',
-    name: 'LEGO Set 42221',
+    name: 'Lego 42221',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7252,7 +7252,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42225',
-    name: 'LEGO Set 42225',
+    name: 'Lego 42225',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7276,7 +7276,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42229',
-    name: 'LEGO Set 42229',
+    name: 'Lego 42229',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7300,7 +7300,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42231',
-    name: 'LEGO Set 42231',
+    name: 'Lego 42231',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7324,7 +7324,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42232',
-    name: 'LEGO Set 42232',
+    name: 'Lego 42232',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7348,7 +7348,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42233',
-    name: 'LEGO Set 42233',
+    name: 'Lego 42233',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7372,7 +7372,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42235',
-    name: 'LEGO Set 42235',
+    name: 'Lego 42235',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7396,7 +7396,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42236',
-    name: 'LEGO Set 42236',
+    name: 'Lego 42236',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7420,7 +7420,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42238',
-    name: 'LEGO Set 42238',
+    name: 'Lego 42238',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7444,7 +7444,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42239',
-    name: 'LEGO Set 42239',
+    name: 'Lego 42239',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7468,7 +7468,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42240',
-    name: 'LEGO Set 42240',
+    name: 'Lego 42240',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7492,7 +7492,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42616',
-    name: 'LEGO Set 42616',
+    name: 'Lego 42616',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7516,7 +7516,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42650',
-    name: 'LEGO Set 42650',
+    name: 'Lego 42650',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7540,7 +7540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42664',
-    name: 'LEGO Set 42664',
+    name: 'Lego 42664',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7564,7 +7564,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42673',
-    name: 'LEGO Set 42673',
+    name: 'Lego 42673',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7588,7 +7588,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42679',
-    name: 'LEGO Set 42679',
+    name: 'Lego 42679',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7612,7 +7612,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42688',
-    name: 'LEGO Set 42688',
+    name: 'Lego 42688',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7636,7 +7636,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42698',
-    name: 'LEGO Set 42698',
+    name: 'Lego 42698',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7660,7 +7660,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42702',
-    name: 'LEGO Set 42702',
+    name: 'Lego 42702',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7684,7 +7684,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43010',
-    name: 'LEGO Set 43010',
+    name: 'Lego 43010',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7708,7 +7708,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43011',
-    name: 'LEGO Set 43011',
+    name: 'Lego 43011',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7732,7 +7732,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43012',
-    name: 'LEGO Set 43012',
+    name: 'Lego 43012',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7756,7 +7756,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43013',
-    name: 'LEGO Set 43013',
+    name: 'Lego 43013',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7780,7 +7780,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43014',
-    name: 'LEGO Set 43014',
+    name: 'Lego 43014',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7804,7 +7804,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43015',
-    name: 'LEGO Set 43015',
+    name: 'Lego 43015',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7828,7 +7828,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43016',
-    name: 'LEGO Set 43016',
+    name: 'Lego 43016',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7852,7 +7852,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43017',
-    name: 'LEGO Set 43017',
+    name: 'Lego 43017',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7876,7 +7876,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43019',
-    name: 'LEGO Set 43019',
+    name: 'Lego 43019',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7900,7 +7900,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43020',
-    name: 'LEGO Set 43020',
+    name: 'Lego 43020',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7924,7 +7924,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43022',
-    name: 'LEGO Set 43022',
+    name: 'Lego 43022',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7948,7 +7948,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43023',
-    name: 'LEGO Set 43023',
+    name: 'Lego 43023',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7972,7 +7972,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43024',
-    name: 'LEGO Set 43024',
+    name: 'Lego 43024',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -7996,7 +7996,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43026',
-    name: 'LEGO Set 43026',
+    name: 'Lego 43026',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8020,7 +8020,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43027',
-    name: 'LEGO Set 43027',
+    name: 'Lego 43027',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8044,7 +8044,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43028',
-    name: 'LEGO Set 43028',
+    name: 'Lego 43028',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8068,7 +8068,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43029',
-    name: 'LEGO Set 43029',
+    name: 'Lego 43029',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8092,7 +8092,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43030',
-    name: 'LEGO Set 43030',
+    name: 'Lego 43030',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8116,7 +8116,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43031',
-    name: 'LEGO Set 43031',
+    name: 'Lego 43031',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8140,7 +8140,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43032',
-    name: 'LEGO Set 43032',
+    name: 'Lego 43032',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8164,7 +8164,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43033',
-    name: 'LEGO Set 43033',
+    name: 'Lego 43033',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8188,7 +8188,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43230',
-    name: 'LEGO Set 43230',
+    name: 'Lego 43230',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8212,7 +8212,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43244',
-    name: 'LEGO Set 43244',
+    name: 'Lego 43244',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8236,7 +8236,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43247',
-    name: 'LEGO Set 43247',
+    name: 'Lego 43247',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8260,7 +8260,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43249',
-    name: 'LEGO Set 43249',
+    name: 'Lego 43249',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8284,7 +8284,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43262',
-    name: 'LEGO Set 43262',
+    name: 'Lego 43262',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8308,7 +8308,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43269',
-    name: 'LEGO Set 43269',
+    name: 'Lego 43269',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8332,7 +8332,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43278',
-    name: 'LEGO Set 43278',
+    name: 'Lego 43278',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8356,7 +8356,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43279',
-    name: 'LEGO Set 43279',
+    name: 'Lego 43279',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8380,7 +8380,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43280',
-    name: 'LEGO Set 43280',
+    name: 'Lego 43280',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8404,7 +8404,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43281',
-    name: 'LEGO Set 43281',
+    name: 'Lego 43281',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8428,7 +8428,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43283',
-    name: 'LEGO Set 43283',
+    name: 'Lego 43283',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8452,7 +8452,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43285',
-    name: 'LEGO Set 43285',
+    name: 'Lego 43285',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8476,7 +8476,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43289',
-    name: 'LEGO Set 43289',
+    name: 'Lego 43289',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8500,7 +8500,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43290',
-    name: 'LEGO Set 43290',
+    name: 'Lego 43290',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8524,7 +8524,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43292',
-    name: 'LEGO Set 43292',
+    name: 'Lego 43292',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8548,7 +8548,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43294',
-    name: 'LEGO Set 43294',
+    name: 'Lego 43294',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8572,7 +8572,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43295',
-    name: 'LEGO Set 43295',
+    name: 'Lego 43295',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8596,7 +8596,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43296',
-    name: 'LEGO Set 43296',
+    name: 'Lego 43296',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8620,7 +8620,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43297',
-    name: 'LEGO Set 43297',
+    name: 'Lego 43297',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8644,7 +8644,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43298',
-    name: 'LEGO Set 43298',
+    name: 'Lego 43298',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8668,7 +8668,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43299',
-    name: 'LEGO Set 43299',
+    name: 'Lego 43299',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8692,7 +8692,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43301',
-    name: 'LEGO Set 43301',
+    name: 'Lego 43301',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8716,7 +8716,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43302',
-    name: 'LEGO Set 43302',
+    name: 'Lego 43302',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8740,7 +8740,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43304',
-    name: 'LEGO Set 43304',
+    name: 'Lego 43304',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8764,7 +8764,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43305',
-    name: 'LEGO Set 43305',
+    name: 'Lego 43305',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8788,7 +8788,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43306',
-    name: 'LEGO Set 43306',
+    name: 'Lego 43306',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8812,7 +8812,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43307',
-    name: 'LEGO Set 43307',
+    name: 'Lego 43307',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8836,7 +8836,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60056',
-    name: 'LEGO Set 60056',
+    name: 'Lego 60056',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8860,7 +8860,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60205',
-    name: 'LEGO Set 60205',
+    name: 'Lego 60205',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8884,7 +8884,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60238',
-    name: 'LEGO Set 60238',
+    name: 'Lego 60238',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8908,7 +8908,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60337',
-    name: 'LEGO Set 60337',
+    name: 'Lego 60337',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8932,7 +8932,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60400',
-    name: 'LEGO Set 60400',
+    name: 'Lego 60400',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8956,7 +8956,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60404',
-    name: 'LEGO Set 60404',
+    name: 'Lego 60404',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -8980,7 +8980,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60407',
-    name: 'LEGO Set 60407',
+    name: 'Lego 60407',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9004,7 +9004,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60419',
-    name: 'LEGO Set 60419',
+    name: 'Lego 60419',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9028,7 +9028,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60423',
-    name: 'LEGO Set 60423',
+    name: 'Lego 60423',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9052,7 +9052,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60443',
-    name: 'LEGO Set 60443',
+    name: 'Lego 60443',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9076,7 +9076,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60444',
-    name: 'LEGO Set 60444',
+    name: 'Lego 60444',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9100,7 +9100,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60445',
-    name: 'LEGO Set 60445',
+    name: 'Lego 60445',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9124,7 +9124,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60451',
-    name: 'LEGO Set 60451',
+    name: 'Lego 60451',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9148,7 +9148,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60464',
-    name: 'LEGO Set 60464',
+    name: 'Lego 60464',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9172,7 +9172,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60480',
-    name: 'LEGO Set 60480',
+    name: 'Lego 60480',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9196,7 +9196,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60481',
-    name: 'LEGO Set 60481',
+    name: 'Lego 60481',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9220,7 +9220,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60482',
-    name: 'LEGO Set 60482',
+    name: 'Lego 60482',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9244,7 +9244,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60483',
-    name: 'LEGO Set 60483',
+    name: 'Lego 60483',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9268,7 +9268,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60484',
-    name: 'LEGO Set 60484',
+    name: 'Lego 60484',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9292,7 +9292,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60485',
-    name: 'LEGO Set 60485',
+    name: 'Lego 60485',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9316,7 +9316,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60488',
-    name: 'LEGO Set 60488',
+    name: 'Lego 60488',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9340,7 +9340,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60492',
-    name: 'LEGO Set 60492',
+    name: 'Lego 60492',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9364,7 +9364,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60511',
-    name: 'LEGO Set 60511',
+    name: 'Lego 60511',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9388,7 +9388,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71043',
-    name: 'LEGO Set 71043',
+    name: 'Lego 71043',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9412,7 +9412,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71051',
-    name: 'LEGO Set 71051',
+    name: 'Lego 71051',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9436,7 +9436,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71052',
-    name: 'LEGO Set 71052',
+    name: 'Lego 71052',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9460,7 +9460,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71477',
-    name: 'LEGO Set 71477',
+    name: 'Lego 71477',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9484,7 +9484,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71481',
-    name: 'LEGO Set 71481',
+    name: 'Lego 71481',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9508,7 +9508,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71807',
-    name: 'LEGO Set 71807',
+    name: 'Lego 71807',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9532,7 +9532,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71814',
-    name: 'LEGO Set 71814',
+    name: 'Lego 71814',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9556,7 +9556,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71837',
-    name: 'LEGO Set 71837',
+    name: 'Lego 71837',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9580,7 +9580,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71846',
-    name: 'LEGO Set 71846',
+    name: 'Lego 71846',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9604,7 +9604,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71847',
-    name: 'LEGO Set 71847',
+    name: 'Lego 71847',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9628,7 +9628,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71851',
-    name: 'LEGO Set 71851',
+    name: 'Lego 71851',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9652,7 +9652,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71858',
-    name: 'LEGO Set 71858',
+    name: 'Lego 71858',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9676,7 +9676,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71860',
-    name: 'LEGO Set 71860',
+    name: 'Lego 71860',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9700,7 +9700,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71862',
-    name: 'LEGO Set 71862',
+    name: 'Lego 71862',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9724,7 +9724,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71863',
-    name: 'LEGO Set 71863',
+    name: 'Lego 71863',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9748,7 +9748,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71866',
-    name: 'LEGO Set 71866',
+    name: 'Lego 71866',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9772,7 +9772,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71869',
-    name: 'LEGO Set 71869',
+    name: 'Lego 71869',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9796,7 +9796,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71870',
-    name: 'LEGO Set 71870',
+    name: 'Lego 71870',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9820,7 +9820,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71871',
-    name: 'LEGO Set 71871',
+    name: 'Lego 71871',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9844,7 +9844,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71872',
-    name: 'LEGO Set 71872',
+    name: 'Lego 71872',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9868,7 +9868,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72037',
-    name: 'LEGO Set 72037',
+    name: 'Lego 72037',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9892,7 +9892,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72046',
-    name: 'LEGO Set 72046',
+    name: 'Lego 72046',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9916,7 +9916,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72051',
-    name: 'LEGO Set 72051',
+    name: 'Lego 72051',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9940,7 +9940,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72150',
-    name: 'LEGO Set 72150',
+    name: 'Lego 72150',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9964,7 +9964,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72151',
-    name: 'LEGO Set 72151',
+    name: 'Lego 72151',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -9988,7 +9988,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72153',
-    name: 'LEGO Set 72153',
+    name: 'Lego 72153',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10012,7 +10012,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72423',
-    name: 'LEGO Set 72423',
+    name: 'Lego 72423',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10036,7 +10036,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72537',
-    name: 'LEGO Set 72537',
+    name: 'Lego 72537',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10060,7 +10060,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75078',
-    name: 'LEGO Set 75078',
+    name: 'Lego 75078',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10084,7 +10084,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75101',
-    name: 'LEGO Set 75101',
+    name: 'Lego 75101',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10108,7 +10108,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75137',
-    name: 'LEGO Set 75137',
+    name: 'Lego 75137',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10132,7 +10132,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75192',
-    name: 'LEGO Set 75192',
+    name: 'Lego 75192',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10156,7 +10156,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75317',
-    name: 'LEGO Set 75317',
+    name: 'Lego 75317',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10180,7 +10180,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75367',
-    name: 'LEGO Set 75367',
+    name: 'Lego 75367',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10204,7 +10204,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75372',
-    name: 'LEGO Set 75372',
+    name: 'Lego 75372',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10228,7 +10228,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75380',
-    name: 'LEGO Set 75380',
+    name: 'Lego 75380',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10252,7 +10252,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75384',
-    name: 'LEGO Set 75384',
+    name: 'Lego 75384',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10276,7 +10276,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75385',
-    name: 'LEGO Set 75385',
+    name: 'Lego 75385',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10300,7 +10300,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75392',
-    name: 'LEGO Set 75392',
+    name: 'Lego 75392',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10324,7 +10324,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75394',
-    name: 'LEGO Set 75394',
+    name: 'Lego 75394',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10348,7 +10348,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75412',
-    name: 'LEGO Set 75412',
+    name: 'Lego 75412',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10372,7 +10372,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75431',
-    name: 'LEGO Set 75431',
+    name: 'Lego 75431',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10396,7 +10396,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75432',
-    name: 'LEGO Set 75432',
+    name: 'Lego 75432',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10420,7 +10420,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75437',
-    name: 'LEGO Set 75437',
+    name: 'Lego 75437',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10444,7 +10444,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75438',
-    name: 'LEGO Set 75438',
+    name: 'Lego 75438',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10468,7 +10468,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75439',
-    name: 'LEGO Set 75439',
+    name: 'Lego 75439',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10492,7 +10492,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75440',
-    name: 'LEGO Set 75440',
+    name: 'Lego 75440',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10516,7 +10516,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75444',
-    name: 'LEGO Set 75444',
+    name: 'Lego 75444',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10540,7 +10540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75445',
-    name: 'LEGO Set 75445',
+    name: 'Lego 75445',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10564,7 +10564,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75446',
-    name: 'LEGO Set 75446',
+    name: 'Lego 75446',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10588,7 +10588,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75447',
-    name: 'LEGO Set 75447',
+    name: 'Lego 75447',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10612,7 +10612,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75449',
-    name: 'LEGO Set 75449',
+    name: 'Lego 75449',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10636,7 +10636,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75451',
-    name: 'LEGO Set 75451',
+    name: 'Lego 75451',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10660,7 +10660,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75453',
-    name: 'LEGO Set 75453',
+    name: 'Lego 75453',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10684,7 +10684,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75454',
-    name: 'LEGO Set 75454',
+    name: 'Lego 75454',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10708,7 +10708,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75459',
-    name: 'LEGO Set 75459',
+    name: 'Lego 75459',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10732,7 +10732,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75460',
-    name: 'LEGO Set 75460',
+    name: 'Lego 75460',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10756,7 +10756,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75461',
-    name: 'LEGO Set 75461',
+    name: 'Lego 75461',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10780,7 +10780,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75636',
-    name: 'LEGO Set 75636',
+    name: 'Lego 75636',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10804,7 +10804,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75637',
-    name: 'LEGO Set 75637',
+    name: 'Lego 75637',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10828,7 +10828,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75638',
-    name: 'LEGO Set 75638',
+    name: 'Lego 75638',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10852,7 +10852,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75639',
-    name: 'LEGO Set 75639',
+    name: 'Lego 75639',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10876,7 +10876,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75640',
-    name: 'LEGO Set 75640',
+    name: 'Lego 75640',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10900,7 +10900,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75641',
-    name: 'LEGO Set 75641',
+    name: 'Lego 75641',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10924,7 +10924,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75642',
-    name: 'LEGO Set 75642',
+    name: 'Lego 75642',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10948,7 +10948,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75643',
-    name: 'LEGO Set 75643',
+    name: 'Lego 75643',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10972,7 +10972,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75644',
-    name: 'LEGO Set 75644',
+    name: 'Lego 75644',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -10996,7 +10996,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75645',
-    name: 'LEGO Set 75645',
+    name: 'Lego 75645',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11020,7 +11020,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75646',
-    name: 'LEGO Set 75646',
+    name: 'Lego 75646',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11044,7 +11044,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75647',
-    name: 'LEGO Set 75647',
+    name: 'Lego 75647',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11068,7 +11068,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75688',
-    name: 'LEGO Set 75688',
+    name: 'Lego 75688',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11092,7 +11092,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75872',
-    name: 'LEGO Set 75872',
+    name: 'Lego 75872',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11116,7 +11116,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75873',
-    name: 'LEGO Set 75873',
+    name: 'Lego 75873',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11140,7 +11140,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75880',
-    name: 'LEGO Set 75880',
+    name: 'Lego 75880',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11164,7 +11164,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75888',
-    name: 'LEGO Set 75888',
+    name: 'Lego 75888',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11188,7 +11188,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75889',
-    name: 'LEGO Set 75889',
+    name: 'Lego 75889',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11212,7 +11212,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75890',
-    name: 'LEGO Set 75890',
+    name: 'Lego 75890',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11236,7 +11236,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75891',
-    name: 'LEGO Set 75891',
+    name: 'Lego 75891',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11260,7 +11260,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75892',
-    name: 'LEGO Set 75892',
+    name: 'Lego 75892',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11284,7 +11284,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75893',
-    name: 'LEGO Set 75893',
+    name: 'Lego 75893',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11308,7 +11308,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75895',
-    name: 'LEGO Set 75895',
+    name: 'Lego 75895',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11332,7 +11332,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75899',
-    name: 'LEGO Set 75899',
+    name: 'Lego 75899',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11356,7 +11356,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75909',
-    name: 'LEGO Set 75909',
+    name: 'Lego 75909',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11380,7 +11380,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75911',
-    name: 'LEGO Set 75911',
+    name: 'Lego 75911',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11404,7 +11404,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76038',
-    name: 'LEGO Set 76038',
+    name: 'Lego 76038',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11428,7 +11428,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76102',
-    name: 'LEGO Set 76102',
+    name: 'Lego 76102',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11452,7 +11452,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76125',
-    name: 'LEGO Set 76125',
+    name: 'Lego 76125',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11476,7 +11476,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76139',
-    name: 'LEGO Set 76139',
+    name: 'Lego 76139',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11500,7 +11500,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76161',
-    name: 'LEGO Set 76161',
+    name: 'Lego 76161',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11524,7 +11524,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76199',
-    name: 'LEGO Set 76199',
+    name: 'Lego 76199',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11548,7 +11548,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76271',
-    name: 'LEGO Set 76271',
+    name: 'Lego 76271',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11572,7 +11572,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76282',
-    name: 'LEGO Set 76282',
+    name: 'Lego 76282',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11596,7 +11596,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76294',
-    name: 'LEGO Set 76294',
+    name: 'Lego 76294',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11620,7 +11620,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76300',
-    name: 'LEGO Set 76300',
+    name: 'Lego 76300',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11644,7 +11644,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76303',
-    name: 'LEGO Set 76303',
+    name: 'Lego 76303',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11668,7 +11668,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76304',
-    name: 'LEGO Set 76304',
+    name: 'Lego 76304',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11692,7 +11692,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76307',
-    name: 'LEGO Set 76307',
+    name: 'Lego 76307',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11716,7 +11716,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76313',
-    name: 'LEGO Set 76313',
+    name: 'Lego 76313',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11740,7 +11740,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76315',
-    name: 'LEGO Set 76315',
+    name: 'Lego 76315',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11764,7 +11764,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76317',
-    name: 'LEGO Set 76317',
+    name: 'Lego 76317',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11788,7 +11788,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76321',
-    name: 'LEGO Set 76321',
+    name: 'Lego 76321',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11812,7 +11812,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76323',
-    name: 'LEGO Set 76323',
+    name: 'Lego 76323',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11836,7 +11836,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76324',
-    name: 'LEGO Set 76324',
+    name: 'Lego 76324',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11860,7 +11860,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76327',
-    name: 'LEGO Set 76327',
+    name: 'Lego 76327',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11884,7 +11884,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76331',
-    name: 'LEGO Set 76331',
+    name: 'Lego 76331',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11908,7 +11908,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76332',
-    name: 'LEGO Set 76332',
+    name: 'Lego 76332',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11932,7 +11932,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76334',
-    name: 'LEGO Set 76334',
+    name: 'Lego 76334',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11956,7 +11956,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76335',
-    name: 'LEGO Set 76335',
+    name: 'Lego 76335',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -11980,7 +11980,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76337',
-    name: 'LEGO Set 76337',
+    name: 'Lego 76337',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12004,7 +12004,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76339',
-    name: 'LEGO Set 76339',
+    name: 'Lego 76339',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12028,7 +12028,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76340',
-    name: 'LEGO Set 76340',
+    name: 'Lego 76340',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12052,7 +12052,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76342',
-    name: 'LEGO Set 76342',
+    name: 'Lego 76342',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12076,7 +12076,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76344',
-    name: 'LEGO Set 76344',
+    name: 'Lego 76344',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12100,7 +12100,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76349',
-    name: 'LEGO Set 76349',
+    name: 'Lego 76349',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12124,7 +12124,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76350',
-    name: 'LEGO Set 76350',
+    name: 'Lego 76350',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12148,7 +12148,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76354',
-    name: 'LEGO Set 76354',
+    name: 'Lego 76354',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12172,7 +12172,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76355',
-    name: 'LEGO Set 76355',
+    name: 'Lego 76355',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12196,7 +12196,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76356',
-    name: 'LEGO Set 76356',
+    name: 'Lego 76356',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12220,7 +12220,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76414',
-    name: 'LEGO Set 76414',
+    name: 'Lego 76414',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12244,7 +12244,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76417',
-    name: 'LEGO Set 76417',
+    name: 'Lego 76417',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12268,7 +12268,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76427',
-    name: 'LEGO Set 76427',
+    name: 'Lego 76427',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12292,7 +12292,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76440',
-    name: 'LEGO Set 76440',
+    name: 'Lego 76440',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12316,7 +12316,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76444',
-    name: 'LEGO Set 76444',
+    name: 'Lego 76444',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12340,7 +12340,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76450',
-    name: 'LEGO Set 76450',
+    name: 'Lego 76450',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12364,7 +12364,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76459',
-    name: 'LEGO Set 76459',
+    name: 'Lego 76459',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12388,7 +12388,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76466',
-    name: 'LEGO Set 76466',
+    name: 'Lego 76466',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12412,7 +12412,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76473',
-    name: 'LEGO Set 76473',
+    name: 'Lego 76473',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12436,7 +12436,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76475',
-    name: 'LEGO Set 76475',
+    name: 'Lego 76475',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12460,7 +12460,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76476',
-    name: 'LEGO Set 76476',
+    name: 'Lego 76476',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12484,7 +12484,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76478',
-    name: 'LEGO Set 76478',
+    name: 'Lego 76478',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12508,7 +12508,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76784',
-    name: 'LEGO Set 76784',
+    name: 'Lego 76784',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12532,7 +12532,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76788',
-    name: 'LEGO Set 76788',
+    name: 'Lego 76788',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12556,7 +12556,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76895',
-    name: 'LEGO Set 76895',
+    name: 'Lego 76895',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12580,7 +12580,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76909',
-    name: 'LEGO Set 76909',
+    name: 'Lego 76909',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12604,7 +12604,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76917',
-    name: 'LEGO Set 76917',
+    name: 'Lego 76917',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12628,7 +12628,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76919',
-    name: 'LEGO Set 76919',
+    name: 'Lego 76919',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12652,7 +12652,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76925',
-    name: 'LEGO Set 76925',
+    name: 'Lego 76925',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12676,7 +12676,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76968',
-    name: 'LEGO Set 76968',
+    name: 'Lego 76968',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12700,7 +12700,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77073',
-    name: 'LEGO Set 77073',
+    name: 'Lego 77073',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12724,7 +12724,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77076',
-    name: 'LEGO Set 77076',
+    name: 'Lego 77076',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12748,7 +12748,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77079',
-    name: 'LEGO Set 77079',
+    name: 'Lego 77079',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12772,7 +12772,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77080',
-    name: 'LEGO Set 77080',
+    name: 'Lego 77080',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12796,7 +12796,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77093',
-    name: 'LEGO Set 77093',
+    name: 'Lego 77093',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12820,7 +12820,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77117',
-    name: 'LEGO Set 77117',
+    name: 'Lego 77117',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12844,7 +12844,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77119',
-    name: 'LEGO Set 77119',
+    name: 'Lego 77119',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12868,7 +12868,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77120',
-    name: 'LEGO Set 77120',
+    name: 'Lego 77120',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12892,7 +12892,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77237',
-    name: 'LEGO Set 77237',
+    name: 'Lego 77237',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12916,7 +12916,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77238',
-    name: 'LEGO Set 77238',
+    name: 'Lego 77238',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12940,7 +12940,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77239',
-    name: 'LEGO Set 77239',
+    name: 'Lego 77239',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12964,7 +12964,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77240',
-    name: 'LEGO Set 77240',
+    name: 'Lego 77240',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -12988,7 +12988,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77241',
-    name: 'LEGO Set 77241',
+    name: 'Lego 77241',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13012,7 +13012,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77243',
-    name: 'LEGO Set 77243',
+    name: 'Lego 77243',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13036,7 +13036,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77244',
-    name: 'LEGO Set 77244',
+    name: 'Lego 77244',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13060,7 +13060,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77245',
-    name: 'LEGO Set 77245',
+    name: 'Lego 77245',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13084,7 +13084,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77246',
-    name: 'LEGO Set 77246',
+    name: 'Lego 77246',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13108,7 +13108,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77248',
-    name: 'LEGO Set 77248',
+    name: 'Lego 77248',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13132,7 +13132,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77249',
-    name: 'LEGO Set 77249',
+    name: 'Lego 77249',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13156,7 +13156,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77250',
-    name: 'LEGO Set 77250',
+    name: 'Lego 77250',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13180,7 +13180,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77251',
-    name: 'LEGO Set 77251',
+    name: 'Lego 77251',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13204,7 +13204,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77252',
-    name: 'LEGO Set 77252',
+    name: 'Lego 77252',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13228,7 +13228,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77254',
-    name: 'LEGO Set 77254',
+    name: 'Lego 77254',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13252,7 +13252,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77256',
-    name: 'LEGO Set 77256',
+    name: 'Lego 77256',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13276,7 +13276,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77257',
-    name: 'LEGO Set 77257',
+    name: 'Lego 77257',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13300,7 +13300,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77259',
-    name: 'LEGO Set 77259',
+    name: 'Lego 77259',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13324,7 +13324,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77260',
-    name: 'LEGO Set 77260',
+    name: 'Lego 77260',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13348,7 +13348,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77261',
-    name: 'LEGO Set 77261',
+    name: 'Lego 77261',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13372,7 +13372,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77262',
-    name: 'LEGO Set 77262',
+    name: 'Lego 77262',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13396,7 +13396,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77263',
-    name: 'LEGO Set 77263',
+    name: 'Lego 77263',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13420,7 +13420,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77977',
-    name: 'LEGO Set 77977',
+    name: 'Lego 77977',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13444,7 +13444,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77982',
-    name: 'LEGO Set 77982',
+    name: 'Lego 77982',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13468,7 +13468,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77984',
-    name: 'LEGO Set 77984',
+    name: 'Lego 77984',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13492,7 +13492,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77985',
-    name: 'LEGO Set 77985',
+    name: 'Lego 77985',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13516,7 +13516,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80103',
-    name: 'LEGO Set 80103',
+    name: 'Lego 80103',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13540,7 +13540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80112',
-    name: 'LEGO Set 80112',
+    name: 'Lego 80112',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13564,7 +13564,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80117',
-    name: 'LEGO Set 80117',
+    name: 'Lego 80117',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13588,7 +13588,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80118',
-    name: 'LEGO Set 80118',
+    name: 'Lego 80118',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13612,7 +13612,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80119',
-    name: 'LEGO Set 80119',
+    name: 'Lego 80119',
     theme: 'Various',
     pieces: null,
     age: '18+',
@@ -13636,7 +13636,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '80120',
-    name: 'LEGO Set 80120',
+    name: 'Lego 80120',
     theme: 'Various',
     pieces: null,
     age: '18+',
