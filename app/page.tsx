@@ -96,7 +96,7 @@ type RetirementProduct = {
 const legoOfficialRetiring: RetirementProduct[] = [
   {
     set: '21353',
-    name: 'The Botanical Garden',
+    name: 'Lego 21353 The Botanical Garden',
     theme: 'Ideas',
     pieces: 3792,
     rrp: 289.99,
@@ -109,7 +109,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '21351',
-    name: "Disney Tim Burton's The Nightmare Before Christmas",
+    name: "Lego 21351 Disney Tim Burton's The Nightmare Before Christmas",
     theme: 'Ideas',
     pieces: 2193,
     rrp: 169.99,
@@ -122,7 +122,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '21333',
-    name: 'Vincent van Gogh - The Starry Night',
+    name: 'Lego 21333 Vincent van Gogh - The Starry Night',
     theme: 'Ideas',
     pieces: 2316,
     rrp: 149.99,
@@ -135,7 +135,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '10326',
-    name: 'Natural History Museum',
+    name: 'Lego 10326 Natural History Museum',
     theme: 'Icons',
     pieces: 4014,
     rrp: 259.99,
@@ -148,7 +148,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '43263',
-    name: 'Beauty and the Beast Castle',
+    name: 'Lego 43263 Beauty and the Beast Castle',
     theme: 'Disney',
     pieces: 2916,
     rrp: 239.99,
@@ -161,7 +161,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '10341',
-    name: 'NASA Artemis Space Launch System',
+    name: 'Lego 10341 NASA Artemis Space Launch System',
     theme: 'Icons',
     pieces: 3601,
     rrp: 219.99,
@@ -174,7 +174,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '10335',
-    name: 'The Endurance',
+    name: 'Lego 10335 The Endurance',
     theme: 'Icons',
     pieces: 3011,
     rrp: 229.99,
@@ -186,7 +186,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '40516',
-    name: 'Everyone Is Awesome',
+    name: 'Lego 40516 Everyone Is Awesome',
     theme: 'Other',
     pieces: 346,
     rrp: 30.99,
@@ -199,7 +199,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '75367',
-    name: 'Venator-Class Republic Attack Cruiser',
+    name: 'Lego 75367 Venator-Class Republic Attack Cruiser',
     theme: 'Star Wars',
     pieces: 5374,
     rrp: 559.99,
@@ -212,7 +212,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '76437',
-    name: "The Burrow – Collectors' Edition",
+    name: "Lego 76437 The Burrow – Collectors' Edition",
     theme: 'Harry Potter',
     pieces: 2405,
     rrp: 219.99,
@@ -225,7 +225,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '43021',
-    name: 'Nike Dunk Trickshot',
+    name: 'Lego 43021 Nike Dunk Trickshot',
     theme: 'Nike',
     pieces: 454,
     rrp: 34.99,
@@ -238,7 +238,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '31378',
-    name: 'Space Exploration Telescope',
+    name: 'Lego 31378 Space Exploration Telescope',
     theme: 'Creator 3-in-1',
     pieces: 278,
     rrp: 29.99,
@@ -251,7 +251,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '75429',
-    name: 'AT-AT Driver Helmet',
+    name: 'Lego 75429 AT-AT Driver Helmet',
     theme: 'Star Wars',
     pieces: 730,
     rrp: 69.99,
@@ -264,7 +264,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '75428',
-    name: 'Battle Droid with STAP',
+    name: 'Lego 75428 Battle Droid with STAP',
     theme: 'Star Wars',
     pieces: 1088,
     rrp: 119.99,
@@ -277,7 +277,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '76934',
-    name: 'Ferrari F40 Supercar',
+    name: 'Lego 76934 Ferrari F40 Supercar',
     theme: 'Speed Champions',
     pieces: 318,
     rrp: 20.99,
@@ -290,7 +290,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '76450',
-    name: 'Book Nook: Hogwarts Express',
+    name: 'Lego 76450 Book Nook: Hogwarts Express',
     theme: 'Harry Potter',
     pieces: 832,
     rrp: 89.99,
@@ -303,7 +303,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '75328',
-    name: 'The Mandalorian Helmet',
+    name: 'Lego 75328 The Mandalorian Helmet',
     theme: 'Star Wars',
     pieces: 584,
     rrp: 59.99,
@@ -316,7 +316,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '76304',
-    name: 'Batman Forever Batmobile',
+    name: 'Lego 76304 Batman Forever Batmobile',
     theme: 'Batman',
     pieces: 909,
     rrp: 89.99,
@@ -329,7 +329,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '31216',
-    name: 'Keith Haring - Dancing Figures',
+    name: 'Lego 31216 Keith Haring - Dancing Figures',
     theme: 'Art',
     pieces: 1773,
     rrp: 104.99,
@@ -342,7 +342,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '76447',
-    name: 'Hogwarts Castle: Flying Lessons',
+    name: 'Lego 76447 Hogwarts Castle: Flying Lessons',
     theme: 'Harry Potter',
     pieces: 651,
     rrp: 69.99,
@@ -355,7 +355,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '21355',
-    name: 'The Evolution of STEM',
+    name: 'Lego 21355 The Evolution of STEM',
     theme: 'Ideas',
     pieces: 879,
     rrp: 69.99,
@@ -368,7 +368,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
   },
   {
     set: '31174',
-    name: 'Retro Telephone',
+    name: 'Lego 31174 Retro Telephone',
     theme: 'Creator 3-in-1',
     pieces: 383,
     rrp: 24.99,
@@ -385,7 +385,7 @@ const legoOfficialRetiring: RetirementProduct[] = [
 const retirementCandidates: RetirementProduct[] = [
   {
     set: '75192',
-    name: 'Millennium Falcon',
+    name: 'Lego 75192 Millennium Falcon',
     theme: 'Star Wars',
     pieces: 7541,
     rrp: 734.99,
@@ -398,7 +398,7 @@ const retirementCandidates: RetirementProduct[] = [
   },
   {
     set: '75367',
-    name: 'Venator-Class Republic Attack Cruiser',
+    name: 'Lego 75367 Venator-Class Republic Attack Cruiser',
     theme: 'Star Wars',
     pieces: 5374,
     rrp: 559.99,
@@ -411,7 +411,7 @@ const retirementCandidates: RetirementProduct[] = [
   },
   {
     set: '21360',
-    name: 'Willy Wonka & the Chocolate Factory',
+    name: 'Lego 21360 Willy Wonka & the Chocolate Factory',
     theme: 'Ideas',
     pieces: 2025,
     rrp: 199.99,
@@ -426,7 +426,7 @@ const retirementCandidates: RetirementProduct[] = [
 const baseProducts: Product[] = [
   {
     set: '11390',
-    name: 'Dragon Ball: Shenron & Goku',
+    name: 'Lego 11390 Dragon Ball: Shenron & Goku',
     theme: 'Icons',
     pieces: 1764,
     age: '18+',
@@ -453,7 +453,7 @@ const baseProducts: Product[] = [
 
   {
     set: '21065',
-    name: 'Sagrada Família',
+    name: 'Lego 21065 Sagrada Família',
     theme: 'Architecture',
     pieces: 12060,
     age: '18+',
@@ -474,7 +474,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21067',
-    name: 'Tower Bridge',
+    name: 'Lego 21067 Tower Bridge',
     theme: 'Architecture',
     pieces: 3745,
     age: '18+',
@@ -540,7 +540,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43267',
-    name: 'Princess Castle & Royal Pets',
+    name: 'Lego 43267 Princess Castle & Royal Pets',
     theme: 'Disney',
     pieces: null,
     age: '—',
@@ -561,7 +561,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76338',
-    name: 'Mech Battle: Spider-Man vs. Doc Ock',
+    name: 'Lego 76338 Mech Battle: Spider-Man vs. Doc Ock',
     theme: 'Marvel',
     pieces: null,
     age: '—',
@@ -581,7 +581,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76343',
-    name: 'Epic Battle: Hulkbuster vs. The Hulk',
+    name: 'Lego 76343 Epic Battle: Hulkbuster vs. The Hulk',
     theme: 'Marvel',
     pieces: null,
     age: '—',
@@ -601,7 +601,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '71053',
-    name: 'Shrek Series',
+    name: 'Lego 71053 Shrek Series',
     theme: 'Minifigures',
     pieces: 7,
     age: '6+',
@@ -622,7 +622,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11385',
-    name: 'Star Trek: U.S.S. Enterprise NCC-1701™ Bridge',
+    name: 'Lego 11385 Star Trek: U.S.S. Enterprise NCC-1701™ Bridge',
     theme: 'Icons',
     pieces: 1701,
     age: '18+',
@@ -644,7 +644,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42228',
-    name: 'McLaren MCL39 F1® Car',
+    name: 'Lego 42228 McLaren MCL39 F1® Car',
     theme: 'Technic',
     pieces: 1675,
     age: '18+',
@@ -666,7 +666,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42179',
-    name: 'Planet Earth and Moon in Orbit',
+    name: 'Lego 42179 Planet Earth and Moon in Orbit',
     theme: 'Technic',
     pieces: 526,
     age: '10+',
@@ -685,7 +685,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '43217',
-    name: "'Up' House",
+    name: "Lego 43217 'Up' House",
     theme: 'Disney',
     pieces: 598,
     age: '9+',
@@ -705,7 +705,7 @@ const baseProducts: Product[] = [
 
   {
     set: '40865',
-    name: 'Buddy the Elf',
+    name: 'Lego 40865 Buddy the Elf',
     theme: 'Seasonal',
     pieces: null,
     age: '—',
@@ -723,7 +723,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40958',
-    name: 'Christmas Stocking',
+    name: 'Lego 40958 Christmas Stocking',
     theme: 'Seasonal',
     pieces: null,
     age: '—',
@@ -741,7 +741,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40866',
-    name: "Santa's Sleigh Adventure",
+    name: "Lego 40866 Santa's Sleigh Adventure",
     theme: 'Seasonal',
     pieces: null,
     age: '—',
@@ -759,7 +759,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40862',
-    name: 'Holiday Ornament Selection',
+    name: 'Lego 40862 Holiday Ornament Selection',
     theme: 'Seasonal',
     pieces: null,
     age: '—',
@@ -777,7 +777,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76348',
-    name: 'Epic Battle: Avengers: Doomsday',
+    name: 'Lego 76348 Epic Battle: Avengers: Doomsday',
     theme: 'Marvel',
     pieces: null,
     age: '—',
@@ -795,7 +795,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76352',
-    name: 'Doomsday New Avengers Tower',
+    name: 'Lego 76352 Doomsday New Avengers Tower',
     theme: 'Marvel',
     pieces: null,
     age: '—',
@@ -813,7 +813,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72154',
-    name: 'Iconic Trainer Moments Poké Ball',
+    name: 'Lego 72154 Iconic Trainer Moments Poké Ball',
     theme: 'Pokémon',
     pieces: null,
     age: '—',
@@ -831,7 +831,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40868',
-    name: 'Up-Scaled Red Minifigure',
+    name: 'Lego 40868 Up-Scaled Red Minifigure',
     theme: 'Pokémon',
     pieces: null,
     age: '—',
@@ -849,7 +849,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11386',
-    name: 'SpongeBob SquarePants: Bikini Bottom',
+    name: 'Lego 11386 SpongeBob SquarePants: Bikini Bottom',
     theme: 'Icons',
     pieces: null,
     age: '18+',
@@ -868,7 +868,7 @@ const baseProducts: Product[] = [
 
   {
     set: '11383',
-    name: 'Mayor Manor',
+    name: 'Lego 11383 Mayor Manor',
     theme: 'Icons',
     pieces: null,
     age: '18+',
@@ -886,7 +886,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21371',
-    name: 'Wallace & Gromit',
+    name: 'Lego 21371 Wallace & Gromit',
     theme: 'Ideas',
     pieces: 1038,
     age: '18+',
@@ -906,7 +906,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72306',
-    name: 'PlayStation',
+    name: 'Lego 72306 PlayStation',
     theme: 'Icons',
     pieces: 1911,
     age: '18+',
@@ -926,7 +926,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21373',
-    name: 'Downton Abbey',
+    name: 'Lego 21373 Downton Abbey',
     theme: 'Ideas',
     pieces: 4711,
     age: '18+',
@@ -946,7 +946,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11379',
-    name: 'Bookstore: Book Nook',
+    name: 'Lego 11379 Bookstore: Book Nook',
     theme: 'Icons',
     pieces: null,
     age: '18+',
@@ -964,7 +964,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76787',
-    name: 'Wednesday Backpack',
+    name: 'Lego 76787 Wednesday Backpack',
     theme: 'Wednesday',
     pieces: 401,
     age: '9+',
@@ -982,7 +982,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76347',
-    name: 'Avengers: Doomsday Quinjet',
+    name: 'Lego 76347 Avengers: Doomsday Quinjet',
     theme: 'Marvel',
     pieces: 433,
     age: '9+',
@@ -1000,7 +1000,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40880',
-    name: 'Avengers: Doomsday Heroes & Villain',
+    name: 'Lego 40880 Avengers: Doomsday Heroes & Villain',
     theme: 'Marvel',
     pieces: 467,
     age: '10+',
@@ -1018,7 +1018,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75457',
-    name: 'Executor Super Star Destroyer',
+    name: 'Lego 75457 Executor Super Star Destroyer',
     theme: 'Star Wars',
     pieces: 6130,
     age: '18+',
@@ -1037,7 +1037,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40874',
-    name: "Santa's Holiday Countdown",
+    name: "Lego 40874 Santa's Holiday Countdown",
     theme: 'Seasonal',
     pieces: null,
     age: '10+',
@@ -1055,7 +1055,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '40875',
-    name: 'Up-Scaled Mrs. Claus Minifigure',
+    name: 'Lego 40875 Up-Scaled Mrs. Claus Minifigure',
     theme: 'Seasonal',
     pieces: null,
     age: '10+',
@@ -1072,7 +1072,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72152',
-    name: 'Pikachu and Poké Ball',
+    name: 'Lego 72152 Pikachu and Poké Ball',
     theme: 'Pokémon',
     pieces: 2050,
     age: '18+',
@@ -1091,7 +1091,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72160',
-    name: 'Arcanine',
+    name: 'Lego 72160 Arcanine',
     theme: 'Pokémon',
     pieces: null,
     age: '—',
@@ -1108,7 +1108,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '72164',
-    name: 'SMART Play: Training House with Pikachu',
+    name: 'Lego 72164 SMART Play: Training House with Pikachu',
     theme: 'Pokémon',
     pieces: null,
     age: '—',
@@ -1124,7 +1124,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60502',
-    name: 'Airport with Airplane',
+    name: 'Lego 60502 Airport with Airplane',
     theme: 'City',
     pieces: null,
     age: '—',
@@ -1142,7 +1142,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '60510',
-    name: 'City Advent Calendar 2026',
+    name: 'Lego 60510 City Advent Calendar 2026',
     theme: 'City',
     pieces: null,
     age: '—',
@@ -1159,7 +1159,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42704',
-    name: 'Heartlake City Grand Hotel',
+    name: 'Lego 42704 Heartlake City Grand Hotel',
     theme: 'Friends',
     pieces: 1406,
     age: '—',
@@ -1178,7 +1178,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '42652',
-    name: 'Friendship Tree House Hangout',
+    name: 'Lego 42652 Friendship Tree House Hangout',
     theme: 'Friends',
     pieces: 701,
     age: '—',
@@ -1197,7 +1197,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75455',
-    name: 'Boba Fett',
+    name: 'Lego 75455 Boba Fett',
     theme: 'Star Wars',
     pieces: null,
     age: '18+',
@@ -1215,7 +1215,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '75456',
-    name: 'Star Wars Advent Calendar 2026',
+    name: 'Lego 75456 Star Wars Advent Calendar 2026',
     theme: 'Star Wars',
     pieces: null,
     age: '—',
@@ -1233,7 +1233,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76435',
-    name: 'Hogwarts Castle: The Great Hall',
+    name: 'Lego 76435 Hogwarts Castle: The Great Hall',
     theme: 'Harry Potter',
     pieces: null,
     age: '—',
@@ -1249,7 +1249,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76446',
-    name: 'Knight Bus Adventure',
+    name: 'Lego 76446 Knight Bus Adventure',
     theme: 'Harry Potter',
     pieces: null,
     age: '—',
@@ -1266,7 +1266,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76269',
-    name: 'Avengers Tower',
+    name: 'Lego 76269 Avengers Tower',
     theme: 'Marvel',
     pieces: 5201,
     age: '18+',
@@ -1285,7 +1285,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '76345',
-    name: 'Doctor Doom Bust',
+    name: 'Lego 76345 Doctor Doom Bust',
     theme: 'Marvel',
     pieces: null,
     age: '18+',
@@ -1302,7 +1302,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11381',
-    name: 'Jaguar E-Type Classic Sports Car',
+    name: 'Lego 11381 Jaguar E-Type Classic Sports Car',
     theme: 'Icons',
     pieces: null,
     age: '18+',
@@ -1319,7 +1319,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21368',
-    name: "Peanuts: Snoopy's Doghouse",
+    name: "Lego 21368 Peanuts: Snoopy's Doghouse",
     theme: 'Ideas',
     pieces: null,
     age: '18+',
@@ -1337,7 +1337,7 @@ const baseProducts: Product[] = [
 
   {
     set: '31170',
-    name: 'Wild Animals: Pink Flamingo',
+    name: 'Lego 31170 Wild Animals: Pink Flamingo',
     theme: 'Creator 3-in-1',
     pieces: 288,
     age: '8+',
@@ -1354,7 +1354,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '11505',
-    name: 'Woodland Mushrooms',
+    name: 'Lego 11505 Woodland Mushrooms',
     theme: 'Botanicals',
     pieces: null,
     age: '18+',
@@ -1372,7 +1372,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21061',
-    name: 'Notre-Dame de Paris',
+    name: 'Lego 21061 Notre-Dame de Paris',
     theme: 'Architecture',
     pieces: null,
     age: '18+',
@@ -1389,7 +1389,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '21582',
-    name: 'Chicken Jockey',
+    name: 'Lego 21582 Chicken Jockey',
     theme: 'Minecraft',
     pieces: null,
     age: '—',
@@ -1408,7 +1408,7 @@ const baseProducts: Product[] = [
 
   {
     set: '77264',
-    name: 'Jaguar F-TYPE & Land Rover Defender',
+    name: 'Lego 77264 Jaguar F-TYPE & Land Rover Defender',
     theme: 'Speed Champions',
     pieces: null,
     age: '—',
@@ -1425,7 +1425,7 @@ const baseProducts: Product[] = [
   },
   {
     set: '77051',
-    name: 'Fly with Dodo Airlines',
+    name: 'Lego 77051 Fly with Dodo Airlines',
     theme: 'Animal Crossing',
     pieces: null,
     age: '—',
@@ -16822,7 +16822,7 @@ const existingSetNumbers = new Set(baseProducts.map((p) => p.set));
 const carousellProducts: Product[] = [
   {
     set: '11382',
-    name: 'Hubble Space Telescope',
+    name: 'Lego 11382 Hubble Space Telescope',
     theme: 'Icons',
     pieces: 1252,
     age: '18+',
@@ -16855,7 +16855,7 @@ const carousellProducts: Product[] = [
   },
   {
     set: '21372',
-    name: 'La Catrina',
+    name: 'Lego 21372 La Catrina',
     theme: 'Ideas',
     pieces: 1212,
     age: '18+',
@@ -16888,7 +16888,7 @@ const carousellProducts: Product[] = [
   },
   {
     set: '72537',
-    name: 'Derpy Tiger and Sussie Bird',
+    name: 'Lego 72537 Derpy Tiger and Sussie Bird',
     theme: 'KPop Demon Hunters',
     pieces: 825,
     age: '9+',
@@ -16922,7 +16922,7 @@ const carousellProducts: Product[] = [
   },
   {
     set: '40924',
-    name: 'Megatron Robot & Vehicle',
+    name: 'Lego 40924 Megatron Robot & Vehicle',
     theme: 'BrickHeadz',
     pieces: 224,
     age: '10+',

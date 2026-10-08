@@ -606,7 +606,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '43302',
-    name: 'Main Street, U.S.A.',
+    name: 'Lego 43302 Main Street, U.S.A.',
     theme: 'Disney',
     price: 11700,
     listPrice: 12999,
@@ -958,7 +958,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '77082',
-    name: 'Rave Cave',
+    name: 'Lego 77082 Rave Cave',
     theme: 'Fortnite',
     price: 6000,
     listPrice: 7499,
@@ -1904,7 +1904,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '43025',
-    name: 'Nike Air Max 95 x',
+    name: 'Lego 43025 Nike Air Max 95 x',
     theme: 'Nike',
     price: 3150,
     listPrice: 3499,
@@ -1915,7 +1915,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '43026',
-    name: 'Nike Air Force 1',
+    name: 'Lego 43026 Nike Air Force 1',
     theme: 'Nike',
     price: 3330,
     listPrice: 3699,
@@ -2267,7 +2267,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '77263',
-    name: 'BMW M3 (E30)',
+    name: 'Lego 77263 BMW M3 (E30)',
     theme: 'Speed Champions',
     price: 705,
     listPrice: 879,
@@ -2366,7 +2366,7 @@ export const taiwanProducts: TaiwanProduct[] = [
   },
   {
     set: '75447',
-    name: 'The Razor Crest',
+    name: 'Lego 75447 The Razor Crest',
     theme: 'Star Wars',
     price: 4080,
     listPrice: 5099,
