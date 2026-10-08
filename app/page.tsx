@@ -1447,6 +1447,61 @@ const hkReference: Record<
   string,
   Pick<Product, 'hkPrice' | 'hkListPrice' | 'hkSource' | 'hkAvailability'>
 > = {
+  '10371': {
+    hkPrice: 125,
+    hkListPrice: 159,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=10371',
+    hkAvailability: 'Pre-order · Nov 2026',
+  },
+  '11379': {
+    hkPrice: 829,
+    hkListPrice: 1049,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=11379',
+    hkAvailability: 'In stock',
+  },
+  '11383': {
+    hkPrice: 689,
+    hkListPrice: 899,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=11383',
+    hkAvailability: 'In stock',
+  },
+  '11385': {
+    hkPrice: 1299,
+    hkListPrice: 1449,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=11385',
+    hkAvailability: 'In stock',
+  },
+  '11386': {
+    hkPrice: 1299,
+    hkListPrice: 1699,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=11386',
+    hkAvailability: 'Pre-order · Nov 2026',
+  },
+  '11387': {
+    hkPrice: 819,
+    hkListPrice: 899,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=11387',
+    hkAvailability: 'In stock',
+  },
+  '21061': {
+    hkPrice: 1599,
+    hkListPrice: 1869,
+    hkSource:
+      'https://www.hobbydigi.com/en_us/legor-21061-architecture-notre-dame-de-paris',
+    hkAvailability: 'In stock',
+  },
+  '21067': {
+    hkPrice: 1769,
+    hkListPrice: 2299,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=21067',
+    hkAvailability: 'In stock',
+  },
+  '21368': {
+    hkPrice: 539,
+    hkListPrice: 649,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=21368',
+    hkAvailability: 'In stock',
+  },
   '21371': {
     hkPrice: 639,
     hkListPrice: 799,
@@ -1457,34 +1512,130 @@ const hkReference: Record<
   '21373': {
     hkPrice: 2349,
     hkListPrice: 2499,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-21373-ideas-downton-abbey',
-    hkAvailability: 'Pre-order · Oct 2026',
-  },
-  '76347': {
-    hkPrice: 379,
-    hkListPrice: 479,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-76347-marvel-avengers-doomsday-quinjet',
-    hkAvailability: 'Pre-order · Oct 2026',
-  },
-  '75457': {
-    hkPrice: 5699,
-    hkListPrice: 5999,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-75457-star-warstm-executor-super-star-destroyertm-ultimate-collector-series',
-    hkAvailability: 'Pre-order · Oct 2026',
-  },
-  '72152': {
-    hkPrice: 1399,
-    hkListPrice: 1699,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-72152-pokemontm-pikachu-and-poke-ball',
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=21373',
     hkAvailability: 'In stock',
   },
-  '72160': {
-    hkPrice: 899,
-    hkListPrice: 899,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-72160-pokemontm-arcanine',
+  '21582': {
+    hkPrice: 169,
+    hkListPrice: 219,
+    hkSource:
+      'https://www.hobbydigi.com/en_us/legor-21582-minecraftr-chicken-jockey',
+    hkAvailability: 'In stock',
+  },
+  '30727': {
+    hkPrice: 49,
+    hkListPrice: 49,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=30727',
+    hkAvailability: 'In stock',
+  },
+  '30729': {
+    hkPrice: 79,
+    hkListPrice: 79,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=30729',
+    hkAvailability: 'Backorder · 1-2 weeks',
+  },
+  '30730': {
+    hkPrice: 79,
+    hkListPrice: 79,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=30730',
+    hkAvailability: 'In stock',
+  },
+  '40806': {
+    hkPrice: 475,
+    hkListPrice: 479,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40806',
+    hkAvailability: 'In stock',
+  },
+  '40809': {
+    hkPrice: 289,
+    hkListPrice: 329,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40809',
+    hkAvailability: 'In stock',
+  },
+  '40812': {
+    hkPrice: 89,
+    hkListPrice: 109,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40812',
+    hkAvailability: 'In stock',
+  },
+  '40820': {
+    hkPrice: 379,
+    hkListPrice: 449,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40820',
+    hkAvailability: 'In stock',
+  },
+  '40901': {
+    hkPrice: 249,
+    hkListPrice: 249,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40901',
+    hkAvailability: 'In stock',
+  },
+  '40923': {
+    hkPrice: 199,
+    hkListPrice: 209,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40923',
+    hkAvailability: 'In stock',
+  },
+  '40958': {
+    hkPrice: 229,
+    hkListPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=40958',
+    hkAvailability: 'In stock',
+  },
+  '42228': {
+    hkPrice: 1349,
+    hkListPrice: 1699,
+    hkSource:
+      'https://www.hobbydigi.com/en_us/legor-42228-technictm-mclaren-f1',
+    hkAvailability: 'In stock',
+  },
+  '42232': {
+    hkPrice: 3399,
+    hkListPrice: 3499,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=42232',
+    hkAvailability: 'In stock',
+  },
+  '42239': {
+    hkPrice: 1379,
+    hkListPrice: 1499,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=42239',
+    hkAvailability: 'In stock',
+  },
+  '42698': {
+    hkPrice: 149,
+    hkListPrice: 199,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=42698',
+    hkAvailability: 'In stock',
+  },
+  '42704': {
+    hkPrice: 999,
+    hkListPrice: 1249,
+    hkSource:
+      'https://www.hobbydigi.com/en_us/legor-42704-friends-heartlake-city-grand-hotel',
+    hkAvailability: 'In stock',
+  },
+  '43024': {
+    hkPrice: 599,
+    hkListPrice: 749,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=43024',
+    hkAvailability: 'In stock',
+  },
+  '43026': {
+    hkPrice: 679,
+    hkListPrice: 799,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=43026',
+    hkAvailability: 'In stock',
+  },
+  '43298': {
+    hkPrice: 215,
+    hkListPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=43298',
+    hkAvailability: 'In stock',
+  },
+  '43302': {
+    hkPrice: 2299,
+    hkListPrice: 2699,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=43302',
     hkAvailability: 'In stock',
   },
   '60502': {
@@ -1497,15 +1648,50 @@ const hkReference: Record<
   '60510': {
     hkPrice: 155,
     hkListPrice: 199,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-60510-city-legor-city-advent-calendar-2026',
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=60510',
     hkAvailability: 'In stock',
   },
-  '42704': {
-    hkPrice: 999,
-    hkListPrice: 1249,
+  '71053': {
+    hkPrice: 25,
+    hkListPrice: 25,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=71053',
+    hkAvailability: 'In stock',
+  },
+  '72150': {
+    hkPrice: 649,
+    hkListPrice: 649,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=72150',
+    hkAvailability: 'Backorder · 1-2 weeks',
+  },
+  '72151': {
+    hkPrice: 499,
+    hkListPrice: 499,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=72151',
+    hkAvailability: 'In stock',
+  },
+  '72152': {
+    hkPrice: 1399,
+    hkListPrice: 1699,
     hkSource:
-      'https://www.hobbydigi.com/en_us/legor-42704-friends-heartlake-city-grand-hotel',
+      'https://www.hobbydigi.com/en_us/legor-72152-pokemontm-pikachu-and-poke-ball',
+    hkAvailability: 'In stock',
+  },
+  '72153': {
+    hkPrice: 5899,
+    hkListPrice: 5899,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=72153',
+    hkAvailability: 'In stock',
+  },
+  '72160': {
+    hkPrice: 849,
+    hkListPrice: 849,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=72160',
+    hkAvailability: 'In stock',
+  },
+  '72306': {
+    hkPrice: 1249,
+    hkListPrice: 1249,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=72306',
     hkAvailability: 'In stock',
   },
   '75455': {
@@ -1516,10 +1702,58 @@ const hkReference: Record<
     hkAvailability: 'In stock',
   },
   '75456': {
-    hkPrice: 229,
+    hkPrice: 239,
     hkListPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=75456',
+    hkAvailability: 'In stock',
+  },
+  '75457': {
+    hkPrice: 5699,
+    hkListPrice: 5999,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=75457',
+    hkAvailability: 'In stock',
+  },
+  '75461': {
+    hkPrice: 699,
+    hkListPrice: 799,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=75461',
+    hkAvailability: 'In stock',
+  },
+  '76269': {
+    hkPrice: 4199,
+    hkListPrice: 4199,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76269',
+    hkAvailability: 'In stock',
+  },
+  '76340': {
+    hkPrice: 219,
+    hkListPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76340',
+    hkAvailability: 'In stock',
+  },
+  '76345': {
+    hkPrice: 369,
+    hkListPrice: 399,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76345',
+    hkAvailability: 'In stock',
+  },
+  '76347': {
+    hkPrice: 379,
+    hkListPrice: 479,
     hkSource:
-      'https://www.hobbydigi.com/en_us/legor-75456-star-warstm-legor-star-warstm-advent-calendar-2026',
+      'https://www.hobbydigi.com/en_us/legor-76347-marvel-avengers-doomsday-quinjet',
+    hkAvailability: 'Pre-order · Oct 2026',
+  },
+  '76352': {
+    hkPrice: 849,
+    hkListPrice: 899,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76352',
+    hkAvailability: 'In stock',
+  },
+  '76355': {
+    hkPrice: 1799,
+    hkListPrice: 1799,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76355',
     hkAvailability: 'In stock',
   },
   '76446': {
@@ -1529,53 +1763,34 @@ const hkReference: Record<
       'https://www.hobbydigi.com/en_us/legor-76446-harry-pottertm-knight-bustm-adventure',
     hkAvailability: 'In stock',
   },
-  '76269': {
-    hkPrice: 3999,
-    hkListPrice: 3999,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-76269-marvel-avengers-tower',
+  '76476': {
+    hkPrice: 3099,
+    hkListPrice: 3499,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76476',
     hkAvailability: 'In stock',
   },
-  '76345': {
-    hkPrice: 369,
-    hkListPrice: 399,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-76345-marvel-doctor-doom-bust',
+  '76787': {
+    hkPrice: 239,
+    hkListPrice: 309,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76787',
     hkAvailability: 'In stock',
   },
-  '21368': {
-    hkPrice: 539,
-    hkListPrice: 649,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-21368-ideas-peanuts-snoopy-s-doghouse',
+  '76788': {
+    hkPrice: 419,
+    hkListPrice: 549,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=76788',
     hkAvailability: 'In stock',
   },
-  '42228': {
-    hkPrice: 1349,
-    hkListPrice: 1699,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-42228-technictm-mclaren-f1',
-    hkAvailability: 'In stock',
-  },
-  '21061': {
-    hkPrice: 1599,
-    hkListPrice: 1869,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-21061-architecture-notre-dame-de-paris',
-    hkAvailability: 'In stock',
-  },
-  '21582': {
-    hkPrice: 169,
-    hkListPrice: 219,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-21582-minecraftr-chicken-jockey',
+  '77256': {
+    hkPrice: 175,
+    hkListPrice: 199,
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=77256',
     hkAvailability: 'In stock',
   },
   '77264': {
     hkPrice: 319,
     hkListPrice: 399,
-    hkSource:
-      'https://www.hobbydigi.com/en_us/legor-77264-speed-champions-jaguar-project-7-land-rover-defender',
+    hkSource: 'https://www.hobbydigi.com/en_us/brands/lego?q=77264',
     hkAvailability: 'In stock',
   },
 };
