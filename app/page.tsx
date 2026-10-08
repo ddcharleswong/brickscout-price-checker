@@ -1447,11 +1447,29 @@ const hkReference: Record<
   string,
   Pick<Product, 'hkPrice' | 'hkListPrice' | 'hkSource' | 'hkAvailability'>
 > = {
+  '10360': {
+    hkPrice: 1499,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-10360',
+    hkAvailability: 'In stock',
+    hkListPrice: 1799,
+  },
+  '10361': {
+    hkPrice: 849,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-10361',
+    hkAvailability: 'In stock',
+    hkListPrice: 969,
+  },
   '10371': {
     hkPrice: 125,
     hkSource: 'None',
     hkAvailability: 'In stock',
     hkListPrice: 159,
+  },
+  '10372': {
+    hkPrice: 439,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-10372',
+    hkAvailability: 'In stock',
+    hkListPrice: 579,
   },
   '11209': {
     hkPrice: 119,
@@ -1584,6 +1602,18 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 2299,
   },
+  '21359': {
+    hkPrice: 1899,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-21359',
+    hkAvailability: 'In stock',
+    hkListPrice: 2199,
+  },
+  '21361': {
+    hkPrice: 639,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-21361',
+    hkAvailability: 'In stock',
+    hkListPrice: 799,
+  },
   '21368': {
     hkPrice: 539,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-21368',
@@ -1642,6 +1672,18 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-30730',
     hkAvailability: 'In stock',
   },
+  '31167': {
+    hkPrice: 579,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-31167',
+    hkAvailability: 'In stock',
+    hkListPrice: 729,
+  },
+  '31168': {
+    hkPrice: 759,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-31168',
+    hkAvailability: 'In stock',
+    hkListPrice: 969,
+  },
   '31220': {
     hkPrice: 1399,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-31220',
@@ -1671,6 +1713,34 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-31394',
     hkAvailability: 'Pre-order',
     hkListPrice: 229,
+  },
+  '40774': {
+    hkPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-40774',
+    hkAvailability: 'In stock',
+  },
+  '40791': {
+    hkPrice: 409,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-40791',
+    hkAvailability: 'In stock',
+    hkListPrice: 419,
+  },
+  '40801': {
+    hkPrice: 319,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-40801',
+    hkAvailability: 'In stock',
+    hkListPrice: 349,
+  },
+  '40802': {
+    hkPrice: 169,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-40802',
+    hkAvailability: 'In stock',
+    hkListPrice: 209,
+  },
+  '40805': {
+    hkPrice: 349,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-40805',
+    hkAvailability: 'In stock',
   },
   '40806': {
     hkPrice: 475,
@@ -1771,6 +1841,24 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 279,
   },
+  '42212': {
+    hkPrice: 399,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-42212',
+    hkAvailability: 'In stock',
+    hkListPrice: 479,
+  },
+  '42213': {
+    hkPrice: 399,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-42213',
+    hkAvailability: 'In stock',
+    hkListPrice: 479,
+  },
+  '42215': {
+    hkPrice: 2499,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-42215',
+    hkAvailability: 'In stock',
+    hkListPrice: 3199,
+  },
   '42228': {
     hkPrice: 1349,
     hkSource: 'None',
@@ -1847,6 +1935,12 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-42704',
     hkAvailability: 'In stock',
     hkListPrice: 1249,
+  },
+  '43010': {
+    hkPrice: 499,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-43010',
+    hkAvailability: 'In stock',
+    hkListPrice: 559,
   },
   '43011': {
     hkPrice: 916,
@@ -1958,6 +2052,12 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-43033',
     hkAvailability: 'In stock',
     hkListPrice: 199,
+  },
+  '43279': {
+    hkPrice: 469,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-43279',
+    hkAvailability: 'In stock',
+    hkListPrice: 579,
   },
   '43280': {
     hkPrice: 125,
@@ -2137,6 +2237,12 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 1549,
   },
+  '72046': {
+    hkPrice: 399,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-72046',
+    hkAvailability: 'In stock',
+    hkListPrice: 479,
+  },
   '72051': {
     hkPrice: 1049,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-72051',
@@ -2185,6 +2291,17 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-72537',
     hkAvailability: 'In stock',
     hkListPrice: 529,
+  },
+  '75431': {
+    hkPrice: 279,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75431',
+    hkAvailability: 'In stock',
+    hkListPrice: 299,
+  },
+  '75432': {
+    hkPrice: 499,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75432',
+    hkAvailability: 'In stock',
   },
   '75437': {
     hkPrice: 179,
@@ -2288,6 +2405,30 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 799,
   },
+  '75636': {
+    hkPrice: 175,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75636',
+    hkAvailability: 'In stock',
+    hkListPrice: 229,
+  },
+  '75637': {
+    hkPrice: 299,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75637',
+    hkAvailability: 'In stock',
+    hkListPrice: 369,
+  },
+  '75638': {
+    hkPrice: 519,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75638',
+    hkAvailability: 'In stock',
+    hkListPrice: 629,
+  },
+  '75640': {
+    hkPrice: 1999,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75640',
+    hkAvailability: 'In stock',
+    hkListPrice: 2399,
+  },
   '75641': {
     hkPrice: 185,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-75641',
@@ -2330,10 +2471,43 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 529,
   },
+  '75688': {
+    hkPrice: 249,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-75688',
+    hkAvailability: 'In stock',
+    hkListPrice: 329,
+  },
   '76269': {
     hkPrice: 4199,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-76269',
     hkAvailability: 'In stock',
+  },
+  '76300': {
+    hkPrice: 2499,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76300',
+    hkAvailability: 'In stock',
+  },
+  '76304': {
+    hkPrice: 629,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76304',
+    hkAvailability: 'In stock',
+    hkListPrice: 799,
+  },
+  '76317': {
+    hkPrice: 449,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76317',
+    hkAvailability: 'In stock',
+  },
+  '76321': {
+    hkPrice: 449,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76321',
+    hkAvailability: 'In stock',
+  },
+  '76324': {
+    hkPrice: 849,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76324',
+    hkAvailability: 'In stock',
+    hkListPrice: 1099,
   },
   '76334': {
     hkPrice: 189,
@@ -2464,6 +2638,12 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 999,
   },
+  '76784': {
+    hkPrice: 169,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-76784',
+    hkAvailability: 'In stock',
+    hkListPrice: 199,
+  },
   '76787': {
     hkPrice: 239,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-76787',
@@ -2511,6 +2691,24 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-77120',
     hkAvailability: 'In stock',
     hkListPrice: 399,
+  },
+  '77238': {
+    hkPrice: 309,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-77238',
+    hkAvailability: 'In stock',
+    hkListPrice: 399,
+  },
+  '77239': {
+    hkPrice: 159,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-77239',
+    hkAvailability: 'In stock',
+    hkListPrice: 199,
+  },
+  '77240': {
+    hkPrice: 159,
+    hkSource: 'https://www.hobbydigi.com/en_us/legor-77240',
+    hkAvailability: 'In stock',
+    hkListPrice: 199,
   },
   '77252': {
     hkPrice: 175,
