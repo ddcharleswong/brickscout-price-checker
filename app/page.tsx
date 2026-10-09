@@ -4444,75 +4444,6 @@ const baseProducts: Product[] = [
       'HobbyDigi HK price listing. Name, theme, release year, piece count, and set image matched by set number to Rebrickable; age not verified.',
   },
   {
-    set: '2417',
-    name: 'Lego 2417 Plant Leaves 6 x 5',
-    theme: 'Parts',
-    pieces: null,
-    age: 'Not applicable',
-    rrp: null,
-    price: null,
-    retailer: 'HobbyDigi',
-    release: 'Not applicable',
-    month: 'Current',
-    status: 'HobbyDigi HK price',
-    quality: 'Price verified',
-    source: 'https://www.hobbydigi.com/en_us/legor-2417',
-    hkPrice: 2,
-    hkListPrice: null,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-2417',
-    hkAvailability: 'In stock',
-    image: '/product-images/2417.jpg',
-    color: '#d7782f',
-    notes:
-      'LEGO part, not a boxed set; product name identified by part design ID.',
-  },
-  {
-    set: '2423',
-    name: 'Lego 2423 Plant Leaves 4 x 3',
-    theme: 'Parts',
-    pieces: null,
-    age: 'Not applicable',
-    rrp: null,
-    price: null,
-    retailer: 'HobbyDigi',
-    release: 'Not applicable',
-    month: 'Current',
-    status: 'HobbyDigi HK price',
-    quality: 'Price verified',
-    source: 'https://www.hobbydigi.com/en_us/legor-2423',
-    hkPrice: 1,
-    hkListPrice: null,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-2423',
-    hkAvailability: 'In stock',
-    image: '/product-images/2423.jpg',
-    color: '#c74060',
-    notes:
-      'LEGO part, not a boxed set; product name identified by part design ID.',
-  },
-  {
-    set: '24866',
-    name: 'Lego 24866 Flower 1 x 1 with 5 Petals',
-    theme: 'Parts',
-    pieces: null,
-    age: 'Not applicable',
-    rrp: null,
-    price: null,
-    retailer: 'HobbyDigi',
-    release: 'Not applicable',
-    month: 'Current',
-    status: 'HobbyDigi HK price',
-    quality: 'Price verified',
-    source: 'https://www.hobbydigi.com/en_us/legor-24866',
-    hkPrice: 1,
-    hkListPrice: null,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-24866',
-    hkAvailability: 'In stock',
-    image: '/product-images/24866.jpg',
-    color: '#8d65b8',
-    notes:
-      'LEGO part, not a boxed set; product name identified by part design ID.',
-  },
-  {
     set: '30727',
     name: 'Lego 30727 TIE Advanced Mini-Build',
     theme: 'Star Wars',
@@ -4925,29 +4856,6 @@ const baseProducts: Product[] = [
     color: '#3b7dd8',
     notes:
       'HobbyDigi HK price listing. Name, theme, release year, piece count, and set image matched by set number to Rebrickable; age not verified.',
-  },
-  {
-    set: '32607',
-    name: 'Lego 32607 Plant with Plate 1 x 1, No. 1',
-    theme: 'Parts',
-    pieces: null,
-    age: 'Not applicable',
-    rrp: null,
-    price: null,
-    retailer: 'HobbyDigi',
-    release: 'Not applicable',
-    month: 'Current',
-    status: 'HobbyDigi HK price',
-    quality: 'Price verified',
-    source: 'https://www.hobbydigi.com/en_us/legor-32607',
-    hkPrice: 1,
-    hkListPrice: null,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-32607',
-    hkAvailability: 'In stock',
-    image: '/product-images/32607.jpg',
-    color: '#2d8c5a',
-    notes:
-      'LEGO part, not a boxed set; product name identified by part design ID.',
   },
   {
     set: '40335',
@@ -13983,21 +13891,6 @@ const hkReference: Record<
     hkAvailability: 'In stock',
     hkListPrice: 229,
   },
-  '2417': {
-    hkPrice: 2,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-2417',
-    hkAvailability: 'In stock',
-  },
-  '2423': {
-    hkPrice: 1,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-2423',
-    hkAvailability: 'In stock',
-  },
-  '24866': {
-    hkPrice: 1,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-24866',
-    hkAvailability: 'In stock',
-  },
   '30727': {
     hkPrice: 49,
     hkSource: 'https://www.hobbydigi.com/en_us/legor-30727',
@@ -14103,11 +13996,6 @@ const hkReference: Record<
     hkSource: 'https://www.hobbydigi.com/en_us/legor-31394',
     hkAvailability: 'Pre-order',
     hkListPrice: 229,
-  },
-  '32607': {
-    hkPrice: 1,
-    hkSource: 'https://www.hobbydigi.com/en_us/legor-32607',
-    hkAvailability: 'In stock',
   },
   '40335': {
     hkPrice: 359,
@@ -16572,6 +16460,24 @@ const catalogueProducts: Product[] = [
   ...twOnlyProducts.map(withHongKongSnapshot),
   ...hkOnlyProducts,
 ];
+const collectibleMinifigureSetNumbers = new Set([
+  '71021',
+  '71029',
+  '71030',
+  '71032',
+  '71034',
+  '71037',
+  '71038',
+  '71039',
+  '71045',
+  '71046',
+  '71047',
+  '71048',
+  '71050',
+  '71051',
+  '71052',
+  '71053',
+]);
 const products: Product[] = [
   ...catalogueProducts.map((p) => {
     const carousell = carousellProducts.find((item) => item.set === p.set);
@@ -16587,25 +16493,32 @@ const products: Product[] = [
   ...carousellProducts.filter(
     (p) => !catalogueProducts.some((existing) => existing.set === p.set),
   ),
-].map((p) => {
-  const officialPrice = legoUkOfficialPrices[p.set];
-  const storeListing = legoUkNewStoreListings[p.set];
-  return officialPrice || storeListing
-    ? {
-        ...p,
-        rrp: storeListing?.price ?? officialPrice?.rrp ?? p.rrp,
-        officialRrpSource:
-          storeListing?.url ?? officialPrice?.url ?? p.officialRrpSource,
-        officialRrpChecked: storeListing
-          ? legoUkNewStoreChecked
-          : officialPrice
-            ? legoUkPriceChecked
-            : p.officialRrpChecked,
-        officialAvailability:
-          storeListing?.availability ?? p.officialAvailability,
-      }
-    : p;
-});
+]
+  .map((p) => {
+    const officialPrice = legoUkOfficialPrices[p.set];
+    const storeListing = legoUkNewStoreListings[p.set];
+    return officialPrice || storeListing
+      ? {
+          ...p,
+          rrp: storeListing?.price ?? officialPrice?.rrp ?? p.rrp,
+          officialRrpSource:
+            storeListing?.url ?? officialPrice?.url ?? p.officialRrpSource,
+          officialRrpChecked: storeListing
+            ? legoUkNewStoreChecked
+            : officialPrice
+              ? legoUkPriceChecked
+              : p.officialRrpChecked,
+          officialAvailability:
+            storeListing?.availability ?? p.officialAvailability,
+        }
+      : p;
+  })
+  .map((p) =>
+    collectibleMinifigureSetNumbers.has(p.set)
+      ? { ...p, theme: 'Collectible Minifigures' }
+      : p,
+  )
+  .filter((p) => p.theme !== 'Parts');
 const hkVerified = products.filter(
   (p) => p.hkPrice != null || p.offers?.some((o) => o.country === 'HK'),
 ).length;
@@ -16643,7 +16556,10 @@ const ukPriceCount = products.filter((p) => p.price != null).length;
 
 const themes = [
   'All themes',
-  ...Array.from(new Set(products.map((p) => p.theme))),
+  'Collectible Minifigures',
+  ...Array.from(new Set(products.map((p) => p.theme))).filter(
+    (t) => t !== 'Collectible Minifigures',
+  ),
 ];
 const categoryCounts = Object.fromEntries(
   themes.slice(1).map((t) => [t, products.filter((p) => p.theme === t).length]),
