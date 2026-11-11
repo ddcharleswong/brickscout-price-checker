@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
@@ -15,7 +15,6 @@ import {
   Info,
   Menu,
   PackageSearch,
-  Play,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -52,6 +51,15 @@ type PriceOffer = {
   availability?: string;
   condition?: string;
 };
+type ProductVideo = {
+  kind: 'official-product' | 'designer-interview';
+  title: string;
+  sourceName: string;
+  sourcePageUrl: string;
+} & (
+  | { mediaType: 'mp4'; mediaUrl: string }
+  | { mediaType: 'youtube'; youtubeId: string }
+);
 type Product = {
   set: string;
   name: string;
@@ -85,7 +93,7 @@ type Product = {
   twSource?: string;
   twAvailability?: string;
   image?: string;
-  video?: string;
+  videos?: ProductVideo[];
   checked?: string;
   color: string;
 };
@@ -459,8 +467,27 @@ const baseProducts: Product[] = [
     minifigs: 1,
     image:
       'https://www.lego.com/cdn/cs/set/assets/bltd7e602957cfcae53/11390_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1',
-    video:
-      'https://www.lego.com/cdn/cs/set/assets/blt14b0e0ca91f02612/11390_AID261GLc1ed8164_ShopperVideo_30s_16x9_WoText.mp4',
+    videos: [
+      {
+        kind: 'official-product',
+        title: 'LEGO official product video (30-second shopper video)',
+        sourceName: 'LEGO',
+        mediaType: 'mp4',
+        mediaUrl:
+          'https://www.lego.com/cdn/cs/set/assets/blt14b0e0ca91f02612/11390_AID261GLc1ed8164_ShopperVideo_30s_16x9_WoText.mp4',
+        sourcePageUrl:
+          'https://www.lego.com/en-gb/product/dragon-ball-shenron-goku-11390',
+      },
+      {
+        kind: 'designer-interview',
+        title:
+          'LEGO designers reveal first ever Dragon Ball set – 11390 Shenron & Goku',
+        sourceName: 'Blocks magazine',
+        mediaType: 'youtube',
+        youtubeId: 'nMrz2_qU4gg',
+        sourcePageUrl: 'https://www.youtube.com/watch?v=nMrz2_qU4gg',
+      },
+    ],
     checked: '7 Oct 2026',
     notes:
       'Official LEGO UK listing: £129.99, 1,764 pieces; LEGO Insiders early access 1 Nov 2026, general release 4 Nov 2026.',
@@ -17416,43 +17443,71 @@ function FeaturedCarousel({
     </section>
   );
 }
-function ProductVideo({ p }: { p: Product }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+function ProductVideos({ p }: { p: Product }) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const videos = p.videos ?? [];
+  const selected = videos[selectedIndex] ?? videos[0];
+  if (!selected) return null;
   return (
-    <section className="detail-panel product-video">
-      <div>
-        <h2>Product video</h2>
-        <p>LEGO official product video</p>
-      </div>
-      <div className="video-frame">
-        <video
-          ref={videoRef}
-          controls
-          preload="metadata"
-          poster={p.image}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
-        >
-          <source src={p.video} type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        {!playing && (
-          <button
-            className="video-play"
-            aria-label="Play LEGO product video"
-            onClick={() => {
-              void videoRef.current?.play();
-            }}
+    <section
+      className="detail-panel product-videos"
+      aria-label="Product videos"
+    >
+      <h2>Product videos</h2>
+      <div className="product-videos-player">
+        {selected.mediaType === 'mp4' ? (
+          <video
+            key={selected.mediaUrl}
+            controls
+            preload="metadata"
+            poster={p.image}
+            aria-label={selected.title}
           >
-            <Play size={30} fill="currentColor" />
-          </button>
+            <source src={selected.mediaUrl} type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        ) : (
+          <iframe
+            key={selected.youtubeId}
+            src={`https://www.youtube-nocookie.com/embed/${selected.youtubeId}`}
+            title={selected.title}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
         )}
       </div>
-      <SourceLink href={p.source} target="_blank" rel="noreferrer">
-        Source: LEGO official product page <ExternalLink size={13} />
-      </SourceLink>
+      <ul className="product-videos-list">
+        {videos.map((video, index) => (
+          <li key={video.sourcePageUrl + video.title}>
+            <button
+              type="button"
+              aria-pressed={selected === video}
+              onClick={() => setSelectedIndex(index)}
+            >
+              <strong>{video.title}</strong>
+              <span>
+                {video.sourceName} ·{' '}
+                {video.kind === 'official-product'
+                  ? 'Official product video'
+                  : 'Third-party designer interview'}
+              </span>
+            </button>
+            <SourceLink
+              href={video.sourcePageUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Source:{' '}
+              {video.kind === 'official-product'
+                ? 'LEGO official product page'
+                : `${video.sourceName} YouTube`}{' '}
+              <ExternalLink size={13} />
+            </SourceLink>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -17824,7 +17879,7 @@ function ProductDetail({
           </span>
         </div>
       </div>
-      {p.video && <ProductVideo p={p} />}
+      {!!p.videos?.length && <ProductVideos key={p.set} p={p} />}
       <div className="detail-metrics">
         <Metric
           label="Official UK price"
