@@ -23,6 +23,10 @@ import {
   TrendingDown,
   X,
 } from 'lucide-react';
+import { MarketPricePanel } from '@/components/market-price-panel';
+import { PriceHistoryChart } from '@/components/price-history-chart';
+import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
+import { isSourceUrl } from '@/lib/source-url';
 import { taiwanProducts } from './taiwan-products';
 import {
   legoUkOfficialPrices,
@@ -17920,6 +17924,7 @@ function ProductDetail({
           </dl>
         </div>
       </div>
+      <MarketPricePanel setNumber={p.set} fallback={cataloguePriceObservations(p, productOffers(p))} />
       <div className="detail-grid">
         <div className="detail-panel chart-panel">
           <div className="panel-title">
@@ -17928,13 +17933,7 @@ function ProductDetail({
               <p>Historical observations only</p>
             </div>
           </div>
-          <div className="price-history-empty">
-            <Info size={18} />
-            <p>
-              No verified historical price data yet. We’ll show a chart only
-              when dated source observations are available.
-            </p>
-          </div>
+          <PriceHistoryChart setNumber={p.set} />
         </div>
         <div className="detail-panel release-panel">
           <h2>Release intelligence</h2>
@@ -18017,11 +18016,6 @@ function PriceRow({
       </span>
     </div>
   );
-}
-function isSourceUrl(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return false;
-  try { return ['http:', 'https:'].includes(new URL(value).protocol); }
-  catch { return false; }
 }
 function SourceLink({ href, children, ...props }: import('react').ComponentProps<'a'>) {
   return isSourceUrl(href) ? <a href={href} {...props}>{children}</a> : null;

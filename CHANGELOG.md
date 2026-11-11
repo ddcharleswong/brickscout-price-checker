@@ -2,6 +2,8 @@
 
 ## 2026-11-11
 
+- Add append-only multi-market price observations and data-defined Hong Kong, Taiwan and UK markets. Seed Tower Bridge’s recorded LEGO UK RRP and undated HobbyDigi asking price. Product details show latest prices per seller across markets, with catalogue observations for unmigrated sellers and explicit missing-price/date labels. Add monthly Recharts bars from dated data-file observations, separate currency scales, and contributor instructions for adding prices and markets.
+
 - Replace the stale 7 Oct Hostinger HTML/RSC snapshot with a current prerender of all 1,205 products. Existing Vinext prerenders are kept; the snapshot is restored only when HTML is missing, and `scripts/hostinger-retarget.mjs` still rewrites asset hashes. Refresh the committed fallback after a successful local prerender with `node scripts/hostinger-static.mjs --refresh`.
 - Configure metadata with `SITE_URL` / `NEXT_PUBLIC_SITE_URL`, defaulting to `https://yellow-fox-979107.hostingersite.com`. Localhost metadata bases are rejected, and the fallback script applies the configured public base. Published HTML no longer uses `http://localhost:3000` for og/metadata URLs.
 - Replace 527 broken HobbyDigi `/en_us/legor-NNNNN` links with the verified Magento search URL `https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/{setNumber}`. Keep the already-verified 21067 product URL. Do not invent product slugs. Hide product/offer anchors when the value is not an absolute http(s) URL, including `hkSource: 'None'` and `source: 'Carousell Hong Kong listing snapshot'`. Prices and other product fields are unchanged.

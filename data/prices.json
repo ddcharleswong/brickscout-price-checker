@@ -1,0 +1,26 @@
+[
+  {
+    "setNumber": "10214",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://www.lego.com/en-gb/product/tower-bridge-10214",
+    "amount": 219.99,
+    "currency": "GBP",
+    "checkedDate": "2026-10-08",
+    "source": "LEGO UK official product page",
+    "sourceType": "official-rrp"
+  },
+  {
+    "setNumber": "10214",
+    "marketId": "HK",
+    "seller": "HobbyDigi",
+    "sellerUrl": "https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/10214",
+    "amount": 2099,
+    "currency": "HKD",
+    "checkedDate": "",
+    "source": "HobbyDigi listing",
+    "listAmount": 2900,
+    "availability": "In stock",
+    "sourceType": "retailer-ask"
+  }
+]
