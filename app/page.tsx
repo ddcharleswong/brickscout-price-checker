@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
+import { latestDatedPrice } from '@/lib/price-data';
 import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSourceUrl } from '@/lib/source-url';
 import { taiwanProducts } from './taiwan-products';
@@ -16724,7 +16725,7 @@ export default function Home() {
               setOctober(true);
             }}
           >
-            October 2026
+            October 2026 (archive)
           </button>
           <button
             className={page === 'retiring' ? 'active' : ''}
@@ -16770,7 +16771,7 @@ export default function Home() {
         {alertsOpen && (
           <div id="watchlist-alerts" className="alerts-panel">
             <strong>Watchlist alerts</strong>
-            <p>No price-drop notifications yet. Your watchlist contains {watch.length} sets.</p>
+            <p>No price-drop notifications yet. Your watchlist contains {watch.length} {watch.length === 1 ? 'set' : 'sets'}.</p>
           </div>
         )}
       </header>
@@ -17261,7 +17262,7 @@ export default function Home() {
           </span>
           <span>
             Release: Jay&apos;s Brick Blog · HK: HobbyDigi and user-provided
-            listing snapshots · TW: BidBuy4U · Checked 7 Oct 2026
+            listing snapshots (7 Oct 2026) · TW: BidBuy4U · Selected HK/TW prices checked 11 Nov 2026; other source dates vary
           </span>
         </div>
       </footer>
@@ -17454,6 +17455,25 @@ function ProductVideo({ p }: { p: Product }) {
     </section>
   );
 }
+function productCardCheckDate(
+  p: Product,
+  country: 'UK' | 'HK' | 'TW',
+): string | undefined {
+  const seller = country === 'HK'
+    ? 'HobbyDigi'
+    : country === 'TW'
+      ? 'BidBuy4U'
+      : p.officialRrpSource || p.official ? 'LEGO UK' : p.retailer;
+  const observed = latestDatedPrice(p.set, country, seller)?.checkedDate;
+  if (observed) return observed;
+  const offerDate = productOffers(p).find(
+    (o) => o.country === country && o.retailer === seller,
+  )?.checked;
+  if (country !== 'UK') return offerDate;
+  return (p.officialRrpSource || p.official ? p.officialRrpChecked : undefined) ||
+    offerDate || p.checked;
+}
+
 function ProductCard({
   p,
   country,
@@ -17467,6 +17487,7 @@ function ProductCard({
   onWatch: () => void;
   onOpen: () => void;
 }) {
+  const checkedDate = productCardCheckDate(p, country);
   const marketStatus =
     country === 'HK'
       ? p.hkAvailability ||
@@ -17547,10 +17568,7 @@ function ProductCard({
             {marketStatus}
           </span>
           <small>
-            Checked{' '}
-            {country === 'UK' && p.officialAvailability
-              ? p.officialRrpChecked
-              : p.checked || (country === 'UK' ? '24' : '25') + ' Sep 2026'}
+            {checkedDate ? `Checked ${checkedDate}` : 'Check date not recorded'}
           </small>
         </div>
         <div className="card-actions">

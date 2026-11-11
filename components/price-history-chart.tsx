@@ -1,6 +1,7 @@
 'use client';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
+import { formatPrice } from '@/lib/format-price';
 import { markets, historyForSet } from '@/lib/price-data';
 export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
   const history = historyForSet(setNumber);
@@ -48,7 +49,10 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
                 <XAxis dataKey="month" />
                 <YAxis domain={[0, 'auto']} width={70} />
                 <Tooltip
-                  formatter={(value) => [`${String(value)} ${market.currency}`, label]}
+                  formatter={(value) => [
+                    formatPrice(Number(value), market.currency),
+                    label,
+                  ]}
                   labelFormatter={(_, payload) => {
                     const row = payload[0]?.payload;
                     return row
