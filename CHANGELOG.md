@@ -2,6 +2,9 @@
 
 ## 2026-11-11
 
+- Use £, HK$ and NT$ consistently in the market panel and history tooltips. Remove invented September card check dates; prefer the latest dated observation for the selected market/seller, then real catalogue dates, with an explicit missing-date label. Label the October navigation as an archive, keep snapshot dates source-specific in the footer, and fix watchlist set/sets pluralisation.
+- Add polite, append-only price recrawling with reviewed BidBuy4U/HobbyDigi HTML parsers, parser checks and refresh instructions. Live coverage on 11 November: 241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked across LEGO UK, HobbyDigi and BidBuy4U; append 231 dated rows while preserving both original 10214 records. Stop UK/HobbyDigi on challenges; skip uncertain pages and redirects. HobbyDigi 10214 remains HK$2,099 and now shows backorder; no new UK price was verified. See `docs/recrawl-2026-11-11.md`; full-catalogue verification remains outstanding.
+
 - Add append-only multi-market price observations and data-defined Hong Kong, Taiwan and UK markets. Seed Tower Bridge’s recorded LEGO UK RRP and undated HobbyDigi asking price. Product details show latest prices per seller across markets, with catalogue observations for unmigrated sellers and explicit missing-price/date labels. Add monthly Recharts bars from dated data-file observations, separate currency scales, and contributor instructions for adding prices and markets.
 
 - Replace the stale 7 Oct Hostinger HTML/RSC snapshot with a current prerender of all 1,205 products. Existing Vinext prerenders are kept; the snapshot is restored only when HTML is missing, and `scripts/hostinger-retarget.mjs` still rewrites asset hashes. Refresh the committed fallback after a successful local prerender with `node scripts/hostinger-static.mjs --refresh`.

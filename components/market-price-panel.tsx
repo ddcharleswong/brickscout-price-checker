@@ -4,6 +4,7 @@ import {
   latestPricesForSet,
   type PriceRecord,
 } from '@/lib/price-data';
+import { formatPrice } from '@/lib/format-price';
 import { isSourceUrl } from '@/lib/source-url';
 export function MarketPricePanel({
   setNumber,
@@ -45,13 +46,7 @@ export function MarketPricePanel({
                   key={row.seller}
                   style={{ marginTop: 16, overflowWrap: 'anywhere' }}
                 >
-                  <strong>
-                    {new Intl.NumberFormat('en-GB', {
-                      style: 'currency',
-                      currency: row.currency,
-                      currencyDisplay: 'code',
-                    }).format(row.amount)}
-                  </strong>
+                  <strong>{formatPrice(row.amount, row.currency)}</strong>
                   <p>{row.seller}</p>
                   <p>{row.source}</p>
                   <p>

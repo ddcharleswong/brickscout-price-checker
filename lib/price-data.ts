@@ -87,3 +87,23 @@ export function historyForSet(setNumber: string) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, observations]) => ({ month, observations }));
 }
+
+// Select a real dated observation for one seller; undated rows do not erase dates.
+export function latestDatedPrice(
+  setNumber: string,
+  marketId: string,
+  seller: string,
+) {
+  return pricesForSet(setNumber)
+    .filter(
+      (r) =>
+        r.marketId === marketId &&
+        r.seller.trim().toLowerCase() === seller.trim().toLowerCase() &&
+        r.checkedDate,
+    )
+    .reduce<PriceRecord | undefined>(
+      (latest, r) =>
+        !latest || r.checkedDate >= latest.checkedDate ? r : latest,
+      undefined,
+    );
+}
