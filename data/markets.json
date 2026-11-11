@@ -1,0 +1,5 @@
+[
+  { "id": "HK", "name": "Hong Kong", "currency": "HKD" },
+  { "id": "TW", "name": "Taiwan", "currency": "TWD" },
+  { "id": "UK", "name": "United Kingdom", "currency": "GBP" }
+]

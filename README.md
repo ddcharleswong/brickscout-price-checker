@@ -97,3 +97,36 @@ The project includes a Hostinger compatibility step because Hostinger's static h
 ## Disclaimer
 
 BrickScout is an independent research prototype and is not affiliated with the LEGO Group or any retailer.
+
+## Multi-market price observations
+
+`data/markets.json` defines market ids, names and currencies. To add a market,
+append an entry such as `{ "id": "XX", "name": "Market name", "currency": "EUR" }`
+using the actual market and currency. Then append its verified price records to
+`data/prices.json`; the product panel and charts discover markets automatically,
+with no schema or code changes. The existing catalogue country toggle is separate.
+
+Prices use JSON for native Vite imports. Each object is one spreadsheet-like row:
+`setNumber, marketId, seller, sellerUrl, amount, currency, checkedDate, source`.
+Optional fields are `listAmount`, `availability`, `condition`, and `sourceType`
+(e.g. `official-rrp`, `retailer-ask`, `marketplace-ask`, `sold`). Only add fields
+supported by the source. Currency must match the market, amounts are numeric,
+and check dates are ISO dates (`YYYY-MM-DD`) or an empty string.
+
+Append a new object for every new check; never overwrite or remove an old price
+as a refresh. Keep a seller's name consistent within a market. The last appended
+record per set/market/seller is the latest, even when its date is empty. A stored
+record takes precedence over the same seller's existing catalogue observation;
+uncopied catalogue prices remain visible as current observations only.
+
+Use plain seller-owned HTTP(S) URLs without affiliate parameters, or an empty
+`sellerUrl` when no verified link exists. Carousell/user snapshots are asking
+prices, not completed sales: leave their seller URL empty. Never invent prices,
+links, product facts or check dates. Empty dates display “Check date not recorded”.
+
+Only dated records in `data/prices.json` enter history; catalogue fallbacks do not.
+Each monthly bar is the latest dated observation for that market in that month
+(last appended record wins a same-date tie), rather than an average or total.
+Tooltips identify the seller and date. Markets have separate charts/scales labelled
+with their currency, with no currency conversion. An undated price remains in
+the market panel but contributes no history month.
