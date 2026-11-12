@@ -2,6 +2,10 @@
 
 ## 2026-11-12
 
+- Add a phone product-page layout: stacked product header, 2×2 metrics, comparison cards, wrapping evidence, market panels and monthly charts, and a full-width 16:9 video player with stacked video choices. Preserve the measured desktop header grid (`300px 1fr 280px`) and typography. CSS parse/rule checks pass at 360/390/430px and 1440px, and the two-video integrity check passes. Visual checks at 360/390/430px and 1280px desktop on 12 Nov 2026 (Europe/London) confirm the stacked phone layout, 2×2 metrics, comparison cards, 16:9 player, no horizontal page overflow (`scrollWidth` equals `clientWidth`), and the unchanged desktop header grid.
+
+- Refresh the committed Hostinger HTML/RSC fallback from a successful local production prerender on 12 Nov 2026 (Europe/London), so staging serves the 11390 video-section assets and the new phone product-page CSS (`index.EB1IKv-E.css`). Catalogue typography remains 1,626 researched sets and NT$4,320; the four remaining 1205 strings are set number 11205 only.
+
 - Refresh the committed Hostinger HTML/RSC fallback from the verified clean `8b2eb67` prerender to the post-BidBuy 1,626-product catalogue (12 Nov 2026, Europe/London). Product data is unchanged. Verified both artifact hashes, decompressed catalogue headings and NT$4,320, and deletion/restoration through the Hostinger static and asset-retarget scripts. The local production build generated assets but could not prerender because localhost listeners are blocked (`listen EPERM`); used the verified earlier build artifacts.
 
 ## 2026-11-11
