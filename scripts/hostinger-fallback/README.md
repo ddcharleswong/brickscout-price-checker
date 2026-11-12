@@ -1,7 +1,7 @@
 # Hostinger fallback
 
 The gzip files replace the embedded 7 Oct snapshot with the current app/data
-prerender: 1,205 products and an empty initial watchlist. The existing retarget
+prerender: 1,626 products and an empty initial watchlist. The existing retarget
 script updates asset hashes. Existing prerendered output is preserved.
 
 After app/data/UI changes, on a machine permitting localhost listeners:
@@ -16,20 +16,18 @@ output. Use the default public site base when refreshing and commit both gzip
 files with source changes. Deployment can set `SITE_URL` or `NEXT_PUBLIC_SITE_URL`;
 the fallback script replaces the stored public base. No env files are committed.
 
-## Verification, 11 Nov 2026
+## Verification, 12 Nov 2026 (Europe/London)
 
-The committed gzip files were refreshed from a successful `npm run build`
-(Vinext prerender) of this branch, then confirmed by deleting
-`dist/client/index.html` / `index.rsc` and running the ordinary Hostinger
-scripts. Restore + retarget matched the prerender byte for byte.
+Refreshed from the verified successful clean `8b2eb67` production build and
+`--refresh` artifacts. The HTML unpacks to 4,798,983 characters. This checkout's
+production build generated the client asset manifest, but prerendering was
+blocked by `listen EPERM` on localhost, so it could not regenerate the snapshot.
 
 Passed checks:
 
-- `npm run build` exit 0; "Explore 1205 researched sets"; no localhost metadata.
-- `og:image` is `https://yellow-fox-979107.hostingersite.com/og.png`.
-- 528 HobbyDigi hrefs: 527 search URLs and the preserved 21067 product URL.
-- Custom `SITE_URL` restoration emits the custom OG URL.
-- Product data equals HEAD after reversing only the URL substitutions.
-- Lint: 133 errors (baseline 134); TypeScript: 98 errors (baseline 98); no new diagnostic messages.
-- Local static server: homepage and hashed assets HTTP 200.
-- 21/21 HobbyDigi curl samples HTTP 200 (20 search URLs + 21067 product URL).
+- Both supplied gzip SHA-256 hashes match the verified build artifacts.
+- Decompressed HTML shows "Explore 1626 researched sets", "1626 products tracked"
+  and NT$4,320, with no old 1,205 catalogue headings.
+- Deleting `dist/client/index.html` and `index.rsc`, then running
+  `node scripts/hostinger-static.mjs` and `node scripts/hostinger-retarget.mjs`,
+  restores both outputs and preserves the same typography and price checks.

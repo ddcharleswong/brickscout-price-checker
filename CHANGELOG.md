@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-12
+
+- Refresh the committed Hostinger HTML/RSC fallback from the verified clean `8b2eb67` prerender to the post-BidBuy 1,626-product catalogue (12 Nov 2026, Europe/London). Product data is unchanged. Verified both artifact hashes, decompressed catalogue headings and NT$4,320, and deletion/restoration through the Hostinger static and asset-retarget scripts. The local production build generated assets but could not prerender because localhost listeners are blocked (`listen EPERM`); used the verified earlier build artifacts.
+
 ## 2026-11-11
 
 Validation for this sync: coverage and history-prefix checks match 1,205 prior shelf sets, 421 additions (169 sold out), and 935 appended observations. BidBuy sync regression tests (3 checks), existing recrawl parser tests, importer syntax and `git diff --check` pass. Full build/lint/typecheck could not run: dependency installation failed with registry DNS `EAI_AGAIN`; Vinext/Oxlint/TypeScript are unavailable in this checkout.
