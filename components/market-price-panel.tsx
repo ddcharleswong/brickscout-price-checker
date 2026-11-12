@@ -48,6 +48,7 @@ export function MarketPricePanel({
                 >
                   <strong>{formatPrice(row.amount, row.currency)}</strong>
                   <p>{row.seller}</p>
+                  {row.availability && <p>{row.availability}</p>}
                   <p>{row.source}</p>
                   <p>
                     {row.checkedDate

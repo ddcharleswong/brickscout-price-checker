@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
-import { latestDatedPrice } from '@/lib/price-data';
+import { latestDatedPrice, latestPricesForSet } from '@/lib/price-data';
 import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSourceUrl } from '@/lib/source-url';
 import { taiwanProducts } from './taiwan-products';
@@ -16523,6 +16523,7 @@ const products: Product[] = [
       ? { ...p, theme: 'Collectible Minifigures' }
       : p,
   )
+  .map(applyDatedPrices)
   .filter((p) => p.theme !== 'Parts');
 const hkVerified = products.filter(
   (p) => p.hkPrice != null || p.offers?.some((o) => o.country === 'HK'),
@@ -17262,7 +17263,7 @@ export default function Home() {
           </span>
           <span>
             Release: Jay&apos;s Brick Blog · HK: HobbyDigi and user-provided
-            listing snapshots (7 Oct 2026) · TW: BidBuy4U · Selected HK/TW prices checked 11 Nov 2026; other source dates vary
+            listing snapshots (7 Oct 2026) · TW: BidBuy4U boxed catalogue · Checked 11 Nov 2026; HK: latest dated observations 11 Nov 2026; other source dates vary
           </span>
         </div>
       </footer>
@@ -17586,6 +17587,40 @@ function ProductCard({
     </article>
   );
 }
+// Dated observations supply current sources, availability and reference prices.
+// The pay-today amount is primary in every market; list figures stay secondary.
+function applyDatedPrices(p: Product): Product {
+  const next = { ...p };
+  let latestCheck = '';
+  for (const row of latestPricesForSet(p.set)) {
+    if (!row.checkedDate) continue;
+    const reference = row.amount;
+    if (row.checkedDate > latestCheck) latestCheck = row.checkedDate;
+    if (row.marketId === 'TW' && row.seller === 'BidBuy4U') {
+      next.twPrice = reference;
+      next.twListPrice = row.listAmount;
+      next.twSource = row.sellerUrl;
+      next.twAvailability = row.availability ?? p.twAvailability;
+    }
+    if (row.marketId === 'HK' && row.seller === 'HobbyDigi') {
+      next.hkPrice = reference;
+      next.hkListPrice = row.listAmount;
+      next.hkSource = row.sellerUrl;
+      next.hkAvailability = row.availability ?? p.hkAvailability;
+    }
+    if (row.marketId === 'UK' && row.seller === p.retailer) {
+      next.price = reference;
+      next.checked = row.checkedDate;
+    }
+    if (row.marketId === 'UK' && row.sourceType === 'official-rrp') {
+      next.rrp = reference;
+      next.officialRrpSource = row.sellerUrl;
+      next.officialRrpChecked = row.checkedDate;
+    }
+  }
+  if (latestCheck) next.checked = latestCheck;
+  return next;
+}
 function productOffers(p: Product): PriceOffer[] {
   const offers = [...(p.offers || [])];
   if (
@@ -17635,7 +17670,19 @@ function productOffers(p: Product): PriceOffer[] {
       url: p.twSource,
       availability: p.twAvailability,
     });
-  return offers.sort(
+  const resolved: PriceOffer[] = latestPricesForSet(
+    p.set, cataloguePriceObservations(p, offers),
+  ).filter((r) => r.sourceType !== 'official-rrp').map((r) => ({
+    retailer: r.seller,
+    country: r.marketId as PriceOffer['country'],
+    currency: r.currency as PriceOffer['currency'],
+    price: r.amount,
+    url: r.sellerUrl,
+    checked: r.checkedDate || undefined,
+    availability: r.availability,
+    condition: r.condition,
+  }));
+  return resolved.sort(
     (a, b) =>
       ['UK', 'HK', 'TW'].indexOf(a.country) -
         ['UK', 'HK', 'TW'].indexOf(b.country) || a.price - b.price,

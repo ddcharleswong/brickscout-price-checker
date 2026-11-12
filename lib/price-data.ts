@@ -52,7 +52,8 @@ for (const record of records) {
 export function pricesForSet(setNumber: string): PriceRecord[] {
   return records.filter((r) => r.setNumber === setNumber);
 }
-// Append order determines latest, including undated rows. File entries override fallbacks.
+// Dated file observations win over catalogue fallbacks and undated rows.
+// Latest check date wins; append order breaks same-day ties.
 export function latestPricesForSet(
   setNumber: string,
   fallback: PriceRecord[] = [],
@@ -64,10 +65,12 @@ export function latestPricesForSet(
       record.currency
     )
       continue;
-    latest.set(
-      JSON.stringify([record.marketId, record.seller.trim().toLowerCase()]),
-      record,
-    );
+    const key = JSON.stringify([record.marketId, record.seller.trim().toLowerCase()]);
+    const previous = latest.get(key);
+    if (!previous || !previous.checkedDate ||
+        (record.checkedDate && record.checkedDate >= previous.checkedDate)) {
+      latest.set(key, record);
+    }
   }
   return [...latest.values()];
 }

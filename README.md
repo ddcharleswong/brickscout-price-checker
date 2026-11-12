@@ -114,9 +114,10 @@ supported by the source. Currency must match the market, amounts are numeric,
 and check dates are ISO dates (`YYYY-MM-DD`) or an empty string.
 
 Append a new object for every new check; never overwrite or remove an old price
-as a refresh. Keep a seller's name consistent within a market. The last appended
-record per set/market/seller is the latest, even when its date is empty. A stored
-record takes precedence over the same seller's existing catalogue observation;
+as a refresh. Keep a seller's name consistent within a market. The latest dated
+record per set/market/seller wins, with append order breaking same-day ties.
+Undated rows cannot erase a dated observation. Dated data-file records precede
+catalogue snapshots for the same seller;
 uncopied catalogue prices remain visible as current observations only.
 
 Use plain seller-owned HTTP(S) URLs without affiliate parameters, or an empty
@@ -135,8 +136,26 @@ the market panel but contributes no history month.
 
 Run `node scripts/recrawl-prices.mjs` from the repository root with public HTTPS/DNS access. Use `--limit=50` for a bounded pass or `--list` to inspect targets without fetching. `--resume` continues the same London-date report, preserving completed URL outcomes and stopped hosts so challenges are not retried. Outcomes are checkpointed after each URL. Existing observations are prioritised (including both Tower Bridge 10214 sources), followed by official LEGO UK pages from the existing catalogue/snapshots, BidBuy4U direct pages, and HobbyDigi URLs already used by the catalogue. No new retailer URLs or product slugs are invented.
 
-The script appends observations only to `data/prices.json`, preserving existing rows and recording the actual Europe/London fetch date. Even unchanged prices get a fresh dated row. It never rewrites catalogue TypeScript snapshots. Parsing is seller-specific: matching Product JSON-LD for LEGO UK (unresolved discount modules are skipped); an exact BidBuy4U product title/canonical URL and its main NT$ sale/regular controls; or one exact LEGO title within HobbyDigi’s main search results with matching visible HK$ and Magento final-price values. Regular prices are stored as optional `listAmount` only when clearly labelled; they are not newly displayed in the UI. **Skip if uncertain**, including ranges, multiple matching products, missing prices or currency mismatches. Recommendations and other sets must not supply a price. Plain seller URLs only; no affiliate parameters, logins or block bypasses.
+The script appends observations only to `data/prices.json`, preserving existing rows and recording the actual Europe/London fetch date. Even unchanged prices get a fresh dated row. It never rewrites catalogue TypeScript snapshots. Parsing is seller-specific: matching Product JSON-LD for LEGO UK (unresolved discount modules are skipped); an exact BidBuy4U product title/canonical URL and its main NT$ sale/regular controls; or one exact LEGO title within HobbyDigi’s main search results with matching visible HK$ and Magento final-price values. Regular prices are stored as optional `listAmount` only when clearly labelled. Across all markets and sellers, cards, offers and market panels use `amount`, the recorded official checkout/payment price a shopper would pay that day, as the market reference. `listAmount` / `listPrice` preserve original or list figures as secondary observation data; they never replace the pay-today reference. **Skip if uncertain**, including ranges, multiple matching products, missing prices or currency mismatches. Recommendations and other sets must not supply a price. Plain seller URLs only; no affiliate parameters, logins or block bypasses.
 
 Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. There are no automatic retries; HTTP 429 stops the host, repeated 403 responses stop it, and challenge pages or transport failures stop it immediately. Redirects are skipped without following them. Per-URL outcomes and stopped-host reasons are written to `docs/recrawl-YYYY-MM-DD.json`; summarise coverage and price changes in a dated Markdown report after each run. Run parser/append checks with `node --test scripts/recrawl-prices.test.mjs`.
 
 The [11 November 2026 partial live recrawl](docs/recrawl-2026-11-11.md) covered LEGO UK, HobbyDigi and BidBuy4U: **241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked**. It appended 231 observations dated 2026-11-11. LEGO UK and HobbyDigi were stopped on challenges; BidBuy4U completed its URL pass with uncertain prices skipped. This is not a full-catalogue live check. Snapshot dates retain their original meaning, and the footer identifies the selected HK/TW refresh separately.
+
+### BidBuy boxed sync — 2026-11-11
+
+Imported the saved 25-page boxed catalogue without fetching BidBuy again: 1,153
+listed LEGO sets, including sold-out listings. Taiwan coverage is 1,154 sets
+(the existing 40902 is retained without inventing a new URL). The shelf gains
+421 sets: 252 available and 169 sold out. Still-listed sold-out sets belong on
+the shelf; delisting is the exclusion criterion. The football parts listing is excluded.
+
+Appended 935 BidBuy4U observations without changing existing history. Existing
+same-day rows with matching amount, regular price and product URL are retained;
+corrections append new rows. Set 11390 records NT$4,320 as the pay-today market reference and NT$4,799
+as its secondary list observation, checked 2026-11-11, sold out. Set 11386
+uses the dated NT$6,400 pay-today amount, not the NT$7,999 list figure or stale
+NT$7,200 catalogue price. Cards, offers, panels and check
+dates now resolve dated observations before catalogue fallbacks. The future
+importer uses 48 listings per page until a short/empty page, with a Chrome UA,
+Referer, polite delay and no invented product URLs.
