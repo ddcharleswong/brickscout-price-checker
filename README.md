@@ -159,3 +159,16 @@ NT$7,200 catalogue price. Cards, offers, panels and check
 dates now resolve dated observations before catalogue fallbacks. The future
 importer uses 48 listings per page until a short/empty page, with a Chrome UA,
 Referer, polite delay and no invented product URLs.
+
+## Product videos
+
+Catalogue products in `app/page.tsx` may include `videos`, ordered with official
+content first. Each entry has `kind` (`official-product` or `designer-interview`),
+`title`, `sourceName`, `sourcePageUrl`, and either `mediaType: 'mp4'` with
+`mediaUrl`, or `mediaType: 'youtube'` with `youtubeId`. Use verified media and
+plain source links, and label third-party interviews truthfully. Adding future
+KOL / unboxing videos requires consent; none are included now.
+
+Run `node scripts/check-product-videos.mjs` for focused video data, player and
+selection checks.
+

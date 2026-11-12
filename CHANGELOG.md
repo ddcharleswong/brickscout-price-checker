@@ -2,6 +2,10 @@
 
 ## 2026-11-12
 
+- Add a phone product-page layout: stacked product header, 2×2 metrics, comparison cards, wrapping evidence, market panels and monthly charts, and a full-width 16:9 video player with stacked video choices. Preserve the measured desktop header grid (`300px 1fr 280px`) and typography. CSS parse/rule checks pass at 360/390/430px and 1440px, and the two-video integrity check passes. Visual checks at 360/390/430px and 1280px desktop on 12 Nov 2026 (Europe/London) confirm the stacked phone layout, 2×2 metrics, comparison cards, 16:9 player, no horizontal page overflow (`scrollWidth` equals `clientWidth`), and the unchanged desktop header grid.
+
+- Refresh the committed Hostinger HTML/RSC fallback from a successful local production prerender on 12 Nov 2026 (Europe/London), so staging serves the 11390 video-section assets and the new phone product-page CSS (`index.EB1IKv-E.css`). Catalogue typography remains 1,626 researched sets and NT$4,320; the four remaining 1205 strings are set number 11205 only.
+
 - Refresh the committed Hostinger HTML/RSC fallback from the verified clean `8b2eb67` prerender to the post-BidBuy 1,626-product catalogue (12 Nov 2026, Europe/London). Product data is unchanged. Verified both artifact hashes, decompressed catalogue headings and NT$4,320, and deletion/restoration through the Hostinger static and asset-retarget scripts. The local production build generated assets but could not prerender because localhost listeners are blocked (`listen EPERM`); used the verified earlier build artifacts.
 
 ## 2026-11-11
@@ -12,6 +16,9 @@ Validation for this sync: coverage and history-prefix checks match 1,205 prior s
 
 - Use £, HK$ and NT$ consistently in the market panel and history tooltips. Remove invented September card check dates; prefer the latest dated observation for the selected market/seller, then real catalogue dates, with an explicit missing-date label. Label the October navigation as an archive, keep snapshot dates source-specific in the footer, and fix watchlist set/sets pluralisation.
 - Add polite, append-only price recrawling with reviewed BidBuy4U/HobbyDigi HTML parsers, parser checks and refresh instructions. Live coverage on 11 November: 241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked across LEGO UK, HobbyDigi and BidBuy4U; append 231 dated rows while preserving both original 10214 records. Stop UK/HobbyDigi on challenges; skip uncertain pages and redirects. HobbyDigi 10214 remains HK$2,099 and now shows backorder; no new UK price was verified. See `docs/recrawl-2026-11-11.md`; full-catalogue verification remains outstanding.
+
+- Add a multi-video product section with one switchable HTML5 / privacy-friendly YouTube player and labelled source links. Migrate the existing 11390 LEGO official 30-second shopper MP4 into the video list, followed by the Blocks magazine designer interview (a third-party interview, not an official LEGO upload). These are the only two videos on 11390; no KOL or unboxing videos added. Sources verified 11 November 2026 (Europe/London). Focused checks: `node scripts/check-product-videos.mjs` passes; lint remains at 133 errors and TypeScript at 98, with identical diagnostics to HEAD. Build is blocked by sandbox `listen EPERM` on `127.0.0.1`; desktop / 390px browser validation remains pending.
+
 
 - Add append-only multi-market price observations and data-defined Hong Kong, Taiwan and UK markets. Seed Tower Bridge’s recorded LEGO UK RRP and undated HobbyDigi asking price. Product details show latest prices per seller across markets, with catalogue observations for unmigrated sellers and explicit missing-price/date labels. Add monthly Recharts bars from dated data-file observations, separate currency scales, and contributor instructions for adding prices and markets.
 

@@ -34,3 +34,285 @@
 
 .alerts-panel{position:absolute;right:22px;top:65px;width:min(320px,calc(100vw - 44px));padding:18px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 25px #15244020;font-size:13px}
 @media(max-width:760px){.catalogue-header nav{display:none}.catalogue-header nav.menu-open{display:flex;position:fixed;top:70px;left:0;right:0;height:auto!important;flex-wrap:wrap;background:white;padding:10px;border-bottom:1px solid var(--line)}.catalogue-header nav.menu-open button{min-height:44px}}
+
+
+.product-videos {
+  margin:22px 0;
+  display:grid;
+  gap:14px;
+  min-width:0;
+}
+
+.product-videos h2 {
+  margin:0;
+}
+
+.product-videos-player {
+  width:100%;
+  max-width:900px;
+  min-width:0;
+  aspect-ratio:16/9;
+  background:#101828;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.product-videos-player video,.product-videos-player iframe {
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  object-fit:contain;
+}
+
+.product-videos-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:12px;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+
+.product-videos-list li {
+  min-width:0;
+  display:grid;
+  align-content:start;
+  gap:8px;
+}
+
+.product-videos-list button {
+  width:100%;
+  min-width:0;
+  text-align:left;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+}
+
+.product-videos-list button[aria-pressed="true"] {
+  border-color:var(--blue);
+  background:#eef5ff;
+}
+
+.product-videos-list button:focus-visible {
+  outline:2px solid var(--blue);
+  outline-offset:2px;
+}
+
+.product-videos-list strong,.product-videos-list span {
+  display:block;
+  line-height:1.5;
+}
+
+.product-videos-list strong {
+  font-size:12px;
+}
+
+.product-videos-list span {
+  font-size:11px;
+  margin-top:6px;
+  color:var(--muted);
+}
+
+.product-videos-list a {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  overflow-wrap:anywhere;
+  color:var(--blue);
+  font-size:11px;
+}
+
+.product-videos-list a svg {
+  flex-shrink:0;
+}
+
+/* Narrow product pages: let grid children shrink before laying out phone cards. */
+@media (max-width: 1050px) {
+  .detail-page .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-page .detail-panel,
+  .detail-page .detail-top > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .catalogue-header {
+    gap: 12px;
+  }
+  .cat-actions {
+    gap: 6px;
+  }
+  .catalogue-header .mobile-menu {
+    flex-shrink: 0;
+  }
+  .detail-page {
+    width: calc(100% - 32px);
+    padding-block: 24px 48px;
+  }
+  .detail-page .detail-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .detail-page .detail-top > .product-art {
+    height: 240px;
+  }
+  .detail-page .detail-top h1 {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .detail-page .cat-kicker {
+    flex-wrap: wrap;
+  }
+  .detail-page .market-box {
+    grid-column: auto;
+  }
+  .detail-page .detail-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detail-page .detail-buttons button {
+    height: auto;
+    min-height: 44px;
+    padding: 10px 8px;
+    justify-content: center;
+  }
+  .detail-page .detail-buttons svg {
+    flex-shrink: 0;
+  }
+  .detail-page .detail-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .detail-page .detail-metric {
+    min-width: 0;
+    padding: 14px;
+  }
+  .detail-page .detail-metric strong {
+    font-size: 18px;
+  }
+  .detail-page .detail-metric span,
+  .detail-page .detail-metric small {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .detail-page .detail-panel {
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .detail-page .detail-panel p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .detail-page .panel-title {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .detail-page .panel-title select {
+    max-width: 100%;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .detail-page .comparison-table {
+    overflow: visible;
+    display: grid;
+    gap: 12px;
+  }
+  .detail-page .comp-head {
+    display: none;
+  }
+  .detail-page .comp-row {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .detail-page .comp-row > * {
+    min-width: 0;
+  }
+  .detail-page .comp-row > b {
+    grid-column: 1/-1;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .detail-page .comp-row > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .detail-page .comp-row > strong {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    font-size: 16px;
+  }
+  .detail-page .comp-row > :nth-child(3) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .detail-page .comp-row > :nth-child(5) {
+    grid-column: 1/-1;
+    grid-row: 4;
+  }
+  .detail-page .comp-row > .confidence {
+    grid-column: 2;
+    grid-row: 3;
+    max-width: 100%;
+  }
+  .detail-page .comp-row small {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .detail-page .comp-row a {
+    color: var(--blue);
+  }
+  .detail-page .evidence-row span {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .detail-page .evidence-row svg,
+  .detail-page .evidence > a svg {
+    flex-shrink: 0;
+  }
+  .detail-page .evidence > a {
+    gap: 12px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .detail-page dl div {
+    gap: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .detail-page dt {
+    flex: 0 0 35%;
+  }
+  .detail-page dd {
+    min-width: 0;
+  }
+  .detail-page .needs {
+    font-size: 11px;
+  }
+  .detail-page .chart-panel figure {
+    min-width: 0;
+  }
+  .detail-page .product-videos-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-page .product-videos-player {
+    max-width: 100%;
+  }
+}
