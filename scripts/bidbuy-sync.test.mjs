@@ -35,7 +35,7 @@ test('cards, offers and panels use dated pay-today prices in every market', asyn
   const {hydrate} = await load(`type Product = any; const latestPricesForSet = (set) => ${JSON.stringify(prices)}.filter(r => r.setNumber === set); ${hydrateSource} export const hydrate = applyDatedPrices;`);
   const tw = hydrate({set:'11386',twPrice:7200});
   assert.equal(tw.twPrice,6400);
-  assert.equal(tw.checked,'2026-11-11');
+  assert.equal(tw.checked,'2026-11-14');
   const soldOut = hydrate({set:'11390',twPrice:4799});
   assert.equal(soldOut.twPrice,4320);
   assert.equal(soldOut.twListPrice,4799);
@@ -51,6 +51,11 @@ test('cards, offers and panels use dated pay-today prices in every market', asyn
   for (const [set, seller, amount] of [['11386','BidBuy4U',6400],['11390','BidBuy4U',4320],['10214','HobbyDigi',2099]]) {
     assert.equal(offers({set}).find(o => o.retailer === seller).price, amount);
   }
+  const regional = offers({set:'21067'}).filter(o => o.retailer.includes('Store'));
+  assert.deepEqual(regional.map(o => [o.retailer, o.price, o.checked, o.availability]), [
+    ['LEGO Certified Store HK (Kidsland)',2184,'2026-11-14','Sold out on the exact product page'],
+    ['LEGO Authorized Store Taiwan (LCSTW)',7999,'2026-11-14','Sold out on the exact product page'],
+  ]);
   const fallback = offers({set:'not-in-history', hkPrice:100, hkListPrice:200, hkSource:'https://example.com', twPrice:300, twListPrice:400, twSource:'https://example.com'});
   assert.equal(fallback.find(o=>o.country==='HK').price,100);
   assert.equal(fallback.find(o=>o.country==='TW').price,300);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowLeft,
   Bell,
@@ -17289,9 +17290,17 @@ export default function Home() {
             or any retailer.
           </span>
           <span>
-            Release: Jay&apos;s Brick Blog · HK: HobbyDigi and user-provided
-            listing snapshots (7 Oct 2026) · TW: BidBuy4U boxed catalogue · Checked 11 Nov 2026; HK: latest dated observations 11 Nov 2026; other source dates vary
+            Release: Jay&apos;s Brick Blog · HK: Kidsland LEGO Certified Store
+            (checked 14 Nov 2026), HobbyDigi, and user-provided listing snapshots
+            · TW: LCSTW LEGO Authorized Store (checked 14 Nov 2026) and BidBuy4U
+            boxed catalogue; older records retain their own dates
           </span>
+          <Link
+            href="/changelog"
+            style={{ color: 'var(--blue)', fontWeight: 800 }}
+          >
+            Price changelog
+          </Link>
         </div>
       </footer>
     </main>

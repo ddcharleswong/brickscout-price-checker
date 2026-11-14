@@ -11,6 +11,14 @@ if (!['https:', 'http:'].includes(site.protocol) || ['localhost', '127.0.0.1', '
   throw new Error('SITE_URL must be an absolute public HTTP(S) URL');
 }
 mkdirSync('dist/client', { recursive: true });
+const changelogHtml = 'dist/client/changelog.html';
+if (existsSync(changelogHtml)) {
+  mkdirSync('dist/client/changelog', { recursive: true });
+  writeFileSync(
+    'dist/client/changelog/index.html',
+    readFileSync(changelogHtml),
+  );
+}
 const needsFallback = !existsSync('dist/client/index.html');
 for (const name of ['index.html', 'index.rsc']) {
   const output = `dist/client/${name}`;

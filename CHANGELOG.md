@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-14
+
+- Append 230 dated LEGO Certified/Authorized Store price observations to `data/prices.json`: 115 Kidsland Hong Kong offers in HKD and 115 LCSTW Taiwan offers in TWD. Preserve direct product URLs, displayed prices, optional list prices, check dates and cautious availability; exact set-number matching only, with five unmatched source IDs per market excluded. Existing price history is unchanged.
+- Add a public `/changelog` page and catalogue-footer link documenting the snapshot scope, sources and matching caveats; mirror its static HTML to a directory index for Hostinger's extensionless route. Set 21067 was recorded at HK$2,184 (regular HK$2,299) and NT$7,999 (regular NT$10,999); both store pages indicated sold out.
+
 ## 2026-11-12
 
 - Add a phone product-page layout: stacked product header, 2×2 metrics, comparison cards, wrapping evidence, market panels and monthly charts, and a full-width 16:9 video player with stacked video choices. Preserve the measured desktop header grid (`300px 1fr 280px`) and typography. CSS parse/rule checks pass at 360/390/430px and 1440px, and the two-video integrity check passes. Visual checks at 360/390/430px and 1280px desktop on 12 Nov 2026 (Europe/London) confirm the stacked phone layout, 2×2 metrics, comparison cards, 16:9 player, no horizontal page overflow (`scrollWidth` equals `clientWidth`), and the unchanged desktop header grid.

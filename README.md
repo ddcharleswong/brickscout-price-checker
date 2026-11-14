@@ -14,6 +14,8 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
 - Hong Kong price reference: [HobbyDigi](https://www.hobbydigi.com/en_us/brands/lego) and a user-provided Hong Kong listings snapshot
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
+- Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
+- Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
 - LEGO set-theme classifications: [Rebrickable's downloadable LEGO catalog](https://rebrickable.com/downloads) (`sets.csv.gz` and `themes.csv.gz`, checked 8 October 2026)
 - Upcoming 2026 releases: [Jay's Brick Blog](https://jaysbrickblog.com/complete-list-of-upcoming-2026-lego-sets/)
 
@@ -48,7 +50,7 @@ A user-provided Hong Kong listings snapshot dated 7 October 2026 added 105 askin
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
 - Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
-- Price history is shown only when dated, source-backed observations exist; otherwise the product page displays an explicit empty state
+- Price history is shown only when dated, source-backed observations exist; coverage varies by product, market, and seller
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
@@ -62,7 +64,7 @@ LEGO UK product pages were checked on 8 October 2026 by exact set number. The of
 
 The LEGO UK “New LEGO Sets and Toys” page listed 137 products when checked on 8 October 2026. Its exact product IDs, listed GBP prices, product-page URLs, and store availability are recorded in `app/lego-uk-new-store-snapshot.ts`. Ninety entries matched existing catalogue products by exact product ID; all 90 listed prices already agreed with the catalogue’s official-price records, and their store availability is now shown separately. The remaining 47 page items are not in this set catalogue (including non-set merchandise); they were not added or matched by name alone. Availability such as “Pre-order”, “Back order”, or “Coming Soon” describes LEGO UK’s listing at the checked time, not stock in another market.
 
-Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Historical charts remain empty until dated observations have actually been collected. Retailer asking prices are not sold-price evidence.
+Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Price-history charts use only dated observations; the November 2026 HK/TW store snapshot supplies history for matched products, while coverage still varies by product, market, and seller. Retailer asking prices are not sold-price evidence.
 
 The retirement directory contains a selected sample of entries observed on LEGO UK’s official “Last Chance to Buy” category on 7 October 2026. It does not reproduce the category’s full 329 products; category-page prices are not represented as separately rechecked current offers. Three additional entries from Brick Fanatics’ 3 August 2026 forecast remain in a separate, explicitly third-party section. The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
 
@@ -92,7 +94,7 @@ Hostinger is connected to the `main` branch of this repository and automatically
 - Build command: `npm run build`
 - Output directory: `dist/client`
 
-The project includes a Hostinger compatibility step because Hostinger's static hosting needs stable, root-relative asset references. The post-build scripts preserve Vinext's generated `index.html` and `index.rsc` when present, restore the bundled fallback only if the HTML output is missing, and retarget hashed assets. Confirm deployment completion on the live site after each push.
+The project includes a Hostinger compatibility step because Hostinger's static hosting needs stable, root-relative asset references. The post-build scripts preserve Vinext's generated `index.html` and `index.rsc` when present, restore the bundled fallback only if the HTML output is missing, retarget hashed assets, and mirror the public `/changelog` page to `dist/client/changelog/index.html` for extensionless static URLs. Confirm deployment completion on the live site after each push.
 
 ## Disclaimer
 
@@ -109,7 +111,7 @@ with no schema or code changes. The existing catalogue country toggle is separat
 Prices use JSON for native Vite imports. Each object is one spreadsheet-like row:
 `setNumber, marketId, seller, sellerUrl, amount, currency, checkedDate, source`.
 Optional fields are `listAmount`, `availability`, `condition`, and `sourceType`
-(e.g. `official-rrp`, `retailer-ask`, `marketplace-ask`, `sold`). Only add fields
+(e.g. `official-rrp`, `official-store`, `retailer-ask`, `marketplace-ask`, `sold`). Only add fields
 supported by the source. Currency must match the market, amounts are numeric,
 and check dates are ISO dates (`YYYY-MM-DD`) or an empty string.
 
@@ -159,6 +161,12 @@ NT$7,200 catalogue price. Cards, offers, panels and check
 dates now resolve dated observations before catalogue fallbacks. The future
 importer uses 48 listings per page until a short/empty page, with a Chrome UA,
 Referer, polite delay and no invented product URLs.
+
+### HK/TW authorized-store price baseline — 2026-11-14
+
+Appended 230 dated observations to `data/prices.json`: 115 exact set-number matches from Kidsland in HKD and 115 from LCSTW in TWD. Each row retains the store's displayed pay-today amount, a list amount when shown, its direct product-page URL, and conservative availability wording. These are LEGO Certified/Authorized Store prices, not LEGO.com RRP, and are not a live stock feed. No earlier price observations were overwritten.
+
+Five Kidsland IDs (`11388`, `21375`, `40872`, `40873`, `40883`) and five LCSTW IDs (`11388`, `21375`, `40872`, `40879`, `76470`) were excluded because no exact catalogue match was available; this does not mean the stores do not list them. Set 21067 was listed at HK$2,184 (regular HK$2,299) by Kidsland and NT$7,999 (regular NT$10,999) by LCSTW; both product pages indicated sold out when checked. The public [price changelog](/changelog) includes the snapshot scope and source links.
 
 ## Product videos
 
