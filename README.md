@@ -166,7 +166,11 @@ Referer, polite delay and no invented product URLs.
 
 Appended 230 dated observations to `data/prices.json`: 115 exact set-number matches from Kidsland in HKD and 115 from LCSTW in TWD. Each row retains the store's displayed pay-today amount, a list amount when shown, its direct product-page URL, and conservative availability wording. These are LEGO Certified/Authorized Store prices, not LEGO.com RRP, and are not a live stock feed. No earlier price observations were overwritten.
 
-Five Kidsland IDs (`11388`, `21375`, `40872`, `40873`, `40883`) and five LCSTW IDs (`11388`, `21375`, `40872`, `40879`, `76470`) were excluded because no exact catalogue match was available; this does not mean the stores do not list them. Set 21067 was listed at HK$2,184 (regular HK$2,299) by Kidsland and NT$7,999 (regular NT$10,999) by LCSTW; both product pages indicated sold out when checked. The public [price changelog](/changelog) includes the snapshot scope and source links.
+Five Kidsland IDs (`11388`, `21375`, `40872`, `40873`, `40883`) and five LCSTW IDs (`11388`, `21375`, `40872`, `40879`, `76470`) were excluded because no exact catalogue match was available; this does not mean the stores do not list them. Set 21067 was listed at HK$2,184 (regular HK$2,299) by Kidsland and NT$7,999 (regular NT$10,999) by LCSTW; both product pages indicated sold out. The public [price changelog](/changelog) includes the snapshot scope and source links.
+
+### HobbyDigi LEGO product-page prices — 2026-11-14
+
+The LEGO category check enumerated 29 pages and 2,281 listing cards; category cards were used for discovery, not as price evidence. Seven previously missing products were added only after their exact HobbyDigi product pages confirmed set identity, price, and page availability: 21375 at HK$2,949 (regular HK$3,299; available to order), 30723/30728/30732/30736 at HK$49 each (in stock), 40898 at HK$499 (in stock), and 40900 at HK$199 (in stock). These are dated HKD retailer observations, not LEGO RRP. LEGO's announced 27 November 2026 release date for 21375 is recorded separately from HobbyDigi's order status. Four entries are polybag mini-builds and are retained as buildable LEGO sets. Other category candidates were not imported without exact product-page verification; this is not a complete price refresh of every HobbyDigi listing.
 
 ## Product videos
 

@@ -154,6 +154,77 @@ export default function ChangelogPage() {
       </article>
 
       <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
+          14 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          HobbyDigi Hong Kong LEGO prices
+        </h2>
+        <p style={bodyStyle}>
+          Added seven dated HKD observations after checking each exact HobbyDigi
+          product page. These are retailer prices, not LEGO RRP; availability is
+          the wording shown on each page at the check date.
+        </p>
+        <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-21375-ideas-godzilla">
+              21375 Godzilla
+            </a>{' '}
+            — HK$2,949 (regular HK$3,299); available to order. LEGO announced
+            release from 27 November 2026.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-30723-ninjagor-polybag-ninja-cole-s-car">
+              30723 Ninja Cole&apos;s Car
+            </a>{' '}
+            — HK$49; in stock.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-30728-star-warstm-polybag-the-razor-cresttm-mini-build">
+              30728 The Razor Crest Mini-Build
+            </a>{' '}
+            — HK$49; in stock.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-30732-minecraftr-polybag-alex-s-campfire-conflict">
+              30732 Alex&apos;s Campfire Conflict
+            </a>{' '}
+            — HK$49; in stock.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-30736-technictm-polybag-white-seaplane">
+              30736 White Seaplane
+            </a>{' '}
+            — HK$49; in stock.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-40898-icons-venetian-water-taxi">
+              40898 Venetian Water Taxi
+            </a>{' '}
+            — HK$499; in stock.
+          </li>
+          <li>
+            <a href="https://www.hobbydigi.com/zh_hant_hk/lego/legor-40900-exclusive-scary-haunted-tree">
+              40900 Scary Haunted Tree
+            </a>{' '}
+            — HK$199; in stock.
+          </li>
+        </ul>
+        <p style={bodyStyle}>
+          The category pages were used only to discover products. Other listings
+          remain unverified and were not imported; this update is not a complete
+          refresh of all HobbyDigi LEGO prices.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <h2 style={{ color: 'var(--ink)', fontSize: 21, margin: '0 0 10px' }}>
           Matching and availability notes
         </h2>

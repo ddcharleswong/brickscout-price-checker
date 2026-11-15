@@ -18280,5 +18280,90 @@
   "sourceType": "retailer-ask",
   "listAmount": 549.0,
   "availability": "In stock"
+},
+{
+  "setNumber": "21375",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-21375-ideas-godzilla",
+  "amount": 2949.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "listAmount": 3299.0,
+  "availability": "Available to order; LEGO release 27 Nov 2026"
+},
+{
+  "setNumber": "30723",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-30723-ninjagor-polybag-ninja-cole-s-car",
+  "amount": 49.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
+},
+{
+  "setNumber": "30728",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-30728-star-warstm-polybag-the-razor-cresttm-mini-build",
+  "amount": 49.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
+},
+{
+  "setNumber": "30732",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-30732-minecraftr-polybag-alex-s-campfire-conflict",
+  "amount": 49.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
+},
+{
+  "setNumber": "30736",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-30736-technictm-polybag-white-seaplane",
+  "amount": 49.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
+},
+{
+  "setNumber": "40898",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-40898-icons-venetian-water-taxi",
+  "amount": 499.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
+},
+{
+  "setNumber": "40900",
+  "marketId": "HK",
+  "seller": "HobbyDigi",
+  "sellerUrl": "https://www.hobbydigi.com/zh_hant_hk/lego/legor-40900-exclusive-scary-haunted-tree",
+  "amount": 199.0,
+  "currency": "HKD",
+  "checkedDate": "2026-11-14",
+  "source": "HobbyDigi exact product page",
+  "sourceType": "retailer-ask",
+  "availability": "In stock"
 }
 ]
