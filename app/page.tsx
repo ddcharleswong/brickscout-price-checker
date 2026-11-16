@@ -41,6 +41,7 @@ import {
   hkListingSnapshot,
   hkListingSnapshotChecked,
 } from './hk-listing-snapshot';
+import { brickdealSnapshotProducts } from './brickdeal-snapshot-products';
 
 type PriceOffer = {
   retailer: string;
@@ -16421,6 +16422,7 @@ const hkReference: Record<
 };
 const existingSetNumbers = new Set(baseProducts.map((p) => p.set));
 const carousellProducts: Product[] = [
+  ...brickdealSnapshotProducts,
   {
     set: '11382',
     name: 'Lego 11382 Hubble Space Telescope',
@@ -16552,6 +16554,61 @@ const carousellProducts: Product[] = [
     checked: '7 Oct 2026',
     notes:
       'Carousell search index attributes this HK$180, Brand new listing to toysdotcom. Direct listing details were not fully retrievable during this check; confirm price and stock with the seller. This is not a sold-price observation.',
+    color: '#586572',
+  },
+  {
+    set: '40899',
+    name: 'Lego 40899 Astro Bot',
+    theme: 'Other',
+    pieces: 276,
+    age: '18+',
+    rrp: null,
+    price: null,
+    retailer: 'LEGO UK',
+    release: 'Current',
+    month: 'Current',
+    status: 'Carousell listing',
+    quality: 'Carousell listing observed',
+    source: 'https://www.lego.com/en-gb/product/astro-bot-40899',
+    image:
+      'https://www.lego.com/cdn/cs/set/assets/bltb57be46e8ccdd2a6/40899_Prod.png?fit=crop&quality=80&width=800&height=800&dpr=1',
+    checked: '15 Nov 2026',
+    notes:
+      'Official LEGO product page confirms the title, 276-piece count, and 18+ age rating. BrickDeal Carousell price is a seller asking price, not a completed sale; current stock is not independently confirmed.',
+    color: '#586572',
+  },
+  {
+    set: '40897',
+    name: "Lego 40897 Darth Vader's Lightsaber",
+    theme: 'Star Wars',
+    pieces: 174,
+    age: '18+',
+    rrp: null,
+    price: null,
+    retailer: 'LEGO UK',
+    release: 'Current',
+    month: 'Current',
+    status: 'Carousell listing',
+    quality: 'Carousell listing observed',
+    source: 'https://www.lego.com/en-us/product/darth-vaders-lightsaber-40897',
+    offers: [
+      {
+        retailer: 'BrickDeal (Carousell)',
+        country: 'HK',
+        currency: 'HKD',
+        price: 690,
+        url: 'https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%F0%9F%8E%89%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89%F0%9F%92%AF%E8%A6%81%E5%B0%B1%E5%87%BA%E5%83%B9%E2%98%91%EF%B8%8F%E5%94%94%E6%B4%97%E5%95%8F%E6%9C%89%E5%86%87%E2%9C%96%EF%B8%8F%F0%9F%97%A3%E7%8F%BE%E6%99%82%E9%BB%9E2%E6%97%A5%E5%85%A7%E4%BA%A4%E6%94%B6%E2%80%BC%EF%B8%8F%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B%E7%9B%92-lego%C2%AE-star-wars-40897-darth-vader-s-lightsaber%E2%84%A2-1%E7%9B%92-%E8%AC%9D%E7%B5%95-%E8%AC%9B%E5%83%B9l-1470117954/',
+        checked: '15 Nov 2026',
+        condition: 'Brand new',
+        availability:
+          'Listing visible on BrickDeal profile; current stock not independently confirmed',
+      },
+    ],
+    image:
+      'https://www.lego.com/cdn/cs/set/assets/blt34c7ecd746e00dfe/40897_Prod.png?fit=crop&quality=80&width=800&height=800&dpr=1',
+    checked: '15 Nov 2026',
+    notes:
+      'Carousell asking price from the BrickDeal listing. The direct listing page shows HK$690 and Brand new; current stock is not independently confirmed. This is not a sold-price observation.',
     color: '#586572',
   },
 ];

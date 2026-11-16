@@ -77,6 +77,275 @@ export default function ChangelogPage() {
             margin: '0 0 8px',
           }}
         >
+          16 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          BrickDeal Carousell price recheck
+        </h2>
+        <p style={bodyStyle}>
+          Rechecked 10 boxed LEGO listings on direct Carousell pages. Each page
+          matched the BrickDeal seller account, set number, HKD asking price and
+          Brand new condition. These are marketplace asking prices, not sold
+          prices; listing visibility does not independently confirm stock.
+        </p>
+        <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1471844590/">11390</a> —
+            HK$1,400
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1471844272/">11388</a> —
+            HK$3,300
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1441747947/">11377</a> —
+            HK$4,500
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1356775708/">71836</a> —
+            HK$580 (listing title notes box damage: 爆盒)
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1459928264/">11386</a> —
+            HK$1,250
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1468013449/">40900</a> —
+            HK$80
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1462918030/">75457</a> —
+            HK$5,100
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1472670382/">40889</a> —
+            HK$270
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1472669485/">76334</a> —
+            HK$200
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/1472242148/">10371</a> —
+            HK$120
+          </li>
+        </ul>
+        <p style={bodyStyle}>
+          This is a checked subset only. The seller profile still shows “View
+          more,” so it does not establish a complete inventory.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
+          15 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          BrickDeal profile snapshot — 978 additional boxed sets
+        </h2>
+        <p style={bodyStyle}>
+          Added 978 HKD marketplace asking-price observations from the
+          user-supplied BrickDeal profile-text snapshot. The capture identified
+          1,011 distinct boxed-set IDs; 33 were already recorded, so this batch
+          adds the other 978 without duplicating those set IDs.
+        </p>
+        <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
+          <li>
+            Product names, year, pieces and themes for 137 new catalogue records
+            come from Rebrickable&apos;s downloadable set/theme data. Three of
+            those products have no local image and use the unavailable image
+            fallback.
+          </li>
+          <li>
+            The captured rows are seller asking prices, not completed sales.
+            Only the BrickDeal profile URL was retained; individual listing URLs
+            and direct-page verification are unavailable for this batch.
+          </li>
+          <li>
+            The profile showed “View more” and the saved capture is not proven
+            complete. Current stock is not independently confirmed.
+          </li>
+        </ul>
+        <p style={bodyStyle}>
+          The 294 Minifigure-related cards were not mapped into set-price
+          history because single figures and complete-series bundles share
+          series set IDs. No price comparison is published for those variants
+          until the data model can distinguish them. Source:{' '}
+          <a href="https://www.carousell.com.hk/u/brickdeal_ins145_ins146/">
+            BrickDeal on Carousell
+          </a>
+          .
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
+          15 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          BrickDeal Carousell Hong Kong asking prices
+        </h2>
+        <p style={bodyStyle}>
+          Added 19 dated HKD marketplace asking-price observations from the
+          visible BrickDeal profile batch. Every direct listing page matched the
+          set number, displayed amount and seller account. These are asking
+          prices, not completed sales; listings state Brand new, while stock is
+          not independently confirmed.
+        </p>
+        <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
+          <li>Set 11390 — HK$1,400</li>
+          <li>Set 11388 — HK$3,300</li>
+          <li>Set 11377 — HK$4,500</li>
+          <li>Set 21370 — HK$730</li>
+          <li>Set 72150 — HK$500</li>
+          <li>Set 72153 — HK$5,100</li>
+          <li>Set 40900 — HK$80</li>
+          <li>Set 75457 — HK$5,100</li>
+          <li>Set 71836 — HK$580</li>
+          <li>Set 11386 — HK$1,250</li>
+          <li>Set 40897 — HK$690</li>
+          <li>Set 71854 — HK$150</li>
+          <li>Set 77982 — HK$350</li>
+          <li>Set 72306 — HK$1,080</li>
+          <li>Set 40889 — HK$270</li>
+          <li>Set 76334 — HK$200</li>
+          <li>Set 10371 — HK$120</li>
+          <li>Set 71828 — HK$148</li>
+          <li>Set 21065 — HK$5,800</li>
+        </ul>
+        <p style={bodyStyle}>
+          Listing titles note box damage for 71836 and 77982 (爆盒), and 71854
+          (殘盒). One LEGO poster without a set number was excluded. The profile
+          shows “View more”; this is a partial snapshot, not a complete account
+          audit. Set 40897 was added to the catalogue from LEGO&apos;s official
+          product page.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
+          15 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          Additional BrickDeal boxed-set asking prices
+        </h2>
+        <p style={bodyStyle}>
+          Added 14 more exact-set, boxed LEGO marketplace observations from
+          BrickDeal&apos;s visible listings. Direct pages matched each set
+          number, seller, HKD asking price, and Brand new condition. These are
+          asking prices, not completed sales; a visible listing does not prove
+          current stock. The seller profile still shows “View more”, so this
+          remains a partial snapshot rather than a complete account inventory.
+        </p>
+        <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
+          <li>
+            <a href="https://www.carousell.com.hk/p/11383">
+              Set 11383 — HK$650
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/11387">
+              Set 11387 — HK$740
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/11379">
+              Set 11379 — HK$790
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/40865">
+              Set 40865 — HK$280
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/40875">
+              Set 40875 — HK$440
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/72168">
+              Set 72168 — HK$1,300
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/76348">
+              Set 76348 — HK$750
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/76352">
+              Set 76352 — HK$780
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/21373">
+              Set 21373 — HK$2,200
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/40899">
+              Set 40899 — HK$250
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/72154">
+              Set 72154 — HK$1,950
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/40958">
+              Set 40958 — HK$220
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/76347">
+              Set 76347 — HK$400
+            </a>
+          </li>
+          <li>
+            <a href="https://www.carousell.com.hk/p/21371">
+              Set 21371 — HK$630
+            </a>
+          </li>
+        </ul>
+        <p style={bodyStyle}>
+          LEGO&apos;s official product page supplies the 40899 title, piece
+          count, age rating, and image. No previous price observations were
+          overwritten.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
           14 November 2026
         </p>
         <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>

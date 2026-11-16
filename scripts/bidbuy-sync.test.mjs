@@ -35,7 +35,7 @@ test('cards, offers and panels use dated pay-today prices in every market', asyn
   const {hydrate} = await load(`type Product = any; const latestPricesForSet = (set) => ${JSON.stringify(prices)}.filter(r => r.setNumber === set); ${hydrateSource} export const hydrate = applyDatedPrices;`);
   const tw = hydrate({set:'11386',twPrice:7200});
   assert.equal(tw.twPrice,6400);
-  assert.equal(tw.checked,'2026-11-14');
+  assert.equal(tw.checked,'2026-11-16');
   const soldOut = hydrate({set:'11390',twPrice:4799});
   assert.equal(soldOut.twPrice,4320);
   assert.equal(soldOut.twListPrice,4799);
@@ -51,6 +51,17 @@ test('cards, offers and panels use dated pay-today prices in every market', asyn
   for (const [set, seller, amount] of [['11386','BidBuy4U',6400],['11390','BidBuy4U',4320],['10214','HobbyDigi',2099]]) {
     assert.equal(offers({set}).find(o => o.retailer === seller).price, amount);
   }
+  const brickDealOffer = offers({set:'40897'}).find(o => o.retailer === 'BrickDeal (Carousell)');
+  assert.deepEqual(
+    [brickDealOffer.price, brickDealOffer.checked, brickDealOffer.availability, brickDealOffer.url, brickDealOffer.condition],
+    [690, '2026-11-15', 'Listing visible on seller profile at check time; current stock not independently confirmed', '', 'Brand new'],
+  );
+  const brickDealObservation = priceLib.latestPricesForSet('40897').find(r => r.seller === 'BrickDeal (Carousell)');
+  assert.equal(brickDealObservation.source.endsWith('-1470117954/'), true);
+  assert.equal(brickDealObservation.sellerUrl, '');
+  const brickDealHistory = priceLib.historyForSet('40897');
+  assert.equal(brickDealHistory[0].observations.get('HK').seller, 'BrickDeal (Carousell)');
+  assert.equal(brickDealHistory[0].observations.get('HK').amount, 690);
   const regional = offers({set:'21067'}).filter(o => o.retailer.includes('Store'));
   assert.deepEqual(regional.map(o => [o.retailer, o.price, o.checked, o.availability]), [
     ['LEGO Certified Store HK (Kidsland)',2184,'2026-11-14','Sold out on the exact product page'],
