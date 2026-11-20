@@ -1,0 +1,11 @@
+# BrickScout contributor rules
+
+These rules apply to everyone who changes the repository or site, including humans and AI tools.
+
+- Base work on `main`, the default branch. Hostinger automatically deploys new commits on `main`, so treat a merge to `main` as a deployment. Merge only with the owner's explicit approval.
+- For every pull request and any change that will land on `main`, add a bullet at the top of [CHANGELOG.md](CHANGELOG.md) under a `## YYYY-MM-DD` heading dated in `Europe/London`. Record what changed, why, who made the change (person or AI/tool name), and the pull request URL. Use `PR_URL_TBD` until the pull request exists, then replace it with a link to the PR.
+- Use `CHANGELOG.md` for engineering and project changes to the repository or site. Update the public `/changelog` page ([app/changelog/page.tsx](app/changelog/page.tsx)) only for user-facing price-data updates.
+- Use exact set-number matching. Never invent prices, product titles, slugs, or other facts. Skip uncertain matches or observations. Append new observations to `data/prices.json` and preserve all prior observations during a refresh. Use plain seller URLs and avoid affiliate parameters, logins, and block bypasses.
+- Never commit secrets, API keys, tokens, or credentials.
+
+See the [README](README.md) for product, data-source, and Hostinger details, including [price data](README.md#price-data-and-refresh-status), [multi-market price observations](README.md#multi-market-price-observations), and the [append-only price recrawl](README.md#append-only-price-recrawl).

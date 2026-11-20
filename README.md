@@ -70,6 +70,8 @@ The retirement directory contains a selected sample of entries observed on LEGO 
 
 ## Development
 
+Before making changes, read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Every change needs a [CHANGELOG.md](CHANGELOG.md) entry recording what changed, why, who made it, the date in Europe/London, and the pull request link.
+
 Requirements: Node.js 22.13 or newer.
 
 ```bash

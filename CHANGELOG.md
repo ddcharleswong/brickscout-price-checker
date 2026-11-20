@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-20
+
+- Codex via 馬拉糕 added `AGENTS.md`, `CONTRIBUTING.md`, and a README pointer requiring humans and AI tools to record what changed, why, who made the change, the Europe/London date, and the pull request link for every change so later contributors can see past work. Pull request: `PR_URL_TBD`.
+
 ## 2026-11-14
 
 - Append 230 dated LEGO Certified/Authorized Store price observations to `data/prices.json`: 115 Kidsland Hong Kong offers in HKD and 115 LCSTW Taiwan offers in TWD. Preserve direct product URLs, displayed prices, optional list prices, check dates and cautious availability; exact set-number matching only, with five unmatched source IDs per market excluded. Existing price history is unchanged.
