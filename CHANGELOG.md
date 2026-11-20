@@ -1,7 +1,24 @@
 # Changelog
 
+## 2026-11-20
+
+- Codex via 馬拉糕 backfilled the missing HobbyDigi and BrickDeal changelog entries, replaced Carousell links that used LEGO set numbers as listing IDs with recorded BrickDeal listing URLs, and clarified the Carousell and HobbyDigi Hong Kong sources in the README and the Carousell source wording on `/changelog`. Pull request: `https://github.com/ddcharleswong/brickscout-price-checker/pull/8`.
+- Codex via 馬拉糕 removed NobrickDeal at Charles’s request because its Carousell account no longer exists. This is an explicit exception to the append-only price history policy. Removed 3 `nobrickdeal (Carousell)` offers and 857 `nobrickdeal (In's Point)` snapshot offers. Of the snapshot offers, 535 were attached to sets that remain in the catalogue and 322 were the sole source for products that leave the catalogue. Sets 11382 (Hubble Space Telescope), 21372 (La Catrina) and 72537 (Derpy Tiger and Sussie Bird) remain available in the catalogue from other sources and lose both NobrickDeal offers. [PR #8](https://github.com/ddcharleswong/brickscout-price-checker/pull/8).
+- Codex via 馬拉糕 restored catalogue pages for 122 BrickDeal sets after the NobrickDeal snapshot removal. Every displayed price links to its recorded HTTPS source. This can be an exact listing or product page, a seller profile, or another recorded seller URL such as a search or category page. [PR #8](https://github.com/ddcharleswong/brickscout-price-checker/pull/8).
+
+## 2026-11-16
+
+- @ddcharleswong added the BrickDeal profile snapshot (`74ff491`). The 15 November records cover 19 visible-listing asking prices and 14 additional boxed-set listings, for 33 already-recorded set IDs. Ten direct-page rechecks on 16 November covered 11390, 11388, 11377, 71836, 11386, 40900, 75457, 40889, 76334 and 10371, preserving the 15 November rows.
+- Appended 978 HKD marketplace asking-price observations from the user-supplied 15 November profile-text snapshot, covering the remaining eligible boxed-set IDs after excluding the 33 already recorded from the 1,011 distinct eligible IDs. The batch retains only the seller profile URL, with no individual listing URLs or direct-page verification. The 1,556-card capture was partial because the profile still showed “View more”. The prices are seller asks, with no completed-sale evidence or independent confirmation of current stock.
+- Added 137 catalogue records from Rebrickable set and theme data in `app/brickdeal-snapshot-products.ts`, without inferring ages or LEGO RRP. Of these, 134 local JPEGs decode and 10781, 10782 and 60290 have no local image. Excluded 294 Minifigure-related cards because single figures and complete-series bundles share series set IDs.
+
+## 2026-11-15
+
+- @ddcharleswong added seven HobbyDigi Hong Kong offers (`42fedd8`) after checking exact product pages on 2026-11-14. Set 21375 was available to order at HK$2,949 (regular HK$3,299), with LEGO's announced release from 27 November 2026 recorded separately. Sets 30723, 30728, 30732 and 30736 were in stock at HK$49 each and retained as buildable polybag mini-builds. Sets 40898 and 40900 were in stock at HK$499 and HK$199 respectively. Category pages were used only for discovery, so this was a targeted update. The README and public `/changelog` were updated.
+
 ## 2026-11-14
 
+- @ddcharleswong appended 17 dated HobbyDigi Hong Kong product-page observations for already-catalogued sets (`a096ef7`). The Traditional Chinese Hong Kong (`zh_hant_hk`) records were checked on 2026-11-14 and retain displayed HKD prices and availability wording, including pre-order windows where shown. All rows are `retailer-ask` observations, and previous rows were preserved.
 - Append 230 dated LEGO Certified/Authorized Store price observations to `data/prices.json`: 115 Kidsland Hong Kong offers in HKD and 115 LCSTW Taiwan offers in TWD. Preserve direct product URLs, displayed prices, optional list prices, check dates and cautious availability; exact set-number matching only, with five unmatched source IDs per market excluded. Existing price history is unchanged.
 - Add a public `/changelog` page and catalogue-footer link documenting the snapshot scope, sources and matching caveats; mirror its static HTML to a directory index for Hostinger's extensionless route. Set 21067 was recorded at HK$2,184 (regular HK$2,299) and NT$7,999 (regular NT$10,999); both store pages indicated sold out.
 
