@@ -12,7 +12,8 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - UK catalogue and official product information: LEGO UK and selected UK retailers
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
-- Hong Kong price reference: [HobbyDigi](https://www.hobbydigi.com/en_us/brands/lego) and a user-provided Hong Kong listings snapshot
+- Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
+- Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/) and NobrickDeal (recorded as `nobrickdeal`, with listing URLs in the catalogue and no recorded profile URL). Sources include user-provided listing snapshots. Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
 - Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
