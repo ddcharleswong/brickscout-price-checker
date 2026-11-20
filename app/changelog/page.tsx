@@ -67,8 +67,8 @@ export default function ChangelogPage() {
           prices and stock can change after the recorded check date.
         </p>
         <p style={bodyStyle}>
-          Carousell Hong Kong listings from BrickDeal and NobrickDeal provide
-          marketplace asking prices. Listings provide no completed-sale
+          Carousell Hong Kong listings from BrickDeal provide marketplace
+          asking prices. Listings provide no completed-sale
           evidence or independent confirmation of current stock.
         </p>
       </header>

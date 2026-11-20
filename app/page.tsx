@@ -37,10 +37,6 @@ import {
   legoUkNewStoreChecked,
   legoUkNewStoreListings,
 } from './lego-uk-new-store-snapshot';
-import {
-  hkListingSnapshot,
-  hkListingSnapshotChecked,
-} from './hk-listing-snapshot';
 import { brickdealSnapshotProducts } from './brickdeal-snapshot-products';
 
 type PriceOffer = {
@@ -16424,106 +16420,6 @@ const existingSetNumbers = new Set(baseProducts.map((p) => p.set));
 const carousellProducts: Product[] = [
   ...brickdealSnapshotProducts,
   {
-    set: '11382',
-    name: 'Lego 11382 Hubble Space Telescope',
-    theme: 'Icons',
-    pieces: 1252,
-    age: '18+',
-    rrp: null,
-    price: null,
-    retailer: 'LEGO UK',
-    release: 'Current',
-    month: 'Current',
-    status: 'Carousell listing',
-    quality: 'Carousell listing observed',
-    source: 'https://www.lego.com/en-us/product/hubble-space-telescope-11382',
-    offers: [
-      {
-        retailer: 'nobrickdeal (Carousell)',
-        country: 'HK',
-        currency: 'HKD',
-        price: 740,
-        url: 'https://www.carousell.com.hk/p/lego-11382-hubble-space-telescope-icons-1455968384',
-        checked: '7 Oct 2026',
-        availability:
-          'Listing page shows HK$740 fixed price and Brand new; confirm stock with seller',
-      },
-    ],
-    image:
-      'https://www.lego.com/cdn/cs/set/assets/blt769181b9ea6d6f25/blt3b2030f0dc24971b-11382_Prod.png?fit=crop&quality=80&width=800&height=800&dpr=1',
-    checked: '7 Oct 2026',
-    notes:
-      'Carousell asking price from the nobrickdeal listing. Listing page showed Brand new and HK$740 fixed price when checked; availability may change. This is not a sold-price observation.',
-    color: '#527a9c',
-  },
-  {
-    set: '21372',
-    name: 'Lego 21372 La Catrina',
-    theme: 'Ideas',
-    pieces: 1212,
-    age: '18+',
-    rrp: null,
-    price: null,
-    retailer: 'LEGO UK',
-    release: 'Current',
-    month: 'Current',
-    status: 'Carousell listing',
-    quality: 'Carousell listing observed',
-    source: 'https://www.lego.com/en-hk/product/la-catrina-21372',
-    offers: [
-      {
-        retailer: 'nobrickdeal (Carousell)',
-        country: 'HK',
-        currency: 'HKD',
-        price: 720,
-        url: 'https://www.carousell.com.hk/p/❤️🎊全新現貨，平過爆買，快過代購❤️🎊-lego-21372-la-catrina-ideas-1455842705',
-        checked: '7 Oct 2026',
-        availability:
-          'Listing page shows HK$720 fixed price and Brand new; confirm stock with seller',
-      },
-    ],
-    image:
-      'https://www.lego.com/cdn/cs/set/assets/blt7a6fc4143082898d/bltcfca1e7974173b84-21372_Prod_en-gb.png?fit=crop&quality=80&width=800&height=800&dpr=1',
-    checked: '7 Oct 2026',
-    notes:
-      'Carousell asking price from the nobrickdeal listing. Listing page showed Brand new and HK$720 fixed price when checked; availability may change. This is not a sold-price observation.',
-    color: '#8b715c',
-  },
-  {
-    set: '72537',
-    name: 'Lego 72537 Derpy Tiger and Sussie Bird',
-    theme: 'KPop Demon Hunters',
-    pieces: 825,
-    age: '9+',
-    rrp: null,
-    price: null,
-    retailer: 'LEGO UK',
-    release: 'Current',
-    month: 'Current',
-    status: 'Carousell listing',
-    quality: 'Carousell listing observed',
-    source:
-      'https://www.lego.com/en-gb/product/derpy-tiger-and-sussie-bird-72537',
-    offers: [
-      {
-        retailer: 'nobrickdeal (Carousell)',
-        country: 'HK',
-        currency: 'HKD',
-        price: 370,
-        url: 'https://www.carousell.com.hk/p/❤️🎊全新現貨，平過爆買，快過代購🎊❤️-lego-72537-derpy-tiger-and-sussie-bird-1454115677',
-        checked: '7 Oct 2026',
-        availability:
-          'Listing page shows HK$370 fixed price and Brand new; confirm stock with seller',
-      },
-    ],
-    image:
-      'https://www.lego.com/cdn/cs/set/assets/blt16c358a9df2aaaf6/blt69dcc92d7cf6a33f-72537_Prod.png?fit=crop&quality=80&width=800&height=800&dpr=1',
-    checked: '7 Oct 2026',
-    notes:
-      'Carousell asking price from the nobrickdeal listing. Listing page showed Brand new and HK$370 fixed price when checked; availability may change. This is not a sold-price observation.',
-    color: '#8b5372',
-  },
-  {
     set: '40924',
     name: 'Lego 40924 Megatron Robot & Vehicle',
     theme: 'BrickHeadz',
@@ -16649,84 +16545,13 @@ const twOnlyProducts: Product[] = taiwanProducts
       'Taiwan retail listing from BidBuy4U. UK and Hong Kong prices are not yet verified.',
     color: ['#c74060', '#1768e5', '#18845d', '#8d65b8', '#d7782f'][index % 5],
   }));
-const hkListingOffersBySet = new Map<string, PriceOffer[]>();
-for (const record of hkListingSnapshot) {
-  const offers = hkListingOffersBySet.get(record.set) || [];
-  offers.push({
-    retailer: "nobrickdeal (In's Point)",
-    country: 'HK',
-    currency: 'HKD',
-    price: record.price,
-    checked: hkListingSnapshotChecked,
-    condition: record.condition,
-    availability: `${record.condition} · current stock not independently verified`,
-  });
-  hkListingOffersBySet.set(record.set, offers);
-}
-const withHongKongSnapshot = (p: Product): Product => ({
-  ...p,
-  offers: [...(p.offers || []), ...(hkListingOffersBySet.get(p.set) || [])],
-});
-const carousellSetNumbers = new Set(carousellProducts.map((p) => p.set));
-const twSetNumbers = new Set(Object.keys(twReference));
-const hkOnlyProducts: Product[] = hkListingSnapshot
-  .filter(
-    (r) =>
-      !existingSetNumbers.has(r.set) &&
-      !carousellSetNumbers.has(r.set) &&
-      !twSetNumbers.has(r.set),
-  )
-  .map((r, i) => ({
-    set: r.set,
-    name: r.name,
-    theme: r.theme,
-    pieces: null,
-    age: '—',
-    rrp: null,
-    price: null,
-    retailer: 'HK listing',
-    release: 'HK listing',
-    month: 'HK listing',
-    status: r.condition,
-    quality: 'User-provided listing snapshot',
-    source: 'Carousell Hong Kong listing snapshot',
-    offers: [
-      {
-        retailer: "nobrickdeal (In's Point)",
-        country: 'HK' as const,
-        currency: 'HKD' as const,
-        price: r.price,
-        checked: hkListingSnapshotChecked,
-        condition: r.condition,
-        availability: `${r.condition} · current stock not independently verified`,
-      },
-    ],
-    image: `/product-images/${r.set}.jpg`,
-    notes:
-      'Hong Kong asking price from user-provided listing snapshot dated 7 Oct 2026. Stock not independently verified. This is not a sold-price observation.',
-    color: [
-      '#c74060',
-      '#1768e5',
-      '#18845d',
-      '#8d65b8',
-      '#d7782f',
-      '#e67e22',
-      '#9b59b6',
-      '#2ecc71',
-      '#e74c3c',
-      '#3498db',
-    ][i % 10],
-  }));
 const catalogueProducts: Product[] = [
-  ...baseProducts.map((p) =>
-    withHongKongSnapshot({
-      ...p,
-      ...hkReference[p.set],
-      ...twReference[p.set],
-    }),
-  ),
-  ...twOnlyProducts.map(withHongKongSnapshot),
-  ...hkOnlyProducts,
+  ...baseProducts.map((p) => ({
+    ...p,
+    ...hkReference[p.set],
+    ...twReference[p.set],
+  })),
+  ...twOnlyProducts,
 ];
 const collectibleMinifigureSetNumbers = new Set([
   '71021',
@@ -17042,10 +16867,9 @@ export default function Home() {
       <div className="research-banner">
         <Info size={15} />
         <span>
-          <b>Research prototype</b> · Hong Kong listing prices are from a
-          user-provided snapshot dated 7 Oct 2026; current stock has not been
-          independently checked. Other retailer records may have earlier check
-          dates.
+          <b>Research prototype</b> · Hong Kong prices include recorded retailer
+          prices and Carousell asking prices. Prices and stock may change after
+          the recorded check date.
         </span>
         <button
           onClick={() =>
@@ -17319,10 +17143,10 @@ export default function Home() {
               <h2>What this catalogue contains</h2>
               <p>
                 Upcoming release intelligence comes from Jay&apos;s Brick Blog.
-                Hong Kong records include HobbyDigi prices and
-                set-number-matched prices from a user-provided listing snapshot;
-                Taiwan categories, prices and product photography come from
-                BidBuy4U.
+                Hong Kong records include prices from HobbyDigi and Kidsland
+                LEGO Certified Store, along with BrickDeal asking prices on
+                Carousell. Taiwan categories, prices and product photography
+                come from BidBuy4U.
               </p>
               <div className="source-links">
                 <a
@@ -17526,7 +17350,7 @@ export default function Home() {
           </span>
           <span>
             Release: Jay&apos;s Brick Blog · HK: Kidsland LEGO Certified Store
-            (checked 14 Nov 2026), HobbyDigi, and user-provided listing snapshots
+            (checked 14 Nov 2026), HobbyDigi, and BrickDeal (Carousell)
             · TW: LCSTW LEGO Authorized Store (checked 14 Nov 2026) and BidBuy4U
             boxed catalogue; older records retain their own dates
           </span>

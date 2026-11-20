@@ -13,7 +13,7 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
 - Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
-- Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/) and NobrickDeal (recorded as `nobrickdeal`, with listing URLs in the catalogue and no recorded profile URL). Sources include user-provided listing snapshots. Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
+- Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
 - Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
@@ -36,9 +36,7 @@ Prices and availability can change. Retailer records are matched by LEGO set num
 
 Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. Seller listings are not linked as purchase offers in the catalogue.
 
-Additional Hong Kong Carousell asking-price observations checked 7 October 2026 are recorded separately by set number: 11382 Hubble Space Telescope HK$740, 21372 La Catrina HK$720, 72537 Derpy Tiger and Sussie Bird HK$370, and 40924 Megatron Robot & Vehicle HK$180. These are asking prices, not completed-sale evidence; current availability is unconfirmed. The catalogue labels them as Hong Kong prices and does not expose seller purchase links. The sample is not a complete seller inventory.
-
-A user-provided Hong Kong listings snapshot dated 7 October 2026 added 105 asking-price records for products already in the catalogue. The import matched the listing's primary LEGO set number to an existing product; 108 distinct matches were found, and three same-set/same-price records already present were not duplicated. Entries shown before the snapshot's RESERVED and SOLD sections were considered, while explicit multi-set bundles were excluded. The displayed condition is copied from the snapshot; stock and current price have not been independently rechecked. These are Hong Kong asking prices, not sold-price evidence, and no seller purchase links are shown. Other listings were not added as new product records where an exact existing catalogue match was unavailable.
+On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking HK$180 for set 40924 Megatron Robot & Vehicle. Current stock is unconfirmed.
 
 ## Features
 
