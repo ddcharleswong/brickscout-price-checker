@@ -30,7 +30,7 @@ import {
   type PriceRecord,
 } from '@/lib/price-data';
 import exchangeRates from '@/data/exchange-rates.json';
-import { cheapestOffer } from '@/lib/cheapest-offer';
+import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { formatPrice } from '@/lib/format-price';
 import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
@@ -17575,21 +17575,24 @@ function carousellListingId(url: string) {
 function getCardPrices(p: Product) {
   const prices = productPrices(p);
   const cheapest = cheapestOffer(prices, exchangeRates.rates);
-  const winner = cheapest?.offer;
+  return { offers: productOffers(p, deduplicatePrices(prices, cheapest?.offer)), cheapest };
+}
+
+function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
   const winningListing = winner && carousellListingId(winner.sellerUrl);
-  const additionalPrices = new Map<string, PriceRecord>();
+  const uniquePrices = new Map<string, PriceRecord>();
   for (const row of prices) {
     const listing = carousellListingId(row.sellerUrl);
     if (row === winner || (listing && listing === winningListing)) continue;
     const key = listing
       ? JSON.stringify(['Carousell', listing])
       : JSON.stringify([row.seller, row.marketId, row.sellerUrl]);
-    const previous = additionalPrices.get(key);
+    const previous = uniquePrices.get(key);
     if (!previous || row.checkedDate >= previous.checkedDate) {
-      additionalPrices.set(key, row);
+      uniquePrices.set(key, row);
     }
   }
-  return { offers: productOffers(p, [...additionalPrices.values()]), cheapest };
+  return [...uniquePrices.values()];
 }
 
 function cardPriceSortValue(p: Product) {
@@ -17794,24 +17797,25 @@ function productPrices(p: Product): PriceRecord[] {
   return latestLinkedPricesForSet(p.set, cataloguePriceObservations(p, offers));
 }
 function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
-  const resolved: PriceOffer[] = prices
+  // Preserve the previous display order for offers without usable rates.
+  const displayPrices = prices
     .filter((r) => isSellerPriceUrl(r.sellerUrl))
-    .map((r) => ({
-      retailer: r.seller,
-      country: r.marketId as PriceOffer['country'],
-      currency: r.currency as PriceOffer['currency'],
-      price: r.amount,
-      url: r.sellerUrl,
-      checked: r.checkedDate || undefined,
-      availability: r.availability,
-      condition: r.condition,
-      sourceType: r.sourceType,
-    }));
-  return resolved.sort(
-    (a, b) =>
-      ['UK', 'HK', 'TW'].indexOf(a.country) -
-        ['UK', 'HK', 'TW'].indexOf(b.country) || a.price - b.price,
-  );
+    .sort(
+      (a, b) =>
+        ['UK', 'HK', 'TW'].indexOf(a.marketId) -
+          ['UK', 'HK', 'TW'].indexOf(b.marketId) || a.amount - b.amount,
+    );
+  return sortOffersByPrice(displayPrices, exchangeRates.rates).map((r) => ({
+    retailer: r.seller,
+    country: r.marketId as PriceOffer['country'],
+    currency: r.currency as PriceOffer['currency'],
+    price: r.amount,
+    url: r.sellerUrl,
+    checked: r.checkedDate || undefined,
+    availability: r.availability,
+    condition: r.condition,
+    sourceType: r.sourceType,
+  }));
 }
 function ProductOfferList({
   p,
@@ -17987,8 +17991,7 @@ function ProductDetail({
             <div>
               <h2>Price comparison</h2>
               <p>
-                RRP and retailer asks remain separate. Local currencies are not
-                converted.
+                Prices are shown in each seller’s currency.
               </p>
             </div>
             <select
@@ -18009,10 +18012,12 @@ function ProductDetail({
               <span>Shipping / VAT</span>
               <span>Confidence</span>
             </div>
-            {officialPrice && <OfficialPriceRow price={officialPrice} />}
-            {productOffers(p, prices.filter((row) => row.sourceType !== 'official-rrp')).map((o) => (
-              <OfferPriceRow key={`${o.country}-${o.retailer}`} offer={o} />
-            ))}
+            {productOffers(p, deduplicatePrices(prices)).map((o) => {
+              const key = JSON.stringify([o.country, o.retailer, o.url]);
+              return o.sourceType === 'official-rrp'
+                ? <OfficialPriceRow key={key} offer={o} />
+                : <OfferPriceRow key={key} offer={o} />;
+            })}
           </div>
         </div>
         <div className="detail-panel evidence">
@@ -18122,22 +18127,23 @@ function ProductDetail({
     </section>
   );
 }
-function OfficialPriceRow({ price }: { price: PriceRecord }) {
+function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
   return (
     <div className="comp-row">
       <b>Official RRP</b>
       <span>
-        <SourceLink href={price.sellerUrl} target="_blank" rel="noreferrer">
-          {price.seller} <ExternalLink size={12} />
+        <SourceLink href={offer.url} target="_blank" rel="noreferrer">
+          {offer.retailer} <ExternalLink size={12} />
         </SourceLink>
         <small>
-          {price.checkedDate ? `Checked ${price.checkedDate}` : 'Check date not recorded'}
+          {offer.checked ? `Checked ${offer.checked}` : 'Check date not recorded'}
         </small>
       </span>
-      <span>🇬🇧 UK</span>
-      <strong>{formatPrice(price.amount, price.currency)}</strong>
+      <span>{offer.country === 'UK' ? '🇬🇧 UK' : offer.country}</span>
+      <strong>{formatPrice(offer.price, offer.currency)}</strong>
       <span>
         Shipping unconfirmed<small>VAT included where stated</small>
+        {offer.availability && <small>{offer.availability}</small>}
       </span>
       <span className="confidence high">High</span>
     </div>

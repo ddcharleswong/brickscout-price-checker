@@ -180,8 +180,8 @@ test('dated pay-today amounts and availability flow into cards and offers', () =
   assert.ok(isSellerPriceUrl(hk.hkSource));
   const regional = productOffers({ set: '21067' }).filter((row) => row.retailer.includes('Store'));
   assert.deepEqual(regional.map((row) => [row.retailer, row.price, row.checked, row.availability]), [
-    ['LEGO Certified Store HK (Kidsland)', 2184, '2026-11-14', 'Sold out on the exact product page'],
     ['LEGO Authorized Store Taiwan (LCSTW)', 7999, '2026-11-14', 'Sold out on the exact product page'],
+    ['LEGO Certified Store HK (Kidsland)', 2184, '2026-11-14', 'Sold out on the exact product page'],
   ]);
   const fallback = productOffers({
     set: 'not-in-history',
@@ -196,7 +196,7 @@ test('dated pay-today amounts and availability flow into cards and offers', () =
   assert.equal(fallback.find((row) => row.country === 'TW').price, 300);
 });
 
-const { cheapestOffer } = load('lib/cheapest-offer.ts');
+const { cheapestOffer, sortOffersByPrice } = load('lib/cheapest-offer.ts');
 const testRates = { GBP: 1, HKD: 10, TWD: 40 };
 
 function offer(marketId, currency, amount, overrides = {}) {
@@ -246,6 +246,39 @@ test('current retail wins within 1% of the minimum and cheaper asks or sold-out 
   }
 });
 
+test('offer lists put unusable rates last and preserve their input order', () => {
+  const missingFirst = offer('TW', 'TWD', 100);
+  const invalid = offer('HK', 'HKD', 1);
+  const missingLast = offer('TW', 'TWD', 10);
+  const uk = offer('UK', 'GBP', 80);
+  assert.deepEqual(
+    sortOffersByPrice([missingFirst, invalid, uk, missingLast], { GBP: 1, HKD: 0 }),
+    [uk, missingFirst, invalid, missingLast],
+  );
+});
+
+test('offer lists apply retail, market and seller tie-breaks only at equal GBP prices', () => {
+  const uk = offer('UK', 'GBP', 80);
+  const otherUk = { ...uk, seller: 'Another UK seller' };
+  const hk = offer('HK', 'HKD', 800);
+  const tw = offer('TW', 'TWD', 3200);
+  const soldOut = { ...uk, availability: 'Sold out' };
+  const ask = { ...hk, sourceType: 'marketplace-ask' };
+  const cheaperAsk = { ...ask, amount: 799 };
+  assert.deepEqual(
+    sortOffersByPrice([ask, tw, hk, otherUk, soldOut, uk, cheaperAsk], testRates),
+    [cheaperAsk, otherUk, uk, hk, tw, soldOut, ask],
+  );
+});
+
+const remaining10371Offers = [
+  ['HobbyDigi', 'HK$125'],
+  ['BidBuy4U', 'NT$600.00'],
+  ['LEGO Certified Store HK (Kidsland)', 'HK$170'],
+  ['LEGO Authorized Store Taiwan (LCSTW)', 'NT$749.00'],
+  ['LEGO UK', '£17.99'],
+];
+
 test('product card shows the original regional winning price and source once', () => {
   const p = products.find(({ set }) => set === '10371');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
@@ -264,9 +297,8 @@ test('product card shows the original regional winning price and source once', (
   assert.ok(prominent.includes(winnerLink));
   assert.ok(!listed.includes(winnerLink));
   assert.doesNotMatch(listed, /BrickDeal \(Carousell\)/);
-  for (const seller of ['HobbyDigi', 'Kidsland', 'BidBuy4U', 'LCSTW']) {
-    assert.ok(listed.includes(seller), `Missing ${seller} from remaining offers`);
-  }
+  const rows = [...listed.matchAll(/<div class="price-offer"><span class="offer-source"><b>([^<]+)<\/b>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+  assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), remaining10371Offers);
   const official = listed.match(/<div class="price-offer"><span class="offer-source"><b>LEGO UK<\/b>[\s\S]*?<\/div>/)?.[0];
   assert.ok(official);
   assert.match(official, /<small>UK · checked 8 October 2026<\/small>/);
@@ -277,6 +309,19 @@ test('product card shows the original regional winning price and source once', (
   assert.match(markup, /Asking price/);
   assert.match(markup, new RegExp(`Checked ${winner.checkedDate}`));
   assert.ok(priceBlock.includes('class="price-offer"'));
+});
+
+test('10371 comparison sorts all offers by GBP and includes the official UK price', () => {
+  const p = products.find(({ set }) => set === '10371');
+  const markup = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+  const comparison = markup.slice(markup.indexOf('class="comparison-table"'), markup.indexOf('class="detail-panel evidence"'));
+  const rows = [...comparison.matchAll(/<div class="comp-row">[\s\S]*?<a\b[^>]*>([^<]+?) <svg[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+  assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), [
+    ['BrickDeal (Carousell)', 'HK$120'],
+    ...remaining10371Offers,
+  ]);
+  assert.match(comparison, /Official RRP[\s\S]*?£17\.99[\s\S]*?Coming Soon/);
+  assert.doesNotMatch(comparison, /about\s*£|converted/i);
 });
 
 test('all cards show their recorded linked LEGO UK official price', () => {
