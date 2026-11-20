@@ -17596,6 +17596,14 @@ function ProductCard({
 }) {
   const { offers, cheapest } = cardPrices.get(p) ?? getCardPrices(p);
   const winner = cheapest?.offer;
+  const additionalOffers = winner
+    ? offers.filter(
+        (offer) =>
+          offer.retailer !== winner.seller ||
+          offer.country !== winner.marketId ||
+          offer.url !== winner.sellerUrl,
+      )
+    : offers;
   const checkedDate = winner?.checkedDate;
   const marketStatus = winner ? cardOfferStatus(winner) : 'Price unavailable';
   return (
@@ -17639,7 +17647,7 @@ function ProductCard({
               <strong>Price unavailable</strong>
             )}
           </div>
-          <ProductOfferList p={p} offers={offers} />
+          <ProductOfferList p={p} offers={additionalOffers} />
         </div>
         <div className="card-status">
           <span

@@ -246,18 +246,27 @@ test('current retail wins within 1% of the minimum and cheaper asks or sold-out 
   }
 });
 
-test('product card shows the original regional winning price and source', () => {
+test('product card shows the original regional winning price and source once', () => {
   const p = products.find(({ set }) => set === '10371');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-status"'));
-  const prominent = priceBlock.slice(0, priceBlock.indexOf('class="price-offers"'));
+  const listStart = priceBlock.indexOf('class="price-offers"');
+  assert.ok(listStart > 0);
+  const prominent = priceBlock.slice(0, listStart);
+  const listed = priceBlock.slice(listStart);
   assert.match(prominent, /<strong>HK\$120<\/strong><small>HK · BrickDeal \(Carousell\)<\/small>/);
   assert.doesNotMatch(prominent, /£/);
   assert.doesNotMatch(priceBlock, /about\s*£|converted/i);
   const { rates } = load('data/exchange-rates.json');
   const { offer: winner, amountGbp } = cheapestOffer(productPrices(p), rates);
   assert.equal(cardPriceSortValue(p), amountGbp);
-  assert.ok(prominent.includes(`href="${winner.sellerUrl.replaceAll('&', '&amp;')}"`));
+  const winnerLink = `href="${winner.sellerUrl.replaceAll('&', '&amp;')}"`;
+  assert.ok(prominent.includes(winnerLink));
+  assert.ok(!listed.includes(winnerLink));
+  assert.doesNotMatch(listed, /BrickDeal \(Carousell\)/);
+  for (const seller of ['HobbyDigi', 'Kidsland', 'BidBuy4U', 'LCSTW']) {
+    assert.ok(listed.includes(seller), `Missing ${seller} from remaining offers`);
+  }
   assert.ok(prominent.includes(`<strong>HK$${winner.amount.toLocaleString('en-GB')}</strong>`));
   assert.match(markup, /Asking price/);
   assert.match(markup, new RegExp(`Checked ${winner.checkedDate}`));
@@ -273,7 +282,26 @@ test('the rendered homepage header has the watchlist and mobile controls without
   assert.match(header, /aria-label="Toggle navigation"/);
 });
 
-test('a sold-out winner keeps its original availability on the card', () => {
+test('a different seller at the winning amount stays in the list', () => {
+  const original = products.find(({ set }) => set === '10371');
+  const offers = productOffers(original);
+  const brickDeal = offers.find(({ retailer }) => retailer === 'BrickDeal (Carousell)');
+  const hobbyDigi = offers.find(({ retailer }) => retailer === 'HobbyDigi');
+  const p = {
+    ...original,
+    set: 'tied-price-fixture',
+    price: null,
+    hkPrice: undefined,
+    twPrice: undefined,
+    offers: [hobbyDigi, { ...brickDeal, price: hobbyDigi.price }],
+  };
+  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+  assert.match(markup, /<small>HK · HobbyDigi<\/small>/);
+  assert.match(markup, /class="offer-source"><b>BrickDeal \(Carousell\)<\/b>/);
+  assert.doesNotMatch(markup, /class="offer-source"><b>HobbyDigi<\/b>/);
+});
+
+test('a sole sold-out offer keeps its prominent price and availability with an empty list', () => {
   const original = products.find(({ set }) => set === '21067');
   const { amount, seller, sellerUrl, availability } = productPrices(original).find(
     ({ seller }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)',
@@ -289,4 +317,6 @@ test('a sold-out winner keeps its original availability on the card', () => {
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /<strong>NT\$7,999<\/strong><small>TW · LEGO Authorized Store Taiwan \(LCSTW\)<\/small>/);
   assert.match(markup, /class="card-status"><span[^>]*>Sold out on the exact product page<\/span>/);
+  assert.match(markup, /class="price-offers-empty">No additional retailer prices verified<\/div>/);
+  assert.doesNotMatch(markup, /class="price-offer"/);
 });
