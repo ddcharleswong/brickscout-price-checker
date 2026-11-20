@@ -1,76 +1,208 @@
-'use client';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
-import { ChartContainer } from '@/components/ui/chart';
 import { formatPrice } from '@/lib/format-price';
-import { markets, historyForSet } from '@/lib/price-data';
+import { officialUkPricesForSet } from '@/lib/official-trend-prices';
+import { pricesForSet } from '@/lib/price-data';
+import { trendChartForSet } from '@/lib/price-trend';
+import exchangeRates from '@/data/exchange-rates.json';
+
+type Trend = NonNullable<ReturnType<typeof trendChartForSet>>;
+type Observation = Trend['points'][number];
+
+const ink = '#1759a3';
+const headingStyle = { margin: '0 0 8px', fontSize: 16 };
+const metadataStyle = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '4px 8px',
+} as const;
+
+function ObservationBadges({ point }: { point: Observation }) {
+  const labels = [
+    point.marketplace && 'Marketplace ask',
+    point.soldOut && 'Sold out',
+    point.comingSoon && 'Coming soon',
+  ];
+
+  return labels.map((label) =>
+    label ? (
+      <span
+        key={label}
+        style={{
+          background: '#edf2f8',
+          color: '#344760',
+          padding: '2px 7px',
+          borderRadius: 6,
+          fontSize: 12,
+        }}
+      >
+        {label}
+      </span>
+    ) : null,
+  );
+}
+
+function Sparkline({ series }: { series: Trend['sparklines'][number] }) {
+  const { seller, marketId, currency, points } = series;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const span = last.time - first.time;
+  const amounts = points.map(({ amount }) => amount);
+  const minimum = Math.min(...amounts);
+  const range = Math.max(...amounts) - minimum;
+  const coordinates = points.map(({ time, amount }) => ({
+    x: 5 + ((time - first.time) / span) * 230,
+    y: range ? 31 - ((amount - minimum) / range) * 26 : 18,
+  }));
+
+  return (
+    <li>
+      <strong>
+        {seller} · {marketId}
+      </strong>
+      <svg
+        viewBox="0 0 240 36"
+        width="240"
+        style={{
+          display: 'block',
+          maxWidth: '100%',
+          height: 'auto',
+          color: ink,
+        }}
+        role="img"
+        aria-label={`Price history for ${seller} · ${marketId} in ${currency}`}
+      >
+        <polyline
+          points={coordinates.map(({ x, y }) => `${x},${y}`).join(' ')}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+        {coordinates.map(({ x, y }, index) => (
+          <circle key={index} cx={x} cy={y} r="3" fill="currentColor">
+            <title>{`${points[index].checkedDate} · ${formatPrice(points[index].amount, currency)}`}</title>
+          </circle>
+        ))}
+      </svg>
+    </li>
+  );
+}
+
 export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
-  const history = historyForSet(setNumber);
-  if (!history.length)
+  const trend = trendChartForSet(
+    [...pricesForSet(setNumber), ...officialUkPricesForSet(setNumber)],
+    setNumber,
+    exchangeRates.rates,
+  );
+  if (!trend)
     return (
       <div className="price-history-empty">
-        <p>
-          No verified historical price data yet. We’ll show a chart only when
-          dated source observations are available.
-        </p>
+        <p>No dated price observations yet.</p>
       </div>
     );
+
+  const { comparison, sparklines, series, points } = trend;
+
   return (
-    <div>
-      <p>
-        Latest dated observation per month and market; date ties use the last
-        appended record. Separate currency scales.
-      </p>
-      {markets.map((market) => {
-        if (!history.some((month) => month.observations.has(market.id)))
-          return null;
-        const data = history.map(({ month, observations }) => {
-          const record = observations.get(market.id);
-          return {
-            month,
-            amount: record?.amount,
-            seller: record?.seller,
-            checkedDate: record?.checkedDate,
-          };
-        });
-        const label = `${market.name} (${market.currency})`;
-        return (
-          <figure key={market.id} style={{ margin: '16px 0' }}>
-            <figcaption>{label}</figcaption>
-            <ChartContainer
-              config={{ amount: { label, color: '#19766b' } }}
-              style={{ height: 210, width: '100%' }}
+    <div style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 14 }}>
+      <section>
+        <h3 style={headingStyle}>Price comparison</h3>
+        <ol role="list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {comparison.map((point) => (
+            <li
+              key={point.key}
+              style={{ borderBottom: '1px solid #e1e7ef', padding: '9px 0' }}
             >
-              <BarChart
-                accessibilityLayer
-                data={data}
-                margin={{ left: 16, right: 16 }}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '2px 16px',
+                }}
               >
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="month" />
-                <YAxis domain={[0, 'auto']} width={70} />
-                <Tooltip
-                  formatter={(value) => [
-                    formatPrice(Number(value), market.currency),
-                    label,
-                  ]}
-                  labelFormatter={(_, payload) => {
-                    const row = payload[0]?.payload;
-                    return row
-                      ? `${row.month} · ${row.seller} · ${row.checkedDate}`
-                      : '';
+                <strong>
+                  {point.seller} · {point.marketId}
+                </strong>
+                <strong>{formatPrice(point.amount, point.currency)}</strong>
+              </div>
+              <div style={{ ...metadataStyle, marginTop: 3 }}>
+                <time
+                  dateTime={point.checkedDate}
+                  style={{ color: '#475569', fontSize: 13 }}
+                >
+                  {point.checkedDate}
+                </time>
+                <ObservationBadges point={point} />
+              </div>
+              {point.barRatio !== undefined && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: '#e9eff6',
+                    marginTop: 7,
+                    borderRadius: 4,
                   }}
-                />
-                <Bar
-                  dataKey="amount"
-                  name={label}
-                  fill="#19766b"
-                  maxBarSize={64}
-                />
-              </BarChart>
-            </ChartContainer>
-          </figure>
-        );
-      })}
+                >
+                  <div
+                    style={{
+                      width: `${point.barRatio * 100}%`,
+                      height: 7,
+                      background: ink,
+                      borderRadius: 4,
+                    }}
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+      {sparklines.length > 0 && (
+        <section style={{ marginTop: 16 }}>
+          <h3 style={headingStyle}>History</h3>
+          <ul
+            role="list"
+            style={{
+              listStyle: 'none',
+              margin: 0,
+              padding: 0,
+              display: 'grid',
+              gap: 12,
+            }}
+          >
+            {sparklines.map((sellerSeries) => (
+              <Sparkline key={sellerSeries.key} series={sellerSeries} />
+            ))}
+          </ul>
+        </section>
+      )}
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: 'pointer', padding: '10px 0' }}>
+          Observations ({points.length})
+        </summary>
+        <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+          {series.map(({ key, seller, marketId, currency, points }) => (
+            <li key={key}>
+              <strong>
+                {seller} · {marketId}
+              </strong>
+              <ul style={{ paddingInlineStart: 20 }}>
+                {points.map((point, index) => (
+                  <li key={index}>
+                    <div style={metadataStyle}>
+                      <time dateTime={point.checkedDate}>
+                        {point.checkedDate}
+                      </time>
+                      <span>{formatPrice(point.amount, currency)}</span>
+                      <ObservationBadges point={point} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

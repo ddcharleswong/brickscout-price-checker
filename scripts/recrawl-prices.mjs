@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { open, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -11,22 +11,48 @@ const londonDate = () =>
     day: '2-digit',
   }).format(new Date());
 const sellers = {
-  'www.lego.com': ['LEGO UK', 'UK', 'GBP'],
+  'lego.kidslandgroup.com': ['LEGO Certified Store HK (Kidsland)', 'HK', 'HKD'],
+  'www.lcstw.com.tw': ['LEGO Authorized Store Taiwan (LCSTW)', 'TW', 'TWD'],
   'www.bidbuy4u.com.tw': ['BidBuy4U', 'TW', 'TWD'],
   'www.hobbydigi.com': ['HobbyDigi', 'HK', 'HKD'],
 };
 
+const legoMarkets = {
+  'en-gb': ['LEGO UK', 'UK', 'GBP'],
+  'zh-hk': ['LEGO HK', 'HK', 'HKD'],
+  'zh-tw': ['LEGO TW', 'TW', 'TWD'],
+};
+const unverifiedSellers = new Set([
+  sellers['lego.kidslandgroup.com'][0],
+  sellers['www.lcstw.com.tw'][0],
+  'LEGO HK',
+  'LEGO TW',
+]);
+
+function httpsSellerUrl(value) {
+  if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return url.hostname && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 // Only unambiguous Product JSON-LD with exact identity and one currency/price.
 // Do not use search-page-wide prices, recommendations, ranges or list prices.
-export function parsePrice(html, target) {
+export function parsePrice(html, target, requireSingleProduct = false) {
   const products = [];
   function visit(value) {
     if (!value || typeof value !== 'object') return;
     if (Array.isArray(value)) return value.forEach(visit);
     const types = [].concat(value['@type'] || []);
     if (types.includes('Product')) products.push(value);
-    for (const [key, child] of Object.entries(value)) {
-      if (key !== 'offers') visit(child);
+    if (requireSingleProduct) visit(value['@graph']);
+    else {
+      for (const [key, child] of Object.entries(value)) {
+        if (key !== 'offers') visit(child);
+      }
     }
   }
   for (const match of html.matchAll(
@@ -38,6 +64,7 @@ export function parsePrice(html, target) {
       /* Skip malformed structured data. */
     }
   }
+  if (requireSingleProduct && products.length !== 1) return null;
   const amounts = [];
   for (const product of products) {
     const identifiers = [product.sku, product.mpn, product.productID]
@@ -52,9 +79,12 @@ export function parsePrice(html, target) {
     const named =
       /lego/i.test(brand || '') &&
       new RegExp(`\\b${target.setNumber}\\b`).test(product.name || '');
-    if (!exact && !named) continue;
-    for (const offer of [].concat(product.offers || [])) {
-      if (offer.priceCurrency !== target.currency || offer.price == null)
+    if (!exact && (requireSingleProduct || !named)) continue;
+    const offers = [].concat(product.offers || []);
+    if (requireSingleProduct && offers.length !== 1) return null;
+    for (const offer of offers) {
+      if (requireSingleProduct && offer?.['@type'] !== 'Offer') return null;
+      if (offer?.priceCurrency !== target.currency || offer.price == null)
         continue;
       if (!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(offer.price))) continue;
       const amount = Number(offer.price);
@@ -93,7 +123,7 @@ export function isChallenge(html) {
 }
 
 export function parseObservation(html, target) {
-  if (isChallenge(html)) return null;
+  if (isChallenge(html) || unverifiedSellers.has(target.seller)) return null;
   if (target.seller === 'BidBuy4U') {
     const canonical = [...html.matchAll(/<link\b[^>]*>/gi)]
       .map((m) => m[0])
@@ -185,7 +215,7 @@ export function parseObservation(html, target) {
         /<span\b([^>]*\bdata-price-amount=["'][^"']+["'][^>]*)>([\s\S]*?)<\/span>/gi,
       )) {
         const type = attribute(span[1], 'data-price-type');
-        if (!(type in prices)) continue;
+        if (!Object.hasOwn(prices, type)) continue;
         const numeric = attribute(span[1], 'data-price-amount');
         const visible = textContent(span[2]).match(
           /^HK\$\s*([\d,]+(?:\.\d+)?)$/,
@@ -212,7 +242,27 @@ export function parseObservation(html, target) {
     // Multiple matching products (bundles/variants) require manual review.
     return matches.length === 1 ? matches[0] : null;
   }
-  const amount = parsePrice(html, target);
+  const regionalHobbyDigi =
+    target.seller === 'HobbyDigi' &&
+    new URL(target.sellerUrl).pathname.startsWith('/zh_hant_hk/');
+  if (regionalHobbyDigi) {
+    const productPath = new URL(target.sellerUrl).pathname;
+    if (
+      !new RegExp(`(?:/|-)legor-${target.setNumber}(?:-|$)`, 'i').test(
+        productPath,
+      )
+    )
+      return null;
+    const canonicals = [...html.matchAll(/<link\b[^>]*>/gi)]
+      .map(([tag]) => tag)
+      .filter((tag) => attribute(tag, 'rel') === 'canonical');
+    if (
+      canonicals.length !== 1 ||
+      attribute(canonicals[0], 'href') !== target.sellerUrl
+    )
+      return null;
+  }
+  const amount = parsePrice(html, target, regionalHobbyDigi);
   if (amount == null) return null;
   // Preserve official list/RRP semantics: skip discounted modules we cannot resolve.
   if (
@@ -228,6 +278,8 @@ export function parseObservation(html, target) {
 }
 
 export function appendObservation(original, record) {
+  if (!httpsSellerUrl(record.sellerUrl))
+    throw new Error('An HTTPS sellerUrl is required');
   const existing = JSON.parse(original);
   if (!Array.isArray(existing) || !/\]\s*$/.test(original))
     throw new Error('Invalid price array');
@@ -240,43 +292,64 @@ export function appendObservation(original, record) {
   );
 }
 
-async function targets() {
+async function replacePriceFile(dataUrl, original, next) {
+  const pending = new URL('prices.json.recrawl-tmp', dataUrl);
+  const file = await open(pending, 'wx');
+  try {
+    try {
+      if ((await readFile(dataUrl, 'utf8')) !== original)
+        throw new Error('Price file changed during recrawl');
+      await file.writeFile(next);
+    } finally {
+      await file.close();
+    }
+    await rename(pending, dataUrl);
+  } catch (error) {
+    await unlink(pending);
+    throw error;
+  }
+}
+
+export async function discoverTargets(readSource = read) {
   const result = new Map();
   function add(setNumber, sellerUrl) {
-    try {
-      const url = new URL(sellerUrl);
-      const config = sellers[url.hostname];
-      if (!config || url.protocol !== 'https:' || url.search || url.hash)
-        return;
+    const url = httpsSellerUrl(sellerUrl);
+    if (
+      !url ||
+      url.search ||
+      url.hash ||
+      url.port ||
+      !/^\d{4,7}$/.test(setNumber)
+    )
+      return;
+    const { hostname, pathname } = url;
+    const config =
+      hostname === 'www.lego.com'
+        ? legoMarkets[
+            pathname.match(/^\/(en-gb|zh-hk|zh-tw)\/product\/.+/)?.[1]
+          ]
+        : sellers[hostname];
+    if (!config) return;
+    if (hostname === 'www.hobbydigi.com') {
       if (
-        url.hostname === 'www.lego.com' &&
-        !url.pathname.startsWith('/en-gb/product/')
+        !/^\/(?:en_us|zh_hant_hk)\/(?:lego(?:\/.*)?$|catalogsearch\/result\/index\/q\/\d+\/?$)/.test(
+          pathname,
+        )
       )
         return;
-      if (
-        url.hostname === 'www.bidbuy4u.com.tw' &&
-        !url.pathname.startsWith('/products/')
-      )
-        return;
-      if (
-        url.hostname === 'www.hobbydigi.com' &&
-        !url.pathname.startsWith('/en_us/')
-      )
-        return;
-      const [seller, marketId, currency] = config;
-      result.set(`${setNumber}|${sellerUrl}`, {
-        setNumber,
-        sellerUrl,
-        seller,
-        marketId,
-        currency,
-      });
-    } catch {
-      /* Non-URL catalogue descriptions are not targets. */
+    } else if (
+      hostname !== 'www.lego.com' &&
+      !/^\/products\/.+/.test(pathname)
+    ) {
+      return;
     }
+    const [seller, marketId, currency] = config;
+    const key = `${setNumber}|${sellerUrl}`;
+    if (!result.has(key))
+      result.set(key, { setNumber, sellerUrl, seller, marketId, currency });
   }
   // Existing observations get first priority, including both 10214 sources.
-  for (const row of JSON.parse(await read('data/prices.json')))
+  for (const row of JSON.parse(await readSource('data/prices.json')))
     add(row.setNumber, row.sellerUrl);
   // Direct official URLs include the set number; never fabricate a slug.
   for (const path of [
@@ -284,13 +357,13 @@ async function targets() {
     'app/lego-uk-official-prices.ts',
     'app/lego-uk-new-store-snapshot.ts',
   ]) {
-    const text = await read(path);
+    const text = await readSource(path);
     for (const match of text.matchAll(
-      /https:\/\/www\.lego\.com\/en-gb\/product\/[\w-]+-(\d{4,7})(?=['"\s])/g,
+      /https:\/\/www\.lego\.com\/(?:en-gb|zh-hk|zh-tw)\/product\/[\w-]+-(\d{4,7})(?=['"\s])/g,
     ))
       add(match[1], match[0]);
   }
-  const taiwan = await read('app/taiwan-products.ts');
+  const taiwan = await readSource('app/taiwan-products.ts');
   for (const block of taiwan.split(/\n  \{/).slice(1)) {
     const set = block.match(/set:\s*['"](\d+)['"]/)?.[1];
     const url = block.match(
@@ -298,31 +371,84 @@ async function targets() {
     )?.[0];
     if (set && url) add(set, url);
   }
-  const catalogue = await read('app/page.tsx');
+  const catalogue = await readSource('app/page.tsx');
   for (const match of catalogue.matchAll(
-    /https:\/\/www\.hobbydigi\.com\/en_us\/catalogsearch\/result\/index\/q\/(\d+)/g,
+    /https:\/\/www\.hobbydigi\.com\/(?:en_us|zh_hant_hk)\/catalogsearch\/result\/index\/q\/(\d+)\/?(?=[\x27"\s])/g,
   ))
     add(match[1], match[0]);
   // Existing direct product paths encode the set; do not infer from neighbouring records.
   for (const match of catalogue.matchAll(
-    /https:\/\/www\.hobbydigi\.com\/en_us\/lego\/legor-(\d+)-[^'"\s]+/g,
+    /https:\/\/www\.hobbydigi\.com\/(?:en_us|zh_hant_hk)\/lego\/(?:[\w-]+\/)*legor-(\d+)-[^'"\s]+/g,
   ))
     add(match[1], match[0]);
   return [...result.values()];
 }
 
-async function main() {
-  const limitArg = process.argv.find((arg) => arg.startsWith('--limit='));
+export function markdownSummary(report) {
+  const moves = report.outcomes.filter(
+    (o) =>
+      o.status === 'succeeded' &&
+      o.previousAmount != null &&
+      o.previousAmount !== o.amount,
+  );
+  const hosts = Object.entries(report.stoppedHosts);
+  return [
+    `# BrickScout recrawl · ${report.date}${report.dryRun ? ' (dry run)' : ''}`,
+    '',
+    `Attempted ${report.attempted} of ${report.discovered} targets (${report.unattempted} unattempted).`,
+    `Succeeded: ${report.succeeded}. Skipped: ${report.skipped}. Blocked: ${report.blocked}.`,
+    '',
+    '## Coverage by seller',
+    '',
+    ...Object.entries(report.discoveredBySeller)
+      .filter(([, count]) => count > 0)
+      .map(
+        ([seller, count]) =>
+          `- ${seller}: ${report.outcomes.filter((o) => o.seller === seller).length} of ${count} attempted`,
+      ),
+    '',
+    '## Stopped hosts',
+    '',
+    ...(hosts.length
+      ? hosts.map(([host, reason]) => `- ${host}: ${reason}`)
+      : ['None.']),
+    '',
+    '## Price moves',
+    '',
+    ...(moves.length
+      ? moves.map(
+          ({ seller, setNumber, currency, previousAmount, amount }) =>
+            `- ${seller} · ${setNumber}: ${currency} ${previousAmount} → ${currency} ${amount}`,
+        )
+      : ['None recorded.']),
+    '',
+  ].join('\n');
+}
+
+export async function runRecrawl({
+  args = process.argv.slice(2),
+  directory = root,
+  fetchPage = fetch,
+  log = console.log,
+} = {}) {
+  const read = (path) => readFile(new URL(path, directory), 'utf8');
+  const dryRun = args.includes('--dry-run');
+  const resume = args.includes('--resume');
+  if (dryRun && resume)
+    throw new Error('--dry-run does not use a saved checkpoint');
+  const limitArg = args.find((arg) => arg.startsWith('--limit='));
   const limit = limitArg ? Number(limitArg.split('=')[1]) : Infinity;
-  if (!(limit > 0)) throw new Error('--limit must be positive');
+  if (limitArg && (!Number.isSafeInteger(limit) || limit < 1))
+    throw new Error('--limit must be a positive integer');
   const date = londonDate();
-  const all = await targets();
-  if (process.argv.includes('--list')) {
-    console.log(JSON.stringify(all, null, 2));
+  const all = await discoverTargets(read);
+  if (args.includes('--list')) {
+    log(JSON.stringify(all, null, 2));
     return;
   }
-  const reportUrl = new URL(`docs/recrawl-${date}.json`, root);
-  const prior = process.argv.includes('--resume')
+  const reportUrl = new URL(`docs/recrawl-${date}.json`, directory);
+  const markdownUrl = new URL(`docs/recrawl-${date}.md`, directory);
+  const prior = resume
     ? JSON.parse(await read(`docs/recrawl-${date}.json`))
     : null;
   if (prior && prior.date !== date)
@@ -334,10 +460,23 @@ async function main() {
   );
   const lastRequest = new Map();
   const blocks = new Map();
-  const dataUrl = new URL('data/prices.json', root);
+  for (const outcome of outcomes) {
+    if (outcome.status === 'blocked' && outcome.reason === 'HTTP 403') {
+      const host = new URL(outcome.sellerUrl).hostname;
+      blocks.set(host, (blocks.get(host) || 0) + 1);
+    }
+  }
+  const dataUrl = new URL('data/prices.json', directory);
   let original = await read('data/prices.json');
-  const before = JSON.parse(original);
-  let attempted = outcomes.length;
+  const previousPrices = new Map();
+  const priceKey = ({ setNumber, marketId, seller, currency }) =>
+    JSON.stringify([setNumber, marketId, seller, currency]);
+  for (const record of JSON.parse(original)) {
+    const key = priceKey(record);
+    const previous = previousPrices.get(key);
+    if (!previous || (record.checkedDate || '') >= (previous.checkedDate || ''))
+      previousPrices.set(key, record);
+  }
   async function saveReport() {
     const counts = Object.fromEntries(
       ['succeeded', 'skipped', 'blocked'].map((status) => [
@@ -347,41 +486,45 @@ async function main() {
     );
     const report = {
       date,
+      dryRun,
       discovered: all.length,
       discoveredBySeller: Object.fromEntries(
-        Object.values(sellers).map(([seller]) => [
-          seller,
-          all.filter((t) => t.seller === seller).length,
-        ]),
+        [...Object.values(legoMarkets), ...Object.values(sellers)].map(
+          ([seller]) => [seller, all.filter((t) => t.seller === seller).length],
+        ),
       ),
       attempted: outcomes.length,
       ...counts,
-      unattempted: all.length - outcomes.length,
+      unattempted: all.filter(
+        (target) => !completed.has(`${target.setNumber}|${target.sellerUrl}`),
+      ).length,
       stoppedHosts: Object.fromEntries(stopped),
       additionalRequests: prior?.additionalRequests || [],
       outcomes,
     };
-    await writeFile(reportUrl, `${JSON.stringify(report, null, 2)}\n`);
+    if (!dryRun) {
+      await writeFile(reportUrl, `${JSON.stringify(report, null, 2)}\n`);
+      await writeFile(markdownUrl, markdownSummary(report));
+    }
     return report;
   }
   for (const target of all) {
-    if (attempted >= limit) break;
+    if (outcomes.length >= limit) break;
     const host = new URL(target.sellerUrl).hostname;
-    if (
-      stopped.has(host) ||
-      completed.has(`${target.setNumber}|${target.sellerUrl}`)
-    )
-      continue;
-    const delay = Math.max(
-      0,
-      1500 - (Date.now() - (lastRequest.get(host) || 0)),
-    );
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    attempted++;
-    lastRequest.set(host, Date.now());
+    const key = `${target.setNumber}|${target.sellerUrl}`;
+    if (stopped.has(host) || completed.has(key)) continue;
+    const last = lastRequest.get(host);
+    if (last != null) {
+      const delay = 1500 - (performance.now() - last);
+      if (delay > 0)
+        await new Promise((resolve) => setTimeout(resolve, Math.ceil(delay)));
+    }
+    lastRequest.set(host, performance.now());
     const outcome = { ...target, status: 'skipped', reason: '' };
+    let response;
+    let html;
     try {
-      const response = await fetch(target.sellerUrl, {
+      response = await fetchPage(target.sellerUrl, {
         headers: {
           'User-Agent':
             'BrickScoutPriceCheck/1.0 (public LEGO price research; no purchases)',
@@ -390,7 +533,16 @@ async function main() {
         signal: AbortSignal.timeout(25000),
         redirect: 'manual',
       });
-      const html = await response.text();
+      html = await response.text();
+    } catch (error) {
+      outcome.status = 'blocked';
+      outcome.reason =
+        error.name === 'TimeoutError'
+          ? 'Request timed out'
+          : 'Transport failure';
+      stopped.set(host, outcome.reason);
+    }
+    if (html !== undefined) {
       if (isChallenge(html)) {
         outcome.status = 'blocked';
         outcome.reason = `HTTP ${response.status}: challenge page; host stopped`;
@@ -406,47 +558,39 @@ async function main() {
       } else {
         const parsed = parseObservation(html, target);
         if (parsed == null)
-          outcome.reason = 'No unambiguous exact-set seller price';
+          outcome.reason = unverifiedSellers.has(target.seller)
+            ? 'Exact-set price parser unverified for this storefront'
+            : 'No unambiguous exact-set seller price';
         else {
           const record = {
             ...target,
             ...parsed,
             checkedDate: londonDate(),
           };
-          // Re-read to avoid overwriting concurrent edits; preserve all existing row bytes.
-          if ((await read('data/prices.json')) !== original)
-            throw new Error('Price file changed during recrawl');
           const next = appendObservation(original, record);
-          await writeFile(dataUrl, next);
-          original = next;
+          if (!dryRun) {
+            await replacePriceFile(dataUrl, original, next);
+            original = next;
+          }
           outcome.status = 'succeeded';
           Object.assign(outcome, parsed);
           outcome.checkedDate = record.checkedDate;
-          const previous = [...before]
-            .reverse()
-            .find(
-              (r) =>
-                r.setNumber === target.setNumber &&
-                r.marketId === target.marketId &&
-                r.seller === target.seller,
-            );
+          const previous = previousPrices.get(priceKey(target));
           if (previous) outcome.previousAmount = previous.amount;
         }
       }
-    } catch (error) {
-      outcome.reason = `${error.message}${error.cause?.code ? ` (${error.cause.code})` : ''}`;
-      if (error.message === 'Price file changed during recrawl') throw error;
-      // Transport failures are host-wide here; do not hammer a broken connection.
-      stopped.set(host, outcome.reason);
     }
     outcomes.push(outcome);
-    await saveReport();
-    console.log(
+    completed.add(key);
+    if (!dryRun) await saveReport();
+    log(
       `${target.seller} ${target.setNumber}: ${outcome.status} ${outcome.reason}`,
     );
   }
   const report = await saveReport();
-  console.log(JSON.stringify({ ...report, outcomes: undefined }, null, 2));
+  if (dryRun) log(markdownSummary(report));
+  log(JSON.stringify({ ...report, outcomes: undefined }, null, 2));
+  return report;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  await main();
+  await runRecrawl();
