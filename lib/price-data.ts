@@ -1,5 +1,6 @@
 import marketData from '@/data/markets.json';
 import priceData from '@/data/prices.json';
+import { isSellerPriceUrl } from './source-url';
 export type Market = { id: string; name: string; currency: string };
 export type PriceRecord = {
   setNumber: string;
@@ -54,16 +55,10 @@ export function pricesForSet(setNumber: string): PriceRecord[] {
 }
 // Dated file observations win over catalogue fallbacks and undated rows.
 // Latest check date wins; append order breaks same-day ties.
-export function latestPricesForSet(
-  setNumber: string,
-  fallback: PriceRecord[] = [],
-): PriceRecord[] {
+function selectLatestPrices(records: PriceRecord[]): PriceRecord[] {
   const latest = new Map<string, PriceRecord>();
-  for (const record of [...fallback, ...pricesForSet(setNumber)]) {
-    if (
-      markets.find((m) => m.id === record.marketId)?.currency !==
-      record.currency
-    )
+  for (const record of records) {
+    if (markets.find((m) => m.id === record.marketId)?.currency !== record.currency)
       continue;
     const key = JSON.stringify([record.marketId, record.seller.trim().toLowerCase()]);
     const previous = latest.get(key);
@@ -73,6 +68,24 @@ export function latestPricesForSet(
     }
   }
   return [...latest.values()];
+}
+
+export function latestPricesForSet(
+  setNumber: string,
+  fallback: PriceRecord[] = [],
+): PriceRecord[] {
+  return selectLatestPrices([...fallback, ...pricesForSet(setNumber)]);
+}
+
+export function latestLinkedPricesForSet(
+  setNumber: string,
+  fallback: PriceRecord[] = [],
+): PriceRecord[] {
+  const linked = [...fallback, ...pricesForSet(setNumber)].flatMap((record) => {
+    if (isSellerPriceUrl(record.sellerUrl)) return [record];
+    return isSellerPriceUrl(record.source) ? [{ ...record, sellerUrl: record.source }] : [];
+  });
+  return selectLatestPrices(linked);
 }
 // Latest check date in each month/market; last appended row breaks date ties.
 export function historyForSet(setNumber: string) {

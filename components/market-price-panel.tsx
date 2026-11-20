@@ -1,19 +1,14 @@
 'use client';
 import {
   markets,
-  latestPricesForSet,
   type PriceRecord,
 } from '@/lib/price-data';
 import { formatPrice } from '@/lib/format-price';
-import { isSourceUrl } from '@/lib/source-url';
 export function MarketPricePanel({
-  setNumber,
-  fallback,
+  prices,
 }: {
-  setNumber: string;
-  fallback: PriceRecord[];
+  prices: PriceRecord[];
 }) {
-  const prices = latestPricesForSet(setNumber, fallback);
   return (
     <section className="detail-panel" aria-label="Prices by market">
       <h2>Prices by market</h2>
@@ -47,7 +42,10 @@ export function MarketPricePanel({
                   style={{ marginTop: 16, overflowWrap: 'anywhere' }}
                 >
                   <strong>{formatPrice(row.amount, row.currency)}</strong>
-                  <p>{row.seller}</p>
+                  <p>
+                    {row.seller}
+                    {row.sourceType === 'marketplace-ask' && ' · Asking price'}
+                  </p>
                   {row.availability && <p>{row.availability}</p>}
                   <p>{row.source}</p>
                   <p>
@@ -55,12 +53,9 @@ export function MarketPricePanel({
                       ? `Checked ${row.checkedDate}`
                       : 'Check date not recorded'}
                   </p>
-                  {isSourceUrl(row.sellerUrl) &&
-                    !/carousell/i.test(row.seller + ' ' + row.sellerUrl) && (
-                      <a href={row.sellerUrl} target="_blank" rel="noreferrer">
-                        Seller source
-                      </a>
-                    )}
+                  <a href={row.sellerUrl} target="_blank" rel="noreferrer">
+                    Seller source
+                  </a>
                 </div>
               ))}
             </article>

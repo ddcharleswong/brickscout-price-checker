@@ -6,3 +6,7 @@ export function isSourceUrl(value: unknown): value is string {
     return false;
   }
 }
+
+export function isSellerPriceUrl(value: unknown): value is string {
+  return isSourceUrl(value) && /^https:\/\//i.test(value);
+}

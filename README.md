@@ -12,7 +12,8 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - UK catalogue and official product information: LEGO UK and selected UK retailers
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
-- Hong Kong price reference: [HobbyDigi](https://www.hobbydigi.com/en_us/brands/lego) and a user-provided Hong Kong listings snapshot
+- Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
+- Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
 - Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
@@ -33,11 +34,9 @@ As of 8 October 2026, the displayed catalogue contains 1,205 products and all 1,
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
-Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. Seller listings are not linked as purchase offers in the catalogue.
+Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. The recorded Carousell listing is linked as the source of the asking price.
 
-Additional Hong Kong Carousell asking-price observations checked 7 October 2026 are recorded separately by set number: 11382 Hubble Space Telescope HK$740, 21372 La Catrina HK$720, 72537 Derpy Tiger and Sussie Bird HK$370, and 40924 Megatron Robot & Vehicle HK$180. These are asking prices, not completed-sale evidence; current availability is unconfirmed. The catalogue labels them as Hong Kong prices and does not expose seller purchase links. The sample is not a complete seller inventory.
-
-A user-provided Hong Kong listings snapshot dated 7 October 2026 added 105 asking-price records for products already in the catalogue. The import matched the listing's primary LEGO set number to an existing product; 108 distinct matches were found, and three same-set/same-price records already present were not duplicated. Entries shown before the snapshot's RESERVED and SOLD sections were considered, while explicit multi-set bundles were excluded. The displayed condition is copied from the snapshot; stock and current price have not been independently rechecked. These are Hong Kong asking prices, not sold-price evidence, and no seller purchase links are shown. Other listings were not added as new product records where an exact existing catalogue match was unavailable.
+On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking HK$180 for set 40924 Megatron Robot & Vehicle. Current stock is unconfirmed.
 
 ## Features
 
@@ -122,12 +121,16 @@ as a refresh. Keep a seller's name consistent within a market. The latest dated
 record per set/market/seller wins, with append order breaking same-day ties.
 Undated rows cannot erase a dated observation. Dated data-file records precede
 catalogue snapshots for the same seller;
-uncopied catalogue prices remain visible as current observations only.
+uncopied catalogue prices with recorded offer links remain visible as current observations only.
 
-Use plain seller-owned HTTP(S) URLs without affiliate parameters, or an empty
-`sellerUrl` when no verified link exists. Carousell/user snapshots are asking
-prices, not completed sales: leave their seller URL empty. Never invent prices,
-links, product facts or check dates. Empty dates display “Check date not recorded”.
+Every displayed price links to its recorded HTTPS source. Use the exact listing
+or product page when recorded. Otherwise, use the recorded seller profile or
+other seller URL for that observation, including a search or category page.
+Use plain seller-owned URLs without affiliate parameters. Keep observations
+with no recorded HTTPS link in the source data and omit their prices from
+current offers. Carousell
+snapshots are seller asking prices. Never invent prices, links, product facts
+or check dates. Empty dates display “Check date not recorded”.
 
 Only dated records in `data/prices.json` enter history; catalogue fallbacks do not.
 Each monthly bar is the latest dated observation for that market in that month

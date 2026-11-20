@@ -76,7 +76,7 @@ test('BrickDeal profile snapshot rows stay dated and explicitly unverified', () 
     assert.equal(row.marketId, 'HK');
     assert.equal(row.currency, 'HKD');
     assert.equal(row.sourceType, 'marketplace-ask');
-    assert.equal(row.sellerUrl, '');
+    assert.equal(row.sellerUrl, profileUrl);
     assert.ok(Number.isFinite(row.amount) && row.amount > 0);
     assert.match(
       row.availability,
@@ -86,10 +86,14 @@ test('BrickDeal profile snapshot rows stay dated and explicitly unverified', () 
     assert.ok(row.condition);
   }
   assert.equal(brickDealRows.length, 1021);
+  for (const row of brickDealRows) {
+    assert.equal(row.sellerUrl, row.source);
+    assert.ok(row.sellerUrl === profileUrl || row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
+  }
   assert.equal(new Set(brickDealRows.map((row) => row.setNumber)).size, 1011);
 });
 
-test('all boxed-set IDs resolve to catalogue products with sourced metadata', () => {
+test('BrickDeal catalogue additions have recorded offers and every BrickDeal set is catalogued', () => {
   const snapshotProductsText = fs.readFileSync(
     path.join(root, 'app/brickdeal-snapshot-products.ts'),
     'utf8',
@@ -137,18 +141,18 @@ test('all boxed-set IDs resolve to catalogue products with sourced metadata', ()
       return setProperty.initializer.text;
     }),
   );
-  assert.equal(newProductIds.size, 137);
+  assert.equal(newProductIds.size, 259);
 
   const catalogueIds = new Set([
     ...setIdsFromArrays('app/page.tsx', ['baseProducts', 'carousellProducts']),
     ...setIdsFromArrays('app/taiwan-products.ts', ['taiwanProducts']),
-    ...setIdsFromArrays('app/hk-listing-snapshot.ts', ['hkListingSnapshot']),
     ...newProductIds,
   ]);
   const allBrickDealIds = new Set(brickDealRows.map((row) => row.setNumber));
-  for (const setId of allBrickDealIds) {
-    assert.ok(catalogueIds.has(setId), `Missing catalogue record for ${setId}`);
+  for (const setId of newProductIds) {
+    assert.ok(allBrickDealIds.has(setId), `Missing BrickDeal offer for ${setId}`);
   }
+  assert.deepEqual([...allBrickDealIds].filter((setId) => !catalogueIds.has(setId)), []);
   assert.match(
     fs.readFileSync(path.join(root, 'app/page.tsx'), 'utf8'),
     /\.\.\.brickdealSnapshotProducts/,

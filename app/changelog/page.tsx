@@ -66,6 +66,11 @@ export default function ChangelogPage() {
           link and availability evidence. They are snapshots, not a live feed;
           prices and stock can change after the recorded check date.
         </p>
+        <p style={bodyStyle}>
+          Carousell Hong Kong listings from BrickDeal provide marketplace
+          asking prices. Listings provide no completed-sale
+          evidence or independent confirmation of current stock.
+        </p>
       </header>
 
       <article style={panelStyle}>
@@ -260,72 +265,72 @@ export default function ChangelogPage() {
         </p>
         <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
           <li>
-            <a href="https://www.carousell.com.hk/p/11383">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%F0%9F%8E%89%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89%F0%9F%92%AF%E8%A6%81%E5%B0%B1%E5%87%BA%E5%83%B9%E2%98%91%EF%B8%8F%E5%94%94%E6%B4%97%E5%95%8F%E6%9C%89%E5%86%87%E2%9C%96%EF%B8%8F%F0%9F%97%A3%E7%8F%BE%E6%99%82%E9%BB%9E2%E6%97%A5%E5%85%A7%E4%BA%A4%E6%94%B6%E2%80%BC%EF%B8%8F%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B%E7%9B%92-lego%C2%AE-11383-icons-mayor-manor-1%E7%9B%92-%E8%AC%9D%E7%B5%95-%E8%AC%9B%E5%83%B9l-1459518311">
               Set 11383 — HK$650
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/11387">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%F0%9F%8E%89%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89%F0%9F%92%AF%E8%A6%81%E5%B0%B1%E5%87%BA%E5%83%B9%E2%98%91%EF%B8%8F%E5%94%94%E6%B4%97%E5%95%8F%E6%9C%89%E5%86%87%E2%9C%96%EF%B8%8F%F0%9F%97%A3%E7%8F%BE%E6%99%82%E9%BB%9E2%E6%97%A5%E5%85%A7%E4%BA%A4%E6%94%B6%E2%80%BC%EF%B8%8F%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B%E7%9B%92-lego%C2%AE-11387-icons-holiday-house-1%E7%9B%92-%E8%AC%9D%E7%B5%95-%E8%AC%9B%E5%83%B9l-1467616798">
               Set 11387 — HK$740
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/11379">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1465970779">
               Set 11379 — HK$790
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/40865">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1466312409">
               Set 40865 — HK$280
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/40875">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1466313314">
               Set 40875 — HK$440
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/72168">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1459114888">
               Set 72168 — HK$1,300
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/76348">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1468725481">
               Set 76348 — HK$750
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/76352">
+            <a href="https://www.carousell.com.hk/p/%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%E2%80%A6-1468725620">
               Set 76352 — HK$780
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/21373">
+            <a href="https://www.carousell.com.hk/p/1466303690/">
               Set 21373 — HK$2,200
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/40899">
+            <a href="https://www.carousell.com.hk/p/1468013719/">
               Set 40899 — HK$250
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/72154">
+            <a href="https://www.carousell.com.hk/p/1468236418/">
               Set 72154 — HK$1,950
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/40958">
+            <a href="https://www.carousell.com.hk/p/1468302669/">
               Set 40958 — HK$220
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/76347">
+            <a href="https://www.carousell.com.hk/p/1468725296/">
               Set 76347 — HK$400
             </a>
           </li>
           <li>
-            <a href="https://www.carousell.com.hk/p/21371">
+            <a href="https://www.carousell.com.hk/p/1469410326/">
               Set 21371 — HK$630
             </a>
           </li>
