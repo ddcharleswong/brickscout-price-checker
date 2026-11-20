@@ -3,22 +3,41 @@ import type { PriceRecord } from './price-data';
 export function trendChartForSet(
   records: readonly PriceRecord[],
   setNumber: string,
+  rates: Readonly<Partial<Record<string, number>>>,
 ) {
-  const dated = records
+  const points = records
     .filter((row) => row.setNumber === setNumber && row.checkedDate)
-    .sort((a, b) => a.checkedDate.localeCompare(b.checkedDate));
-  if (dated.length < 2) return null;
+    .flatMap((row) => {
+      const time = Date.parse(row.checkedDate);
+      const rate = rates[row.currency];
+      if (
+        !Number.isFinite(time) ||
+        rate === undefined ||
+        !Number.isFinite(rate) ||
+        rate <= 0
+      )
+        return [];
 
-  const points = dated.map((row) => ({
-    ...row,
-    time: Date.parse(row.checkedDate),
-    marketplace: row.sourceType === 'marketplace-ask',
-    soldOut:
-      /^sold out(?: \(store listing\)| on the exact product page)?$/i.test(
-        row.availability?.trim() ?? '',
-      ),
-  }));
-  const panels = new Map<
+      const amountGbp = row.amount / rate;
+      if (!Number.isFinite(amountGbp)) return [];
+
+      return [
+        {
+          ...row,
+          time,
+          amountGbp,
+          marketplace: row.sourceType === 'marketplace-ask',
+          soldOut:
+            /^sold out(?: \(store listing\)| on the exact product page)?$/i.test(
+              row.availability?.trim() ?? '',
+            ),
+        },
+      ];
+    })
+    .sort((a, b) => a.time - b.time);
+  if (points.length < 2) return null;
+
+  const series = new Map<
     string,
     {
       seller: string;
@@ -30,14 +49,14 @@ export function trendChartForSet(
   for (const point of points) {
     const { seller, marketId, currency } = point;
     const key = JSON.stringify([seller, marketId, currency]);
-    const panel = panels.get(key);
-    if (panel) panel.points.push(point);
-    else panels.set(key, { seller, marketId, currency, points: [point] });
+    const existing = series.get(key);
+    if (existing) existing.points.push(point);
+    else series.set(key, { seller, marketId, currency, points: [point] });
   }
 
   return {
     start: points[0],
     end: points[points.length - 1],
-    series: [...panels.values()],
+    series: [...series.values()],
   };
 }
