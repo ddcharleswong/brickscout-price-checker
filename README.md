@@ -49,7 +49,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
 - Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
-- Price history is shown only when dated, source-backed observations exist; coverage varies by product, market, and seller
+- Price trends appear after two dated, source-backed observations and show each seller and market in its original currency.
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
@@ -141,11 +141,19 @@ the market panel but contributes no history month.
 
 ## Append-only price recrawl
 
-Run `node scripts/recrawl-prices.mjs` from the repository root with public HTTPS/DNS access. Use `--limit=50` for a bounded pass or `--list` to inspect targets without fetching. `--resume` continues the same London-date report, preserving completed URL outcomes and stopped hosts so challenges are not retried. Outcomes are checkpointed after each URL. Existing observations are prioritised (including both Tower Bridge 10214 sources), followed by official LEGO UK pages from the existing catalogue/snapshots, BidBuy4U direct pages, and HobbyDigi URLs already used by the catalogue. No new retailer URLs or product slugs are invented.
+Run the weekly command from the repository root with public HTTPS/DNS access.
 
-The script appends observations only to `data/prices.json`, preserving existing rows and recording the actual Europe/London fetch date. Even unchanged prices get a fresh dated row. It never rewrites catalogue TypeScript snapshots. Parsing is seller-specific: matching Product JSON-LD for LEGO UK (unresolved discount modules are skipped); an exact BidBuy4U product title/canonical URL and its main NT$ sale/regular controls; or one exact LEGO title within HobbyDigi’s main search results with matching visible HK$ and Magento final-price values. Regular prices are stored as optional `listAmount` only when clearly labelled. Across all markets and sellers, cards, offers and market panels use `amount`, the recorded official checkout/payment price a shopper would pay that day, as the market reference. `listAmount` / `listPrice` preserve original or list figures as secondary observation data; they never replace the pay-today reference. **Skip if uncertain**, including ranges, multiple matching products, missing prices or currency mismatches. Recommendations and other sets must not supply a price. Plain seller URLs only; no affiliate parameters, logins or block bypasses.
+```sh
+node scripts/recrawl-prices.mjs
+```
 
-Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. There are no automatic retries; HTTP 429 stops the host, repeated 403 responses stop it, and challenge pages or transport failures stop it immediately. Redirects are skipped without following them. Per-URL outcomes and stopped-host reasons are written to `docs/recrawl-YYYY-MM-DD.json`; summarise coverage and price changes in a dated Markdown report after each run. Run parser/append checks with `node --test scripts/recrawl-prices.test.mjs`.
+Use `--list` to inspect targets without fetching, `--limit=50` to bound a pass, or `--dry-run --limit=50` to fetch and parse while printing a labelled summary to stdout and leaving prices and report files untouched. Use `--resume` to continue the same London-date checkpoint with completed targets and stopped hosts respected.
+
+Discovery starts with recorded HTTPS observations, then adds existing catalogue and snapshot URLs. It covers BidBuy4U boxed product pages, HobbyDigi English and Hong Kong Chinese URLs, official LEGO UK and any recorded official LEGO HK/TW product URLs, Kidsland and LCSTW. The script uses only existing URLs and product slugs.
+
+Every appended observation requires a valid HTTPS `sellerUrl` and records its Europe/London fetch date. Unchanged prices also get a dated observation. Existing rows and catalogue snapshots are preserved. LEGO UK uses exact-set Product JSON-LD and skips unresolved discounts. BidBuy4U requires an exact title and canonical URL plus main NT$ price controls. HobbyDigi search parsing requires one exact LEGO product title in the main results, with matching visible HK$ and Magento final-price values. HobbyDigi Hong Kong Chinese product parsing also requires the recorded canonical URL and a single exact-set Product JSON-LD offer in HKD. Kidsland, LCSTW and official LEGO HK/TW targets are reported as skipped when their storefront prices cannot be verified by a parser. Uncertain product matches, recommendations, ambiguous prices and currency mismatches supply no observation. Cards and market panels use the recorded pay-today `amount`. The optional `listAmount` preserves clearly labelled regular or list prices. Plain seller URLs only. No affiliate parameters, logins or block bypasses.
+
+Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. HTTP 429, repeated HTTP 403, challenges and transport failures stop the host. The script does not follow redirects or automatically retry failed requests. Each normal run writes `docs/recrawl-YYYY-MM-DD.json` with per-target outcomes and `docs/recrawl-YYYY-MM-DD.md` with coverage, stopped hosts and changes from previous recorded amounts for the same seller, set and market. Run parser and append checks with `node --test scripts/recrawl-prices.test.mjs`.
 
 The [11 November 2026 partial live recrawl](docs/recrawl-2026-11-11.md) covered LEGO UK, HobbyDigi and BidBuy4U: **241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked**. It appended 231 observations dated 2026-11-11. LEGO UK and HobbyDigi were stopped on challenges; BidBuy4U completed its URL pass with uncertain prices skipped. This is not a full-catalogue live check. Snapshot dates retain their original meaning, and the footer identifies the selected HK/TW refresh separately.
 

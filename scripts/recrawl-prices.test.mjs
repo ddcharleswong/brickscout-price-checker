@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import {
   appendObservation,
   parsePrice,
   parseObservation,
   isChallenge,
+  discoverTargets,
+  runRecrawl,
 } from './recrawl-prices.mjs';
 
 const target = { setNumber: '10214', currency: 'GBP' };
@@ -154,5 +166,209 @@ test('challenge detection does not confuse ordinary reCAPTCHA libraries with an 
   assert.equal(
     isChallenge('<script src="recaptcha.js"></script>' + twPage),
     false,
+  );
+});
+
+test('append rejects observations without a valid HTTPS seller link', () => {
+  for (const sellerUrl of [
+    undefined,
+    '',
+    'http://www.lego.com',
+    'https://',
+    'https://user:pass@www.lego.com',
+  ]) {
+    assert.throws(
+      () => appendObservation('[]', { ...target, sellerUrl }),
+      /HTTPS sellerUrl/,
+    );
+  }
+});
+
+test('discovers recorded regional targets with their own currencies', async () => {
+  const targets = await discoverTargets();
+  const set = targets.filter((entry) => entry.setNumber === '10371');
+  for (const [sellerUrl, currency] of [
+    [
+      'https://www.hobbydigi.com/zh_hant_hk/lego/new-set/legor-10371-botanicals-cozy-plants',
+      'HKD',
+    ],
+    ['https://lego.kidslandgroup.com/products/cozy-plants', 'HKD'],
+    ['https://www.lcstw.com.tw/products/10371', 'TWD'],
+  ]) {
+    assert.equal(
+      set.find((entry) => entry.sellerUrl === sellerUrl)?.currency,
+      currency,
+    );
+  }
+  assert.ok(
+    targets.some(
+      (entry) =>
+        entry.sellerUrl ===
+          'https://www.lego.com/zh-hk/product/wallace-gromit-21371' &&
+        entry.currency === 'HKD',
+    ),
+  );
+});
+
+async function withRecrawlFixture(t, rows) {
+  const path = await mkdtemp(join(tmpdir(), 'brickscout-recrawl-'));
+  t.after(() => rm(path, { recursive: true, force: true }));
+  const directory = pathToFileURL(path + '/');
+  await Promise.all(
+    ['app', 'data', 'docs'].map((folder) => mkdir(new URL(folder, directory))),
+  );
+  const original = JSON.stringify(rows);
+  await Promise.all([
+    writeFile(new URL('data/prices.json', directory), original),
+    ...[
+      'page.tsx',
+      'lego-uk-official-prices.ts',
+      'lego-uk-new-store-snapshot.ts',
+      'taiwan-products.ts',
+    ].map((file) => writeFile(new URL('app/' + file, directory), '')),
+  ]);
+  return { directory, original };
+}
+
+test('dry-run parses a price move while preserving prices and leaving reports on stdout', async (t) => {
+  const { directory, original } = await withRecrawlFixture(t, [
+    {
+      ...twTarget,
+      marketId: 'TW',
+      checkedDate: '2026-11-11',
+      amount: 2299,
+    },
+  ]);
+  const messages = [];
+  const report = await runRecrawl({
+    args: ['--dry-run'],
+    directory,
+    log: (message) => messages.push(message),
+    fetchPage: async (_url, options) => {
+      assert.equal(options.redirect, 'manual');
+      return new Response(twPage);
+    },
+  });
+  assert.equal(report.succeeded, 1);
+  assert.equal(report.dryRun, true);
+  assert.match(messages.join('\n'), /BidBuy4U · 77059: TWD 2299 → TWD 1840/);
+  assert.equal(
+    await readFile(new URL('data/prices.json', directory), 'utf8'),
+    original,
+  );
+  assert.deepEqual(await readdir(new URL('docs/', directory)), []);
+});
+
+test('a challenge stops all remaining targets on that host and uncertain storefront HTML cannot append', async (t) => {
+  const kidsland = 'https://lego.kidslandgroup.com/products/cozy-plants';
+  const { directory, original } = await withRecrawlFixture(t, [
+    twTarget,
+    {
+      ...twTarget,
+      setNumber: '10371',
+      sellerUrl: 'https://www.bidbuy4u.com.tw/products/10371',
+    },
+    { setNumber: '10371', sellerUrl: kidsland },
+  ]);
+  const requested = [];
+  const report = await runRecrawl({
+    args: [],
+    directory,
+    log() {},
+    fetchPage: async (url) => {
+      requested.push(url);
+      return url === kidsland
+        ? new Response('<p>HK$170</p>')
+        : new Response('<title>Just a moment...</title>', { status: 403 });
+    },
+  });
+  assert.deepEqual(requested, [twTarget.sellerUrl, kidsland]);
+  assert.equal(report.unattempted, 1);
+  assert.equal(report.blocked, 1);
+  assert.equal(report.skipped, 1);
+  assert.match(report.outcomes[1].reason, /parser unverified/);
+  assert.match(report.stoppedHosts['www.bidbuy4u.com.tw'], /challenge/);
+  assert.equal(
+    await readFile(new URL('data/prices.json', directory), 'utf8'),
+    original,
+  );
+  const markdown = await readFile(
+    new URL(`docs/recrawl-${report.date}.md`, directory),
+    'utf8',
+  );
+  assert.match(markdown, /Blocked: 1/);
+  assert.match(markdown, /www\.bidbuy4u\.com\.tw: HTTP 403/);
+});
+
+test('a successful weekly run appends and writes both reports', async (t) => {
+  const { directory } = await withRecrawlFixture(t, [
+    {
+      ...twTarget,
+      marketId: 'TW',
+      checkedDate: '2026-11-11',
+      amount: 2299,
+    },
+  ]);
+  const report = await runRecrawl({
+    args: [],
+    directory,
+    log() {},
+    fetchPage: async () => new Response(twPage),
+  });
+  const updated = JSON.parse(
+    await readFile(new URL('data/prices.json', directory), 'utf8'),
+  );
+  assert.deepEqual(
+    updated.map((row) => row.amount),
+    [2299, 1840],
+  );
+  assert.match(updated[1].checkedDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(updated[1].sellerUrl, twTarget.sellerUrl);
+  assert.equal(
+    JSON.parse(
+      await readFile(new URL(`docs/recrawl-${report.date}.json`, directory)),
+    ).succeeded,
+    1,
+  );
+  assert.match(
+    await readFile(
+      new URL(`docs/recrawl-${report.date}.md`, directory),
+      'utf8',
+    ),
+    /TWD 2299 → TWD 1840/,
+  );
+});
+
+test('HobbyDigi Hong Kong product parsing requires a canonical exact-set offer', () => {
+  const regional = {
+    ...hkTarget,
+    setNumber: '10371',
+    sellerUrl:
+      'https://www.hobbydigi.com/zh_hant_hk/lego/new-set/legor-10371-botanicals-cozy-plants',
+  };
+  const canonical = `<link rel="canonical" href="${regional.sellerUrl}">`;
+  const listing = product({
+    sku: '10371',
+    offers: { '@type': 'Offer', priceCurrency: 'HKD', price: '125' },
+  });
+  assert.equal(
+    parseObservation(canonical + html(listing), regional).amount,
+    125,
+  );
+  assert.equal(parseObservation(html(listing), regional), null);
+  assert.equal(
+    parseObservation(canonical + html([listing, product()]), regional),
+    null,
+  );
+  const category = {
+    ...regional,
+    sellerUrl: 'https://www.hobbydigi.com/zh_hant_hk/lego',
+  };
+  assert.equal(
+    parseObservation(
+      canonical.replace(regional.sellerUrl, category.sellerUrl) + html(listing),
+      category,
+    ),
+    null,
   );
 });
