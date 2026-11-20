@@ -15,6 +15,7 @@ type Product = {
   official?: boolean;
   officialRrpSource?: string;
   officialRrpChecked?: string;
+  officialAvailability?: string;
   source: string;
   checked?: string;
 };
@@ -47,6 +48,7 @@ export function cataloguePriceObservations(
       amount: p.rrp,
       currency: 'GBP',
       checkedDate: p.officialRrpChecked || (p.official ? p.checked : '') || '',
+      availability: p.officialAvailability,
       source: 'LEGO UK official product page',
       sourceType: 'official-rrp',
     });

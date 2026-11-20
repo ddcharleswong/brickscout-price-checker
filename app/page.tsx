@@ -29,6 +29,8 @@ import {
   latestLinkedPricesForSet,
   type PriceRecord,
 } from '@/lib/price-data';
+import exchangeRates from '@/data/exchange-rates.json';
+import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { formatPrice } from '@/lib/format-price';
 import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
@@ -52,6 +54,7 @@ type PriceOffer = {
   checked?: string;
   availability?: string;
   condition?: string;
+  sourceType?: string;
 };
 type ProductVideo = {
   kind: 'official-product' | 'designer-interview';
@@ -16620,6 +16623,9 @@ const products: Product[] = [
   )
   .map(applyDatedPrices)
   .filter((p) => p.theme !== 'Parts');
+// Reuse the same static catalogue selection for the card and catalogue sort.
+const cardPrices = new Map(products.map((p) => [p, getCardPrices(p)]));
+
 const hkVerified = products.filter(
   (p) => p.hkPrice != null || p.offers?.some((o) => o.country === 'HK'),
 ).length;
@@ -16684,7 +16690,6 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useState('All themes');
   const [october, setOctober] = useState(false);
-  const [country, setCountry] = useState<'UK' | 'HK' | 'TW'>('UK');
   const [sort, setSort] = useState('Newest release');
   const [filters, setFilters] = useState(false);
   const [watch, setWatch] = useState<string[]>([]);
@@ -16735,11 +16740,7 @@ export default function Home() {
         (!october || p.month === 'October 2026'),
     );
     if (sort === 'Lowest current price') {
-      const marketPrice = (p: Product) =>
-        country === 'UK' ? p.price : country === 'HK' ? p.hkPrice : p.twPrice;
-      list = [...list].sort(
-        (a, b) => (marketPrice(a) ?? 999999) - (marketPrice(b) ?? 999999),
-      );
+      list.sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
     if (sort === 'Highest discount')
       list = [...list].sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0));
@@ -16752,7 +16753,7 @@ export default function Home() {
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [query, theme, october, sort, country]);
+  }, [query, theme, october, sort]);
   useEffect(() => {
     const c = (
       document as unknown as {
@@ -16837,26 +16838,6 @@ export default function Home() {
           </button>
         </nav>
         <div className="cat-actions">
-          <div className="country-toggle">
-            <button
-              className={country === 'UK' ? 'active' : ''}
-              onClick={() => setCountry('UK')}
-            >
-              UK
-            </button>
-            <button
-              className={country === 'HK' ? 'active' : ''}
-              onClick={() => setCountry('HK')}
-            >
-              HK
-            </button>
-            <button
-              className={country === 'TW' ? 'active' : ''}
-              onClick={() => setCountry('TW')}
-            >
-              TW
-            </button>
-          </div>
           <button className="icon" aria-label="Watchlist alerts" aria-expanded={alertsOpen} aria-controls="watchlist-alerts" onClick={() => setAlertsOpen((open) => !open)}>
             <Bell size={18} />
           </button>
@@ -17133,7 +17114,6 @@ export default function Home() {
                       <ProductCard
                         key={p.set}
                         p={p}
-                        country={country}
                         watched={watch.includes(p.set)}
                         onWatch={() => toggleWatch(p.set)}
                         onOpen={() => open(p)}
@@ -17242,13 +17222,14 @@ export default function Home() {
                   status: 'Officially retiring soon',
                   quality: 'LEGO UK category verified',
                   source: p.officialSource,
+                  officialRrpSource: p.officialSource,
+                  officialRrpChecked: retirementChecked,
                   official: false,
                   checked: retirementChecked,
                   image: p.image,
                   notes: `Listed in LEGO UK Last Chance to Buy category on ${retirementChecked}. Source category: ${legoRetiring}`,
                   color: '#52657c',
                 }}
-                country={country}
                 watched={watch.includes(p.set)}
                 onWatch={() => toggleWatch(p.set)}
                 onOpen={() =>
@@ -17285,7 +17266,6 @@ export default function Home() {
                 <ProductCard
                   key={p.set}
                   p={p}
-                  country={country}
                   watched={watch.includes(p.set)}
                   onWatch={() => toggleWatch(p.set)}
                   onOpen={() => open(p)}
@@ -17330,7 +17310,6 @@ export default function Home() {
                 <ProductCard
                   key={p.set}
                   p={p}
-                  country={country}
                   watched
                   onWatch={() => toggleWatch(p.set)}
                   onOpen={() => open(p)}
@@ -17586,52 +17565,62 @@ function ProductVideos({ p }: { p: Product }) {
     </section>
   );
 }
-function productCardCheckDate(
-  p: Product,
-  country: 'UK' | 'HK' | 'TW',
-  prices: PriceRecord[],
-): string | undefined {
-  const seller = country === 'HK'
-    ? 'HobbyDigi'
-    : country === 'TW'
-      ? 'BidBuy4U'
-      : p.officialRrpSource || p.official ? 'LEGO UK' : p.retailer;
-  const offerDate = prices.find(
-    (row) => row.marketId === country && row.seller === seller,
-  )?.checkedDate;
-  return offerDate || (country === 'UK' ? p.checked : undefined);
+function carousellListingId(url: string) {
+  if (!isSellerPriceUrl(url)) return undefined;
+  const { hostname, pathname } = new URL(url);
+  if (!/(^|\.)carousell\.com(\.hk)?$/.test(hostname)) return undefined;
+  return pathname.match(/^\/p\/(?:[^/]+-)?(\d+)\/?$/)?.[1];
+}
+
+function getCardPrices(p: Product) {
+  const prices = productPrices(p);
+  const cheapest = cheapestOffer(prices, exchangeRates.rates);
+  return { offers: productOffers(p, deduplicatePrices(prices, cheapest?.offer)), cheapest };
+}
+
+function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
+  const winningListing = winner && carousellListingId(winner.sellerUrl);
+  const uniquePrices = new Map<string, PriceRecord>();
+  for (const row of prices) {
+    const listing = carousellListingId(row.sellerUrl);
+    if (row === winner || (listing && listing === winningListing)) continue;
+    const key = listing
+      ? JSON.stringify(['Carousell', listing])
+      : JSON.stringify([row.seller, row.marketId, row.sellerUrl]);
+    const previous = uniquePrices.get(key);
+    if (!previous || row.checkedDate >= previous.checkedDate) {
+      uniquePrices.set(key, row);
+    }
+  }
+  return [...uniquePrices.values()];
+}
+
+function cardPriceSortValue(p: Product) {
+  return cardPrices.get(p)?.cheapest?.amountGbp ?? Infinity;
+}
+
+function cardOfferStatus(offer: PriceRecord) {
+  if (offer.sourceType === 'official-rrp')
+    return offer.availability || 'Official price reference';
+  if (offer.sourceType === 'marketplace-ask') return 'Asking price';
+  return offer.availability || 'Retailer price recorded';
 }
 
 function ProductCard({
   p,
-  country,
   watched,
   onWatch,
   onOpen,
 }: {
   p: Product;
-  country: 'UK' | 'HK' | 'TW';
   watched: boolean;
   onWatch: () => void;
   onOpen: () => void;
 }) {
-  const prices = productPrices(p);
-  const checkedDate = productCardCheckDate(p, country, prices);
-  const offers = productOffers(p, prices);
-  const ukOffer = offers.find(
-    (offer) => offer.country === 'UK' && offer.retailer === p.retailer,
-  );
-  const marketStatus =
-    country === 'HK'
-      ? p.hkAvailability ||
-        (p.offers?.some((o) => o.country === 'HK')
-          ? 'Hong Kong price recorded'
-          : 'HK price unverified')
-      : country === 'TW'
-        ? p.twAvailability || 'TW price unverified'
-        : p.officialAvailability
-          ? `LEGO UK: ${p.officialAvailability}`
-          : p.status;
+  const { offers, cheapest } = cardPrices.get(p) ?? getCardPrices(p);
+  const winner = cheapest?.offer;
+  const checkedDate = winner?.checkedDate;
+  const marketStatus = winner ? cardOfferStatus(winner) : 'Price unavailable';
   return (
     <article className="product-card">
       <div className="product-media">
@@ -17664,29 +17653,14 @@ function ProductCard({
         </div>
         <div className="price-block">
           <div className="price-benchmark">
-            <SourceLink
-              href={p.rrp != null ? p.officialRrpSource || p.source : ukOffer?.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span>
-                <small>
-                  {p.officialRrpSource
-                    ? 'LEGO UK official price'
-                    : p.official
-                      ? 'LEGO.com official price'
-                      : p.rrp != null ? 'RRP reference' : 'UK asking price'}
-                </small>
-                <strong>
-                  {p.rrp != null
-                    ? `£${p.rrp.toFixed(2)}`
-                    : ukOffer
-                      ? formatPrice(ukOffer.price, ukOffer.currency)
-                      : 'Price unavailable'}
-                </strong>
-              </span>
-            </SourceLink>
-            {p.official && <b>UK</b>}
+            {winner ? (
+              <SourceLink href={winner.sellerUrl} target="_blank" rel="noreferrer">
+                <strong>{formatPrice(winner.amount, winner.currency)}</strong>
+                <small>{winner.marketId} · {winner.seller}</small>
+              </SourceLink>
+            ) : (
+              <strong>Price unavailable</strong>
+            )}
           </div>
           <ProductOfferList p={p} offers={offers} />
         </div>
@@ -17823,23 +17797,25 @@ function productPrices(p: Product): PriceRecord[] {
   return latestLinkedPricesForSet(p.set, cataloguePriceObservations(p, offers));
 }
 function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
-  const resolved: PriceOffer[] = prices
-    .filter((r) => r.sourceType !== 'official-rrp')
-    .map((r) => ({
-      retailer: r.seller,
-      country: r.marketId as PriceOffer['country'],
-      currency: r.currency as PriceOffer['currency'],
-      price: r.amount,
-      url: r.sellerUrl,
-      checked: r.checkedDate || undefined,
-      availability: r.availability,
-      condition: r.condition,
-    }));
-  return resolved.sort(
-    (a, b) =>
-      ['UK', 'HK', 'TW'].indexOf(a.country) -
-        ['UK', 'HK', 'TW'].indexOf(b.country) || a.price - b.price,
-  );
+  // Preserve the previous display order for offers without usable rates.
+  const displayPrices = prices
+    .filter((r) => isSellerPriceUrl(r.sellerUrl))
+    .sort(
+      (a, b) =>
+        ['UK', 'HK', 'TW'].indexOf(a.marketId) -
+          ['UK', 'HK', 'TW'].indexOf(b.marketId) || a.amount - b.amount,
+    );
+  return sortOffersByPrice(displayPrices, exchangeRates.rates).map((r) => ({
+    retailer: r.seller,
+    country: r.marketId as PriceOffer['country'],
+    currency: r.currency as PriceOffer['currency'],
+    price: r.amount,
+    url: r.sellerUrl,
+    checked: r.checkedDate || undefined,
+    availability: r.availability,
+    condition: r.condition,
+    sourceType: r.sourceType,
+  }));
 }
 function ProductOfferList({
   p,
@@ -17858,6 +17834,7 @@ function ProductOfferList({
     <div className="price-offers">
       {offers.map((o, index) => {
         const difference =
+          o.sourceType !== 'official-rrp' &&
           (p.official || p.officialRrpSource) &&
           p.rrp != null &&
           o.currency === 'GBP'
@@ -17869,14 +17846,24 @@ function ProductOfferList({
           minimumFractionDigits: o.currency === 'HKD' ? 0 : 2,
           maximumFractionDigits: o.currency === 'HKD' ? 0 : 2,
         });
-        const source = o.retailer;
+        const details = [
+          o.sourceType === 'marketplace-ask' ? 'Asking price' : undefined,
+          o.availability,
+          difference != null
+            ? difference > 0
+              ? `${fmt.format(difference)} below LEGO`
+              : difference < 0
+                ? `${fmt.format(-difference)} above LEGO`
+                : 'Same as LEGO RRP'
+            : undefined,
+        ].filter(Boolean).join(' · ');
         return (
           <div
             className="price-offer"
             key={`${o.country}-${o.retailer}-${o.price}-${index}`}
           >
             <span className="offer-source">
-              <b>{source}</b>
+              <b>{o.retailer}</b>
               <small>
                 {o.country} ·{' '}
                 {o.checked ? `checked ${o.checked}` : 'check date not recorded'}
@@ -17884,13 +17871,9 @@ function ProductOfferList({
             </span>
             <strong>{fmt.format(o.price)}</strong>
             <span className="offer-detail">
-              {difference != null
-                ? difference > 0
-                  ? `${fmt.format(difference)} below LEGO`
-                  : difference < 0
-                    ? `${fmt.format(-difference)} above LEGO`
-                    : 'Same as LEGO RRP'
-                : o.availability || 'Asking price · not a completed sale'}
+              {details || (o.sourceType === 'official-rrp'
+                ? 'Official price reference'
+                : 'Asking price · not a completed sale')}
               <SourceLink
                 href={o.url}
                 target="_blank"
@@ -18008,8 +17991,7 @@ function ProductDetail({
             <div>
               <h2>Price comparison</h2>
               <p>
-                RRP and retailer asks remain separate. Local currencies are not
-                converted.
+                Prices are shown in each seller’s currency.
               </p>
             </div>
             <select
@@ -18030,10 +18012,12 @@ function ProductDetail({
               <span>Shipping / VAT</span>
               <span>Confidence</span>
             </div>
-            {officialPrice && <OfficialPriceRow price={officialPrice} />}
-            {productOffers(p, prices).map((o) => (
-              <OfferPriceRow key={`${o.country}-${o.retailer}`} offer={o} />
-            ))}
+            {productOffers(p, deduplicatePrices(prices)).map((o) => {
+              const key = JSON.stringify([o.country, o.retailer, o.url]);
+              return o.sourceType === 'official-rrp'
+                ? <OfficialPriceRow key={key} offer={o} />
+                : <OfferPriceRow key={key} offer={o} />;
+            })}
           </div>
         </div>
         <div className="detail-panel evidence">
@@ -18143,22 +18127,23 @@ function ProductDetail({
     </section>
   );
 }
-function OfficialPriceRow({ price }: { price: PriceRecord }) {
+function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
   return (
     <div className="comp-row">
       <b>Official RRP</b>
       <span>
-        <SourceLink href={price.sellerUrl} target="_blank" rel="noreferrer">
-          {price.seller} <ExternalLink size={12} />
+        <SourceLink href={offer.url} target="_blank" rel="noreferrer">
+          {offer.retailer} <ExternalLink size={12} />
         </SourceLink>
         <small>
-          {price.checkedDate ? `Checked ${price.checkedDate}` : 'Check date not recorded'}
+          {offer.checked ? `Checked ${offer.checked}` : 'Check date not recorded'}
         </small>
       </span>
-      <span>🇬🇧 UK</span>
-      <strong>{formatPrice(price.amount, price.currency)}</strong>
+      <span>{offer.country === 'UK' ? '🇬🇧 UK' : offer.country}</span>
+      <strong>{formatPrice(offer.price, offer.currency)}</strong>
       <span>
         Shipping unconfirmed<small>VAT included where stated</small>
+        {offer.availability && <small>{offer.availability}</small>}
       </span>
       <span className="confidence high">High</span>
     </div>
