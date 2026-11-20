@@ -5,7 +5,7 @@ const months =
     ' ',
   );
 
-function officialDate(value: string) {
+function observationDate(value: string) {
   let iso = value;
   const humanDate = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(value);
   if (humanDate) {
@@ -42,21 +42,10 @@ export function trendChartForSet(
         row.sourceType === 'official-rrp' ||
         row.sourceType === 'official-store' ||
         (row.marketId === 'UK' && row.seller === 'LEGO UK');
-      const checkedDate = official
-        ? officialDate(row.checkedDate)
-        : row.checkedDate;
+      const checkedDate = observationDate(row.checkedDate);
+      if (!checkedDate) return [];
       const time = Date.parse(checkedDate);
-      const rate = rates[row.currency];
-      if (
-        !Number.isFinite(time) ||
-        rate === undefined ||
-        !Number.isFinite(rate) ||
-        rate <= 0
-      )
-        return [];
-
-      const amountGbp = row.amount / rate;
-      if (!Number.isFinite(amountGbp)) return [];
+      const availability = row.availability?.trim() ?? '';
 
       const sellerUrl =
         official && !httpsUrl(row.sellerUrl) ? row.source : row.sellerUrl;
@@ -79,21 +68,22 @@ export function trendChartForSet(
           sellerUrl,
           checkedDate,
           time,
-          amountGbp,
           marketplace: row.sourceType === 'marketplace-ask',
           soldOut:
             /^sold out(?: \(store listing\)| on the exact product page)?$/i.test(
-              row.availability?.trim() ?? '',
+              availability,
             ),
+          comingSoon: /\bcoming soon\b/i.test(availability),
         },
       ];
     })
     .sort((a, b) => a.time - b.time);
-  if (points.length < 2) return null;
+  if (!points.length) return null;
 
   const series = new Map<
     string,
     {
+      key: string;
       seller: string;
       marketId: string;
       currency: string;
@@ -105,12 +95,46 @@ export function trendChartForSet(
     const key = JSON.stringify([seller, marketId, currency]);
     const existing = series.get(key);
     if (existing) existing.points.push(point);
-    else series.set(key, { seller, marketId, currency, points: [point] });
+    else series.set(key, { key, seller, marketId, currency, points: [point] });
   }
 
-  return {
-    start: points[0],
-    end: points[points.length - 1],
-    series: [...series.values()],
-  };
+  const sellerSeries = [...series.values()];
+  const latest = sellerSeries
+    .map(({ key, points }) => {
+      const point = points[points.length - 1];
+      const rate = rates[point.currency];
+      const converted =
+        rate !== undefined && Number.isFinite(rate) && rate > 0
+          ? point.amount / rate
+          : NaN;
+
+      return {
+        key,
+        ...point,
+        amountGbp: Number.isFinite(converted) ? converted : undefined,
+      };
+    })
+    .sort((a, b) => {
+      if (a.amountGbp === undefined) return b.amountGbp === undefined ? 0 : 1;
+      if (b.amountGbp === undefined) return -1;
+      return a.amountGbp - b.amountGbp;
+    });
+  const maxAmountGbp = latest.reduce(
+    (max, { amountGbp }) => Math.max(max, amountGbp ?? 0),
+    0,
+  );
+  const comparison = latest.map((point) => ({
+    ...point,
+    barRatio:
+      point.amountGbp === undefined
+        ? undefined
+        : maxAmountGbp > 0
+          ? point.amountGbp / maxAmountGbp
+          : 0,
+  }));
+  const sparklines = sellerSeries.filter(
+    ({ points }) => points[0].time !== points[points.length - 1].time,
+  );
+
+  return { comparison, maxAmountGbp, sparklines, series: sellerSeries, points };
 }

@@ -37,80 +37,119 @@ const { rates } = JSON.parse(
   await readFile(new URL('../data/exchange-rates.json', import.meta.url)),
 );
 
-test('10371 consolidates all six series and preserves exact dated source prices', () => {
+test('10371 ranks the latest original prices with zero-based bars and availability badges', () => {
   const chart = trendChartForSet(
     [...rows].reverse().concat(officialUkPricesForSet('10371')),
     '10371',
     rates,
   );
-  assert.equal(chart.start.checkedDate, '2026-10-08');
-  assert.equal(chart.end.checkedDate, '2026-11-16');
   assert.deepEqual(
-    chart.series.map(({ seller, marketId, currency, points }) => [
-      seller,
-      marketId,
-      currency,
-      points.map(({ amount, checkedDate, soldOut, marketplace }) => [
-        amount,
-        checkedDate,
-        soldOut,
-        marketplace,
-      ]),
+    chart.comparison.map((point) => [
+      point.seller,
+      point.marketId,
+      formatPrice(point.amount, point.currency),
+      point.checkedDate,
+      point.marketplace,
+      point.soldOut,
+      point.comingSoon,
     ]),
     [
-      ['LEGO UK', 'UK', 'GBP', [[17.99, '2026-10-08', false, false]]],
-      ['BidBuy4U', 'TW', 'TWD', [[600, '2026-11-11', true, false]]],
-      ['HobbyDigi', 'HK', 'HKD', [[125, '2026-11-14', false, false]]],
-      [
-        'LEGO Authorized Store Taiwan (LCSTW)',
-        'TW',
-        'TWD',
-        [[749, '2026-11-14', true, false]],
-      ],
-      [
-        'LEGO Certified Store HK (Kidsland)',
-        'HK',
-        'HKD',
-        [[170, '2026-11-14', false, false]],
-      ],
       [
         'BrickDeal (Carousell)',
         'HK',
-        'HKD',
-        [
-          [120, '2026-11-15', false, true],
-          [120, '2026-11-16', false, true],
-        ],
+        'HK$120',
+        '2026-11-16',
+        true,
+        false,
+        false,
       ],
+      ['HobbyDigi', 'HK', 'HK$125', '2026-11-14', false, false, false],
+      ['BidBuy4U', 'TW', 'NT$600', '2026-11-11', false, true, false],
+      [
+        'LEGO Certified Store HK (Kidsland)',
+        'HK',
+        'HK$170',
+        '2026-11-14',
+        false,
+        false,
+        false,
+      ],
+      [
+        'LEGO Authorized Store Taiwan (LCSTW)',
+        'TW',
+        'NT$749',
+        '2026-11-14',
+        false,
+        true,
+        false,
+      ],
+      ['LEGO UK', 'UK', '£17.99', '2026-10-08', false, false, true],
     ],
   );
-  const official = chart.series[0].points[0];
+
+  const [brickDeal, , , , lcstw, official] = chart.comparison;
   assert.equal(official.sourceType, 'official-rrp');
   assert.equal(
     official.sellerUrl,
     'https://www.lego.com/en-gb/product/cozy-plants-10371',
   );
+  assert.equal(brickDeal.amountGbp, 120 / 10.36600308);
+  assert.equal(lcstw.amountGbp, 749 / 43.427844);
   assert.equal(official.amountGbp, 17.99);
-  assert.equal(formatPrice(official.amount, official.currency), '£17.99');
-  for (const series of chart.series)
-    assert.ok(
-      series.points.every((point) => point.currency === series.currency),
-    );
+  assert.ok(lcstw.amountGbp < official.amountGbp);
+  assert.equal(chart.maxAmountGbp, official.amountGbp);
+  for (const point of chart.comparison) {
+    assert.equal(point.amountGbp, point.amount / rates[point.currency]);
+    assert.equal(point.barRatio, point.amountGbp / chart.maxAmountGbp);
+  }
+  assert.ok(brickDeal.barRatio < official.barRatio);
+  assert.equal(
+    brickDeal.barRatio / official.barRatio,
+    120 / 10.36600308 / 17.99,
+  );
+
+  assert.deepEqual(
+    chart.sparklines.map(({ seller, marketId, currency, points }) => [
+      seller,
+      marketId,
+      currency,
+      points.map(({ checkedDate, amount }) => [checkedDate, amount]),
+    ]),
+    [
+      [
+        'BrickDeal (Carousell)',
+        'HK',
+        'HKD',
+        [
+          ['2026-11-15', 120],
+          ['2026-11-16', 120],
+        ],
+      ],
+    ],
+  );
+  assert.equal(chart.points.length, 7);
 });
 
-test('10371 renders one SVG and lists the official amount in its original currency', () => {
+test('10371 renders one ranked comparison and one original-currency sparkline', () => {
   const html = renderToStaticMarkup(
     createElement(PriceHistoryChart, { setNumber: '10371' }),
   );
+  assert.equal(html.match(/<h3[^>]*>Price comparison<\/h3>/g)?.length, 1);
+  const comparison = html.slice(html.indexOf('<ol'), html.indexOf('</ol>'));
+  for (const price of ['£17.99', 'HK$120', 'NT$749']) {
+    assert.ok(comparison.includes(price));
+  }
+  assert.doesNotMatch(html.replaceAll('£17.99', ''), /£|about £/i);
   assert.equal(html.match(/<svg\b/g)?.length, 1);
-  assert.match(html, /<title>LEGO UK · UK · 2026-10-08 · £17\.99<\/title>/);
   assert.match(
     html,
-    /<strong>LEGO UK · UK<\/strong><div>Latest £17\.99 · 2026-10-08<\/div>/,
+    /aria-label="Price history for BrickDeal \(Carousell\) · HK in HKD"/,
   );
+  assert.match(html, /<details[^>]*><summary[^>]*>Observations \(7\)/);
+  assert.match(html, /<title>2026-11-15 · HK\$120<\/title>/);
 });
 
-test('omits undated and unlinked official records and counts duplicate dates once', () => {
+test('official records require valid dates and HTTPS links and are deduplicated', () => {
   const [official] = officialUkPricesForSet('10371');
   const duplicate = { ...official, checkedDate: '2026-10-08' };
   const rejected = [
@@ -119,34 +158,36 @@ test('omits undated and unlinked official records and counts duplicate dates onc
     { ...official, checkedDate: '2026-02-30' },
     { ...official, sellerUrl: 'http://www.lego.com', source: 'Catalogue' },
   ];
-  assert.equal(
-    trendChartForSet([official, duplicate, ...rejected], '10371', rates),
-    null,
-  );
+  assert.equal(trendChartForSet(rejected, '10371', rates), null);
   const chart = trendChartForSet(
-    [official, duplicate, ...rejected, rows[0]],
+    [official, duplicate, ...rejected],
     '10371',
     rates,
   );
-  assert.equal(chart.series.length, 2);
-  assert.equal(chart.series[0].points.length, 1);
+  assert.equal(chart.comparison.length, 1);
+  assert.equal(chart.points.length, 1);
+  assert.equal(chart.sparklines.length, 0);
 });
 
-test('requires two dated exact-set observations and excludes undated rows', () => {
+test('one valid exact-set observation supports comparison and same-day rows do not qualify for history', () => {
   const [first, second] = rows;
-  const undated = { ...second, checkedDate: '' };
-  const invalidDate = { ...second, checkedDate: 'invalid' };
-  const otherSet = { ...second, setNumber: '103710' };
-  assert.equal(
-    trendChartForSet([first, undated, invalidDate, otherSet], '10371', rates),
-    null,
-  );
-  const chart = trendChartForSet(
-    [first, second, undated, invalidDate, otherSet],
+  const rejected = [
+    { ...second, checkedDate: '' },
+    { ...second, checkedDate: 'invalid' },
+    { ...second, setNumber: '103710' },
+  ];
+  const chart = trendChartForSet([first, ...rejected], '10371', rates);
+  assert.equal(chart.comparison.length, 1);
+  assert.equal(chart.points.length, 1);
+
+  const sameDate = trendChartForSet(
+    [first, { ...first, amount: first.amount + 1 }],
     '10371',
     rates,
   );
-  assert.equal(chart.series.flatMap((series) => series.points).length, 2);
+  assert.equal(sameDate.points.length, 2);
+  assert.equal(sameDate.comparison.length, 1);
+  assert.equal(sameDate.sparklines.length, 0);
 });
 
 test('market and currency are both part of the grouping key', () => {
@@ -154,66 +195,54 @@ test('market and currency are both part of the grouping key', () => {
   const chart = trendChartForSet(
     [
       { ...row, availability: 'SOLD OUT ON THE EXACT PRODUCT PAGE' },
-      { ...row, marketId: 'HK', availability: 'Listed' },
+      { ...row, marketId: 'HK', availability: 'cOmInG sOoN' },
       { ...row, currency: 'GBP', availability: 'Stock unverified' },
     ],
     '10371',
     rates,
   );
   assert.deepEqual(
-    chart.series.map(({ marketId, currency, points }) => [
+    chart.series.map(({ marketId, currency, points: [point] }) => [
       marketId,
       currency,
-      points[0].soldOut,
+      point.soldOut,
+      point.comingSoon,
     ]),
     [
-      ['TW', 'TWD', true],
-      ['HK', 'TWD', false],
-      ['TW', 'GBP', false],
+      ['TW', 'TWD', true, false],
+      ['HK', 'TWD', false, true],
+      ['TW', 'GBP', false, false],
     ],
   );
 });
 
-test('one shared layout uses GBP equivalents while retaining original amounts', () => {
-  const chart = trendChartForSet(rows, '10371', rates);
-  const [bidBuy, kidsland, lcs, hobbyDigi, brickDeal] = chart.series.map(
-    ({ points }) => points[0],
-  );
-  assert.equal(brickDeal.amount, 120);
-  assert.equal(brickDeal.amountGbp, 120 / 10.36600308);
-  assert.equal(bidBuy.amountGbp, 600 / 43.427844);
-  assert.ok(brickDeal.amountGbp < hobbyDigi.amountGbp);
-  assert.ok(hobbyDigi.amountGbp < bidBuy.amountGbp);
-  assert.ok(bidBuy.amountGbp < kidsland.amountGbp);
-  assert.ok(kidsland.amountGbp < lcs.amountGbp);
-
-  const gbp = { ...rows[0], currency: 'GBP' };
-  const gbpChart = trendChartForSet([gbp, gbp], '10371', rates);
-  assert.equal(gbpChart.series[0].points[0].amountGbp, gbp.amount);
-});
-
-test('omits unusable-rate series before counting points or setting the date range', () => {
+test('unusable rates place offers last without bars and leave original-currency history intact', () => {
   const dated = rows.find((row) => row.currency === 'HKD');
-  const later = { ...dated, checkedDate: '2026-11-16' };
-  const rejected = { ...dated, currency: 'TWD', checkedDate: '2026-01-01' };
+  const unranked = { ...dated, amount: 10000, currency: 'TWD' };
+  const earlier = { ...unranked, checkedDate: '2026-01-01' };
 
   for (const rate of [undefined, NaN, Infinity, 0, -1]) {
     const suppliedRates =
       rate === undefined ? { HKD: rates.HKD } : { HKD: rates.HKD, TWD: rate };
-    assert.equal(
-      trendChartForSet([dated, rejected], '10371', suppliedRates),
-      null,
-    );
     const chart = trendChartForSet(
-      [dated, rejected, later],
+      [unranked, earlier, dated],
       '10371',
       suppliedRates,
     );
-    assert.equal(chart.start.checkedDate, dated.checkedDate);
-    assert.deepEqual(
-      chart.series.map(({ currency }) => currency),
-      ['HKD'],
-    );
-    assert.equal(chart.series[0].points.length, 2);
+    const [first, last] = chart.comparison;
+    assert.equal(first.currency, 'HKD');
+    assert.equal(first.barRatio, 1);
+    assert.equal(last.currency, 'TWD');
+    assert.equal(last.amount, unranked.amount);
+    assert.equal(last.checkedDate, unranked.checkedDate);
+    assert.equal(last.amountGbp, undefined);
+    assert.equal(last.barRatio, undefined);
+    assert.equal(chart.maxAmountGbp, dated.amount / rates.HKD);
+    assert.equal(chart.sparklines[0].currency, 'TWD');
+    assert.equal(chart.points.length, 3);
   }
+
+  const chart = trendChartForSet([unranked], '10371', {});
+  assert.equal(chart.comparison.length, 1);
+  assert.equal(chart.comparison[0].barRatio, undefined);
 });
