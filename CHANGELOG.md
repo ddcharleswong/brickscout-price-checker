@@ -2,7 +2,7 @@
 
 ## 2026-11-20
 
-- Codex via 馬拉糕 backfilled the missing HobbyDigi and BrickDeal changelog entries, replaced Carousell links that used LEGO set numbers as listing IDs with recorded BrickDeal listing URLs, and clarified the Carousell and HobbyDigi Hong Kong sources in the README and the Carousell source wording on `/changelog`.
+- Codex via 馬拉糕 backfilled the missing HobbyDigi and BrickDeal changelog entries, replaced Carousell links that used LEGO set numbers as listing IDs with recorded BrickDeal listing URLs, and clarified the Carousell and HobbyDigi Hong Kong sources in the README and the Carousell source wording on `/changelog`. Pull request: `https://github.com/ddcharleswong/brickscout-price-checker/pull/8`.
 
 ## 2026-11-16
 
