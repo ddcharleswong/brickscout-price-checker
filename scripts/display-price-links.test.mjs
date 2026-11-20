@@ -267,10 +267,91 @@ test('product card shows the original regional winning price and source once', (
   for (const seller of ['HobbyDigi', 'Kidsland', 'BidBuy4U', 'LCSTW']) {
     assert.ok(listed.includes(seller), `Missing ${seller} from remaining offers`);
   }
+  const official = listed.match(/<div class="price-offer"><span class="offer-source"><b>LEGO UK<\/b>[\s\S]*?<\/div>/)?.[0];
+  assert.ok(official);
+  assert.match(official, /<small>UK · checked 8 October 2026<\/small>/);
+  assert.match(official, /<strong>£17\.99<\/strong>/);
+  assert.match(official, /Coming Soon/);
+  assert.ok(official.includes('href="https://www.lego.com/en-gb/product/cozy-plants-10371"'));
   assert.ok(prominent.includes(`<strong>HK$${winner.amount.toLocaleString('en-GB')}</strong>`));
   assert.match(markup, /Asking price/);
   assert.match(markup, new RegExp(`Checked ${winner.checkedDate}`));
   assert.ok(priceBlock.includes('class="price-offer"'));
+});
+
+test('all cards show their recorded linked LEGO UK official price', () => {
+  let eligible = 0;
+  for (const p of [...products, ...retiringProducts]) {
+    const official = productPrices(p).find(
+      (row) => row.marketId === 'UK' && row.sourceType === 'official-rrp',
+    );
+    if (!official) continue;
+    eligible++;
+    const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+    const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-status"'));
+    const link = `href="${official.sellerUrl.replaceAll('&', '&amp;')}"`;
+    assert.equal(priceBlock.split(link).length - 1, 1, p.set);
+  }
+  assert.ok(eligible > 0);
+});
+
+test('a sole linked official price is prominent once and unlinked RRP is omitted', () => {
+  const original = products.find(({ set }) => set === '10371');
+  const p = {
+    ...original,
+    set: 'official-price-fixture',
+    price: null,
+    hkPrice: undefined,
+    twPrice: undefined,
+    offers: [],
+    official: false,
+  };
+  const render = (product) => renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
+  const linked = render(p);
+  assert.match(linked, /<strong>£17\.99<\/strong><small>UK · LEGO UK<\/small>/);
+  assert.match(linked, /class="card-status"><span[^>]*>Coming Soon<\/span>/);
+  assert.match(linked, /class="price-offers-empty"/);
+  assert.doesNotMatch(linked, /class="price-offer"/);
+  for (const officialRrpSource of [undefined, p.officialRrpSource.replace('https:', 'http:')]) {
+    const unlinked = render({ ...p, officialRrpSource });
+    assert.match(unlinked, /<strong>Price unavailable<\/strong>/);
+    assert.doesNotMatch(unlinked, /£17\.99|class="price-offer"/);
+  }
+});
+
+test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal row', () => {
+  const original = products.find(({ set }) => set === '10371');
+  const records = require('../data/prices.json').filter(
+    (row) => row.setNumber === original.set && /1472242148\/$/.test(row.sellerUrl),
+  );
+  assert.equal(records.length, 2);
+  const [long, short] = records;
+  const listingOffer = (row, retailer = row.seller) => ({
+    retailer, country: row.marketId, currency: row.currency, price: row.amount,
+    url: row.sellerUrl, checked: row.checkedDate, availability: row.availability,
+  });
+  const fixture = {
+    ...original, set: 'carousell-listing-fixture', price: null, rrp: null,
+    hkPrice: undefined, twPrice: undefined,
+  };
+  const render = (offers) => renderToStaticMarkup(React.createElement(ProductCard, { p: { ...fixture, offers } }));
+  // Both spellings already collapse when the seller key matches. A different
+  // seller label exercises listing-ID matching after seller selection.
+  for (const seller of [long.seller, 'BrickDeal']) {
+    const older = listingOffer(long, seller);
+    const newer = listingOffer(short);
+    const markup = render([newer, older]);
+    assert.equal(markup.split('1472242148/').length - 1, 1);
+    assert.match(markup, /<small>HK · BrickDeal \(Carousell\)<\/small>/);
+    assert.ok(markup.includes(`href="${short.sellerUrl}"`));
+
+    const hobbyDigi = productOffers(original).find((row) => row.retailer === 'HobbyDigi');
+    const withRetailWinner = render([newer, { ...hobbyDigi, price: short.amount - 1 }, older]);
+    assert.match(withRetailWinner, /<small>HK · HobbyDigi<\/small>/);
+    assert.equal(withRetailWinner.split('1472242148/').length - 1, 1);
+    assert.match(withRetailWinner, /class="offer-source"><b>BrickDeal \(Carousell\)<\/b>/);
+    assert.ok(withRetailWinner.includes(`href="${short.sellerUrl}"`));
+  }
 });
 
 test('the rendered homepage header has the watchlist and mobile controls without a market switcher', () => {
@@ -310,6 +391,7 @@ test('a sole sold-out offer keeps its prominent price and availability with an e
     ...original,
     set: 'sold-out-fixture',
     price: null,
+    rrp: null,
     hkPrice: undefined,
     twPrice: undefined,
     offers: [{ retailer: seller, country: 'TW', currency: 'TWD', price: amount, url: sellerUrl, availability }],

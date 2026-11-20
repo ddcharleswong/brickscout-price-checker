@@ -17565,12 +17565,31 @@ function ProductVideos({ p }: { p: Product }) {
     </section>
   );
 }
+function carousellListingId(url: string) {
+  if (!isSellerPriceUrl(url)) return undefined;
+  const { hostname, pathname } = new URL(url);
+  if (!/(^|\.)carousell\.com(\.hk)?$/.test(hostname)) return undefined;
+  return pathname.match(/^\/p\/(?:[^/]+-)?(\d+)\/?$/)?.[1];
+}
+
 function getCardPrices(p: Product) {
   const prices = productPrices(p);
-  return {
-    offers: productOffers(p, prices),
-    cheapest: cheapestOffer(prices, exchangeRates.rates),
-  };
+  const cheapest = cheapestOffer(prices, exchangeRates.rates);
+  const winner = cheapest?.offer;
+  const winningListing = winner && carousellListingId(winner.sellerUrl);
+  const additionalPrices = new Map<string, PriceRecord>();
+  for (const row of prices) {
+    const listing = carousellListingId(row.sellerUrl);
+    if (row === winner || (listing && listing === winningListing)) continue;
+    const key = listing
+      ? JSON.stringify(['Carousell', listing])
+      : JSON.stringify([row.seller, row.marketId, row.sellerUrl]);
+    const previous = additionalPrices.get(key);
+    if (!previous || row.checkedDate >= previous.checkedDate) {
+      additionalPrices.set(key, row);
+    }
+  }
+  return { offers: productOffers(p, [...additionalPrices.values()]), cheapest };
 }
 
 function cardPriceSortValue(p: Product) {
@@ -17578,7 +17597,8 @@ function cardPriceSortValue(p: Product) {
 }
 
 function cardOfferStatus(offer: PriceRecord) {
-  if (offer.sourceType === 'official-rrp') return 'Official price reference';
+  if (offer.sourceType === 'official-rrp')
+    return offer.availability || 'Official price reference';
   if (offer.sourceType === 'marketplace-ask') return 'Asking price';
   return offer.availability || 'Retailer price recorded';
 }
@@ -17596,14 +17616,6 @@ function ProductCard({
 }) {
   const { offers, cheapest } = cardPrices.get(p) ?? getCardPrices(p);
   const winner = cheapest?.offer;
-  const additionalOffers = winner
-    ? offers.filter(
-        (offer) =>
-          offer.retailer !== winner.seller ||
-          offer.country !== winner.marketId ||
-          offer.url !== winner.sellerUrl,
-      )
-    : offers;
   const checkedDate = winner?.checkedDate;
   const marketStatus = winner ? cardOfferStatus(winner) : 'Price unavailable';
   return (
@@ -17647,7 +17659,7 @@ function ProductCard({
               <strong>Price unavailable</strong>
             )}
           </div>
-          <ProductOfferList p={p} offers={additionalOffers} />
+          <ProductOfferList p={p} offers={offers} />
         </div>
         <div className="card-status">
           <span
@@ -17783,7 +17795,7 @@ function productPrices(p: Product): PriceRecord[] {
 }
 function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
   const resolved: PriceOffer[] = prices
-    .filter((r) => r.sourceType !== 'official-rrp')
+    .filter((r) => isSellerPriceUrl(r.sellerUrl))
     .map((r) => ({
       retailer: r.seller,
       country: r.marketId as PriceOffer['country'],
@@ -17818,6 +17830,7 @@ function ProductOfferList({
     <div className="price-offers">
       {offers.map((o, index) => {
         const difference =
+          o.sourceType !== 'official-rrp' &&
           (p.official || p.officialRrpSource) &&
           p.rrp != null &&
           o.currency === 'GBP'
@@ -17854,7 +17867,9 @@ function ProductOfferList({
             </span>
             <strong>{fmt.format(o.price)}</strong>
             <span className="offer-detail">
-              {details || 'Asking price · not a completed sale'}
+              {details || (o.sourceType === 'official-rrp'
+                ? 'Official price reference'
+                : 'Asking price · not a completed sale')}
               <SourceLink
                 href={o.url}
                 target="_blank"
@@ -17995,7 +18010,7 @@ function ProductDetail({
               <span>Confidence</span>
             </div>
             {officialPrice && <OfficialPriceRow price={officialPrice} />}
-            {productOffers(p, prices).map((o) => (
+            {productOffers(p, prices.filter((row) => row.sourceType !== 'official-rrp')).map((o) => (
               <OfferPriceRow key={`${o.country}-${o.retailer}`} offer={o} />
             ))}
           </div>
