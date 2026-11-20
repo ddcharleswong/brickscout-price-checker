@@ -2,7 +2,7 @@
 
 ## 2026-11-20
 
-- Codex via 馬拉糕 added `AGENTS.md`, `CONTRIBUTING.md`, and a README pointer requiring humans and AI tools to record what changed, why, who made the change, the Europe/London date, and the pull request link for every change so later contributors can see past work. Pull request: `PR_URL_TBD`.
+- Codex via 馬拉糕 added `AGENTS.md`, `CONTRIBUTING.md`, and a README pointer requiring humans and AI tools to record what changed, why, who made the change, the Europe/London date, and the pull request link for every change so later contributors can see past work. Pull request: `https://github.com/ddcharleswong/brickscout-price-checker/pull/7`.
 
 ## 2026-11-14
 
