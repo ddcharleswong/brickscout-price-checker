@@ -34,7 +34,7 @@ As of 8 October 2026, the displayed catalogue contains 1,205 products and all 1,
 
 Prices and availability can change. Retailer records are matched by LEGO set number and retain their local currencies: GBP, HKD, and TWD.
 
-Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. Seller listings are not linked as purchase offers in the catalogue.
+Tower Bridge (21067) has two separately recorded Hong Kong asking prices checked 7 October 2026: HobbyDigi at HK$1,769 (regular HK$2,299; page showed in stock and new), and toysdotcom on Carousell at HK$1,700. The Carousell search result matches set 21067 and describes it as new, but Carousell's direct listing page was blocked by Cloudflare during verification, so current availability is unconfirmed. The recorded Carousell listing is linked as the source of the asking price.
 
 On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking HK$180 for set 40924 Megatron Robot & Vehicle. Current stock is unconfirmed.
 
@@ -119,12 +119,16 @@ as a refresh. Keep a seller's name consistent within a market. The latest dated
 record per set/market/seller wins, with append order breaking same-day ties.
 Undated rows cannot erase a dated observation. Dated data-file records precede
 catalogue snapshots for the same seller;
-uncopied catalogue prices remain visible as current observations only.
+uncopied catalogue prices with recorded offer links remain visible as current observations only.
 
-Use plain seller-owned HTTP(S) URLs without affiliate parameters, or an empty
-`sellerUrl` when no verified link exists. Carousell/user snapshots are asking
-prices, not completed sales: leave their seller URL empty. Never invent prices,
-links, product facts or check dates. Empty dates display “Check date not recorded”.
+Every displayed price links to its recorded HTTPS source. Use the exact listing
+or product page when recorded. Otherwise, use the recorded seller profile or
+other seller URL for that observation, including a search or category page.
+Use plain seller-owned URLs without affiliate parameters. Keep observations
+with no recorded HTTPS link in the source data and omit their prices from
+current offers. Carousell
+snapshots are seller asking prices. Never invent prices, links, product facts
+or check dates. Empty dates display “Check date not recorded”.
 
 Only dated records in `data/prices.json` enter history; catalogue fallbacks do not.
 Each monthly bar is the latest dated observation for that market in that month

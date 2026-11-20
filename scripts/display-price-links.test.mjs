@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import test from 'node:test';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
+
+const require = createRequire(import.meta.url);
+const root = process.cwd();
+const modules = new Map();
+
+// Load the actual catalogue and display selectors without starting Vinext.
+function load(relativePath, expose = '') {
+  const filename = path.resolve(root, relativePath);
+  if (filename.endsWith('.json')) return require(filename);
+  if (modules.has(filename)) return modules.get(filename);
+  const exports = {};
+  modules.set(filename, exports);
+  const { outputText } = ts.transpileModule(
+    readFileSync(filename, 'utf8') + expose,
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.ReactJSX,
+        esModuleInterop: true,
+      },
+    },
+  );
+  const resolveImport = (name) => {
+    if (name === 'next/link') return 'a';
+    if (name === '@/components/price-history-chart') {
+      return { PriceHistoryChart: () => null };
+    }
+    if (!name.startsWith('.') && !name.startsWith('@/')) return require(name);
+    const base = name.startsWith('@/')
+      ? path.resolve(root, name.slice(2))
+      : path.resolve(path.dirname(filename), name);
+    const match = [base, `${base}.ts`, `${base}.tsx`].find(existsSync);
+    return load(match);
+  };
+  new Function('require', 'exports', outputText)(resolveImport, exports);
+  return exports;
+}
+
+const { products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, applyDatedPrices } =
+  load('app/page.tsx', '\nexport { products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, applyDatedPrices };');
+const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
+const { latestLinkedPricesForSet } = load('lib/price-data.ts');
+
+test('every displayed offer and official RRP has a recorded seller HTTPS link', () => {
+  const ids = new Set(products.map((p) => p.set));
+  const observations = require('../data/prices.json');
+  for (const row of observations) {
+    assert.ok(ids.has(row.setNumber), `Missing product page for ${row.setNumber}`);
+  }
+  for (const p of [...products, ...retiringProducts]) {
+    for (const row of productPrices(p)) {
+      assert.ok(isSellerPriceUrl(row.sellerUrl), `${p.set} ${row.seller}: ${row.sellerUrl}`);
+    }
+    for (const offer of productOffers(p)) {
+      assert.ok(isSellerPriceUrl(offer.url), `${p.set} ${offer.retailer}: ${offer.url}`);
+    }
+  }
+});
+
+test('seller source validation accepts recorded HTTPS category URLs', () => {
+  const url = 'https://www.lego.com/en-gb/categories/last-chance-to-buy';
+  assert.ok(isSourceUrl(url));
+  assert.ok(isSellerPriceUrl(url));
+  for (const value of ['', 'None', 'LEGO UK official product page']) {
+    assert.equal(isSellerPriceUrl(value), false);
+  }
+});
+
+test('the display selector can use a recorded source and skips invalid fallbacks', () => {
+  const record = {
+    setNumber: '30729',
+    seller: 'BrickDeal (Carousell)',
+    marketId: 'HK',
+    currency: 'HKD',
+    amount: 79,
+    checkedDate: '',
+    sellerUrl: '',
+    source: 'https://www.carousell.com.hk/u/brickdeal_ins145_ins146/',
+  };
+  const rows = latestLinkedPricesForSet(record.setNumber, [
+    record,
+    { ...record, seller: 'HobbyDigi', sellerUrl: 'None', source: 'None' },
+  ]);
+  assert.deepEqual(rows, [{ ...record, sellerUrl: record.source }]);
+});
+
+test('the HK reference merge preserves linked base prices and omits unlinked fallbacks', () => {
+  for (const [set, amount] of [
+    ['30729', 79],
+    ['42698', 149],
+    ['43026', 679],
+    ['43298', 215],
+    ['76332', 209],
+    ['76340', 219],
+  ]) {
+    const p = products.find((entry) => entry.set === set);
+    const offer = productOffers(p).find((row) => row.retailer === 'HobbyDigi');
+    assert.ok(offer, set);
+    assert.equal(offer.price, amount, set);
+    assert.equal(new URL(offer.url).pathname, `/en_us/catalogsearch/result/index/q/${set}`);
+  }
+  for (const [set, amount] of [['10371', 125], ['76347', 429]]) {
+    const p = products.find((entry) => entry.set === set);
+    const offer = productOffers(p).find((row) => row.retailer === 'HobbyDigi');
+    const recorded = require('../data/prices.json').find(
+      (row) => row.setNumber === set && row.seller === 'HobbyDigi' && row.amount === amount && row.checkedDate,
+    );
+    assert.ok(recorded, set);
+    assert.equal(offer.price, amount, set);
+    assert.equal(offer.url, recorded.sellerUrl, set);
+  }
+  for (const set of ['21371', '60510', '75456']) {
+    const p = products.find((entry) => entry.set === set);
+    const offers = productOffers(p);
+    assert.ok(offers.some((row) => row.retailer === 'LEGO Certified Store HK (Kidsland)'), set);
+    assert.ok(!offers.some((row) => row.retailer === 'HobbyDigi'), set);
+    if (set === '21371') assert.ok(offers.some((row) => row.retailer === 'BrickDeal (Carousell)'));
+  }
+});
+
+test('offer cards, comparison, and market panel render recorded source links', () => {
+  for (const [set, seller, url] of [
+    ['21067', 'toysdotcom (Carousell)'],
+    ['72168', 'BrickDeal (Carousell)'],
+    ['30707', 'BrickDeal (Carousell)'],
+    ['30729', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/30729'],
+    ['10214', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/10214'],
+    ['60510', 'Smyths Toys', 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/lego-city/c/SM06010702'],
+  ]) {
+    const p = products.find((product) => product.set === set);
+    const row = productPrices(p).find((entry) => entry.seller === seller);
+    assert.ok(row, `${set} ${seller}`);
+    if (url) assert.equal(row.sellerUrl, url);
+    const link = `href="${row.sellerUrl.replaceAll('&', '&amp;')}"`;
+    const card = renderToStaticMarkup(React.createElement(ProductOfferList, { p }));
+    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+    const comparison = detail.slice(detail.indexOf('class="comparison-table"'), detail.indexOf('class="detail-panel evidence"'));
+    const marketPanel = detail.slice(detail.indexOf('aria-label="Prices by market"'));
+    assert.ok(card.includes(link), `Missing ${set} offer card link`);
+    assert.ok(comparison.includes(link), `Missing ${set} comparison link`);
+    assert.ok(marketPanel.includes(link), `Missing ${set} market panel link`);
+    if (seller.includes('Carousell')) assert.match(marketPanel, /Asking price/);
+    if (set === '72168') assert.ok(new URL(row.sellerUrl).pathname.startsWith('/p/'));
+  }
+  const p = products.find((product) => product.set === '21067');
+  const rows = productPrices(p);
+  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+  for (const seller of ['LEGO UK', 'LEGO Certified Store HK (Kidsland)']) {
+    const row = rows.find((entry) => entry.seller === seller);
+    assert.ok(row, seller);
+    assert.ok(detail.includes(`href="${row.sellerUrl}"`), `Missing ${seller} link`);
+  }
+});
+
+test('dated pay-today amounts and availability flow into cards and offers', () => {
+  for (const [set, amount, list] of [['11386', 6400, 7999], ['11390', 4320, 4799]]) {
+    const p = applyDatedPrices({ set, twPrice: list });
+    const offer = productOffers(p).find((row) => row.retailer === 'BidBuy4U');
+    assert.equal(p.twPrice, amount);
+    assert.equal(p.twListPrice, list);
+    assert.equal(offer.price, amount);
+    if (set === '11386') assert.equal(p.checked, '2026-11-16');
+    if (set === '11390') assert.equal(offer.availability, 'Sold out');
+  }
+  const search = applyDatedPrices({ set: '10214' });
+  assert.equal(search.hkPrice, 2099);
+  assert.equal(search.hkAvailability, 'Backorder : 1-2 weeks');
+  assert.match(search.hkSource, /\/catalogsearch\//);
+  const hk = applyDatedPrices({ set: '10371', hkPrice: 125, hkSource: 'None' });
+  assert.equal(hk.hkPrice, 125);
+  assert.ok(isSellerPriceUrl(hk.hkSource));
+  const regional = productOffers({ set: '21067' }).filter((row) => row.retailer.includes('Store'));
+  assert.deepEqual(regional.map((row) => [row.retailer, row.price, row.checked, row.availability]), [
+    ['LEGO Certified Store HK (Kidsland)', 2184, '2026-11-14', 'Sold out on the exact product page'],
+    ['LEGO Authorized Store Taiwan (LCSTW)', 7999, '2026-11-14', 'Sold out on the exact product page'],
+  ]);
+  const fallback = productOffers({
+    set: 'not-in-history',
+    hkPrice: 100,
+    hkListPrice: 200,
+    hkSource: 'https://example.com',
+    twPrice: 300,
+    twListPrice: 400,
+    twSource: 'https://example.com',
+  });
+  assert.equal(fallback.find((row) => row.country === 'HK').price, 100);
+  assert.equal(fallback.find((row) => row.country === 'TW').price, 300);
+});

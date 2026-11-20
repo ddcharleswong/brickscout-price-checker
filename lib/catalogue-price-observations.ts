@@ -5,6 +5,8 @@ type Offer = {
   currency: string;
   price: number;
   url?: string;
+  availability?: string;
+  condition?: string;
   checked?: string;
 };
 type Product = {
@@ -26,10 +28,13 @@ export function cataloguePriceObservations(
       setNumber: p.set,
       marketId: o.country,
       seller: o.retailer,
-      sellerUrl: /carousell/i.test(o.retailer + ' ' + o.url) ? '' : o.url || '',
+      sellerUrl: o.url || '',
       amount: o.price,
       currency: o.currency,
       checkedDate: o.checked || '',
+      availability: o.availability,
+      condition: o.condition,
+      sourceType: /carousell/i.test(o.retailer) ? 'marketplace-ask' : 'retailer-ask',
       source: o.url || `${o.retailer} asking price (catalogue snapshot)`,
     }),
   );
