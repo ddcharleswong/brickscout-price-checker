@@ -562,3 +562,41 @@ test('Smyths in-store shelf prices appear in product comparisons and use the rec
   assert.match(comparison, /In-store shelf label only · shelf slot empty · online price not verified/);
   assert.ok(comparison.includes(`href="${smyths.sellerUrl}"`));
 });
+
+test('the second Smyths shelf-price batch records the exact amounts and readable label references', () => {
+  const observations = require('../data/prices.json');
+  for (const [set, amount, listAmount] of [
+    ['77251', 16.99, 22.99],
+    ['77258', 16.99, 22.99],
+    ['77243', 14.99, 22.99],
+    ['77245', 17.99, 22.99],
+    ['77250', 14.99, 22.99],
+    ['76924', 29.99, 44.99],
+    ['77264', 33.99, 44.99],
+    ['76917', 18.99],
+    ['42238', 35.99, 44.99],
+    ['42228', 143.99, 199.99],
+    ['42240', 132.99, 199.99],
+    ['42175', 139.99],
+    ['21061', 139.99, 199.99],
+    ['21067', 219.99, 269.99],
+    ['21066', 97.99, 129.99],
+    ['21064', 48.99, 69.99],
+    ['43024', 63.99, 79.99],
+    ['43023', 67.99, 79.99],
+    ['43017', 61.99, 79.99],
+    ['11507', 29.99, 39.99],
+    ['43028', 19.99, 24.99],
+    ['43019', 69.99],
+  ]) {
+    const matches = observations.filter(
+      (row) => row.setNumber === set && row.marketId === 'UK'
+        && row.seller === 'Smyths Toys' && row.checkedDate === '2026-11-21',
+    );
+    assert.equal(matches.length, 1, set);
+    const [row] = matches;
+    assert.equal(row.amount, amount, set);
+    assert.equal(Object.hasOwn(row, 'listAmount'), listAmount !== undefined, set);
+    assert.equal(row.listAmount, listAmount, set);
+  }
+});

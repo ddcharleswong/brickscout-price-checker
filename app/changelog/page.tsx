@@ -79,9 +79,10 @@ export default function ChangelogPage() {
           Smyths Toys UK Black Friday shelf prices
         </h2>
         <p style={bodyStyle}>
-          Added in-store shelf prices for eight LEGO Speed Champions sets from
-          a Smyths Toys UK store. The store location was unrecorded and online
-          prices were unverified. Set 77239 had a shelf label and an empty slot.
+          Added in-store shelf prices for 30 LEGO sets across Speed Champions,
+          Technic, Architecture and Editions/Botanicals from a Smyths Toys UK
+          store. The store location was unrecorded and online prices were
+          unverified. Set 77239 had a shelf label and an empty slot.
         </p>
       </article>
 
