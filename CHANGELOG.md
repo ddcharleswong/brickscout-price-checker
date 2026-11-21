@@ -2,11 +2,11 @@
 
 ## 2026-11-21
 
-- Codex for Charles via 馬拉糕 updated the regression test for set 11386 to expect the latest product check date after the Costco UK price append, while preserving the BidBuy4U pay-today and list-price assertions. Pull request `PR_URL_TBD`.
+- Codex for Charles via 馬拉糕 updated the regression test for set 11386 to expect the latest product check date after the Costco UK price append, while preserving the BidBuy4U pay-today and list-price assertions. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
 
-- Codex for Charles via 馬拉糕 fixed the Costco UK recrawl to keep slugged HTTPS product links ending in a numeric `/p/{id}`, so real category cards can produce price observations. Added regression coverage for the full path and tracking removal. Pull request `PR_URL_TBD`.
+- Codex for Charles via 馬拉糕 fixed the Costco UK recrawl to keep slugged HTTPS product links ending in a numeric `/p/{id}`, so real category cards can produce price observations. Added regression coverage for the full path and tracking removal. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
 
-- Codex for Charles via 馬拉糕 added Costco UK as a price source so BrickScout can compare verified UK member prices. The 2026-11-21 London crawl fetched four LEGO category pages and inspected 91 cards. It matched 89 cards to unambiguous set numbers, skipped two assortments with multiple model numbers and removed one cross-page duplicate before appending 88 unique observations. Each is labelled **Member price**, dated 2026-11-21 and linked to the exact HTTPS product page. Of the 88 set numbers, 58 have existing BrickScout product pages and 30 are stored for future catalogue coverage. Pull request `PR_URL_TBD`.
+- Codex for Charles via 馬拉糕 added Costco UK as a price source so BrickScout can compare verified UK member prices. The 2026-11-21 London crawl fetched four LEGO category pages and inspected 91 cards. It matched 89 cards to unambiguous set numbers, skipped two assortments with multiple model numbers and removed one cross-page duplicate before appending 88 unique observations. Each is labelled **Member price**, dated 2026-11-21 and linked to the exact HTTPS product page. Of the 88 set numbers, 58 have existing BrickScout product pages and 30 are stored for future catalogue coverage. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
 
 ## 2026-11-20
 
