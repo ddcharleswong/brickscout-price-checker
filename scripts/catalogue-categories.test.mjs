@@ -37,7 +37,7 @@ test('every category tile has a unique key and label, an accurate count and a ma
   const keys = themes.map(categoryKey);
   const labels = themes.map(categoryLabel);
 
-  assert.deepEqual(labels.slice(0, 4), ['Star Wars', 'City', 'F1', 'All sets']);
+  assert.deepEqual(labels.slice(0, 4), ['All sets', 'Star Wars', 'City', 'F1']);
   assert.equal(new Set(keys).size, themes.length);
   assert.equal(new Set(labels).size, themes.length);
   for (const label of ['BrickHeadz', 'DUPLO', "Gabby's Dollhouse"]) assert.ok(labels.includes(label));

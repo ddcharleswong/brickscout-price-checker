@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.1.0 — 2026-11-21
+
+- 馬拉糕 via Codex, requested by Charles, added opt-in Google Analytics 4 across the site, a cookie banner with a footer control to withdraw consent, and a Privacy & Cookies page so visitors can make an informed choice about analytics. Added popular category shortcuts, alias-aware search and a full A–Z category directory to make themes easier to find. Unified product cards across the site and made the cheapest recorded offer easier to distinguish from other prices. Updated the homepage and metadata to describe price comparison across the whole LEGO catalogue. Refreshed the Hostinger snapshots to ship the changes on the homepage and price changelog. PR_URL_TBD
+
 ## v2.0.0 — 2026-11-21
 
 - Codex for Charles via 馬拉糕 added static category and set pages, SEO metadata and JSON-LD, an expanded sitemap, Apache routing, and a styled 404 page because the owner approved the planned category and product pages release. [Pull request #18](https://github.com/ddcharleswong/brickscout-price-checker/pull/18).

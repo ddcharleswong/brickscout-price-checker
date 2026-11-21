@@ -1,6 +1,12 @@
 import type { Product } from './catalogue-types';
 
-const firstCategories = ['Star Wars', 'City', 'F1', 'All themes', 'Collectible Minifigures'];
+import { normalizeCategoryQuery } from '@/lib/category-search.mjs';
+
+const firstCategories = ['All themes', 'Star Wars', 'City', 'F1', 'Collectible Minifigures'];
+
+export const popularCategories = [
+  'All themes', 'Star Wars', 'City', 'F1', 'Technic', 'Icons', 'Marvel', 'Harry Potter', 'Friends',
+];
 
 const categoryAliases: Record<string, string> = {
   allsets: 'allthemes',
@@ -26,11 +32,19 @@ const pluralCategories = [
 const singularAliases = new Map(pluralCategories.map((key) => [key.slice(0, -1), key]));
 
 export function categoryKey(label: string) {
-  const key = label.normalize('NFKD').toLowerCase().trim()
-    .replace(/^lego[\s\p{P}\p{S}]+/u, '').replace(/[^a-z0-9]/g, '');
+  const key = normalizeCategoryQuery(label);
   return Object.hasOwn(categoryAliases, key)
     ? categoryAliases[key]
     : singularAliases.get(key) ?? key;
+}
+
+export function categorySearchTerms(theme: string) {
+  const key = categoryKey(theme);
+  return [
+    key,
+    ...Object.keys(categoryAliases).filter((alias) => categoryAliases[alias] === key),
+    ...[...singularAliases].filter(([, canonical]) => canonical === key).map(([alias]) => alias),
+  ];
 }
 
 const canonicalLabels = new Map([

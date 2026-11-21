@@ -42,8 +42,9 @@ function load(relativePath, expose = '') {
   return exports;
 }
 
-const { default: Catalogue, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue } =
-  load('app/catalogue.tsx', '\nexport { productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue };');
+const { default: Catalogue, ProductDetail } = load('app/catalogue.tsx', '\nexport { ProductDetail };');
+const { ProductCard, ProductOfferList, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
+const { productPrices } = load('lib/catalogue-price-observations.ts');
 const data = load('app/catalogue-data.ts');
 const { applyDatedPrices, serializeProduct } = data;
 const products = data.products.map(serializeProduct);

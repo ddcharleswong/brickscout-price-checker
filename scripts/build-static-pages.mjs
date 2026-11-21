@@ -1,8 +1,11 @@
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalogueData } from './catalogue-assets.mjs';
+import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -50,10 +53,11 @@ ${jsonLd({
 <title>${heading}</title><meta name="description" content="${escape(description)}">
 <link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261121b">
 ${seo}</head><body>
+<div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261121b" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/changelog/', 'Changelog')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · v${packageInfo.version}</div></footer>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
 </body></html>
 `;
 }
@@ -76,14 +80,13 @@ function art({ product, image }, eager = false) {
   return `<div class="product-art static-art">${content}</div>`;
 }
 
-function cards(items, heading) {
-  return `<div class="product-grid">${items.map((item) => {
-    const { product, keyPrice } = item;
-    return `<article class="product-card"><a class="static-card-link" href="${setPath(product)}">
-<div class="product-media">${art(item)}</div>
-<div class="product-content"><div class="set-meta"><span>${escape(product.theme)}</span><b>#${product.set}</b></div>
-<${heading}>${escape(product.name)}</${heading}><div class="price-block">${keyPrice ?? 'Price not recorded'}</div></div></a></article>`;
-  }).join('')}</div>`;
+function cards(ProductCard, items, heading) {
+  const html = items.map(({ product, image }) =>
+    renderToStaticMarkup(createElement(ProductCard, {
+      p: product, image, heading, detailsHref: setPath(product),
+    })),
+  );
+  return `<div class="product-grid">${html.join('')}</div>`;
 }
 
 function pagination(path, page, total) {
@@ -138,7 +141,7 @@ function trendSection(series, priceLabel) {
   return charts.length ? `<section><h2>Price trends</h2><div class="static-trends">${charts.join('')}</div></section>` : '';
 }
 
-function setPage(item, category, css, markets, priceLabel, trends) {
+function setPage(ProductCard, item, category, css, markets, priceLabel, trends) {
   const { product, image, prices } = item;
   const path = setPath(product);
   const facts = [
@@ -167,7 +170,7 @@ function setPage(item, category, css, markets, priceLabel, trends) {
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(textValue(product.theme))}</p><h1>${escape(product.name)}</h1>
 <dl class="detail-panel static-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
 ${priceSections(item, markets, priceLabel)}${trendSection(trends, priceLabel)}
-${related.length ? `<section><h2>Related sets</h2>${cards(related, 'h3')}</section>` : ''}`,
+${related.length ? `<section><h2>Related sets</h2>${cards(ProductCard, related, 'h3')}</section>` : ''}`,
   });
 }
 
@@ -176,11 +179,11 @@ export async function buildStaticPages(outDir = 'dist/client') {
   const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^index\.[\w-]+\.css$/.test(file));
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
-  const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets }, { cheapestOffer }, { formatPrice }, { trendChartForSet }, { assetVersion }] =
+  const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
+    { productPrices, cataloguePriceObservations }, { markets }, { formatPrice }, { trendChartForSet }, { assetVersion }, { ProductCard }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/cheapest-offer.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx',
     ].map(loadCatalogueData));
   const orderedMarkets = ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id));
   const priceLabel = ({ amount, currency }) => `${escape(formatPrice(amount, currency))} ${escape(currency)}`;
@@ -193,15 +196,11 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (new Set(setNumbers).size !== products.length || setNumbers.some((set) => !/^\d+$/.test(set)))
     throw new Error('Invalid or duplicate set number');
 
-  const items = products.map((product) => {
-    const prices = productPrices(product);
-    const key = cheapestOffer(prices, exchangeRates.rates)?.offer ??
-      prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
-    const keyPrice = key
-      ? `<strong>${priceLabel(key)}</strong><small>${escape(key.marketId)} · ${escape(key.seller)}</small>`
-      : undefined;
-    return { product, prices, keyPrice, image: imagePaths(product, outDir, assetVersion) };
-  });
+  const items = products.map((product) => ({
+    product,
+    prices: productPrices(product),
+    image: imagePaths(product, outDir, assetVersion),
+  }));
   const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>
     [categorySlug(theme), {
       label: categoryLabel(theme),
@@ -232,7 +231,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
         description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
         path: route, crumbs, css,
         body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'} · prices from recorded observations</p></div>
-${cards(categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pagination(path, page, total)}`,
+${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pagination(path, page, total)}`,
       }));
     }
   }
@@ -248,8 +247,54 @@ ${cards(categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pag
       ...(product.observations ?? []),
     ];
     const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
-    save(setPath(product), setPage(item, category, css, orderedMarkets, priceLabel, trends));
+    save(setPath(product), setPage(ProductCard, item, category, css, orderedMarkets, priceLabel, trends));
   }
+
+  const allSets = themes[0];
+  const directoryThemes = [
+    allSets,
+    ...themes.slice(1).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB')),
+  ];
+  copyFileSync(new URL('../lib/category-search.mjs', import.meta.url), join(outDir, 'category-search.js'));
+  save('/categories/', layout({
+    title: 'All categories',
+    description: 'Browse all ZoeBrick categories and find LEGO sets by theme.',
+    path: '/categories/',
+    crumbs: [['Home', '/'], ['All categories', '/categories/']],
+    css,
+    body: `<h1>All categories</h1>
+<form class="category-search" id="directory-category-search" role="search" aria-label="Category search" aria-controls="directory-category-results" hidden>
+<label for="directory-category-query">Search categories</label>
+<input id="directory-category-query" type="search" aria-controls="directory-category-results">
+<p role="status"></p>
+</form>
+<ul class="category-chips" id="directory-category-results">${directoryThemes.map((theme) => {
+    const count = categories.get(categorySlug(theme))?.items.length ?? items.length;
+    return `<li data-category-terms="${escape(categorySearchTerms(theme).join(' '))}"><a href="${escape(categoryHref(theme))}"><span>${escape(categoryLabel(theme))}</span><b>${count}</b></a></li>`;
+  }).join('')}</ul>
+<script type="module">
+import { initializeCategorySearch } from '/category-search.js${assetVersion}';
+initializeCategorySearch(document.getElementById('directory-category-search'));
+</script>`,
+  }));
+
+  save('/privacy/', layout({
+    title: 'Privacy & Cookies',
+    description: 'How ZoeBrick uses analytics cookies and how you can change your choice.',
+    path: '/privacy/',
+    crumbs: [['Home', '/'], ['Privacy & Cookies', '/privacy/']],
+    css,
+    body: `<div class="static-privacy">
+<h1>Privacy &amp; Cookies</h1>
+<p>ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.</p>
+<h2>What we collect and why</h2>
+<p>Google Analytics runs only after you accept analytics cookies. It collects information such as which pages you view and their URLs, your approximate location, your device and browser type, the site that referred you, and similar information about how you use ZoeBrick. We use this to understand how people use the site and improve it. We do not use this data for advertising.</p>
+<p>Analytics data is kept as configured in Google Analytics.</p>
+<h2>How to change your choice</h2>
+<p>Use Cookie settings in the footer at any time and choose Reject to withdraw consent. You can also delete ZoeBrick’s site data in your browser settings.</p>
+<p>For privacy questions, get in touch via the contact details on this site.</p>
+</div>`,
+  }));
 
   save('/404.html', layout({
     title: 'Page not found',
@@ -266,7 +311,7 @@ ${cards(categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pag
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - 2} category pages, ${items.length} set pages, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - 4} category pages, ${items.length} set pages, a category directory, a privacy page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await buildStaticPages();

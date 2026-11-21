@@ -651,6 +651,10 @@ export default function ChangelogPage() {
       {content}
       <footer>
         <div className="shell">
+          <a className="cookie-footer-link" href="/privacy/">Privacy</a>
+          <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
+            Cookie settings
+          </button>
           <small className="site-version">v{version}</small>
         </div>
       </footer>
