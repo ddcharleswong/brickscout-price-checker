@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Price changelog | BrickScout',
   description:
-    'Dated, source-backed updates to BrickScout LEGO prices across Hong Kong and Taiwan.',
+    'Dated, source-backed updates to BrickScout LEGO prices across the UK, Hong Kong and Taiwan.',
 };
 
 const panelStyle = {
@@ -72,6 +72,58 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          Announced sets and gift-with-purchase details
+        </h2>
+        <p style={bodyStyle}>
+          Added six set pages and recorded a UK announced RRP for the existing Godzilla page.
+          Announced RRPs are reference prices and are excluded from the cheapest-offer ranking.
+        </p>
+        <h3>Official RRP (announced)</h3>
+        <ul style={bodyStyle}>
+          <li>
+            21375 Godzilla launches 27 November 2026. Existing HobbyDigi Hong Kong pricing is retained.{' '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/21375-1">£349.99 on Brickset</a>{' · '}
+            <a style={sourceLinkStyle} href="https://brickset.com/article/135900/21375-godzilla-the-biggest-ever-lego-ideas-set-revealed!">Announcement</a>
+          </li>
+          <li>
+            40976 Prosperity Lion launches 1 January 2027. Brickset first reported it as a gift with purchase,
+            then said LEGO.com appeared to list it for sale. Gift-with-purchase availability remains unconfirmed
+            and the threshold was not published.{' '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/40976-1">£26.99 on Brickset</a>{' · '}
+            <a style={sourceLinkStyle} href="https://brickset.com/article/135948/lego-prosperity-lion-gift-with-purchase-announced!">Announcement and update</a>
+          </li>
+          <li>
+            71888 Ivo’s Ninja Dojo launches 1 January 2027.{' '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/71888-1">£249.99 on Brickset</a>{' · '}
+            <a style={sourceLinkStyle} href="https://brickset.com/article/135947/lego-ninjago-71888-ivo-s-ninja-dojo-revealed!">Announcement</a>
+          </li>
+          <li>
+            11227 Gabby’s Dollhouse and Doozie’s Doghouse launches in January 2027.{' '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/11227-1">£17.99 on Brickset</a>{' · '}
+            <a style={sourceLinkStyle} href="https://www.thebrickfan.com/lego-gabbys-dollhouse-and-doozies-doghouse-11227-revealed/">Announcement</a>
+          </li>
+        </ul>
+        <h3>Gift with purchase</h3>
+        <ul style={bodyStyle}>
+          <li>
+            40888 Godzilla Logo &amp; Footprint is available with purchase of 21375 Godzilla during
+            the Black Friday 2026 shopping event.{' '}
+            <a style={sourceLinkStyle} href="https://www.thebrickfan.com/lego-ideas-godzilla-21375-officially-announced/">Announcement</a>
+          </li>
+          <li>
+            40914 Retro Jukebox and 40918 Winter Snow Globe are available from 21 November over LEGO
+            Insiders Weekend. The qualifying purchases are £225, $250 or €250 for the Jukebox and
+            £155, $170 or €170 for the Snow Globe. Brickset lists 21–29 November 2026 for both promotions.{' '}
+            <a style={sourceLinkStyle} href="https://brickset.com/article/136311/lego-insiders-weekend-gifts-with-purchase-revealed">Announcement</a>{' · '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/40914-1">Jukebox dates</a>{' · '}
+            <a style={sourceLinkStyle} href="https://brickset.com/sets/40918-1">Snow Globe dates</a>
+          </li>
+        </ul>
+      </article>
 
       <article style={panelStyle}>
         <p

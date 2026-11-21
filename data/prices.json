@@ -31638,5 +31638,53 @@
   "availability": "User-supplied Carousell profile-text snapshot; exact listing URL, direct-page status and current stock are not independently verified; profile capture is partial.",
   "condition": "Brand new",
   "sourceType": "marketplace-ask"
+},
+{
+  "setNumber": "21375",
+  "marketId": "UK",
+  "seller": "LEGO UK",
+  "sellerUrl": "https://brickset.com/sets/21375-1",
+  "amount": 349.99,
+  "currency": "GBP",
+  "checkedDate": "2026-11-21",
+  "source": "Brickset set page for 21375 Godzilla",
+  "sourceType": "official-rrp",
+  "announcedLaunch": "27 November 2026"
+},
+{
+  "setNumber": "40976",
+  "marketId": "UK",
+  "seller": "LEGO UK",
+  "sellerUrl": "https://brickset.com/sets/40976-1",
+  "amount": 26.99,
+  "currency": "GBP",
+  "checkedDate": "2026-11-21",
+  "source": "Brickset set page for 40976 Prosperity Lion",
+  "sourceType": "official-rrp",
+  "announcedLaunch": "1 January 2027"
+},
+{
+  "setNumber": "71888",
+  "marketId": "UK",
+  "seller": "LEGO UK",
+  "sellerUrl": "https://brickset.com/sets/71888-1",
+  "amount": 249.99,
+  "currency": "GBP",
+  "checkedDate": "2026-11-21",
+  "source": "Brickset set page for 71888 Ivo's Ninja Dojo",
+  "sourceType": "official-rrp",
+  "announcedLaunch": "1 January 2027"
+},
+{
+  "setNumber": "11227",
+  "marketId": "UK",
+  "seller": "LEGO UK",
+  "sellerUrl": "https://brickset.com/sets/11227-1",
+  "amount": 17.99,
+  "currency": "GBP",
+  "checkedDate": "2026-11-21",
+  "source": "Brickset set page for 11227 Gabby's Dollhouse and Doozie's Doghouse",
+  "sourceType": "official-rrp",
+  "announcedLaunch": "January 2027"
 }
 ]

@@ -447,3 +447,50 @@ test('a sole sold-out offer keeps its prominent price and availability with an e
   assert.match(markup, /class="price-offers-empty">No additional retailer prices verified<\/div>/);
   assert.doesNotMatch(markup, /class="price-offer"/);
 });
+
+test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
+  for (const [set, amount, launch] of [
+    ['21375', 349.99, '27 November 2026'],
+    ['40976', 26.99, '1 January 2027'],
+    ['71888', 249.99, '1 January 2027'],
+    ['11227', 17.99, 'January 2027'],
+  ]) {
+    const matches = products.filter((p) => p.set === set);
+    assert.equal(matches.length, 1, set);
+    const [p] = matches;
+    const prices = productPrices(p);
+    const official = prices.find((row) => row.sourceType === 'official-rrp');
+    assert.equal(official.amount, amount);
+    assert.equal(official.checkedDate, '2026-11-21');
+    assert.equal(official.announcedLaunch, launch);
+    assert.equal(official.sellerUrl, `https://brickset.com/sets/${set}-1`);
+    const winner = cheapestOffer(prices, testRates)?.offer;
+    assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
+    const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+    for (const markup of [card, detail]) {
+      assert.ok(markup.includes('Official RRP (announced)'));
+      assert.ok(markup.includes(`href="${official.sellerUrl}"`));
+      assert.ok(markup.includes(`Launch ${launch}`));
+      assert.ok(markup.includes('Checked 2026-11-21'));
+    }
+  }
+});
+
+test('announced gift-with-purchase product pages show conditions without price observations', () => {
+  for (const [set, conditions] of [
+    ['40888', 'purchase of 21375 Godzilla during the Black Friday 2026 shopping event'],
+    ['40914', '£225, $250 or €250'],
+    ['40918', '£155, $170 or €170'],
+  ]) {
+    const matches = products.filter((p) => p.set === set);
+    assert.equal(matches.length, 1, set);
+    const [p] = matches;
+    assert.deepEqual(productPrices(p), []);
+    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+    assert.ok(detail.includes('Gift with purchase'));
+    assert.ok(detail.includes(conditions));
+    assert.ok(detail.includes(`href="${p.announcementSource}"`));
+    assert.doesNotMatch(detail, /<img\b/);
+  }
+});
