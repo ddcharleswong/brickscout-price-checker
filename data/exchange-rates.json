@@ -1,12 +1,16 @@
 {
   "base": "GBP",
-  "date": "2026-11-13",
-  "source": "Federal Reserve Board H.10 (GBP cross-rates via USD)",
-  "sourceUrl": "https://www.federalreserve.gov/releases/h10/20261116/",
-  "lastAttemptDate": "2026-11-20",
+  "date": "2026-11-20",
+  "rateDates": {
+    "HKD": "2026-11-20",
+    "TWD": "2026-11-20"
+  },
+  "source": "Frankfurter v2",
+  "sourceUrl": "https://api.frankfurter.dev/v2/rates?base=GBP&quotes=HKD,TWD",
+  "lastAttemptDate": "2026-11-21",
   "rates": {
     "GBP": 1,
-    "HKD": 10.36600308,
-    "TWD": 43.427844
+    "HKD": 10.3101,
+    "TWD": 43.334
   }
 }

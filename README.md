@@ -12,6 +12,7 @@ BrickScout is a LEGO price-comparison and market-intelligence website focused on
 - UK catalogue and official product information: LEGO UK and selected UK retailers
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
+- UK member prices: the [Costco UK LEGO category](https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/c/cos_4.1.6) supplies dated GBP offers with direct product links for verified set matches. Costco publishes these prices for [members and online-only annual subscribers](https://www.costco.co.uk/how-we-differ).
 - Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
 - Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
@@ -156,6 +157,22 @@ Every appended observation requires a valid HTTPS `sellerUrl` and records its Eu
 Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. HTTP 429, repeated HTTP 403, challenges and transport failures stop the host. The script does not follow redirects or automatically retry failed requests. Each normal run writes `docs/recrawl-YYYY-MM-DD.json` with per-target outcomes and `docs/recrawl-YYYY-MM-DD.md` with coverage, stopped hosts and changes from previous recorded amounts for the same seller, set and market. Run parser and append checks with `node --test scripts/recrawl-prices.test.mjs`.
 
 The [11 November 2026 partial live recrawl](docs/recrawl-2026-11-11.md) covered LEGO UK, HobbyDigi and BidBuy4U: **241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked**. It appended 231 observations dated 2026-11-11. LEGO UK and HobbyDigi were stopped on challenges; BidBuy4U completed its URL pass with uncertain prices skipped. This is not a full-catalogue live check. Snapshot dates retain their original meaning, and the footer identifies the selected HK/TW refresh separately.
+
+### Costco UK LEGO recrawl
+
+Run `node scripts/recrawl-costco-uk.mjs` from the repository root. It reads
+the English UK category cards and linked category pagination with default fetch
+headers and at least 1.5 seconds between requests. It appends verified
+exact-set observations as **Member price** with a London check date and a
+plain HTTPS product link. A challenge, HTTP 403 or 429, or transport failure
+ends the crawl without appending rows. The script writes a dated report under
+`docs/`.
+
+The 21 November 2026 crawl fetched four category pages and inspected 91 product
+cards. It matched 89 cards and skipped two assortments with ambiguous model
+numbers. One matched card appeared on two pages, leaving 88 unique observations.
+Of those set numbers, 58 have BrickScout product pages that can show the offer
+and 30 are stored pending catalogue coverage. [Crawl report](docs/recrawl-costco-uk-2026-11-21.md)
 
 ### BidBuy boxed sync — 2026-11-11
 

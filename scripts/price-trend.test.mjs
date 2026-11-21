@@ -33,9 +33,8 @@ const rows = JSON.parse(
   await readFile(new URL('../data/prices.json', import.meta.url)),
 ).filter((row) => row.setNumber === '10371' && row.checkedDate <= '2026-11-16');
 
-const { rates } = JSON.parse(
-  await readFile(new URL('../data/exchange-rates.json', import.meta.url)),
-);
+// Keep historical ranking and conversion expectations independent of daily FX refreshes.
+const rates = { GBP: 1, HKD: 10.36600308, TWD: 43.427844 };
 
 test('10371 ranks the latest original prices with zero-based bars and availability badges', () => {
   const chart = trendChartForSet(

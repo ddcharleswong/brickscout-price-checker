@@ -2,6 +2,7 @@ import { formatPrice } from '@/lib/format-price';
 import { officialUkPricesForSet } from '@/lib/official-trend-prices';
 import { announcedRrpLabel, pricesForSet } from '@/lib/price-data';
 import { trendChartForSet } from '@/lib/price-trend';
+import { isSellerPriceUrl } from '@/lib/source-url';
 import exchangeRates from '@/data/exchange-rates.json';
 
 type Trend = NonNullable<ReturnType<typeof trendChartForSet>>;
@@ -23,6 +24,7 @@ function ObservationBadges({ point }: { point: Observation }) {
     point.marketplace && 'Marketplace ask',
     point.soldOut && 'Sold out',
     point.comingSoon && 'Coming soon',
+    point.availability === 'Member price' && point.availability,
   ];
 
   return labels.map((label) =>
@@ -41,6 +43,13 @@ function ObservationBadges({ point }: { point: Observation }) {
       </span>
     ) : null,
   );
+}
+
+function ObservationPrice({ point }: { point: Observation }) {
+  const amount = formatPrice(point.amount, point.currency);
+  return point.availability === 'Member price' && isSellerPriceUrl(point.sellerUrl)
+    ? <a href={point.sellerUrl} target="_blank" rel="noreferrer">{amount}</a>
+    : <>{amount}</>;
 }
 
 function Sparkline({ series }: { series: Trend['sparklines'][number] }) {
@@ -125,7 +134,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
                 <strong>
                   {point.seller} · {point.marketId}
                 </strong>
-                <strong>{formatPrice(point.amount, point.currency)}</strong>
+                <strong><ObservationPrice point={point} /></strong>
               </div>
               <div style={{ ...metadataStyle, marginTop: 3 }}>
                 <time
@@ -195,7 +204,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
                       <time dateTime={point.checkedDate}>
                         {point.checkedDate}
                       </time>
-                      <span>{formatPrice(point.amount, currency)}</span>
+                      <span><ObservationPrice point={point} /></span>
                       <ObservationBadges point={point} />
                     </div>
                   </li>

@@ -31,9 +31,6 @@ function load(relativePath, expose = '') {
   );
   const resolveImport = (name) => {
     if (name === 'next/link') return 'a';
-    if (name === '@/components/price-history-chart') {
-      return { PriceHistoryChart: () => null };
-    }
     if (!name.startsWith('.') && !name.startsWith('@/')) return require(name);
     const base = name.startsWith('@/')
       ? path.resolve(root, name.slice(2))
@@ -54,6 +51,7 @@ test('every displayed offer and official RRP has a recorded seller HTTPS link', 
   const ids = new Set(products.map((p) => p.set));
   const observations = require('../data/prices.json');
   for (const row of observations) {
+    if (row.seller === 'Costco UK') continue; // Source observations can precede catalogue coverage.
     assert.ok(ids.has(row.setNumber), `Missing product page for ${row.setNumber}`);
   }
   for (const p of [...products, ...retiringProducts]) {
@@ -168,7 +166,7 @@ test('dated pay-today amounts and availability flow into cards and offers', () =
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);
-    if (set === '11386') assert.equal(p.checked, '2026-11-16');
+    if (set === '11386') assert.equal(p.checked, '2026-11-21');
     if (set === '11390') assert.equal(offer.availability, 'Sold out');
   }
   const search = applyDatedPrices({ set: '10214' });
@@ -446,6 +444,48 @@ test('a sole sold-out offer keeps its prominent price and availability with an e
   assert.match(markup, /class="card-status"><span[^>]*>Sold out on the exact product page<\/span>/);
   assert.match(markup, /class="price-offers-empty">No additional retailer prices verified<\/div>/);
   assert.doesNotMatch(markup, /class="price-offer"/);
+});
+
+test('Costco member price flows through linked catalogue, comparison, market and history views', () => {
+  const p = { ...products.find(({ set }) => set === '10371') };
+  const costco = offer('UK', 'GBP', 5, {
+    setNumber: p.set,
+    seller: 'Costco UK',
+    sellerUrl: 'https://www.costco.co.uk/p/test-fixture',
+    checkedDate: '2026-11-21',
+    source: 'Test fixture',
+    availability: 'Member price',
+  });
+  const records = require('../data/prices.json');
+  records.push(costco);
+  try {
+    const prices = productPrices(p);
+    assert.equal(prices.find(({ seller }) => seller === 'Costco UK'), costco);
+    assert.equal(cheapestOffer(prices, testRates).offer, costco);
+    const render = (component) => renderToStaticMarkup(React.createElement(component, { p }));
+    const card = render(ProductCard);
+    assert.match(card, /<strong>£5\.00<\/strong><small>UK · Costco UK<\/small>/);
+    const detail = render(ProductDetail);
+    const comparisonStart = detail.indexOf('class="comparison-table"');
+    const comparisonEnd = detail.indexOf('class="detail-panel evidence"');
+    const marketStart = detail.indexOf('aria-label="Prices by market"');
+    const historyStart = detail.indexOf('class="detail-panel chart-panel"');
+    assert.ok(comparisonStart < comparisonEnd && marketStart < historyStart);
+    for (const markup of [
+      card,
+      render(ProductOfferList),
+      detail.slice(comparisonStart, comparisonEnd),
+      detail.slice(marketStart, historyStart),
+      detail.slice(historyStart),
+    ]) {
+      assert.match(markup, /Costco UK/);
+      assert.match(markup, /Member price/);
+      assert.match(markup, /2026-11-21/);
+      assert.ok(markup.includes(`href="${costco.sellerUrl}"`));
+    }
+  } finally {
+    records.pop();
+  }
 });
 
 test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
