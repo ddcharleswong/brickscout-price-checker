@@ -1,15 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { defaultSite, getSiteUrl } from '../lib/site-url.mjs';
 
 // Refresh explicitly after a successful local prerender whenever app/data changes:
 // node scripts/hostinger-static.mjs --refresh
 // Hostinger blocks localhost prerender; ordinary builds only read this snapshot.
 const refresh = process.argv.includes('--refresh');
-const defaultSite = 'https://yellow-fox-979107.hostingersite.com';
-const site = new URL(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || defaultSite);
-if (!['https:', 'http:'].includes(site.protocol) || ['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)) {
-  throw new Error('SITE_URL must be an absolute public HTTP(S) URL');
-}
+const stagingSite = 'https://yellow-fox-979107.hostingersite.com';
+const site = getSiteUrl();
+const storedOrigins = [defaultSite, stagingSite].map((origin) => origin.replaceAll('.', '\\.')).join('|');
+const storedOrigin = new RegExp(`(?:${storedOrigins})(?![\\w.-])`, 'g');
 mkdirSync('dist/client', { recursive: true });
 const names = ['index.html', 'index.rsc', 'changelog.html', 'changelog.rsc'];
 const fallback = new URL('./hostinger-fallback/', import.meta.url);
@@ -32,7 +32,7 @@ if (refresh) {
 
     const artifact = new URL(`${name}.gz`, fallback);
     const content = gunzipSync(readFileSync(artifact)).toString('utf8');
-    writeFileSync(output, content.replaceAll(defaultSite, site.href.replace(/\/$/, '')));
+    writeFileSync(output, content.replace(storedOrigin, site.origin));
   }
 }
 
@@ -44,4 +44,22 @@ if (existsSync(changelogHtml)) {
     readFileSync(changelogHtml),
   );
 }
+copyFileSync('public/.htaccess', 'dist/client/.htaccess');
+const robots = readFileSync('public/robots.txt', 'utf8');
+writeFileSync('dist/client/robots.txt', robots.replace(defaultSite, site.origin));
+
+const routes = ['/', '/changelog/'].filter((route) =>
+  existsSync(`dist/client${route}index.html`),
+);
+const urls = routes.map((route) =>
+  `  <url><loc>${new URL(route, site).href}</loc></url>`,
+);
+writeFileSync('dist/client/sitemap.xml', [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...urls,
+  '</urlset>',
+  '',
+].join('\n'));
+
 console.log(refresh ? 'Hostinger fallback refreshed from local prerender.' : 'Hostinger static output prepared.');

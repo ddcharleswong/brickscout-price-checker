@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-const source = fs.readFileSync('app/page.tsx', 'utf8');
+const source = fs.readFileSync('app/catalogue.tsx', 'utf8');
 const ast = ts.createSourceFile(
   'page.tsx',
   source,
