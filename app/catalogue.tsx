@@ -24,17 +24,16 @@ import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
 import {
   announcedRrpLabel,
-  latestLinkedPrices,
   type PriceRecord,
 } from '@/lib/price-types';
 import exchangeRates from '@/data/exchange-rates.json';
 import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { formatPrice } from '@/lib/format-price';
-import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
+import { productPrices } from '@/lib/catalogue-price-observations';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import type { PriceOffer, Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
-import { categoryLabel, matchesCategory } from './catalogue-categories';
+import { categoryHref, categoryLabel, matchesCategory } from './catalogue-categories';
 import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
 
 const qualityClass = (q: string) =>
@@ -210,28 +209,17 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
     );
-  const categoryButton = (category: string) => {
+  const categoryTile = (category: string) => {
     const image = categoryImages[category];
     return (
-      <button
-        key={category}
-        type="button"
-        className={theme === category ? 'active' : ''}
-        aria-pressed={theme === category}
-        onClick={() => {
-          setTheme(category);
-          setQuery('');
-          setOctober(false);
-          document.getElementById('catalogue')?.scrollIntoView();
-        }}
-      >
+      <a key={category} href={categoryHref(category)}>
         {/* Thumbnails are already resized and encoded as static WebP assets. */}
         {/* oxlint-disable-next-line next/no-img-element */}
         <img src={image.path + assetVersion} alt={image.name}
           width={image.width} height={image.height} loading="lazy" />
         <span>{categoryLabel(category)}</span>
         <b>{categoryCounts[category]}</b>
-      </button>
+      </a>
     );
   };
   return (
@@ -359,7 +347,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </div>
             </div>
           </section>
-          <section className="category-directory shell">
+          <section className="category-directory shell" id="categories">
             <div className="category-heading">
               <div>
                 <span className="cat-kicker">SHOP BY LEGO SERIES</span>
@@ -374,7 +362,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </a>
             </div>
             <div className="category-grid">
-              {themes.map(categoryButton)}
+              {themes.map(categoryTile)}
             </div>
           </section>
           {novemberProducts.length > 0 && (
@@ -1117,30 +1105,6 @@ function ProductCard({
       </div>
     </article>
   );
-}
-// Dated observations supply current sources, availability and reference prices.
-// The pay-today amount is primary in every market; list figures stay secondary.
-function productPrices(p: Product): PriceRecord[] {
-  const offers = [...(p.offers || [])];
-  if (
-    p.price != null &&
-    !p.official &&
-    !(p.retailer === 'LEGO UK' && p.officialRrpSource) &&
-    p.retailer !== 'Reported UK RRP' &&
-    p.retailer !== 'Example source' &&
-    !offers.some(
-      (o) => o.country === 'UK' && o.retailer === p.retailer && isSellerPriceUrl(o.url),
-    )
-  )
-    offers.push({
-      retailer: p.retailer,
-      country: 'UK',
-      currency: 'GBP',
-      price: p.price,
-      url: p.source,
-      checked: p.priceChecked ?? p.checked,
-    });
-  return latestLinkedPrices([...cataloguePriceObservations(p, offers), ...(p.observations ?? [])]);
 }
 function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
   // Preserve the previous display order for offers without usable rates.

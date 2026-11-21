@@ -97,7 +97,25 @@ Hostinger is connected to the `main` branch of this repository and automatically
 - Build command: `npm run build`
 - Output directory: `dist/client`
 
-The project includes a Hostinger compatibility step because Hostinger's static hosting needs stable, root-relative asset references. The post-build scripts preserve Vinext's generated `index.html` and `index.rsc` when present, restore the bundled fallback only if the HTML output is missing, retarget hashed assets, and mirror the public `/changelog` page to `dist/client/changelog/index.html` for extensionless static URLs. Confirm deployment completion on the live site after each push.
+The deployment build bundles Vinext assets without starting its prerender listener.
+It restores the committed home and price changelog snapshots, retargets their
+hashed assets, and serves the changelog from `dist/client/changelog/index.html`.
+See [refreshing the Hostinger snapshots](scripts/hostinger-fallback/README.md).
+
+## Static catalogue pages
+
+`npm run build` runs `scripts/build-static-pages.mjs` after Vinext and the
+Hostinger snapshot steps. The script uses the same catalogue, category matching
+and dated price sources as the homepage. It writes HTML into `dist/client`
+without a listener or client-side JavaScript and reuses Vinext’s built stylesheet.
+Category pages show up to 48 sets per page, including the derived F1 category.
+The All sets tile links to the homepage catalogue at `/#catalogue`.
+
+Set pages show the latest linked dated check per seller and market, with a price
+trend when multiple distinct check dates are recorded. The generator also writes
+the sitemap and Apache’s 404 page. Set `SITE_URL` to override the default
+`https://zoebrick.com` origin for canonicals and sitemap URLs. Keep the generated
+output out of Git.
 
 ## Disclaimer
 
