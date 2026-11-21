@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.0.0 — 2026-11-21
 
-- Codex for Charles via 馬拉糕 added static category and set pages, SEO metadata and JSON-LD, an expanded sitemap, Apache routing, and a styled 404 page because the owner approved the planned category and product pages release. PR_URL_TBD.
+- Codex for Charles via 馬拉糕 added static category and set pages, SEO metadata and JSON-LD, an expanded sitemap, Apache routing, and a styled 404 page because the owner approved the planned category and product pages release. [Pull request #18](https://github.com/ddcharleswong/brickscout-price-checker/pull/18).
 
 ## v1.3.0 — 2026-11-21
 
