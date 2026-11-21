@@ -72,3 +72,12 @@ export function matchesCategory(product: Pick<Product, 'theme' | 'name'>, catego
   if (key === 'f1') return Boolean(f1MatchedTerm(product.name));
   return categoryKey(product.theme) === key;
 }
+
+export function categorySlug(theme: string) {
+  return categoryKey(theme) === 'allthemes' ? 'all' : categoryKey(theme);
+}
+
+export function categoryHref(theme: string) {
+  const slug = categorySlug(theme);
+  return slug === 'all' ? '/#catalogue' : `/category/${slug}/`;
+}

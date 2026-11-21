@@ -1,4 +1,6 @@
-import type { PriceRecord } from './price-data';
+import type { Product as CatalogueProduct } from '../app/catalogue-types';
+import { latestLinkedPrices, type PriceRecord } from './price-types';
+import { isSellerPriceUrl } from './source-url';
 type Offer = {
   retailer: string;
   country: string;
@@ -20,7 +22,7 @@ type Product = {
   source: string;
   checked?: string;
 };
-// Only this adapter knows legacy market ids. Fallbacks never enter history.
+// Map legacy catalogue offers to the shared observation format.
 export function cataloguePriceObservations(
   p: Product,
   offers: Offer[],
@@ -54,4 +56,33 @@ export function cataloguePriceObservations(
       sourceType: 'official-rrp',
     });
   return records;
+}
+
+// Dated observations supply current sources, availability and reference prices.
+// The pay-today amount is primary in every market; list figures stay secondary.
+function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
+  const offers = [...(p.offers || [])];
+  if (
+    p.price != null &&
+    !p.official &&
+    !(p.retailer === 'LEGO UK' && p.officialRrpSource) &&
+    p.retailer !== 'Reported UK RRP' &&
+    p.retailer !== 'Example source' &&
+    !offers.some(
+      (o) => o.country === 'UK' && o.retailer === p.retailer && isSellerPriceUrl(o.url),
+    )
+  )
+    offers.push({
+      retailer: p.retailer,
+      country: 'UK',
+      currency: 'GBP',
+      price: p.price,
+      url: p.source,
+      checked: p.priceChecked ?? p.checked,
+    });
+  return [...cataloguePriceObservations(p, offers), ...(p.observations ?? [])];
+}
+
+export function productPrices(product: CatalogueProduct) {
+  return latestLinkedPrices(productPriceRecords(product));
 }

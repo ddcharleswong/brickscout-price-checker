@@ -48,18 +48,4 @@ copyFileSync('public/.htaccess', 'dist/client/.htaccess');
 const robots = readFileSync('public/robots.txt', 'utf8');
 writeFileSync('dist/client/robots.txt', robots.replace(defaultSite, site.origin));
 
-const routes = ['/', '/changelog/'].filter((route) =>
-  existsSync(`dist/client${route}index.html`),
-);
-const urls = routes.map((route) =>
-  `  <url><loc>${new URL(route, site).href}</loc></url>`,
-);
-writeFileSync('dist/client/sitemap.xml', [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...urls,
-  '</urlset>',
-  '',
-].join('\n'));
-
 console.log(refresh ? 'Hostinger fallback refreshed from local prerender.' : 'Hostinger static output prepared.');

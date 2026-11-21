@@ -5,3 +5,12 @@
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), accelerometer=(), gyroscope=(), magnetometer=(), usb=()"
 </IfModule>
+
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(set/[0-9]+|category/[a-z0-9-]+(/page/[0-9]+)?)$ /$1/ [R=301,L]
+</IfModule>

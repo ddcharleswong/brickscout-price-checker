@@ -1,0 +1,272 @@
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadCatalogueData } from './catalogue-assets.mjs';
+import { getSiteUrl } from '../lib/site-url.mjs';
+import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
+import packageInfo from '../package.json' with { type: 'json' };
+
+const site = getSiteUrl();
+const socialImage = '/og-zoebrick.png?v=20261121b';
+const pageSize = 48;
+const sourceLabels = new Map([
+  ['official-rrp', 'Official RRP'],
+  ['official-store', 'Official store'],
+  ['retailer-ask', 'Retailer asking price'],
+  ['marketplace-ask', 'Marketplace asking price'],
+]);
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
+const absolute = (path) => new URL(path, site).href;
+const setPath = ({ set }) => '/set/' + set + '/';
+const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
+const textValue = (value) => !value || /^(?:—|unverified|not verified)$/i.test(value) ? 'Not recorded' : value;
+const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
+
+function jsonLd(data) {
+  const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+function layout({ title, description, path, image = socialImage, crumbs, product, css, body }) {
+  const heading = escape(title + ' | ZoeBrick');
+  const canonical = path ? escape(absolute(path)) : '';
+  const seo = path ? `<link rel="canonical" href="${canonical}">
+<meta property="og:title" content="${heading}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${escape(absolute(image))}">
+<meta property="og:site_name" content="ZoeBrick">
+${jsonLd({
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(([name, url], index) => ({
+      '@type': 'ListItem', position: index + 1, name, item: absolute(url),
+    })),
+  })}${product ? jsonLd(product) : ''}` : '<meta name="robots" content="noindex">';
+  const breadcrumbs = crumbs ? `<nav class="static-breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.map(([label, url], index) =>
+    index === crumbs.length - 1 ? `<li aria-current="page">${escape(label)}</li>` : `<li>${link(url, label)}</li>`,
+  ).join('')}</ol></nav>` : '';
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${heading}</title><meta name="description" content="${escape(description)}">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261121b">
+${seo}</head><body>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261121b" width="144" height="43" alt="ZoeBrick"></a>
+<nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/changelog/', 'Changelog')}</nav></header>
+<main class="shell static-page">${breadcrumbs}${body}</main>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · v${packageInfo.version}</div></footer>
+</body></html>
+`;
+}
+
+function imagePaths(product, outDir, assetVersion) {
+  const jpg = '/product-images/' + product.set + '.jpg';
+  const localJpg = existsSync(join(outDir, jpg)) ? jpg : undefined;
+  const image = product.image;
+  const local = image?.startsWith('/product-images/') && existsSync(join(outDir, image));
+  const remote = /^https?:\/\//i.test(image ?? '') && URL.canParse(image);
+  const primary = local ? (image.endsWith('.webp') ? image + assetVersion : image) : remote ? image : localJpg;
+  return { primary, fallback: remote ? localJpg : undefined };
+}
+
+function art({ product, image }, eager = false) {
+  const fallback = image.fallback ? ` style="background-image:url('${escape(image.fallback)}')"` : '';
+  const content = image.primary
+    ? `<img src="${escape(image.primary)}" alt="${escape(product.name)}" width="400" height="400" loading="${eager ? 'eager' : 'lazy'}"${fallback}>`
+    : '<span class="missing-art">Image unavailable</span>';
+  return `<div class="product-art static-art">${content}</div>`;
+}
+
+function cards(items, heading) {
+  return `<div class="product-grid">${items.map((item) => {
+    const { product, keyPrice } = item;
+    return `<article class="product-card"><a class="static-card-link" href="${setPath(product)}">
+<div class="product-media">${art(item)}</div>
+<div class="product-content"><div class="set-meta"><span>${escape(product.theme)}</span><b>#${product.set}</b></div>
+<${heading}>${escape(product.name)}</${heading}><div class="price-block">${keyPrice ?? 'Price not recorded'}</div></div></a></article>`;
+  }).join('')}</div>`;
+}
+
+function pagination(path, page, total) {
+  if (total < 2) return '';
+  const links = Array.from({ length: total }, (_, index) => {
+    const number = index + 1;
+    return number === page
+      ? `<li><span aria-current="page">Page ${number}</span></li>`
+      : `<li>${link(categoryPagePath(path, number), 'Page ' + number)}</li>`;
+  });
+  return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
+}
+
+function priceSections(item, markets, priceLabel) {
+  return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
+    const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
+    const prices = rows.map((price) => `<li><strong>${priceLabel(price)}</strong>
+<a href="${escape(price.sellerUrl)}" rel="nofollow noopener">${escape(price.seller)}</a>
+<small>${escape(sourceLabels.get(price.sourceType) ?? 'Source type not recorded')} · Checked <time datetime="${price.checkedDate}">${price.checkedDate}</time></small></li>`);
+    return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3>${prices.length ? `<ul class="static-prices">${prices.join('')}</ul>` : '<p class="static-muted">Not recorded</p>'}</div>`;
+  }).join('')}</div></section>`;
+}
+
+function trendSection(series, priceLabel) {
+  const charts = series.flatMap(({ seller, marketId, points: observations }) => {
+    // The same dated amount can appear in both the catalogue and the price file.
+    const points = [...new Map(observations.map((point) => [JSON.stringify([point.checkedDate, point.amount]), point])).values()];
+    if (points.length < 2) return [];
+    const first = points[0];
+    const last = points.at(-1);
+    const amounts = points.map((point) => point.amount);
+    const min = Math.min(...amounts);
+    const max = Math.max(...amounts);
+    const range = max - min;
+    const duration = last.time - first.time;
+    const coordinates = points.map((point, index) => {
+      const progress = duration ? (point.time - first.time) / duration : index / (points.length - 1);
+      const x = 2 + 96 * progress;
+      const y = range ? 136 - 132 * (point.amount - min) / range : 70;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const label = (amount) => priceLabel({ amount, currency: first.currency });
+    const scale = range
+      ? `<span>Max ${label(max)}</span><span>Min ${label(min)}</span>`
+      : `<span>${label(min)}<br>No change</span>`;
+    return `<figure class="detail-panel"><figcaption>${escape(seller)} · ${escape(marketId)}</figcaption>
+<div class="static-chart"><div class="static-chart-scale${range ? '' : ' static-chart-flat'}">${scale}</div>
+<svg viewBox="0 0 100 140" preserveAspectRatio="none" role="img" aria-label="Price from ${label(first.amount)} to ${label(last.amount)}" focusable="false">
+<polyline points="${coordinates.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="static-chart-dates"><time datetime="${first.checkedDate}">${first.checkedDate}</time><time datetime="${last.checkedDate}">${last.checkedDate}</time></div></figure>`;
+  });
+  return charts.length ? `<section><h2>Price trends</h2><div class="static-trends">${charts.join('')}</div></section>` : '';
+}
+
+function setPage(item, category, css, markets, priceLabel, trends) {
+  const { product, image, prices } = item;
+  const path = setPath(product);
+  const facts = [
+    ['Theme', textValue(product.theme)],
+    ['Pieces', product.pieces == null ? 'Not recorded' : product.pieces.toLocaleString('en-GB')],
+    ['Age', textValue(product.age)],
+    ['Release', textValue(product.release)],
+  ];
+  const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
+  const offers = prices.map(({ amount, currency, sellerUrl }) => ({
+    '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+  }));
+  return layout({
+    title: `${product.name} (#${product.set})`,
+    description: `LEGO set ${product.set}, ${product.name}. View recorded set details and price observations in the UK, Hong Kong and Taiwan.`,
+    path,
+    image: image.primary?.startsWith('/') ? image.primary : socialImage,
+    crumbs: [['Home', '/'], [category.label, category.path], [product.name, path]],
+    css,
+    product: {
+      '@type': 'Product', name: product.name, sku: product.set, mpn: product.set,
+      brand: { '@type': 'Brand', name: 'LEGO' },
+      ...(image.primary && { image: absolute(image.primary) }),
+      ...(offers.length && { offers }),
+    },
+    body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(textValue(product.theme))}</p><h1>${escape(product.name)}</h1>
+<dl class="detail-panel static-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
+${priceSections(item, markets, priceLabel)}${trendSection(trends, priceLabel)}
+${related.length ? `<section><h2>Related sets</h2>${cards(related, 'h3')}</section>` : ''}`,
+  });
+}
+
+export async function buildStaticPages(outDir = 'dist/client') {
+  const cssDir = '_next/static/css';
+  const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^index\.[\w-]+\.css$/.test(file));
+  if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
+  const css = `/${cssDir}/${cssFiles[0]}`;
+  const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySlug, matchesCategory },
+    { productPrices, cataloguePriceObservations }, { markets }, { cheapestOffer }, { formatPrice }, { trendChartForSet }, { assetVersion }] =
+    await Promise.all([
+      'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
+      'lib/price-types.ts', 'lib/cheapest-offer.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts',
+    ].map(loadCatalogueData));
+  const orderedMarkets = ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id));
+  const priceLabel = ({ amount, currency }) => `${escape(formatPrice(amount, currency))} ${escape(currency)}`;
+  const { products } = fullCatalogue();
+  const themes = catalogueThemes(products);
+  const slugs = themes.map(categorySlug);
+  const setNumbers = products.map(({ set }) => set);
+  if (new Set(slugs).size !== themes.length || slugs.some((slug) => !/^[a-z0-9-]+$/.test(slug)))
+    throw new Error('Invalid or duplicate category slug');
+  if (new Set(setNumbers).size !== products.length || setNumbers.some((set) => !/^\d+$/.test(set)))
+    throw new Error('Invalid or duplicate set number');
+
+  const items = products.map((product) => {
+    const prices = productPrices(product);
+    const key = cheapestOffer(prices, exchangeRates.rates)?.offer ??
+      prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
+    const keyPrice = key
+      ? `<strong>${priceLabel(key)}</strong><small>${escape(key.marketId)} · ${escape(key.seller)}</small>`
+      : undefined;
+    return { product, prices, keyPrice, image: imagePaths(product, outDir, assetVersion) };
+  });
+  const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>
+    [categorySlug(theme), {
+      label: categoryLabel(theme),
+      path: categoryHref(theme),
+      items: items.filter(({ product }) => matchesCategory(product, theme)),
+    }],
+  ));
+
+  // Both trees are owned by this generator. Remove paths from previous catalogue builds.
+  for (const dir of ['category', 'set']) rmSync(join(outDir, dir), { recursive: true, force: true });
+  const routes = ['/', '/changelog/'];
+  const save = (path, html) => {
+    const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, html);
+    if (path.endsWith('/')) routes.push(path);
+  };
+
+  for (const { label, path, items: categoryItems } of categories.values()) {
+    const total = Math.max(1, Math.ceil(categoryItems.length / pageSize));
+    for (let page = 1; page <= total; page++) {
+      const route = categoryPagePath(path, page);
+      const title = page === 1 ? label : `${label} – Page ${page}`;
+      const crumbs = [['Home', '/'], [label, path]];
+      if (page > 1) crumbs.push(['Page ' + page, route]);
+      save(route, layout({
+        title,
+        description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
+        path: route, crumbs, css,
+        body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'} · prices from recorded observations</p></div>
+${cards(categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pagination(path, page, total)}`,
+      }));
+    }
+  }
+
+  for (const item of items) {
+    const { product } = item;
+    const category = categories.get(categorySlug(product.theme));
+    if (!category) throw new Error('No category for set ' + product.set);
+    // The display price may already be overlaid with a newer file observation.
+    const history = [
+      ...cataloguePriceObservations(product, product.offers ?? []),
+      ...(product.officialHistory ?? []),
+      ...(product.observations ?? []),
+    ];
+    const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
+    save(setPath(product), setPage(item, category, css, orderedMarkets, priceLabel, trends));
+  }
+
+  save('/404.html', layout({
+    title: 'Page not found',
+    description: 'Return to the ZoeBrick catalogue or browse LEGO categories.',
+    css,
+    body: `<h1>Page not found</h1><p>${link('/', 'Return to the homepage')}</p>
+<h2>Browse categories</h2><ul class="static-category-list">${themes.map((theme) => `<li>${link(categoryHref(theme), categoryLabel(theme))}</li>`).join('')}</ul>`,
+  }));
+
+  writeFileSync(join(outDir, 'sitemap.xml'), [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...routes.map((route) => `  <url><loc>${escape(absolute(route))}</loc></url>`),
+    '</urlset>',
+    '',
+  ].join('\n'));
+  console.log(`Built ${routes.length - items.length - 2} category pages, ${items.length} set pages, a 404 page and a sitemap.`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await buildStaticPages();
