@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-21
+
+- Codex for Charles via 馬拉糕 updated the regression test for set 11386 to expect the latest product check date after the Costco UK price append, while preserving the BidBuy4U pay-today and list-price assertions. Pull request `PR_URL_TBD`.
+
+- Codex for Charles via 馬拉糕 fixed the Costco UK recrawl to keep slugged HTTPS product links ending in a numeric `/p/{id}`, so real category cards can produce price observations. Added regression coverage for the full path and tracking removal. Pull request `PR_URL_TBD`.
+
+- Codex for Charles via 馬拉糕 added Costco UK as a price source so BrickScout can compare verified UK member prices. The 2026-11-21 London crawl fetched four LEGO category pages and inspected 91 cards. It matched 89 cards to unambiguous set numbers, skipped two assortments with multiple model numbers and removed one cross-page duplicate before appending 88 unique observations. Each is labelled **Member price**, dated 2026-11-21 and linked to the exact HTTPS product page. Of the 88 set numbers, 58 have existing BrickScout product pages and 30 are stored for future catalogue coverage. Pull request `PR_URL_TBD`.
+
 ## 2026-11-20
 
 - On 2026-11-20 (Europe/London), Codex via 馬拉糕 refreshed the committed Hostinger prerender fallback from a successful local production prerender of current main after PRs #9 and #10. The refresh updates `index.html.gz` and `index.rsc.gz` and adds `changelog.html.gz` and `changelog.rsc.gz` so Hostinger can serve `/changelog`. Hostinger cannot prerender, so deployments were still serving a stale snapshot with an old catalogue and NobrickDeal offers, and `/changelog` returned 404. Pull request: `https://github.com/ddcharleswong/brickscout-price-checker/pull/11`.

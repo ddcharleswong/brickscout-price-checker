@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const londonDate = () =>
+export const londonDate = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/London',
     year: 'numeric',
@@ -29,7 +29,7 @@ const unverifiedSellers = new Set([
   'LEGO TW',
 ]);
 
-function httpsSellerUrl(value) {
+export function httpsSellerUrl(value) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return null;
   try {
     const url = new URL(value);
@@ -292,7 +292,7 @@ export function appendObservation(original, record) {
   );
 }
 
-async function replacePriceFile(dataUrl, original, next) {
+export async function replacePriceFile(dataUrl, original, next) {
   const pending = new URL('prices.json.recrawl-tmp', dataUrl);
   const file = await open(pending, 'wx');
   try {

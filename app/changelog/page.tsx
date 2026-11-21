@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Price changelog | BrickScout',
   description:
-    'Dated, source-backed updates to BrickScout LEGO prices across Hong Kong and Taiwan.',
+    'Dated, source-backed updates to BrickScout LEGO prices across the UK, Hong Kong and Taiwan.',
 };
 
 const panelStyle = {
@@ -72,6 +72,38 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p
+          style={{
+            color: 'var(--blue)',
+            fontSize: 13,
+            fontWeight: 850,
+            margin: '0 0 8px',
+          }}
+        >
+          21 November 2026
+        </p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          Costco UK member price source
+        </h2>
+        <p style={bodyStyle}>
+          Added 88 unique Costco UK LEGO prices checked on 21 November 2026.
+          The crawl inspected 91 product cards across four category pages,
+          matched 89 cards to exact set numbers and skipped two ambiguous
+          assortments. One matched listing appeared on two pages.
+        </p>
+        <p style={bodyStyle}>
+          Costco UK publishes these prices for members and online-only annual
+          subscribers. Offers show Member price, the check date and a link to
+          the exact Costco product page. BrickScout already has product pages
+          for 58 of the sets. The other 30 price records are stored for future
+          catalogue coverage.
+        </p>
+        <a href="https://www.costco.co.uk/how-we-differ" style={sourceLinkStyle}>
+          Costco UK membership and pricing
+        </a>
+      </article>
 
       <article style={panelStyle}>
         <p

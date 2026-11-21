@@ -31639,4 +31639,1148 @@
   "condition": "Brand new",
   "sourceType": "marketplace-ask"
 }
+,
+  {
+    "setNumber": "42232",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Koenigsegg-Sadairs-Spear-Megacar-Model-42232-18-Years/p/675699",
+    "amount": 349.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76354",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Marvel-SHIELD-Helicarrier-Model-76354-18-Years/p/649792",
+    "amount": 289.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21067",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Architecture-Tower-Bridge-Model-21067-18-Years/p/663121",
+    "amount": 229.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72154",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Pokemon-Iconic-Trainer-Moments-Poke-Ball-Model-72154-18-Years/p/683409",
+    "amount": 209.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76473",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Harry-Potter-Hogwarts-Castle-East-Wing-Model-76473-10-Years/p/641565",
+    "amount": 199.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11386",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Icons-SpongeBob-SquarePants-Bikini-Bottom-Model-11386-18-Years/p/686406",
+    "amount": 169.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77082",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Fortnite-Rave-Cave-Model-77082-12-Years/p/641659",
+    "amount": 159.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42228",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-McLaren-Formula-1-Car-2025-Model-Model-42228-18-Years/p/636842",
+    "amount": 158.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75453",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Offworld-Sandcrawler-and-Mudhorn-Model-75453-14-Years/p/663612",
+    "amount": 154.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42240",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Aston-Martin-Aramco-AMR25-F1-Car-Model-42240-18-Years/p/663023",
+    "amount": 143.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72152",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Pokemon-Pikachu-and-Poke-Ball-Model-72152-18-Years/p/636757",
+    "amount": 139.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72050",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Super-Mario-Mario-Kart-Luigi-Mach-8-Model-72050-18-Years/p/646154",
+    "amount": 139.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75455",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Boba-Fett-Model-75455-18-Years/p/663731",
+    "amount": 129.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72051",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Super-Mario-Donkey-Kong-Arcade-Model-72051-18-Years/p/663068",
+    "amount": 129.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42239",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Batmobile-Tumbler-Model-42239-12-Years/p/663439",
+    "amount": 129.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75646",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-ONE-PIECE-Garps-Marine-Battleship-Model-75646-9-Years/p/664695",
+    "amount": 124.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21367",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Ideas-Tintin-Moon-Rocket-Model-21367-18-Years/p/639086",
+    "amount": 124.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42231",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Fast-Furious-Dodge-Charger-RT-Car-Model-42231-18-Years/p/646086",
+    "amount": 124.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75454",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Imperial-Remnant-AT-AT-with-INT-4-Model-75454-10-Years/p/663704",
+    "amount": 119.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21066",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Architecture-New-York-City-The-Big-Apple-Model-21066-18-Years/p/639074",
+    "amount": 114.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11381",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Icons-Jaguar-E-Type-Model-11381-18-Years/p/663042",
+    "amount": 114.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21370",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Ideas-ET-The-Extra-Terrestrial-Model-21370-18-Years/p/663047",
+    "amount": 109.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72168",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Pokemon-Rayquaza-Model-72168-18-Years/p/663115",
+    "amount": 104.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72423",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Shrek-Shrek-Donkey-Puss-in-Boots-Model-72423-18-Years/p/663082",
+    "amount": 99.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "71869",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Ninjago-Land-Bounty-Model-71869-9-Years/p/641273",
+    "amount": 99.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43031",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Editions-Music-Olivia-Rodrigo-Guitar-Model-43031-14-Years/p/663553",
+    "amount": 99.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21372",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Ideas-La-Catrina-Day-of-the-Dead-Model-21372-18-Years/p/663315",
+    "amount": 94.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "60494",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-City-Dump-Truck-and-Front-End-Loader-Model-60494-8-Years/p/640389",
+    "amount": 89.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75446",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Grogu-Mandalorian-Apprentice-Model-75446-10-Years/p/643802",
+    "amount": 89.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43018",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Editions-Football-Messi-Portrait-Model-43018-14-Years/p/646137",
+    "amount": 89.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72160",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Pokemon-Arcanine-Model-72160-18-Years/p/663077",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77985",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Jurassic-World-Dinosaur-Fossils-Triceratops-Model-77985-18-Years/p/649794",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "31387",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Creator-3-in-1-Iconic-Pirate-Ship-Model-31387-9-Years/p/639176",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76471",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Harry-Potter-Knockturn-Alley-Wizarding-Shops-Model-76471-8-Years/p/641467",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77081",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Fortnite-KIT-Model-77081-12-Years/p/641654",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76346",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Super-Heroes-Articulated-Spider-Man-Model-76346-12-Years/p/646151",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42703",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Friends-Mermaid-Roller-Coaster-Ride-Model-42703-8-Years/p/640156",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21597",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Minecraft-Ghast-Station-Model-21597-9-Years/p/639150",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43297",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Rapunzels-Castle-Model-43297-6-Years/p/640296",
+    "amount": 79.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75645",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-ONE-PIECE-Battle-at-Drum-Castle-Model-75645-9-Years/p/663768",
+    "amount": 74.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77983",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Jurassic-World-Mosasaurus-Dinosaur-Boat-Attack-Model-77983-7-Years/p/664711",
+    "amount": 74.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76474",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Harry-Potter-Hogwarts-Herbology-Plants-Model-76474-12-Years/p/641648",
+    "amount": 74.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42705",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Friends-Cozy-Fall-Forest-Cabin-Model-42705-9-Years/p/640180",
+    "amount": 74.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42236",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Custom-Garage-Ford-Mustang-GT-Car-Model-42236-10-Years/p/663322",
+    "amount": 69.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21596",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Minecraft-Evoker-Village-Attack-Model-21596-9-Years/p/639145",
+    "amount": 69.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "31389",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Creator-3-in-1-Iconic-Ferris-Wheel-Model-31389-8-Years/p/639177",
+    "amount": 69.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "60511",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-City-Vintage-Steam-Train-Model-60511-7-Years/p/640470",
+    "amount": 69.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43024",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Editions-Formula-1-Ayrton-Senna-Helmet-Model-43024-14-Years/p/675759",
+    "amount": 69.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43030",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Editions-Music-Olivia-Rodrigo-Favourite-Parts-Model-43030-10-Years/p/663525",
+    "amount": 64.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75644",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-ONE-PIECE-Dorry-vs-Brogy-Giants-of-Little-Garden-Model-75644-9-Years/p/663754",
+    "amount": 59.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "71867",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Ninjago-X-1-Ninja-Charger-15th-Anniversary-Model-71867-14-Years/p/640490",
+    "amount": 59.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75445",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Anzellan-Starship-Model-75445-9-Years/p/643798",
+    "amount": 59.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "10480",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-DUPLO-Discovery-Forest-with-Wild-Animals-Model-10480-3-Years/p/639018",
+    "amount": 59.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75643",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-ONE-PIECE-Tony-Tony-Chopper-Model-75643-LEGO-KPop-Demon-Hunters-Derpy-Tiger-and-Sussie/p/663083",
+    "amount": 54.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77982",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Jurassic-World-Spinosaurus-Dinosaur-Escape-Model-77982-9-Years/p/664705",
+    "amount": 54.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76788",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Wednesday-Nevermore-Academy-Model-76788-10-Years/p/683421",
+    "amount": 54.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11217",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Bluey-Brick-Built-Bluey-Family-Model-11217-5-Years/p/639055",
+    "amount": 54.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75642",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-ONE-PIECE-Showdown-with-Captain-Smoker-Model-75642-9-Years/p/663745",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76339",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Super-Heroes-The-Fantastic-Four-HERBIE-Model-76339-10-Year/p/664698",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77059",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Animal-Crossing-Timmy-Tommys-Fun-Day-Out-Model-77059-10-Years/p/664703",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "72151",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Pokemon-Eevee-Model-72151-18-Years/p/636756",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42700",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Friends-Candy-and-Cupcake-Ferris-Wheel-Model-42700-7-Years/p/640133",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "31386",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Creator-3-in-1-Wild-Animals-Majestic-Lion-Model-31386-9-Years/p/639175",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43299",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Ariels-Royal-Wedding-Boat-Model-43299-6-Years/p/640382",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "40806",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Gingerbread-AT-AT-Walker-Model-40806-10-Years/p/675421",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "40820",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Iconic-Up-Scaled-Santa-Minifigure-Model-40820-10-Years/p/675643",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76347",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Super-Heroes-Avengers-Doomsday-Quinjet-Model-76347-9-Years/p/683412",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43296",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Stitch-and-Scrump-Model-43296-9-Years/p/640213",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42229",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Fast-Furious-Mitsubishi-Eclipse-Car-Model-42229-14-Years/p/640130",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "60497",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-City-Drive-Through-Car-Wash-Model-60497-6-Years/p/640410",
+    "amount": 44.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11507",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Botanicals-Olivia-Rodrigo-Flower-in-a-Pot-Model-11507-9-Years/p/663304",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75451",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Hutt-Palace-Sentry-Droid-Showdown-Model-75451-9-Years/p/663577",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43304",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Pixar-Blazes-Horse-Ranch-Model-43304-4-Years/p/636743",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43295",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Jasmines-Jewelry-Box-Model-43295-6-Years/p/640200",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11211",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Marvel-Loki-vs-Team-Iron-Man-Model-11211-4-Years/p/639021",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "60496",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-City-Pizza-Delivery-Experience-with-Vehicles-Model-60496-6-Years/p/640396",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21595",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Minecraft-The-Ender-Dragon-Model-21595-10-Years/p/639138",
+    "amount": 49.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "76349",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Marvel-Spider-Man-Prison-Transport-Chase-Model-76349-8-Years/p/649990",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "75439",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Star-Wars-Darth-Vader-Bust-Model-75439-18-Years/p/643792",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "10472",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-DUPLO-Animal-Building-Game-Model-10472-3-Years/p/639013",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "10464",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-DUPLO-Marvel-Team-Spidey-Webquarters-Model-10464-2-Years/p/638996",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42238",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Technic-Ducati-Desmo450-MX-Factory-Motorcycle-Model-42238-10-Years/p/663323",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "11045",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Classic-Creative-Colourful-Bricks-Model-11045-5-Years/p/639019",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "77080",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Fortnite-Supply-Drop-Model-77080-10-Years-/p/653468",
+    "amount": 32.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "21594",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Minecraft-The-Skeleton-Model-21594-10-Years/p/639096",
+    "amount": 29.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "43298",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Disney-Princess-Advent-Calendar-Model-43298-5-Years/p/675698",
+    "amount": 22.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "42698",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-Friends-Advent-Calendar-Model-42698/p/675697",
+    "amount": 17.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
+,
+  {
+    "setNumber": "60510",
+    "marketId": "UK",
+    "seller": "Costco UK",
+    "sellerUrl": "https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/LEGO-City-Advent-Calendar-2026-Model-60510-5-Years/p/675700",
+    "amount": 17.98,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Costco UK LEGO category card title and displayed sterling price",
+    "sourceType": "retailer-ask",
+    "availability": "Member price"
+  }
 ]
