@@ -221,7 +221,7 @@ async function withRecrawlFixture(t, rows) {
   await Promise.all([
     writeFile(new URL('data/prices.json', directory), original),
     ...[
-      'catalogue.tsx',
+      'catalogue-data.ts',
       'lego-uk-official-prices.ts',
       'lego-uk-new-store-snapshot.ts',
       'taiwan-products.ts',

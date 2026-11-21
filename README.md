@@ -132,7 +132,7 @@ Use plain seller-owned URLs without affiliate parameters. Keep observations
 with no recorded HTTPS link in the source data and omit their prices from
 current offers. Carousell
 snapshots are seller asking prices. Never invent prices, links, product facts
-or check dates. Empty dates display “Check date not recorded”.
+or check dates. Rows with missing or invalid dates stay in the source file and are excluded from offers, trends and latest-price calculations.
 
 Only dated records in `data/prices.json` enter history; catalogue fallbacks do not.
 Each monthly bar is the latest dated observation for that market in that month
@@ -158,6 +158,8 @@ Every appended observation requires a valid HTTPS `sellerUrl` and records its Eu
 Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. HTTP 429, repeated HTTP 403, challenges and transport failures stop the host. The script does not follow redirects or automatically retry failed requests. Each normal run writes `docs/recrawl-YYYY-MM-DD.json` with per-target outcomes and `docs/recrawl-YYYY-MM-DD.md` with coverage, stopped hosts and changes from previous recorded amounts for the same seller, set and market. Run parser and append checks with `node --test scripts/recrawl-prices.test.mjs`.
 
 The [11 November 2026 partial live recrawl](docs/recrawl-2026-11-11.md) covered LEGO UK, HobbyDigi and BidBuy4U: **241 unique URLs attempted, 231 succeeded, 8 skipped and 2 blocked**. It appended 231 observations dated 2026-11-11. LEGO UK and HobbyDigi were stopped on challenges; BidBuy4U completed its URL pass with uncertain prices skipped. This is not a full-catalogue live check. Snapshot dates retain their original meaning, and the footer identifies the selected HK/TW refresh separately.
+
+The [21 November 2026 BidBuy4U refresh](docs/recrawl-2026-11-21.md) ran from 19:55 to 20:35 London time and appended **1,133 observations**, bringing the file to **3,698 rows**. LEGO UK and HobbyDigi stopped on their first HTTP 403 challenge. Kidsland and LCSTW had no verified parser. Sixteen BidBuy4U listings had no unambiguous price, and five BidBuy4U requests and one LCSTW request returned HTTP 302.
 
 ### Costco UK LEGO recrawl
 
@@ -212,7 +214,7 @@ On 2026-11-16, 10 of those boxed-set listings were rechecked on direct pages and
 The saved user-supplied 15 November profile-text ledger contains 1,011 distinct eligible boxed-set IDs. After excluding the 33 set IDs already recorded, 978 additional HKD `marketplace-ask` observations were appended with the capture date, not presented as a fresh direct-page recheck. These rows retain only the seller profile URL; individual listing URLs and direct-page verification were not retained, and current stock is unverified. The 1,556-card capture is partial: the profile still showed “View more,” so it does not establish a complete seller inventory. The 137 previously missing catalogue records were added using Rebrickable's downloadable set/theme data; 134 matching local JPEGs decode successfully, while `10781`, `10782`, and `60290` have no local image. Age and LEGO RRP are not inferred. A further 294 Minifigure-related cards were left out of set-price history because single figures and complete-series bundles share series set IDs and the current price model has no variant key.
 ## Product videos
 
-Catalogue products in `app/catalogue.tsx` may include `videos`, ordered with official
+Catalogue products in `app/catalogue-data.ts` may include `videos`, ordered with official
 content first. Each entry has `kind` (`official-product` or `designer-interview`),
 `title`, `sourceName`, `sourcePageUrl`, and either `mediaType: 'mp4'` with
 `mediaUrl`, or `mediaType: 'youtube'` with `youtubeId`. Use verified media and
@@ -222,3 +224,32 @@ KOL / unboxing videos requires consent; none are included now.
 Run `node scripts/check-product-videos.mjs` for focused video data, player and
 selection checks.
 
+
+### Catalogue images and static data
+
+Run `python3 scripts/localize-product-images.py --dry-run` to list external
+product images without fetching them. Run the same command without `--dry-run`
+to download permitted images and update `data/product-image-manifest.json`.
+Rerunning resumes from that manifest. Keep the WebPs and manifest together.
+The build uses an existing WebP only for its exact set number and source URL.
+
+Shopline disallows this downloader in its `robots.txt`, so no Shopline images
+were downloaded. Run `python3 scripts/convert-local-product-images.py` to
+make WebPs for blocked catalogue images that already have a matching
+repository JPG. This command runs offline and writes
+`data/product-image-local-sources.json` with the JPG path and blocked URL.
+
+The 21 November 2026 catalogue has 738 primary WebPs across 1,577 products
+(729 converted from repository JPGs and nine downloaded from LEGO).
+399 products still use external primary images (398 Shopline and one LEGO).
+The retirement view also uses 25 downloaded LEGO WebPs.
+
+Run `python3 scripts/build-category-images.py` to regenerate the category
+thumbnails and F1 audit notes from local set photos. The image scripts require
+Pillow with WebP support and the repository's installed Node dependencies.
+
+The build emits `dist/client/catalogue.json` for full-catalogue actions. Ship it
+with the other static files. The homepage prerenders its first 60 cards and
+category counts. After adding prices or localized photos, refresh the Hostinger
+fallback from a successful prerender with `node scripts/hostinger-static.mjs
+--refresh`.

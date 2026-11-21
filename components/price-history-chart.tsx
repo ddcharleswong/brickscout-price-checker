@@ -1,6 +1,5 @@
 import { formatPrice } from '@/lib/format-price';
-import { officialUkPricesForSet } from '@/lib/official-trend-prices';
-import { announcedRrpLabel, pricesForSet } from '@/lib/price-data';
+import { announcedRrpLabel, type PriceRecord } from '@/lib/price-types';
 import { trendChartForSet } from '@/lib/price-trend';
 import { isSellerPriceUrl } from '@/lib/source-url';
 import exchangeRates from '@/data/exchange-rates.json';
@@ -9,7 +8,7 @@ type Trend = NonNullable<ReturnType<typeof trendChartForSet>>;
 type Observation = Trend['points'][number];
 
 const ink = '#1759a3';
-const headingStyle = { margin: '0 0 8px', fontSize: 16 };
+const headingStyle = { margin: '0 0 8px', fontSize: 18 };
 const metadataStyle = {
   display: 'flex',
   flexWrap: 'wrap',
@@ -35,8 +34,8 @@ function ObservationBadges({ point }: { point: Observation }) {
           background: '#edf2f8',
           color: '#344760',
           padding: '2px 7px',
-          borderRadius: 6,
-          fontSize: 12,
+          borderRadius: 'var(--radius-inset)',
+          fontSize: 'var(--text-small)',
         }}
       >
         {label}
@@ -98,9 +97,9 @@ function Sparkline({ series }: { series: Trend['sparklines'][number] }) {
   );
 }
 
-export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
+export function PriceHistoryChart({ setNumber, records }: { setNumber: string; records: PriceRecord[] }) {
   const trend = trendChartForSet(
-    [...pricesForSet(setNumber), ...officialUkPricesForSet(setNumber)],
+    records,
     setNumber,
     exchangeRates.rates,
   );
@@ -114,7 +113,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
   const { comparison, sparklines, series, points } = trend;
 
   return (
-    <div style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 14 }}>
+    <div style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 'var(--text-small)' }}>
       <section>
         <h3 style={headingStyle}>Price comparison</h3>
         <ol role="list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -139,7 +138,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
               <div style={{ ...metadataStyle, marginTop: 3 }}>
                 <time
                   dateTime={point.checkedDate}
-                  style={{ color: '#475569', fontSize: 13 }}
+                  style={{ color: '#475569', fontSize: 'var(--text-small)' }}
                 >
                   {point.checkedDate}
                 </time>
@@ -151,7 +150,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
                   style={{
                     background: '#e9eff6',
                     marginTop: 7,
-                    borderRadius: 4,
+                    borderRadius: 'var(--radius-pill)',
                   }}
                 >
                   <div
@@ -159,7 +158,7 @@ export function PriceHistoryChart({ setNumber }: { setNumber: string }) {
                       width: `${point.barRatio * 100}%`,
                       height: 7,
                       background: ink,
-                      borderRadius: 4,
+                      borderRadius: 'var(--radius-pill)',
                     }}
                   />
                 </div>

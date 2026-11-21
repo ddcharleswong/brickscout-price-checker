@@ -1,3 +1,4 @@
+import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import { open, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -353,7 +354,7 @@ export async function discoverTargets(readSource = read) {
     add(row.setNumber, row.sellerUrl);
   // Direct official URLs include the set number; never fabricate a slug.
   for (const path of [
-    'app/catalogue.tsx',
+    'app/catalogue-data.ts',
     'app/lego-uk-official-prices.ts',
     'app/lego-uk-new-store-snapshot.ts',
   ]) {
@@ -371,7 +372,7 @@ export async function discoverTargets(readSource = read) {
     )?.[0];
     if (set && url) add(set, url);
   }
-  const catalogue = await readSource('app/catalogue.tsx');
+  const catalogue = await readSource('app/catalogue-data.ts');
   for (const match of catalogue.matchAll(
     /https:\/\/www\.hobbydigi\.com\/(?:en_us|zh_hant_hk)\/catalogsearch\/result\/index\/q\/(\d+)\/?(?=[\x27"\s])/g,
   ))
@@ -472,10 +473,12 @@ export async function runRecrawl({
   const priceKey = ({ setNumber, marketId, seller, currency }) =>
     JSON.stringify([setNumber, marketId, seller, currency]);
   for (const record of JSON.parse(original)) {
+    const checkedDate = verifiedObservationDate(record);
+    if (!checkedDate) continue;
     const key = priceKey(record);
     const previous = previousPrices.get(key);
-    if (!previous || (record.checkedDate || '') >= (previous.checkedDate || ''))
-      previousPrices.set(key, record);
+    if (!previous || checkedDate >= previous.checkedDate)
+      previousPrices.set(key, { ...record, checkedDate });
   }
   async function saveReport() {
     const counts = Object.fromEntries(

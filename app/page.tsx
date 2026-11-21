@@ -1,4 +1,5 @@
 import Catalogue from './catalogue';
+import { catalogueBootstrap } from './catalogue-bootstrap';
 import { pageMetadata, siteName, siteUrl } from '@/lib/site-metadata';
 
 export const metadata = pageMetadata(
@@ -18,7 +19,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Catalogue />
+      <Catalogue initial={catalogueBootstrap()} />
     </>
   );
 }
