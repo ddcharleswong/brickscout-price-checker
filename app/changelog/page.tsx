@@ -76,6 +76,18 @@ export default function ChangelogPage() {
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
         <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+          Smyths Toys UK Black Friday shelf prices
+        </h2>
+        <p style={bodyStyle}>
+          Added in-store shelf prices for eight LEGO Speed Champions sets from
+          a Smyths Toys UK store. The store location was unrecorded and online
+          prices were unverified. Set 77239 had a shelf label and an empty slot.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
           Announced sets and gift-with-purchase details
         </h2>
         <p style={bodyStyle}>

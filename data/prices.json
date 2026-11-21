@@ -32831,4 +32831,116 @@
     "sourceType": "retailer-ask",
     "availability": "Member price"
   }
+,
+  {
+    "setNumber": "77261",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 16.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £22.99",
+    "listAmount": 22.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77255",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 15.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £22.99",
+    "listAmount": 22.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77239",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 16.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £22.99",
+    "listAmount": 22.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf label only · shelf slot empty · online price not verified"
+  }
+,
+  {
+    "setNumber": "76934",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £20.99",
+    "listAmount": 20.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77260",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 16.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows was £18.99, SAVE £2.00",
+    "listAmount": 18.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77262",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 15.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows was £17.99, SAVE £2.00",
+    "listAmount": 17.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77256",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 16.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £22.99",
+    "listAmount": 22.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
+,
+  {
+    "setNumber": "77263",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-11-21",
+    "source": "Smyths Toys UK in-store shelf label (photo), 21 Nov 2026; label shows RRP £22.99",
+    "listAmount": 22.99,
+    "sourceType": "retailer-ask",
+    "availability": "In-store shelf price · store not recorded · online price not verified"
+  }
 ]

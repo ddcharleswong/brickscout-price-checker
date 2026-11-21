@@ -534,3 +534,31 @@ test('announced gift-with-purchase product pages show conditions without price o
     assert.doesNotMatch(detail, /<img\b/);
   }
 });
+
+test('Smyths in-store shelf prices appear in product comparisons and use the recorded category link', () => {
+  for (const set of ['77261', '77255', '77239', '76934', '77260', '77262', '77256', '77263']) {
+    const product = products.find((p) => p.set === set);
+    assert.ok(product, set);
+    assert.ok(productPrices(product).some(({ seller }) => seller === 'Smyths Toys'), set);
+  }
+
+  const p = products.find(({ set }) => set === '77239');
+  const prices = productPrices(p);
+  const smyths = prices.find(({ seller }) => seller === 'Smyths Toys');
+  assert.equal(smyths.amount, 16.99);
+  assert.equal(smyths.listAmount, 22.99);
+  assert.equal(smyths.checkedDate, '2026-11-21');
+  assert.equal(smyths.sellerUrl, 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107');
+  const ukRetailPrices = prices.filter(({ marketId, sourceType }) => marketId === 'UK' && sourceType === 'retailer-ask');
+  assert.equal(cheapestOffer(ukRetailPrices, testRates)?.offer, smyths);
+
+  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+  const comparison = detail.slice(
+    detail.indexOf('class="comparison-table"'),
+    detail.indexOf('class="detail-panel evidence"'),
+  );
+  assert.match(comparison, /Smyths Toys/);
+  assert.match(comparison, /£16\.99/);
+  assert.match(comparison, /In-store shelf label only · shelf slot empty · online price not verified/);
+  assert.ok(comparison.includes(`href="${smyths.sellerUrl}"`));
+});
