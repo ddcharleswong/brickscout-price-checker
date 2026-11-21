@@ -43,7 +43,8 @@ export function sortOffersByPrice(offers: readonly PriceRecord[], rates: Rates) 
 // sold-out and marketplace asks. Then compare amounts, UK/HK/TW market order,
 // and finally preserve the caller's seller order for identical ties.
 export function cheapestOffer(offers: readonly PriceRecord[], rates: Rates) {
-  const linked = offers.filter((offer) => isSellerPriceUrl(offer.sellerUrl));
+  const linked = offers.filter((offer) => isSellerPriceUrl(offer.sellerUrl) &&
+    !(offer.sourceType === 'official-rrp' && offer.announcedLaunch));
   const retail = linked.filter((offer) => offer.sourceType !== 'official-rrp');
   const ranked = (retail.length ? retail : linked).flatMap((offer) => {
     const amountGbp = amountInGbp(offer, rates);

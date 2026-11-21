@@ -26,6 +26,7 @@ import {
 import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
 import {
+  announcedRrpLabel,
   latestLinkedPricesForSet,
   type PriceRecord,
 } from '@/lib/price-data';
@@ -34,6 +35,7 @@ import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { formatPrice } from '@/lib/format-price';
 import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
+import { announcedSets } from './announced-sets-2026-11';
 import { taiwanProducts } from './taiwan-products';
 import {
   legoUkOfficialPrices,
@@ -55,6 +57,7 @@ type PriceOffer = {
   availability?: string;
   condition?: string;
   sourceType?: string;
+  announcedLaunch?: string;
 };
 type ProductVideo = {
   kind: 'official-product' | 'designer-interview';
@@ -97,7 +100,8 @@ type Product = {
   twListPrice?: number | null;
   twSource?: string;
   twAvailability?: string;
-  image?: string;
+  image?: string | null;
+  announcementSource?: string;
   videos?: ProductVideo[];
   checked?: string;
   color: string;
@@ -13120,6 +13124,8 @@ const baseProducts: Product[] = [
     quality: 'Price verified',
     source:
       'https://www.lego.com/en-us/aboutus/news/2026/november/first-ever-lego-set-featuring-godzilla',
+    announcementSource:
+      'https://brickset.com/article/135900/21375-godzilla-the-biggest-ever-lego-ideas-set-revealed!',
     official: true,
     hkPrice: 2949,
     hkListPrice: 3299,
@@ -16562,6 +16568,7 @@ const catalogueProducts: Product[] = [
     };
   }),
   ...twOnlyProducts,
+  ...announcedSets,
 ];
 const collectibleMinifigureSetNumbers = new Set([
   '71021',
@@ -17355,7 +17362,7 @@ export default function Home() {
 function ProductArt({ product }: { product: Product }) {
   const fallbackImage = `/product-images/${product.set}.jpg`;
   const [failedSet, setFailedSet] = useState<string | null>(null);
-  const imageUnavailable = failedSet === product.set;
+  const imageUnavailable = product.image === null || failedSet === product.set;
 
   return (
     <div
@@ -17575,7 +17582,12 @@ function carousellListingId(url: string) {
 function getCardPrices(p: Product) {
   const prices = productPrices(p);
   const cheapest = cheapestOffer(prices, exchangeRates.rates);
-  return { offers: productOffers(p, deduplicatePrices(prices, cheapest?.offer)), cheapest };
+  const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
+  const offers = productOffers(p, deduplicatePrices(
+    prices.filter((row) => row !== announcedRrp),
+    cheapest?.offer,
+  ));
+  return { offers, cheapest, announcedRrp };
 }
 
 function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
@@ -17617,10 +17629,13 @@ function ProductCard({
   onWatch: () => void;
   onOpen: () => void;
 }) {
-  const { offers, cheapest } = cardPrices.get(p) ?? getCardPrices(p);
+  const { offers, cheapest, announcedRrp } = cardPrices.get(p) ?? getCardPrices(p);
   const winner = cheapest?.offer;
-  const checkedDate = winner?.checkedDate;
-  const marketStatus = winner ? cardOfferStatus(winner) : 'Price unavailable';
+  const gift = p.status === 'Gift with purchase';
+  const checkedDate = winner?.checkedDate || announcedRrp?.checkedDate || (gift ? p.checked : undefined);
+  const marketStatus = winner ? cardOfferStatus(winner) : gift
+    ? p.status
+    : announcedRrp ? 'Announced' : 'Price unavailable';
   return (
     <article className="product-card">
       <div className="product-media">
@@ -17658,11 +17673,12 @@ function ProductCard({
                 <strong>{formatPrice(winner.amount, winner.currency)}</strong>
                 <small>{winner.marketId} · {winner.seller}</small>
               </SourceLink>
-            ) : (
+            ) : !gift && !announcedRrp ? (
               <strong>Price unavailable</strong>
-            )}
+            ) : null}
           </div>
-          <ProductOfferList p={p} offers={offers} />
+          {announcedRrp && <PriceMetric label={announcedRrpLabel} price={announcedRrp} />}
+          {!gift && (!announcedRrp || offers.length > 0) && <ProductOfferList p={p} offers={offers} />}
         </div>
         <div className="card-status">
           <span
@@ -17679,7 +17695,7 @@ function ProductCard({
           </small>
         </div>
         <div className="card-actions">
-          <button onClick={onOpen}>Compare prices</button>
+          {!gift && <button onClick={onOpen}>Compare prices</button>}
           <button onClick={onOpen}>Details</button>
           <button
             className={watched ? 'watched' : ''}
@@ -17815,6 +17831,7 @@ function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
     availability: r.availability,
     condition: r.condition,
     sourceType: r.sourceType,
+    announcedLaunch: r.announcedLaunch,
   }));
 }
 function ProductOfferList({
@@ -17973,7 +17990,7 @@ function ProductDetail({
       </div>
       {!!p.videos?.length && <ProductVideos key={p.set} p={p} />}
       <div className="detail-metrics">
-        <PriceMetric label="Official UK price" price={officialPrice} />
+        <PriceMetric label={officialPrice?.announcedLaunch ? announcedRrpLabel : 'Official UK price'} price={officialPrice} />
         <PriceMetric label="Current UK ask" price={ukAsk} />
         <PriceMetric
           label={
@@ -18034,7 +18051,12 @@ function ProductDetail({
           </SourceLink>
           {p.officialRrpSource && (
             <SourceLink href={p.officialRrpSource} target="_blank" rel="noreferrer">
-              Open LEGO UK official price page <ExternalLink size={14} />
+              {officialPrice?.announcedLaunch ? 'Open announced RRP source' : 'Open LEGO UK official price page'} <ExternalLink size={14} />
+            </SourceLink>
+          )}
+          {p.announcementSource && (
+            <SourceLink href={p.announcementSource} target="_blank" rel="noreferrer">
+              Open announcement <ExternalLink size={14} />
             </SourceLink>
           )}
           {p.hkSource && (
@@ -18130,7 +18152,7 @@ function ProductDetail({
 function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
   return (
     <div className="comp-row">
-      <b>Official RRP</b>
+      <b>{offer.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</b>
       <span>
         <SourceLink href={offer.url} target="_blank" rel="noreferrer">
           {offer.retailer} <ExternalLink size={12} />
@@ -18142,8 +18164,12 @@ function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
       <span>{offer.country === 'UK' ? '🇬🇧 UK' : offer.country}</span>
       <strong>{formatPrice(offer.price, offer.currency)}</strong>
       <span>
-        Shipping unconfirmed<small>VAT included where stated</small>
-        {offer.availability && <small>{offer.availability}</small>}
+        {offer.announcedLaunch ? <small>Launch {offer.announcedLaunch}</small> : (
+          <>
+            Shipping unconfirmed<small>VAT included where stated</small>
+            {offer.availability && <small>{offer.availability}</small>}
+          </>
+        )}
       </span>
       <span className="confidence high">High</span>
     </div>
@@ -18195,7 +18221,11 @@ function PriceMetric({ label, price }: { label: string; price?: PriceRecord }) {
               {formatPrice(price.amount, price.currency)}
             </SourceLink>
           </strong>
-          <small>{[price.seller, price.availability].filter(Boolean).join(' · ')}</small>
+          <small>
+            {price.announcedLaunch
+              ? `Launch ${price.announcedLaunch} · Checked ${price.checkedDate}`
+              : [price.seller, price.availability].filter(Boolean).join(' · ')}
+          </small>
         </>
       ) : (
         <strong>Not verified</strong>
