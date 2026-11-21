@@ -2,6 +2,10 @@
 
 ## 2026-11-21
 
+- Codex for Charles via 馬拉糕 appended 22 more UK Smyths Toys in-store shelf-price observations across Speed Champions, Technic, Architecture and Editions/Botanicals after the owner sent four more photos from the same visit (request t835u). Updated the visit notes, public price changelog and regression tests. [Pull request #14](https://github.com/ddcharleswong/brickscout-price-checker/pull/14).
+
+- Codex for Charles via 馬拉糕 appended eight UK LEGO Speed Champions observations to record Black Friday shelf deals seen in a Smyths Toys store on 21 November 2026. Documented the shelf labels, updated the public price changelog, added display coverage and refreshed the Hostinger fallback. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/14`.
+
 - Codex for Charles via 馬拉糕 added six announced LEGO set pages so shoppers can check sourced launch details, gift-with-purchase terms, and announced UK RRPs. Appended four linked RRP observations including the existing Godzilla set and kept those references out of retailer offer rankings. Recorded the conflicting Prosperity Lion reports, updated the public price changelog, and refreshed the Hostinger fallback for both routes. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/12`.
 
 - Codex for Charles via 馬拉糕 updated the regression test for set 11386 to expect the latest product check date after the Costco UK price append, while preserving the BidBuy4U pay-today and list-price assertions. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
