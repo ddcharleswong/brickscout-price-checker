@@ -2,6 +2,7 @@ import marketData from '@/data/markets.json';
 import priceData from '@/data/prices.json';
 import { isSellerPriceUrl } from './source-url';
 export type Market = { id: string; name: string; currency: string };
+export const announcedRrpLabel = 'Official RRP (announced)';
 export type PriceRecord = {
   setNumber: string;
   marketId: string;
@@ -15,6 +16,7 @@ export type PriceRecord = {
   availability?: string;
   condition?: string;
   sourceType?: string;
+  announcedLaunch?: string;
 };
 export const markets: Market[] = marketData;
 const records: PriceRecord[] = priceData;

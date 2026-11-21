@@ -1,5 +1,6 @@
 'use client';
 import {
+  announcedRrpLabel,
   markets,
   type PriceRecord,
 } from '@/lib/price-data';
@@ -43,9 +44,10 @@ export function MarketPricePanel({
                 >
                   <strong>{formatPrice(row.amount, row.currency)}</strong>
                   <p>
-                    {row.seller}
+                    {row.announcedLaunch ? announcedRrpLabel : row.seller}
                     {row.sourceType === 'marketplace-ask' && ' · Asking price'}
                   </p>
+                  {row.announcedLaunch && <p>Launch {row.announcedLaunch}</p>}
                   {row.availability && <p>{row.availability}</p>}
                   <p>{row.source}</p>
                   <p>
@@ -54,7 +56,7 @@ export function MarketPricePanel({
                       : 'Check date not recorded'}
                   </p>
                   <a href={row.sellerUrl} target="_blank" rel="noreferrer">
-                    Seller source
+                    {row.announcedLaunch ? 'RRP source' : 'Seller source'}
                   </a>
                 </div>
               ))}

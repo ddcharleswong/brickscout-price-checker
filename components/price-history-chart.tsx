@@ -1,6 +1,6 @@
 import { formatPrice } from '@/lib/format-price';
 import { officialUkPricesForSet } from '@/lib/official-trend-prices';
-import { pricesForSet } from '@/lib/price-data';
+import { announcedRrpLabel, pricesForSet } from '@/lib/price-data';
 import { trendChartForSet } from '@/lib/price-trend';
 import { isSellerPriceUrl } from '@/lib/source-url';
 import exchangeRates from '@/data/exchange-rates.json';
@@ -19,6 +19,8 @@ const metadataStyle = {
 
 function ObservationBadges({ point }: { point: Observation }) {
   const labels = [
+    point.announcedLaunch && announcedRrpLabel,
+    point.announcedLaunch && `Launch ${point.announcedLaunch}`,
     point.marketplace && 'Marketplace ask',
     point.soldOut && 'Sold out',
     point.comingSoon && 'Coming soon',

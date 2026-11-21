@@ -2,6 +2,8 @@
 
 ## 2026-11-21
 
+- Codex for Charles via 馬拉糕 added six announced LEGO set pages so shoppers can check sourced launch details, gift-with-purchase terms, and announced UK RRPs. Appended four linked RRP observations including the existing Godzilla set and kept those references out of retailer offer rankings. Recorded the conflicting Prosperity Lion reports, updated the public price changelog, and refreshed the Hostinger fallback for both routes. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/12`.
+
 - Codex for Charles via 馬拉糕 updated the regression test for set 11386 to expect the latest product check date after the Costco UK price append, while preserving the BidBuy4U pay-today and list-price assertions. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
 
 - Codex for Charles via 馬拉糕 fixed the Costco UK recrawl to keep slugged HTTPS product links ending in a numeric `/p/{id}`, so real category cards can produce price observations. Added regression coverage for the full path and tracking removal. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/13`.
