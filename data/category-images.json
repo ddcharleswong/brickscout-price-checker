@@ -1,79 +1,9 @@
 {
-  "All themes": {
-    "path": "/category-images/all-themes.webp",
-    "set": "21065",
-    "name": "Lego 21065 Sagrada Família",
-    "width": 176,
-    "height": 200
-  },
-  "Animal Crossing": {
-    "path": "/category-images/animal-crossing.webp",
-    "set": "77052",
-    "name": "Lego 77052 K.K.'s Concert at the Plaza",
-    "width": 320,
-    "height": 167
-  },
-  "Animals": {
-    "path": "/category-images/animals.webp",
-    "set": "40814",
-    "name": "Lego 40814 Baby Elephant in the Sky",
-    "width": 280,
-    "height": 200
-  },
-  "Architecture": {
-    "path": "/category-images/architecture.webp",
-    "set": "21065",
-    "name": "Lego 21065 Sagrada Família",
-    "width": 176,
-    "height": 200
-  },
-  "Art": {
-    "path": "/category-images/art.webp",
-    "set": "31218",
-    "name": "Lego 31218 Japanese Cherry Blossom Landscape",
-    "width": 193,
-    "height": 200
-  },
-  "Bluey": {
-    "path": "/category-images/bluey.webp",
-    "set": "11221",
-    "name": "小迪與布麗上學趣",
-    "width": 320,
-    "height": 166
-  },
-  "Botanicals": {
-    "path": "/category-images/botanicals.webp",
-    "set": "11503",
-    "name": "Lego 11503 Flower Wall",
-    "width": 300,
-    "height": 200
-  },
-  "BrickHeadz": {
-    "path": "/category-images/brickheadz-40676.webp",
-    "set": "40676",
-    "name": "Lego 40676 The Phantom Menace",
-    "width": 200,
-    "height": 200
-  },
-  "BrickLink": {
-    "path": "/category-images/bricklink.webp",
-    "set": "910058",
-    "name": "紅杉樹步道 Sequoia Tree Trail",
+  "Star Wars": {
+    "path": "/category-images/star-wars.webp",
+    "set": "75192",
+    "name": "Lego 75192 Millennium Falcon",
     "width": 267,
-    "height": 200
-  },
-  "Brickheadz": {
-    "path": "/category-images/brickheadz-40879.webp",
-    "set": "40879",
-    "name": "Lego 40879 Eleven, Max, Demogorgon and Holly Figures",
-    "width": 320,
-    "height": 145
-  },
-  "Chinese Traditional Festivals": {
-    "path": "/category-images/chinese-traditional-festivals.webp",
-    "set": "80119",
-    "name": "Lego 80119 Galloping Horse Canvas",
-    "width": 200,
     "height": 200
   },
   "City": {
@@ -83,11 +13,18 @@
     "width": 200,
     "height": 200
   },
-  "Classic": {
-    "path": "/category-images/classic.webp",
-    "set": "11036",
-    "name": "Lego 11036 Creative Vehicles",
-    "width": 267,
+  "F1": {
+    "path": "/category-images/f1.webp",
+    "set": "42228",
+    "name": "Lego 42228 McLaren MCL39 F1® Car",
+    "width": 320,
+    "height": 140
+  },
+  "All themes": {
+    "path": "/category-images/all-themes.webp",
+    "set": "21065",
+    "name": "Lego 21065 Sagrada Família",
+    "width": 176,
     "height": 200
   },
   "Collectible Minifigures": {
@@ -97,46 +34,18 @@
     "width": 159,
     "height": 200
   },
-  "Creator": {
-    "path": "/category-images/creator.webp",
-    "set": "10256",
-    "name": "Lego 10256 Taj Mahal",
-    "width": 272,
+  "Icons": {
+    "path": "/category-images/icons.webp",
+    "set": "10366",
+    "name": "Lego 10366 Tropical Aquarium",
+    "width": 277,
     "height": 200
   },
-  "Creator 3-in-1": {
-    "path": "/category-images/creator-3-in-1.webp",
-    "set": "31392",
-    "name": "音樂裝飾鋼琴與貓咪",
-    "width": 213,
-    "height": 200
-  },
-  "DC": {
-    "path": "/category-images/dc.webp",
-    "set": "76271",
-    "name": "Lego 76271 Batman: The Animated Series Gotham City",
-    "width": 200,
-    "height": 200
-  },
-  "DREAMZzz": {
-    "path": "/category-images/dreamzzz.webp",
-    "set": "71477",
-    "name": "Lego 71477 The Sandman's Tower",
-    "width": 267,
-    "height": 200
-  },
-  "DUPLO": {
-    "path": "/category-images/duplo-10884.webp",
-    "set": "10884",
-    "name": "Lego 10884 My First Balancing Animals",
-    "width": 267,
-    "height": 200
-  },
-  "Despicable Me 4": {
-    "path": "/category-images/despicable-me-4.webp",
-    "set": "75582",
-    "name": "Lego 75582 Brick-Built Gru and Minions",
-    "width": 200,
+  "Architecture": {
+    "path": "/category-images/architecture.webp",
+    "set": "21065",
+    "name": "Lego 21065 Sagrada Família",
+    "width": 176,
     "height": 200
   },
   "Disney": {
@@ -146,31 +55,59 @@
     "width": 320,
     "height": 171
   },
-  "Duplo": {
-    "path": "/category-images/duplo-11045.webp",
-    "set": "11045",
-    "name": "創意繽紛積木套裝",
-    "width": 320,
-    "height": 199
-  },
-  "Editions": {
-    "path": "/category-images/editions.webp",
-    "set": "43020",
-    "name": "Lego 43020 FIFA World Cup Official Trophy",
-    "width": 77,
+  "Marvel": {
+    "path": "/category-images/marvel.webp",
+    "set": "76269",
+    "name": "Lego 76269 Avengers Tower",
+    "width": 136,
     "height": 200
   },
-  "Editions Sports": {
-    "path": "/category-images/editions-sports.webp",
-    "set": "43018",
-    "name": "Lionel Messi 梅西 - 慶祝時刻",
-    "width": 191,
+  "Technic": {
+    "path": "/category-images/technic.webp",
+    "set": "42232",
+    "name": "Lego 42232 Koenigsegg Sadair's Spear Megacar",
+    "width": 200,
     "height": 200
   },
-  "Fortnite": {
-    "path": "/category-images/fortnite.webp",
-    "set": "77073",
-    "name": "Lego 77073 Battle Bus",
+  "Seasonal": {
+    "path": "/category-images/seasonal.webp",
+    "set": "10267",
+    "name": "Lego 10267 Gingerbread House",
+    "width": 240,
+    "height": 200
+  },
+  "Pokémon": {
+    "path": "/category-images/pokemon.webp",
+    "set": "72153",
+    "name": "Lego 72153 Venusaur, Charizard and Blastoise",
+    "width": 180,
+    "height": 200
+  },
+  "Ideas": {
+    "path": "/category-images/ideas.webp",
+    "set": "21373",
+    "name": "Lego 21373 Downton Abbey",
+    "width": 317,
+    "height": 200
+  },
+  "Gaming": {
+    "path": "/category-images/gaming.webp",
+    "set": "72306",
+    "name": "Lego 72306 PlayStation",
+    "width": 263,
+    "height": 200
+  },
+  "Wednesday": {
+    "path": "/category-images/wednesday.webp",
+    "set": "76788",
+    "name": "Lego 76788 Nevermore Academy",
+    "width": 200,
+    "height": 200
+  },
+  "BrickHeadz": {
+    "path": "/category-images/brickheadz.webp",
+    "set": "40676",
+    "name": "Lego 40676 The Phantom Menace",
     "width": 200,
     "height": 200
   },
@@ -181,34 +118,6 @@
     "width": 242,
     "height": 200
   },
-  "Gabby's Dollhouse": {
-    "path": "/category-images/gabby-s-dollhouse.webp",
-    "set": "11214",
-    "name": "Lego 11214 Fairy Roller Coaster and Tea Party",
-    "width": 274,
-    "height": 200
-  },
-  "Gabby’s Dollhouse": {
-    "path": "/category-images/gabbys-dollhouse.webp",
-    "set": "11212",
-    "name": "精靈喵的花園小屋",
-    "width": 307,
-    "height": 200
-  },
-  "Games": {
-    "path": "/category-images/games.webp",
-    "set": "40719",
-    "name": "Lego 40719 Traditional Chess Set",
-    "width": 200,
-    "height": 200
-  },
-  "Gaming": {
-    "path": "/category-images/gaming.webp",
-    "set": "72306",
-    "name": "Lego 72306 PlayStation",
-    "width": 263,
-    "height": 200
-  },
   "Harry Potter": {
     "path": "/category-images/harry-potter.webp",
     "set": "71043",
@@ -216,67 +125,18 @@
     "width": 267,
     "height": 200
   },
-  "Iconic": {
-    "path": "/category-images/iconic.webp",
-    "set": "40975",
-    "name": "迷你霍格華茲™ 城堡",
-    "width": 245,
+  "Creator": {
+    "path": "/category-images/creator.webp",
+    "set": "10256",
+    "name": "Lego 10256 Taj Mahal",
+    "width": 272,
     "height": 200
   },
-  "Icons": {
-    "path": "/category-images/icons.webp",
-    "set": "10366",
-    "name": "Lego 10366 Tropical Aquarium",
-    "width": 277,
-    "height": 200
-  },
-  "Ideas": {
-    "path": "/category-images/ideas.webp",
-    "set": "21373",
-    "name": "Lego 21373 Downton Abbey",
-    "width": 317,
-    "height": 200
-  },
-  "Jurassic World": {
-    "path": "/category-images/jurassic-world.webp",
-    "set": "76968",
-    "name": "Lego 76968 Dinosaur Fossils: Tyrannosaurus Rex",
-    "width": 200,
-    "height": 200
-  },
-  "KPop Demon Hunters": {
-    "path": "/category-images/kpop-demon-hunters.webp",
-    "set": "72537",
-    "name": "Lego 72537 Derpy Tiger and Sussie Bird",
-    "width": 151,
-    "height": 200
-  },
-  "LEGO Brand Store": {
-    "path": "/category-images/lego-brand-store.webp",
-    "set": "40145",
-    "name": "Lego 40145 LEGO Store",
-    "width": 260,
-    "height": 200
-  },
-  "LEGO Ideas and CUUSOO": {
-    "path": "/category-images/lego-ideas-and-cuusoo.webp",
-    "set": "21325",
-    "name": "Lego 21325 Medieval Blacksmith",
-    "width": 271,
-    "height": 200
-  },
-  "Marvel": {
-    "path": "/category-images/marvel.webp",
-    "set": "76269",
-    "name": "Lego 76269 Avengers Tower",
-    "width": 136,
-    "height": 200
-  },
-  "Marvel & DC": {
-    "path": "/category-images/marvel-dc.webp",
-    "set": "76346",
-    "name": "蜘蛛人 英雄玩偶",
-    "width": 200,
+  "Botanicals": {
+    "path": "/category-images/botanicals.webp",
+    "set": "11503",
+    "name": "Lego 11503 Flower Wall",
+    "width": 300,
     "height": 200
   },
   "Minecraft": {
@@ -286,19 +146,19 @@
     "width": 320,
     "height": 185
   },
-  "Minifigures": {
-    "path": "/category-images/minifigures.webp",
-    "set": "40819",
-    "name": "Lego 40819 Up-Scaled Racing Driver Minifigure",
-    "width": 118,
+  "Speed Champions": {
+    "path": "/category-images/speed-champions.webp",
+    "set": "75889",
+    "name": "Lego 75889 Ferrari Ultimate Garage",
+    "width": 267,
     "height": 200
   },
-  "Minions": {
-    "path": "/category-images/minions.webp",
-    "set": "75583",
-    "name": "小小兵和格魯家住宅",
-    "width": 200,
-    "height": 200
+  "Animal Crossing": {
+    "path": "/category-images/animal-crossing.webp",
+    "set": "77052",
+    "name": "Lego 77052 K.K.'s Concert at the Plaza",
+    "width": 320,
+    "height": 167
   },
   "Modular Buildings": {
     "path": "/category-images/modular-buildings.webp",
@@ -307,13 +167,6 @@
     "width": 320,
     "height": 191
   },
-  "Monkie Kid": {
-    "path": "/category-images/monkie-kid.webp",
-    "set": "30562",
-    "name": "Lego 30562 Monkie Kid's Underwater Journey",
-    "width": 267,
-    "height": 200
-  },
   "Monster Fighters": {
     "path": "/category-images/monster-fighters.webp",
     "set": "10228",
@@ -321,39 +174,46 @@
     "width": 267,
     "height": 200
   },
-  "Nike": {
-    "path": "/category-images/nike.webp",
-    "set": "43010",
-    "name": "Lego 43010 Nike Slam Dunk",
-    "width": 131,
-    "height": 200
-  },
-  "Ninjago": {
-    "path": "/category-images/ninjago.webp",
-    "set": "71814",
-    "name": "Lego 71814 Tournament Temple City",
+  "Classic": {
+    "path": "/category-images/classic.webp",
+    "set": "11036",
+    "name": "Lego 11036 Creative Vehicles",
     "width": 267,
     "height": 200
   },
-  "One Piece": {
-    "path": "/category-images/one-piece.webp",
-    "set": "75640",
-    "name": "Lego 75640 The Baratie Floating Restaurant",
+  "DUPLO": {
+    "path": "/category-images/duplo.webp",
+    "set": "10884",
+    "name": "Lego 10884 My First Balancing Animals",
+    "width": 267,
+    "height": 200
+  },
+  "DC": {
+    "path": "/category-images/dc.webp",
+    "set": "76271",
+    "name": "Lego 76271 Batman: The Animated Series Gotham City",
     "width": 200,
     "height": 200
   },
-  "Other LEGO Sets": {
-    "path": "/category-images/other-lego-sets.webp",
-    "set": "77092",
-    "name": "德庫樹 Great Deku Tree 2-in-1",
-    "width": 200,
+  "Gabby's Dollhouse": {
+    "path": "/category-images/gabby-s-dollhouse.webp",
+    "set": "11214",
+    "name": "Lego 11214 Fairy Roller Coaster and Tea Party",
+    "width": 274,
     "height": 200
   },
-  "Pokémon": {
-    "path": "/category-images/pokemon.webp",
-    "set": "72153",
-    "name": "Lego 72153 Venusaur, Charizard and Blastoise",
-    "width": 180,
+  "Editions": {
+    "path": "/category-images/editions.webp",
+    "set": "43020",
+    "name": "Lego 43020 FIFA World Cup Official Trophy",
+    "width": 77,
+    "height": 200
+  },
+  "Art": {
+    "path": "/category-images/art.webp",
+    "set": "31218",
+    "name": "Lego 31218 Japanese Cherry Blossom Landscape",
+    "width": 193,
     "height": 200
   },
   "Promotional": {
@@ -363,60 +223,46 @@
     "width": 320,
     "height": 173
   },
-  "Seasonal": {
-    "path": "/category-images/seasonal.webp",
-    "set": "10267",
-    "name": "Lego 10267 Gingerbread House",
-    "width": 240,
-    "height": 200
-  },
-  "Shrek": {
-    "path": "/category-images/shrek.webp",
-    "set": "72423",
-    "name": "Lego 72423 Shrek, Donkey & Puss in Boots",
-    "width": 168,
-    "height": 200
-  },
-  "Sonic": {
-    "path": "/category-images/sonic.webp",
-    "set": "77120",
-    "name": "Lego 77120 Shadow's Mech vs. G.U.N. Trooper",
-    "width": 212,
-    "height": 200
-  },
-  "Sonic The Hedgehog": {
-    "path": "/category-images/sonic-the-hedgehog.webp",
-    "set": "30676",
-    "name": "Lego 30676 Kiki's Coconut Attack",
+  "Ninjago": {
+    "path": "/category-images/ninjago.webp",
+    "set": "71814",
+    "name": "Lego 71814 Tournament Temple City",
     "width": 267,
     "height": 200
   },
-  "Speed Champions": {
-    "path": "/category-images/speed-champions.webp",
-    "set": "75889",
-    "name": "Lego 75889 Ferrari Ultimate Garage",
-    "width": 267,
+  "Chinese Traditional Festivals": {
+    "path": "/category-images/chinese-traditional-festivals.webp",
+    "set": "80119",
+    "name": "Lego 80119 Galloping Horse Canvas",
+    "width": 200,
     "height": 200
   },
-  "Star Wars": {
-    "path": "/category-images/star-wars.webp",
-    "set": "75192",
-    "name": "Lego 75192 Millennium Falcon",
-    "width": 267,
+  "Animals": {
+    "path": "/category-images/animals.webp",
+    "set": "40814",
+    "name": "Lego 40814 Baby Elephant in the Sky",
+    "width": 280,
     "height": 200
   },
-  "Super Heroes DC": {
-    "path": "/category-images/super-heroes-dc.webp",
-    "set": "6860",
-    "name": "Lego 6860 The Batcave",
-    "width": 267,
+  "Minifigures": {
+    "path": "/category-images/minifigures.webp",
+    "set": "40819",
+    "name": "Lego 40819 Up-Scaled Racing Driver Minifigure",
+    "width": 118,
     "height": 200
   },
-  "Super Heroes Marvel": {
-    "path": "/category-images/super-heroes-marvel.webp",
-    "set": "76191",
-    "name": "Lego 76191 Infinity Gauntlet",
-    "width": 84,
+  "Nike": {
+    "path": "/category-images/nike.webp",
+    "set": "43010",
+    "name": "Lego 43010 Nike Slam Dunk",
+    "width": 131,
+    "height": 200
+  },
+  "DREAMZzz": {
+    "path": "/category-images/dreamzzz.webp",
+    "set": "71477",
+    "name": "Lego 71477 The Sandman's Tower",
+    "width": 267,
     "height": 200
   },
   "Super Mario": {
@@ -426,31 +272,24 @@
     "width": 229,
     "height": 200
   },
-  "Technic": {
-    "path": "/category-images/technic.webp",
-    "set": "42232",
-    "name": "Lego 42232 Koenigsegg Sadair's Spear Megacar",
-    "width": 200,
+  "Shrek": {
+    "path": "/category-images/shrek.webp",
+    "set": "72423",
+    "name": "Lego 72423 Shrek, Donkey & Puss in Boots",
+    "width": 168,
     "height": 200
   },
-  "Teenage Mutant Ninja Turtles": {
-    "path": "/category-images/teenage-mutant-ninja-turtles.webp",
-    "set": "30271",
-    "name": "Lego 30271 Mikey's Mini-Shellraiser",
-    "width": 320,
-    "height": 180
-  },
-  "The Legend of Zelda": {
-    "path": "/category-images/the-legend-of-zelda.webp",
-    "set": "77093",
-    "name": "Lego 77093 Ocarina of Time – The Final Battle",
-    "width": 200,
+  "KPop Demon Hunters": {
+    "path": "/category-images/kpop-demon-hunters.webp",
+    "set": "72537",
+    "name": "Lego 72537 Derpy Tiger and Sussie Bird",
+    "width": 151,
     "height": 200
   },
-  "Wednesday": {
-    "path": "/category-images/wednesday.webp",
-    "set": "76788",
-    "name": "Lego 76788 Nevermore Academy",
+  "One Piece": {
+    "path": "/category-images/one-piece.webp",
+    "set": "75640",
+    "name": "Lego 75640 The Baratie Floating Restaurant",
     "width": 200,
     "height": 200
   },
@@ -461,11 +300,123 @@
     "width": 301,
     "height": 200
   },
-  "F1": {
-    "path": "/category-images/f1.webp",
-    "set": "42228",
-    "name": "Lego 42228 McLaren MCL39 F1® Car",
+  "Jurassic World": {
+    "path": "/category-images/jurassic-world.webp",
+    "set": "76968",
+    "name": "Lego 76968 Dinosaur Fossils: Tyrannosaurus Rex",
+    "width": 200,
+    "height": 200
+  },
+  "Fortnite": {
+    "path": "/category-images/fortnite.webp",
+    "set": "77073",
+    "name": "Lego 77073 Battle Bus",
+    "width": 200,
+    "height": 200
+  },
+  "The Legend of Zelda": {
+    "path": "/category-images/the-legend-of-zelda.webp",
+    "set": "77093",
+    "name": "Lego 77093 Ocarina of Time – The Final Battle",
+    "width": 200,
+    "height": 200
+  },
+  "Sonic": {
+    "path": "/category-images/sonic.webp",
+    "set": "77120",
+    "name": "Lego 77120 Shadow's Mech vs. G.U.N. Trooper",
+    "width": 212,
+    "height": 200
+  },
+  "Bluey": {
+    "path": "/category-images/bluey.webp",
+    "set": "11221",
+    "name": "小迪與布麗上學趣",
     "width": 320,
-    "height": 140
+    "height": 166
+  },
+  "BrickLink": {
+    "path": "/category-images/bricklink.webp",
+    "set": "910058",
+    "name": "紅杉樹步道 Sequoia Tree Trail",
+    "width": 267,
+    "height": 200
+  },
+  "Creator 3-in-1": {
+    "path": "/category-images/creator-3-in-1.webp",
+    "set": "31392",
+    "name": "音樂裝飾鋼琴與貓咪",
+    "width": 213,
+    "height": 200
+  },
+  "Editions Sports": {
+    "path": "/category-images/editions-sports.webp",
+    "set": "43018",
+    "name": "Lionel Messi 梅西 - 慶祝時刻",
+    "width": 191,
+    "height": 200
+  },
+  "Iconic": {
+    "path": "/category-images/iconic.webp",
+    "set": "40975",
+    "name": "迷你霍格華茲™ 城堡",
+    "width": 245,
+    "height": 200
+  },
+  "Marvel & DC": {
+    "path": "/category-images/marvel-dc.webp",
+    "set": "76346",
+    "name": "蜘蛛人 英雄玩偶",
+    "width": 200,
+    "height": 200
+  },
+  "Minions": {
+    "path": "/category-images/minions.webp",
+    "set": "75583",
+    "name": "小小兵和格魯家住宅",
+    "width": 200,
+    "height": 200
+  },
+  "Monkie Kid": {
+    "path": "/category-images/monkie-kid.webp",
+    "set": "30562",
+    "name": "Lego 30562 Monkie Kid's Underwater Journey",
+    "width": 267,
+    "height": 200
+  },
+  "Other LEGO Sets": {
+    "path": "/category-images/other-lego-sets.webp",
+    "set": "77092",
+    "name": "德庫樹 Great Deku Tree 2-in-1",
+    "width": 200,
+    "height": 200
+  },
+  "Teenage Mutant Ninja Turtles": {
+    "path": "/category-images/teenage-mutant-ninja-turtles.webp",
+    "set": "30271",
+    "name": "Lego 30271 Mikey's Mini-Shellraiser",
+    "width": 320,
+    "height": 180
+  },
+  "LEGO Brand Store": {
+    "path": "/category-images/lego-brand-store.webp",
+    "set": "40145",
+    "name": "Lego 40145 LEGO Store",
+    "width": 260,
+    "height": 200
+  },
+  "Games": {
+    "path": "/category-images/games.webp",
+    "set": "40719",
+    "name": "Lego 40719 Traditional Chess Set",
+    "width": 200,
+    "height": 200
+  },
+  "Despicable Me 4": {
+    "path": "/category-images/despicable-me-4.webp",
+    "set": "75582",
+    "name": "Lego 75582 Brick-Built Gru and Minions",
+    "width": 200,
+    "height": 200
   }
 }

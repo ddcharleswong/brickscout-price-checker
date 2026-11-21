@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { version } from '@/package.json';
 
 export const metadata: Metadata = {
   title: 'Price changelog | ZoeBrick',
@@ -28,7 +29,7 @@ const sourceLinkStyle = {
 };
 
 export default function ChangelogPage() {
-  return (
+  const content = (
     <main className="shell price-changelog" style={{ paddingBlock: 42, maxWidth: 900 }}>
       <Link
         className="back"
@@ -643,5 +644,16 @@ export default function ChangelogPage() {
         implementation notes, see the project changelog in the repository.
       </p>
     </main>
+  );
+
+  return (
+    <>
+      {content}
+      <footer>
+        <div className="shell">
+          <small className="site-version">v{version}</small>
+        </div>
+      </footer>
+    </>
   );
 }

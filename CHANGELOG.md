@@ -1,10 +1,27 @@
 # Changelog
 
-## 2026-11-21
+The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags. The upcoming category and product pages release is planned as v2.0.0.
+
+## v1.3.0 — 2026-11-21
+
+- Codex for Charles via 馬拉糕 removed prototype and research wording, replaced the top banner with a small price-date note, and merged the category tiles into one uniform, de-duplicated grid with normalized filters and counts because the owner said the site is live and reported inconsistent, duplicated category tiles. Added a footer version label sourced from `package.json` so readers can identify the live release. [Pull request #17](https://github.com/ddcharleswong/brickscout-price-checker/pull/17).
+
+## v1.2.0 — 2026-11-21
+
+Version assigned retroactively.
 
 - Codex for Charles via 馬拉糕 added product-image localization, moved the full catalogue out of the initial JavaScript, added pictured category tiles and an F1 filter, and enlarged site typography because the owner asked to finish the deferred audit items and requested category tiles with pictures and larger fonts. Rounded panels, cards and controls and added subtle motion because the owner asked for a rounder, livelier site. Converted 729 existing repository JPGs so 738 catalogue products now use local WebPs, including nine downloaded LEGO images. Shopline images were not downloaded because its robots.txt disallows the downloader. Included the operator’s 1,133 BidBuy4U recrawl observations and recorded the refresh publicly. Marked the undated set 10214 HobbyDigi row unverified and excluded undated or invalid-date rows from offers, trends and latest-price calculations. [Pull request #16](https://github.com/ddcharleswong/brickscout-price-checker/pull/16).
 
+## v1.1.0 — 2026-11-21
+
+Version assigned retroactively.
+
 - Codex for Charles via 馬拉糕 updated the public domain, page metadata, crawler files, favicon, product image handling, initial catalogue rendering and Apache response headers for the 21 November 2026 site audit. Added the ZoeBrick name, logo, icons and social sharing image after the owner chose the ZoeBrick brand and zoebrick.com domain. [Pull request #15](https://github.com/ddcharleswong/brickscout-price-checker/pull/15).
+
+## Before v1.1.0
+
+## 2026-11-21
+
 - Codex for Charles via 馬拉糕 appended 22 more UK Smyths Toys in-store shelf-price observations across Speed Champions, Technic, Architecture and Editions/Botanicals after the owner sent four more photos from the same visit (request t835u). Updated the visit notes, public price changelog and regression tests. [Pull request #14](https://github.com/ddcharleswong/brickscout-price-checker/pull/14).
 
 - Codex for Charles via 馬拉糕 appended eight UK LEGO Speed Champions observations to record Black Friday shelf deals seen in a Smyths Toys store on 21 November 2026. Documented the shelf labels, updated the public price changelog, added display coverage and refreshed the Hostinger fallback. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/14`.

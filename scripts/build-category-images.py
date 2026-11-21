@@ -6,7 +6,6 @@ import json
 import re
 import subprocess
 import unicodedata
-from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -17,12 +16,18 @@ MAX_BYTES = 30_000
 REPRESENTATIVES = {"Art": "31218"}
 QUERY = """
 import { loadCatalogueData } from './scripts/catalogue-assets.mjs';
-const [{ products }, { f1MatchedTerm }] = await Promise.all([
+const [{ products }, { catalogueThemes, matchesCategory, f1MatchedTerm }] = await Promise.all([
   loadCatalogueData(),
   loadCatalogueData('app/catalogue-categories.ts'),
 ]);
-console.log(JSON.stringify(products.map(({ set, name, theme, pieces }) =>
-  ({ set, name, theme, pieces, term: f1MatchedTerm(name) }))));
+console.log(JSON.stringify({
+  products: products.map(({ set, name }) => ({ set, name, term: f1MatchedTerm(name) })),
+  categories: Object.fromEntries(catalogueThemes(products).map((theme) => [
+    theme,
+    products.filter((product) => matchesCategory(product, theme))
+      .map(({ set, name, pieces }) => ({ set, name, pieces })),
+  ])),
+}));
 """
 
 
@@ -46,21 +51,15 @@ def thumbnail(source, destination):
 
 
 def main():
-    products = json.loads(subprocess.check_output(
+    catalogue = json.loads(subprocess.check_output(
         ["node", "--input-type=module", "-e", QUERY], cwd=ROOT, text=True,
     ))
-    themes = ["All themes", *sorted({p["theme"] for p in products}), "F1"]
-    slugs = Counter(map(slugify, themes))
     source = ROOT / "public/product-images"
     output = ROOT / "public/category-images"
     output.mkdir(exist_ok=True)
     images = {}
     counts = {}
-    for theme in themes:
-        members = [
-            p for p in products
-            if theme == "All themes" or (p.get("term") if theme == "F1" else p["theme"] == theme)
-        ]
+    for theme, members in catalogue["categories"].items():
         counts[theme] = len(members)
         product = max(
             (p for p in members if (source / f"{p['set']}.jpg").is_file()
@@ -68,11 +67,7 @@ def main():
             key=lambda p: (p["pieces"] or 0, int(p["set"])),
         )
         number = product["set"]
-        slug = slugify(theme)
-        if slugs[slug] > 1:
-            # Preserve distinct catalogue labels that normalize to the same slug.
-            slug += "-" + number
-        filename = f"{slug}.webp"
+        filename = f"{slugify(theme)}.webp"
         width, height = thumbnail(source / f"{number}.jpg", output / filename)
         images[theme] = {
             "path": f"/category-images/{filename}",
@@ -92,7 +87,7 @@ def main():
         "The McLaren F1 LM is a road car and Formula E is a separate series.",
         "", "| Set | Recorded product name | Matched term |", "| --- | --- | --- |",
     ]
-    for p in sorted(products, key=lambda product: int(product["set"])):
+    for p in sorted(catalogue["products"], key=lambda product: int(product["set"])):
         if p.get("term"):
             lines.append(f"| {p['set']} | {p['name']} | {p['term']} |")
     lines.extend([
