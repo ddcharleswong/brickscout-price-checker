@@ -653,3 +653,22 @@ small, sub, sup { font-size: var(--text-small); }
 .product-card .price-benchmark strong { font-size: 20px; font-weight: 800; }
 .product-card .price-offer > strong { font-size: var(--text-small); font-weight: 750; }
 .product-card .price-offer > span { color: var(--muted); font-size: var(--text-small); font-weight: 500; }
+.more-prices > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inset);
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 750;
+  cursor: pointer;
+}
+.more-prices > summary::-webkit-details-marker { display: none; }
+.more-prices > summary:hover { border-color: #a9c5f2; background: #f8fbff; }
+.more-prices > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.more-prices[open] > summary > svg { transform: rotate(180deg); }
+.more-prices > .price-offers { margin-top: 5px; }

@@ -4,6 +4,8 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.1.0 — 2026-11-21
 
+- On 2026-11-21, 馬拉糕 via Codex updated shared product cards to show the three cheapest prices, with a chevron to expand the rest. Charles requested the change to keep collapsed card heights consistent. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
+
 - On 2026-11-21, 馬拉糕 via Codex simplified product cards at Charles’s request to show only the seller and price in each offer row. All prices are bold and the cheapest is largest. Check dates, stock, source types and other offer details are available on the set page. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
 
 - On 2026-11-21, 馬拉糕 via Codex, requested by Charles, made the homepage category shortcuts fill one row, with All sets first and the remaining categories ranked by catalogue set count. The previous nine-tile grid wrapped into a row and a half on desktop. The row scrolls horizontally on mobile. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).

@@ -271,7 +271,7 @@ const remaining10371Offers = [
   ['LEGO UK', '£17.99'],
 ];
 
-test('product card shows the original regional winning price and source once', () => {
+test('product card shows the three cheapest prices and keeps the rest in a closed disclosure', () => {
   const p = products.find(({ set }) => set === '10371');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
@@ -289,9 +289,14 @@ test('product card shows the original regional winning price and source once', (
   assert.ok(prominent.includes(winnerLink));
   assert.ok(!listed.includes(winnerLink));
   assert.doesNotMatch(listed, /BrickDeal \(Carousell\)/);
-  const rows = [...listed.matchAll(/<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g)];
-  assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), remaining10371Offers);
-  assert.match(listed, /href="https:\/\/www\.lego\.com\/en-gb\/product\/cozy-plants-10371"[^>]*><span>UK · LEGO UK<\/span><strong>£17\.99<\/strong>/);
+  const disclosure = listed.match(/<details class="more-prices"><summary>[\s\S]*?More prices \(3\)<\/summary>([\s\S]*?)<\/details>/);
+  assert.ok(disclosure);
+  const offerRows = (html) => [...html.matchAll(
+    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g,
+  )].map(([, seller, amount]) => [seller, amount]);
+  assert.deepEqual(offerRows(listed.replace(disclosure[0], '')), remaining10371Offers.slice(0, 2));
+  assert.deepEqual(offerRows(disclosure[1]), remaining10371Offers.slice(2));
+  assert.match(disclosure[1], /href="https:\/\/www\.lego\.com\/en-gb\/product\/cozy-plants-10371"[^>]*><span>UK · LEGO UK<\/span><strong>£17\.99<\/strong>/);
   assert.doesNotMatch(markup, /card-status|checked \d|Coming Soon|Asking price|below LEGO|above LEGO|Official price reference|Retailer price recorded/i);
 });
 
@@ -339,11 +344,11 @@ test('a sole linked official price is prominent once and unlinked RRP is omitted
   const render = (product) => renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
   const linked = render(p);
   assert.match(linked, /<strong>£17\.99<\/strong><small>UK · LEGO UK<\/small>/);
-  assert.doesNotMatch(linked, /Coming Soon|checked \d|class="price-offer"|card-status/i);
+  assert.doesNotMatch(linked, /Coming Soon|checked \d|class="price-offer"|card-status|More prices/i);
   for (const officialRrpSource of [undefined, p.officialRrpSource.replace('https:', 'http:')]) {
     const unlinked = render({ ...p, officialRrpSource });
     assert.match(unlinked, /<strong>Price unavailable<\/strong>/);
-    assert.doesNotMatch(unlinked, /£17\.99|class="price-offer"/);
+    assert.doesNotMatch(unlinked, /£17\.99|class="price-offer"|More prices/);
   }
 });
 
@@ -410,6 +415,8 @@ test('a different seller at the winning amount stays in the list', () => {
   assert.match(markup, /<small>HK · HobbyDigi<\/small>/);
   assert.match(markup, /class="price-offer"[^>]*><span>HK · BrickDeal \(Carousell\)<\/span>/);
   assert.doesNotMatch(markup, /class="price-offer"[^>]*><span>HK · HobbyDigi<\/span>/);
+  assert.equal([...markup.matchAll(/class="price-offer"/g)].length, 2);
+  assert.doesNotMatch(markup, /More prices/);
 });
 
 test('a sole sold-out offer keeps its prominent price and puts availability on the set detail', () => {

@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type CSSProperties } from 'react';
-import { Heart, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Heart, ShieldCheck } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
@@ -132,6 +132,8 @@ export function ProductCard({
 }: { p: Product; heading?: 'h2' | 'h3' } & CardActions) {
   const { offers, featured } = getCardPrices(p);
   const gift = p.status === 'Gift with purchase';
+  const visibleOfferCount = featured ? 2 : 3;
+  const hiddenOffers = offers.slice(visibleOfferCount);
   return (
     <article className="product-card">
       <div className="product-media">
@@ -173,7 +175,20 @@ export function ProductCard({
           ) : !gift && !offers.length ? (
             <strong>Price unavailable</strong>
           ) : null}
-          {!gift && <ProductOfferList offers={offers} />}
+          {!gift && (
+            <>
+              <ProductOfferList offers={offers.slice(0, visibleOfferCount)} />
+              {hiddenOffers.length > 0 && (
+                <details className="more-prices">
+                  <summary>
+                    <ChevronDown size={16} aria-hidden="true" />
+                    More prices ({hiddenOffers.length})
+                  </summary>
+                  <ProductOfferList offers={hiddenOffers} />
+                </details>
+              )}
+            </>
+          )}
         </div>
         <div className="card-actions">
           {'detailsHref' in actions ? (
