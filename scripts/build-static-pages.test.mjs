@@ -38,12 +38,17 @@ after(() => rmSync(outDir, { recursive: true, force: true }));
 
 test('home snapshot links the popular category tiles in order and links to the full directory', () => {
   const home = snapshot('index.html');
-  const tiles = home.match(/<div class="category-grid" id="home-category-results">([\s\S]*?)<\/div>/)[1];
+  const tiles = home.match(/<div class="category-grid category-grid-default" id="home-category-results">([\s\S]*?)<\/div>/)[1];
   const links = [...tiles.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href);
   assert.equal(new Set(themes.map(categorySlug)).size, themes.length);
-  const popular = ['All sets', 'Star Wars', 'City', 'F1', 'Technic', 'Icons', 'Marvel', 'Harry Potter', 'Friends'];
-  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(([, label]) => label), popular);
+  const popular = ['All themes', ...themes.filter((theme) => theme !== 'All themes')
+    .sort((a, b) => categoryCounts[b] - categoryCounts[a] ||
+      categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB'))
+    .slice(0, 6)];
+  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(([, label]) => label), popular.map(categoryLabel));
   assert.deepEqual(links, popular.map(categoryHref));
+  assert.deepEqual([...tiles.matchAll(/<b>(\d+)<\/b>/g)].map(([, count]) => Number(count)),
+    popular.map((theme) => categoryCounts[theme]));
   assert.match(home, /<a class="all-categories-link" href="\/categories\/">All categories \((?:<!-- -->)?[0-9]+(?:<!-- -->)?\)<\/a>/);
   assert.ok(home.replaceAll('<!-- -->', '').includes(`All categories (${themes.length})</a>`));
   assert.match(home, /<label for="home-category-query">Search categories<\/label>/);
@@ -75,8 +80,14 @@ function productCards(html) {
 
 function assertSharedCard(card) {
   for (const name of ['product-media', 'product-art', 'quality', 'product-content', 'set-meta',
-    'card-title', 'specs', 'price-block', 'card-status', 'card-actions']) {
+    'card-title', 'specs', 'price-block', 'card-actions']) {
     assert.match(card, new RegExp(`class="${name}(?: |")`), name);
+  }
+  assert.doesNotMatch(card, /class="(?:card-status|offer-detail)"/);
+  const prices = card.replaceAll('<!-- -->', '').split('class="price-block"')[1].split('class="card-actions"')[0];
+  assert.doesNotMatch(prices.replace(/<[^>]+>/g, ' '), /Checked \d|check date not recorded|Coming Soon|Pre-order|Sold out|Add to Bag|Asking price|not a completed sale|(?:below|above) LEGO|Official price reference|Retailer price recorded|Condition:|Launch \d/i);
+  for (const [, row] of prices.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
+    assert.match(row, /^(?:<strong>[^<]+<\/strong><small>[^<]+<\/small>|<span>[^<]+<\/span><strong>[^<]+<\/strong>)$/);
   }
 }
 
@@ -188,6 +199,30 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
       offers.map(({ checkedDate }) => checkedDate).sort(compareText),
     );
   }
+});
+
+test('static set price rows keep their recorded offer details', () => {
+  const fixtures = [
+    ['10371', 'LEGO UK', ['Official RRP', 'Coming Soon']],
+    ['10371', 'BrickDeal (Carousell)', ['Marketplace asking price', 'Asking price · not a completed sale', 'Condition: Brand new']],
+    ['21067', 'LEGO Authorized Store Taiwan (LCSTW)', ['Official store', 'Sold out on the exact product page']],
+    ['77239', 'Smyths Toys', ['Retailer asking price', 'In-store shelf label only', 'below LEGO']],
+    ['21375', 'LEGO UK', ['Official RRP', 'Launch 27 November 2026']],
+  ];
+  for (const [set, seller, details] of fixtures) {
+    const price = productPrices(products.find((entry) => entry.set === set)).find((offer) => offer.seller === seller);
+    assert.ok(price, seller);
+    const prices = document('/set/' + set + '/').split('<h2>Prices by market</h2>')[1].split('</section>')[0];
+    const row = [...prices.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, content]) => content)
+      .find((content) => content.includes(`>${seller}</a>`));
+    assert.ok(row, seller);
+    assert.ok(row.includes(`Checked <time datetime="${price.checkedDate}">${price.checkedDate}</time>`));
+    for (const detail of details) assert.ok(row.includes(detail), `${seller} · ${detail}`);
+    if (price.condition) assert.ok(row.includes(`Condition: ${price.condition}`));
+  }
+  const gift = document('/set/40888/');
+  assert.match(gift, /Gift with purchase/);
+  assert.match(gift, /purchase of 21375 Godzilla during the Black Friday 2026 shopping event/);
 });
 
 function assertConsentSnippet(html, file) {

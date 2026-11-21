@@ -26,14 +26,14 @@ import {
 import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
 import {
-  announcedRrpLabel,
+  announcedRrpLabel, offerSourceLabel,
 } from '@/lib/price-types';
-import { formatPrice } from '@/lib/format-price';
+import { formatOfferPrice, formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceOffer, Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
-import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory, popularCategories } from './catalogue-categories';
+import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
@@ -59,7 +59,7 @@ function loadCatalogue() {
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, hkVerified, twVerified, taiwanCount,
+    total, themes, categoryCounts, popularCategories, hkVerified, twVerified, taiwanCount,
     ukPriceCount, retiringCount, novemberProducts, featuredProducts, categoryImages,
   } = initial;
   const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
@@ -199,9 +199,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
     );
-  const categoryTiles = categoryQuery.trim()
+  const isCategorySearch = Boolean(categoryQuery.trim());
+  const categoryTiles = isCategorySearch
     ? themes.filter((category) => matchesCategoryQuery(categorySearchTerms(category), categoryQuery))
-    : popularCategories.filter((category) => themes.includes(category));
+    : popularCategories;
   const categoryTile = (category: string) => {
     const image = categoryImages[category];
     return (
@@ -377,7 +378,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 <output htmlFor="home-category-query">{categoryTiles.length ? '' : 'No categories match.'}</output>
               </form>
             </search>
-            <div className="category-grid" id="home-category-results">
+            <div className={isCategorySearch ? 'category-grid' : 'category-grid category-grid-default'} id="home-category-results">
               {categoryTiles.map(categoryTile)}
             </div>
             {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
@@ -1195,17 +1196,9 @@ function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
   );
 }
 function OfferPriceRow({ offer }: { offer: PriceOffer }) {
-  const formatted = new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: offer.currency,
-    minimumFractionDigits: offer.currency === 'HKD' ? 0 : 2,
-    maximumFractionDigits: offer.currency === 'HKD' ? 0 : 2,
-  }).format(offer.price);
   return (
     <div className="comp-row">
-      <b>
-        {offer.country === 'HK' ? 'Hong Kong asking price' : 'Retailer asking'}
-      </b>
+      <b>{offerSourceLabel(offer.sourceType)}</b>
       <span>
         <SourceLink href={offer.url} target="_blank" rel="noreferrer">
           {offer.retailer} <ExternalLink size={12} />
@@ -1217,10 +1210,11 @@ function OfferPriceRow({ offer }: { offer: PriceOffer }) {
         </small>
       </span>
       <span>{offer.country}</span>
-      <strong>{formatted}</strong>
+      <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>
       <span>
         {offer.availability || 'Shipping unconfirmed'}
-        <small>Asking price · not a completed sale</small>
+        {offer.condition && <small>Condition: {offer.condition}</small>}
+        {offer.sourceType === 'marketplace-ask' && <small>Asking price · not a completed sale</small>}
       </span>
       <span className="confidence">Medium</span>
     </div>

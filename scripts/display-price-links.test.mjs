@@ -43,7 +43,7 @@ function load(relativePath, expose = '') {
 }
 
 const { default: Catalogue, ProductDetail } = load('app/catalogue.tsx', '\nexport { ProductDetail };');
-const { ProductCard, ProductOfferList, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
+const { ProductCard, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
 const { productPrices } = load('lib/catalogue-price-observations.ts');
 const data = load('app/catalogue-data.ts');
 const { applyDatedPrices, serializeProduct } = data;
@@ -134,7 +134,7 @@ test('offer cards, comparison, and market panel render recorded source links', (
     assert.ok(row, `${set} ${seller}`);
     if (url) assert.equal(row.sellerUrl, url);
     const link = `href="${row.sellerUrl.replaceAll('&', '&amp;')}"`;
-    const card = renderToStaticMarkup(React.createElement(ProductOfferList, { p }));
+    const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
     const comparison = detail.slice(detail.indexOf('class="comparison-table"'), detail.indexOf('class="detail-panel evidence"'));
     const marketPanel = detail.slice(detail.indexOf('aria-label="Prices by market"'));
@@ -154,7 +154,7 @@ test('offer cards, comparison, and market panel render recorded source links', (
   }
 });
 
-test('dated pay-today amounts and availability flow into cards and offers', () => {
+test('dated pay-today amounts and availability flow into offer records', () => {
   for (const [set, amount, list] of [['11386', 6400, 7999], ['11390', 4320, 4799]]) {
     const p = applyDatedPrices({ set, twPrice: list });
     const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
@@ -274,7 +274,7 @@ const remaining10371Offers = [
 test('product card shows the original regional winning price and source once', () => {
   const p = products.find(({ set }) => set === '10371');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
-  const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-status"'));
+  const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
   const listStart = priceBlock.indexOf('class="price-offers"');
   assert.ok(listStart > 0);
   const prominent = priceBlock.slice(0, listStart);
@@ -289,18 +289,10 @@ test('product card shows the original regional winning price and source once', (
   assert.ok(prominent.includes(winnerLink));
   assert.ok(!listed.includes(winnerLink));
   assert.doesNotMatch(listed, /BrickDeal \(Carousell\)/);
-  const rows = [...listed.matchAll(/<div class="price-offer"><span class="offer-source"><b>([^<]+)<\/b>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+  const rows = [...listed.matchAll(/<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g)];
   assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), remaining10371Offers);
-  const official = listed.match(/<div class="price-offer"><span class="offer-source"><b>LEGO UK<\/b>[\s\S]*?<\/div>/)?.[0];
-  assert.ok(official);
-  assert.match(official, /<small>UK · checked 2026-10-08<\/small>/);
-  assert.match(official, /<strong>£17\.99<\/strong>/);
-  assert.match(official, /Coming Soon/);
-  assert.ok(official.includes('href="https://www.lego.com/en-gb/product/cozy-plants-10371"'));
-  assert.ok(prominent.includes(`<strong>HK$${winner.amount.toLocaleString('en-GB')}</strong>`));
-  assert.match(markup, /Asking price/);
-  assert.match(markup, new RegExp(`Checked ${winner.checkedDate}`));
-  assert.ok(priceBlock.includes('class="price-offer"'));
+  assert.match(listed, /href="https:\/\/www\.lego\.com\/en-gb\/product\/cozy-plants-10371"[^>]*><span>UK · LEGO UK<\/span><strong>£17\.99<\/strong>/);
+  assert.doesNotMatch(markup, /card-status|checked \d|Coming Soon|Asking price|below LEGO|above LEGO|Official price reference|Retailer price recorded/i);
 });
 
 test('10371 comparison sorts all offers by GBP and includes the official UK price', () => {
@@ -325,7 +317,7 @@ test('all cards show their recorded linked LEGO UK official price', () => {
     if (!official) continue;
     eligible++;
     const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
-    const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-status"'));
+    const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
     const link = `href="${official.sellerUrl.replaceAll('&', '&amp;')}"`;
     assert.equal(priceBlock.split(link).length - 1, 1, p.set);
   }
@@ -347,9 +339,7 @@ test('a sole linked official price is prominent once and unlinked RRP is omitted
   const render = (product) => renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
   const linked = render(p);
   assert.match(linked, /<strong>£17\.99<\/strong><small>UK · LEGO UK<\/small>/);
-  assert.match(linked, /class="card-status"><span[^>]*>Coming Soon<\/span>/);
-  assert.match(linked, /class="price-offers-empty"/);
-  assert.doesNotMatch(linked, /class="price-offer"/);
+  assert.doesNotMatch(linked, /Coming Soon|checked \d|class="price-offer"|card-status/i);
   for (const officialRrpSource of [undefined, p.officialRrpSource.replace('https:', 'http:')]) {
     const unlinked = render({ ...p, officialRrpSource });
     assert.match(unlinked, /<strong>Price unavailable<\/strong>/);
@@ -388,7 +378,7 @@ test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal
     const withRetailWinner = render([newer, { ...hobbyDigi, price: short.amount - 1 }, older]);
     assert.match(withRetailWinner, /<small>HK · HobbyDigi<\/small>/);
     assert.equal(withRetailWinner.split('1472242148/').length - 1, 1);
-    assert.match(withRetailWinner, /class="offer-source"><b>BrickDeal \(Carousell\)<\/b>/);
+    assert.match(withRetailWinner, /class="price-offer"[^>]*><span>HK · BrickDeal \(Carousell\)<\/span>/);
     assert.ok(withRetailWinner.includes(`href="${short.sellerUrl}"`));
   }
 });
@@ -418,11 +408,11 @@ test('a different seller at the winning amount stays in the list', () => {
   };
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /<small>HK · HobbyDigi<\/small>/);
-  assert.match(markup, /class="offer-source"><b>BrickDeal \(Carousell\)<\/b>/);
-  assert.doesNotMatch(markup, /class="offer-source"><b>HobbyDigi<\/b>/);
+  assert.match(markup, /class="price-offer"[^>]*><span>HK · BrickDeal \(Carousell\)<\/span>/);
+  assert.doesNotMatch(markup, /class="price-offer"[^>]*><span>HK · HobbyDigi<\/span>/);
 });
 
-test('a sole sold-out offer keeps its prominent price and availability with an empty list', () => {
+test('a sole sold-out offer keeps its prominent price and puts availability on the set detail', () => {
   const original = products.find(({ set }) => set === '21067');
   const { amount, seller, sellerUrl, availability, checkedDate } = productPrices(original).find(
     ({ seller }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)',
@@ -439,9 +429,10 @@ test('a sole sold-out offer keeps its prominent price and availability with an e
   };
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /<strong>NT\$7,999<\/strong><small>TW · LEGO Authorized Store Taiwan \(LCSTW\)<\/small>/);
-  assert.match(markup, /class="card-status"><span[^>]*>Sold out on the exact product page<\/span>/);
-  assert.match(markup, /class="price-offers-empty">No additional retailer prices verified<\/div>/);
-  assert.doesNotMatch(markup, /class="price-offer"/);
+  assert.doesNotMatch(markup, /Sold out|checked \d|class="price-offer"|card-status/i);
+  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
+  assert.match(detail, /Sold out on the exact product page/);
+  assert.ok(detail.includes(`Checked ${checkedDate}`));
 });
 
 test('Costco member price flows through linked catalogue, comparison, market and history views', () => {
@@ -470,9 +461,9 @@ test('Costco member price flows through linked catalogue, comparison, market and
     const marketStart = detail.indexOf('aria-label="Prices by market"');
     const historyStart = detail.indexOf('class="detail-panel chart-panel"');
     assert.ok(comparisonStart < comparisonEnd && marketStart < historyStart);
+    assert.doesNotMatch(card, /Member price|2026-11-21/);
+    assert.ok(card.includes(`href="${costco.sellerUrl}"`));
     for (const markup of [
-      card,
-      render(ProductOfferList),
       detail.slice(comparisonStart, comparisonEnd),
       detail.slice(marketStart, historyStart),
       detail.slice(historyStart),
@@ -507,12 +498,13 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-    for (const markup of [card, detail]) {
-      assert.ok(markup.includes('Official RRP (announced)'));
-      assert.ok(markup.includes(`href="${official.sellerUrl}"`));
-      assert.ok(markup.includes(`Launch ${launch}`));
-      assert.ok(markup.includes('Checked 2026-11-21'));
-    }
+    assert.ok(card.includes(`href="${official.sellerUrl}"`));
+    assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
+    assert.doesNotMatch(card, /Official RRP \(announced\)|Launch |Checked 2026-11-21/);
+    assert.ok(detail.includes(`href="${official.sellerUrl}"`));
+    assert.ok(detail.includes('Official RRP (announced)'));
+    assert.ok(detail.includes(`Launch ${launch}`));
+    assert.ok(detail.includes('Checked 2026-11-21'));
   }
 });
 

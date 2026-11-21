@@ -20,6 +20,17 @@ export type PriceRecord = {
   sourceType?: string;
   announcedLaunch?: string;
 };
+const sourceLabels = new Map([
+  ['official-rrp', 'Official RRP'],
+  ['official-store', 'Official store'],
+  ['retailer-ask', 'Retailer asking price'],
+  ['marketplace-ask', 'Marketplace asking price'],
+]);
+
+export function offerSourceLabel(sourceType?: string) {
+  return sourceLabels.get(sourceType ?? '') ?? 'Source type not recorded';
+}
+
 export const markets: Market[] = marketData;
 // Dated file observations win over catalogue fallbacks and undated rows.
 // Latest check date wins; append order breaks same-day ties.

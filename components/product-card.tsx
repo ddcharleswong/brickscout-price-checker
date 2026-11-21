@@ -1,12 +1,12 @@
 import { useState, type ComponentProps, type CSSProperties } from 'react';
-import { ExternalLink, Heart, ShieldCheck } from 'lucide-react';
+import { Heart, ShieldCheck } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
 import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { productPrices } from '@/lib/catalogue-price-observations';
-import { announcedRrpLabel, type PriceRecord } from '@/lib/price-types';
-import { formatPrice } from '@/lib/format-price';
+import type { PriceRecord } from '@/lib/price-types';
+import { formatOfferPrice, formatPrice } from '@/lib/format-price';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 
 export const qualityClass = (q: string) =>
@@ -95,11 +95,9 @@ function computeCardPrices(p: Product) {
   const prices = productPrices(p);
   const cheapest = cheapestOffer(prices, exchangeRates.rates);
   const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
-  const offers = productOffers(p, deduplicatePrices(
-    prices.filter((row) => row !== announcedRrp),
-    cheapest?.offer,
-  ));
-  return { offers, cheapest, announcedRrp };
+  const featured = cheapest?.offer ?? announcedRrp;
+  const offers = productOffers(p, deduplicatePrices(prices, featured));
+  return { offers, cheapest, featured };
 }
 
 export function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
@@ -123,13 +121,6 @@ export function cardPriceSortValue(p: Product) {
   return getCardPrices(p).cheapest?.amountGbp ?? Infinity;
 }
 
-function cardOfferStatus(offer: PriceRecord) {
-  if (offer.sourceType === 'official-rrp')
-    return offer.availability || 'Official price reference';
-  if (offer.sourceType === 'marketplace-ask') return 'Asking price';
-  return offer.availability || 'Retailer price recorded';
-}
-
 type CardActions =
   | { detailsHref: string; image: CardImage }
   | { watched: boolean; onWatch: () => void; onOpen: () => void };
@@ -139,13 +130,8 @@ export function ProductCard({
   heading: Heading = 'h3',
   ...actions
 }: { p: Product; heading?: 'h2' | 'h3' } & CardActions) {
-  const { offers, cheapest, announcedRrp } = getCardPrices(p);
-  const winner = cheapest?.offer;
+  const { offers, featured } = getCardPrices(p);
   const gift = p.status === 'Gift with purchase';
-  const checkedDate = winner?.checkedDate || announcedRrp?.checkedDate || (gift ? p.checked : undefined);
-  const marketStatus = winner ? cardOfferStatus(winner) : gift
-    ? p.status
-    : announcedRrp ? 'Announced' : 'Price unavailable';
   return (
     <article className="product-card">
       <div className="product-media">
@@ -177,32 +163,17 @@ export function ProductCard({
           </span>
         </div>
         <div className="price-block">
-          {winner ? (
+          {featured ? (
             <div className="price-benchmark">
-              <SourceLink href={winner.sellerUrl} target="_blank" rel="noreferrer">
-                <strong>{formatPrice(winner.amount, winner.currency)}</strong>
-                <small>{winner.marketId} · {winner.seller}</small>
+              <SourceLink href={featured.sellerUrl} target="_blank" rel="noreferrer">
+                <strong>{formatPrice(featured.amount, featured.currency)}</strong>
+                <small>{featured.marketId} · {featured.seller}</small>
               </SourceLink>
             </div>
-          ) : !gift && !announcedRrp ? (
+          ) : !gift && !offers.length ? (
             <strong>Price unavailable</strong>
           ) : null}
-          {announcedRrp && <PriceMetric label={announcedRrpLabel} price={announcedRrp} />}
-          {!gift && (!announcedRrp || offers.length > 0) && <ProductOfferList p={p} offers={offers} />}
-        </div>
-        <div className="card-status">
-          <span
-            className={
-              marketStatus.includes('Coming') || marketStatus.includes('Pre')
-                ? 'upcoming'
-                : ''
-            }
-          >
-            {marketStatus}
-          </span>
-          <small>
-            {checkedDate ? `Checked ${checkedDate}` : 'Check date not recorded'}
-          </small>
+          {!gift && <ProductOfferList offers={offers} />}
         </div>
         <div className="card-actions">
           {'detailsHref' in actions ? (
@@ -247,74 +218,22 @@ export function productOffers(p: Product, prices = productPrices(p)): PriceOffer
     announcedLaunch: r.announcedLaunch,
   }));
 }
-export function ProductOfferList({
-  p,
-  offers = productOffers(p),
-}: {
-  p: Product;
-  offers?: PriceOffer[];
-}) {
-  const rrp = productPrices(p).find((row) => row.sourceType === 'official-rrp');
-  if (!offers.length)
-    return (
-      <div className="price-offers-empty">
-        No additional retailer prices verified
-      </div>
-    );
+function ProductOfferList({ offers }: { offers: PriceOffer[] }) {
+  if (!offers.length) return null;
   return (
     <div className="price-offers">
-      {offers.map((o, index) => {
-        const difference =
-          o.sourceType !== 'official-rrp' &&
-          rrp && rrp.currency === o.currency
-            ? rrp.amount - o.price
-            : null;
-        const fmt = new Intl.NumberFormat('en-GB', {
-          style: 'currency',
-          currency: o.currency,
-          minimumFractionDigits: o.currency === 'HKD' ? 0 : 2,
-          maximumFractionDigits: o.currency === 'HKD' ? 0 : 2,
-        });
-        const details = [
-          o.sourceType === 'marketplace-ask' ? 'Asking price' : undefined,
-          o.availability,
-          difference != null
-            ? difference > 0
-              ? `${fmt.format(difference)} below LEGO`
-              : difference < 0
-                ? `${fmt.format(-difference)} above LEGO`
-                : 'Same as LEGO RRP'
-            : undefined,
-        ].filter(Boolean).join(' · ');
-        return (
-          <div
-            className="price-offer"
-            key={`${o.country}-${o.retailer}-${o.price}-${index}`}
-          >
-            <span className="offer-source">
-              <b>{o.retailer}</b>
-              <small>
-                {o.country} ·{' '}
-                {o.checked ? `checked ${o.checked}` : 'check date not recorded'}
-              </small>
-            </span>
-            <strong>{fmt.format(o.price)}</strong>
-            <span className="offer-detail">
-              {details || (o.sourceType === 'official-rrp'
-                ? 'Official price reference'
-                : 'Asking price · not a completed sale')}
-              <SourceLink
-                href={o.url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${o.retailer} source`}
-              >
-                <ExternalLink size={11} />
-              </SourceLink>
-            </span>
-          </div>
-        );
-      })}
+      {offers.map((offer, index) => (
+        <SourceLink
+          className="price-offer"
+          key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}
+          href={offer.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>{offer.country} · {offer.retailer}</span>
+          <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>
+        </SourceLink>
+      ))}
     </div>
   );
 }

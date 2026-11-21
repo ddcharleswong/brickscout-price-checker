@@ -2,14 +2,16 @@
 import {
   announcedRrpLabel,
   markets,
+  offerSourceLabel,
   type PriceRecord,
 } from '@/lib/price-types';
-import { formatPrice } from '@/lib/format-price';
+import { formatPrice, offerDetailLines } from '@/lib/format-price';
 export function MarketPricePanel({
   prices,
 }: {
   prices: PriceRecord[];
 }) {
+  const rrp = prices.find((row) => row.sourceType === 'official-rrp');
   return (
     <section className="detail-panel" aria-label="Prices by market">
       <h2>Prices by market</h2>
@@ -43,12 +45,8 @@ export function MarketPricePanel({
                   style={{ marginTop: 16, overflowWrap: 'anywhere' }}
                 >
                   <strong>{formatPrice(row.amount, row.currency)}</strong>
-                  <p>
-                    {row.announcedLaunch ? announcedRrpLabel : row.seller}
-                    {row.sourceType === 'marketplace-ask' && ' · Asking price'}
-                  </p>
-                  {row.announcedLaunch && <p>Launch {row.announcedLaunch}</p>}
-                  {row.availability && <p>{row.availability}</p>}
+                  <p>{row.seller} · {row.announcedLaunch ? announcedRrpLabel : offerSourceLabel(row.sourceType)}</p>
+                  {offerDetailLines(row, rrp).map((line, index) => <p key={index}>{line}</p>)}
                   <p>{row.source}</p>
                   <p>
                     {row.checkedDate

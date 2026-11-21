@@ -12,12 +12,6 @@ import packageInfo from '../package.json' with { type: 'json' };
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png?v=20261121b';
 const pageSize = 48;
-const sourceLabels = new Map([
-  ['official-rrp', 'Official RRP'],
-  ['official-store', 'Official store'],
-  ['retailer-ask', 'Retailer asking price'],
-  ['marketplace-ask', 'Marketplace asking price'],
-]);
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 const absolute = (path) => new URL(path, site).href;
@@ -100,12 +94,18 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
-function priceSections(item, markets, priceLabel) {
+function priceSections(item, priceLabel, { markets, offerSourceLabel, offerDetailLines }) {
+  const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
   return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
     const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
-    const prices = rows.map((price) => `<li><strong>${priceLabel(price)}</strong>
+    const prices = rows.map((price) => {
+      const date = escape(price.checkedDate);
+      const checked = date ? `Checked <time datetime="${date}">${date}</time>` : 'Check date not recorded';
+      return `<li><strong>${priceLabel(price)}</strong>
 <a href="${escape(price.sellerUrl)}" rel="nofollow noopener">${escape(price.seller)}</a>
-<small>${escape(sourceLabels.get(price.sourceType) ?? 'Source type not recorded')} · Checked <time datetime="${price.checkedDate}">${price.checkedDate}</time></small></li>`);
+<small>${escape(offerSourceLabel(price.sourceType))} · ${checked}</small>
+${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
+    });
     return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3>${prices.length ? `<ul class="static-prices">${prices.join('')}</ul>` : '<p class="static-muted">Not recorded</p>'}</div>`;
   }).join('')}</div></section>`;
 }
@@ -141,7 +141,7 @@ function trendSection(series, priceLabel) {
   return charts.length ? `<section><h2>Price trends</h2><div class="static-trends">${charts.join('')}</div></section>` : '';
 }
 
-function setPage(ProductCard, item, category, css, markets, priceLabel, trends) {
+function setPage(ProductCard, item, category, css, priceLabel, trends, offerDetails) {
   const { product, image, prices } = item;
   const path = setPath(product);
   const facts = [
@@ -150,6 +150,11 @@ function setPage(ProductCard, item, category, css, markets, priceLabel, trends) 
     ['Age', textValue(product.age)],
     ['Release', textValue(product.release)],
   ];
+  if (product.status === 'Gift with purchase') {
+    facts.push(['Release status', product.status]);
+    if (product.checked) facts.push(['Last checked', product.checked]);
+    if (product.notes) facts.push(['Purchase conditions', product.notes]);
+  }
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
@@ -169,7 +174,7 @@ function setPage(ProductCard, item, category, css, markets, priceLabel, trends) 
     },
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(textValue(product.theme))}</p><h1>${escape(product.name)}</h1>
 <dl class="detail-panel static-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
-${priceSections(item, markets, priceLabel)}${trendSection(trends, priceLabel)}
+${priceSections(item, priceLabel, offerDetails)}${trendSection(trends, priceLabel)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(ProductCard, related, 'h3')}</section>` : ''}`,
   });
 }
@@ -180,12 +185,16 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets }, { formatPrice }, { trendChartForSet }, { assetVersion }, { ProductCard }] =
+    { productPrices, cataloguePriceObservations }, { markets, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx',
     ].map(loadCatalogueData));
-  const orderedMarkets = ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id));
+  const offerDetails = {
+    markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
+    offerSourceLabel,
+    offerDetailLines,
+  };
   const priceLabel = ({ amount, currency }) => `${escape(formatPrice(amount, currency))} ${escape(currency)}`;
   const { products } = fullCatalogue();
   const themes = catalogueThemes(products);
@@ -247,7 +256,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       ...(product.observations ?? []),
     ];
     const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
-    save(setPath(product), setPage(ProductCard, item, category, css, orderedMarkets, priceLabel, trends));
+    save(setPath(product), setPage(ProductCard, item, category, css, priceLabel, trends, offerDetails));
   }
 
   const allSets = themes[0];

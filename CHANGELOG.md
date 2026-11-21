@@ -4,6 +4,10 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.1.0 — 2026-11-21
 
+- On 2026-11-21, 馬拉糕 via Codex simplified product cards at Charles’s request to show only the seller and price in each offer row. All prices are bold and the cheapest is largest. Check dates, stock, source types and other offer details are available on the set page. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
+
+- On 2026-11-21, 馬拉糕 via Codex, requested by Charles, made the homepage category shortcuts fill one row, with All sets first and the remaining categories ranked by catalogue set count. The previous nine-tile grid wrapped into a row and a half on desktop. The row scrolls horizontally on mobile. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
+
 - 馬拉糕 via Codex, requested by Charles, added opt-in Google Analytics 4 across the site, a cookie banner with a footer control to withdraw consent, and a Privacy & Cookies page so visitors can make an informed choice about analytics. Added popular category shortcuts, alias-aware search and a full A–Z category directory to make themes easier to find. Unified product cards across the site and made the cheapest recorded offer easier to distinguish from other prices. Updated the homepage and metadata to describe price comparison across the whole LEGO catalogue. Refreshed the Hostinger snapshots to ship the changes on the homepage and price changelog. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
 
 ## v2.0.0 — 2026-11-21

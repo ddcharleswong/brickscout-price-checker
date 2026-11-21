@@ -1,6 +1,33 @@
+import type { PriceRecord } from './price-types';
+
 export function formatPrice(amount: number, currency: string): string {
   if (currency === 'GBP') return `£${amount.toFixed(2)}`;
   const symbol =
     currency === 'HKD' ? 'HK$' : currency === 'TWD' ? 'NT$' : `${currency} `;
   return `${symbol}${amount.toLocaleString('en-GB')}`;
+}
+
+export function formatOfferPrice(amount: number, currency: string) {
+  const fractionDigits = currency === 'HKD' ? 0 : 2;
+  return new Intl.NumberFormat('en-GB', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amount);
+}
+
+export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
+  const lines = [
+    offer.availability,
+    offer.condition && `Condition: ${offer.condition}`,
+    offer.announcedLaunch && `Launch ${offer.announcedLaunch}`,
+  ].filter((line): line is string => Boolean(line));
+  if (offer.sourceType === 'marketplace-ask') lines.push('Asking price · not a completed sale');
+  if (offer.sourceType !== 'official-rrp' && rrp?.currency === offer.currency) {
+    const difference = rrp.amount - offer.amount;
+    lines.push(difference === 0 ? 'Same as LEGO RRP' :
+      `${formatOfferPrice(Math.abs(difference), offer.currency)} ${difference > 0 ? 'below' : 'above'} LEGO`);
+  }
+  return lines;
 }

@@ -4,10 +4,6 @@ import { normalizeCategoryQuery } from '@/lib/category-search.mjs';
 
 const firstCategories = ['All themes', 'Star Wars', 'City', 'F1', 'Collectible Minifigures'];
 
-export const popularCategories = [
-  'All themes', 'Star Wars', 'City', 'F1', 'Technic', 'Icons', 'Marvel', 'Harry Potter', 'Friends',
-];
-
 const categoryAliases: Record<string, string> = {
   allsets: 'allthemes',
   starwar: 'starwars',
