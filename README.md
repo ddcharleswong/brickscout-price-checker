@@ -1,6 +1,6 @@
 # ZoeBrick Price Checker
 
-ZoeBrick is a LEGO price-comparison and market-intelligence website focused on new and upcoming sets. It brings together UK, Hong Kong, and Taiwan pricing, product photography, release information, category browsing, source confidence, and a local watchlist in one responsive catalogue.
+ZoeBrick is a LEGO price-comparison site. It brings together UK, Hong Kong, and Taiwan pricing, product photography, release information, category browsing, source confidence, and a local watchlist in one responsive catalogue.
 
 ## Live sites
 

@@ -5,6 +5,14 @@ export async function loadCatalogueData(entry = 'app/catalogue-data.ts') {
   const bundle = await rolldown({
     input: resolve(entry),
     platform: 'node',
+    plugins: [{
+      name: 'external-react-runtime',
+      resolveId(id) {
+        if (id === 'react' || id.startsWith('react/') || id === 'lucide-react') {
+          return { id: import.meta.resolve(id), external: true };
+        }
+      },
+    }],
     resolve: { alias: { '@': process.cwd() } },
   });
   try {

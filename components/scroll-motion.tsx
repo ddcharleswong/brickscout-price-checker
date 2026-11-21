@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 const targets = [
   '.category-directory',
-  '.october-strip',
+  '.new-releases',
   '.catalogue-top',
   '.data-summary',
   '.product-card',

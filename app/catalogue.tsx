@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Heart,
   Info,
   Menu,
   PackageSearch,
@@ -20,32 +19,22 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {
+  ProductCard, ProductArt, PriceMetric, SourceLink, cardPriceSortValue,
+  deduplicatePrices, imageSource, productOffers, qualityClass,
+} from '@/components/product-card';
 import { MarketPricePanel } from '@/components/market-price-panel';
 import { PriceHistoryChart } from '@/components/price-history-chart';
 import {
-  announcedRrpLabel,
-  type PriceRecord,
+  announcedRrpLabel, offerSourceLabel,
 } from '@/lib/price-types';
-import exchangeRates from '@/data/exchange-rates.json';
-import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
-import { formatPrice } from '@/lib/format-price';
+import { formatOfferPrice, formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
-import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import type { PriceOffer, Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
-import { categoryHref, categoryLabel, matchesCategory } from './catalogue-categories';
+import { matchesCategoryQuery } from '@/lib/category-search.mjs';
+import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
-
-const qualityClass = (q: string) =>
-  q.includes('Official')
-    ? 'official'
-    : q.includes('Cross')
-      ? 'cross'
-      : q.includes('Mock')
-        ? 'mock'
-        : q.includes('only')
-          ? 'retailer-only'
-          : 'retailer';
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
@@ -70,7 +59,7 @@ function loadCatalogue() {
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, hkVerified, twVerified, taiwanCount,
+    total, themes, categoryCounts, popularCategories, hkVerified, twVerified, taiwanCount,
     ukPriceCount, retiringCount, novemberProducts, featuredProducts, categoryImages,
   } = initial;
   const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
@@ -86,6 +75,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   >('catalogue');
   const [selected, setSelected] = useState(products[0]);
   const [query, setQuery] = useState('');
+  const [categoryQuery, setCategoryQuery] = useState('');
   const [theme, setTheme] = useState('All themes');
   const [october, setOctober] = useState(false);
   const [sort, setSort] = useState('Newest release');
@@ -209,6 +199,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
     );
+  const isCategorySearch = Boolean(categoryQuery.trim());
+  const categoryTiles = isCategorySearch
+    ? themes.filter((category) => matchesCategoryQuery(categorySearchTerms(category), categoryQuery))
+    : popularCategories;
   const categoryTile = (category: string) => {
     const image = categoryImages[category];
     return (
@@ -240,9 +234,14 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         <nav id="header-nav" className={menuOpen ? 'menu-open' : ''}>
           <button
             className={page === 'catalogue' ? 'active' : ''}
-            onClick={() => setPage('catalogue')}
+            onClick={() => {
+              setPage('catalogue');
+              setOctober(false);
+              setQuery('');
+              setTheme('All themes');
+            }}
           >
-            New products
+            All sets
           </button>
           <button
             onClick={() => {
@@ -312,14 +311,13 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 <Sparkles size={14} /> MARKET INTELLIGENCE
               </span>
               <h1>
-                New LEGO products,
+                Compare LEGO set prices,
                 <br />
                 <em>with the evidence attached.</em>
               </h1>
               <p>
-                Explore {total} tracked sets across current and
-                upcoming releases. Asking prices, official RRPs and sold
-                evidence stay separate.
+                Compare prices across {total} tracked LEGO sets. Asking prices,
+                official RRPs and sold evidence stay separate.
               </p>
               <form onSubmit={(e) => e.preventDefault()}>
                 <Search size={20} />
@@ -361,44 +359,57 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 BidBuy4U category source <ExternalLink size={14} />
               </a>
             </div>
-            <div className="category-grid">
-              {themes.map(categoryTile)}
-            </div>
-          </section>
-          {novemberProducts.length > 0 && (
-            <section className="october-strip shell">
-              <div>
-                <span>NOVEMBER 2026</span>
-                <h2>New releases</h2>
-                <p>
-                  Confirmed on LEGO UK; release status and source links shown on
-                  each set.
-                </p>
-              </div>
-              <div className="october-mini">
-                {novemberProducts.map((p) => (
-                  <button key={p.set} onClick={() => open(p)}>
-                    <ProductArt product={p} />
-                    <span>
-                      <small>
-                        #{p.set} · {p.release}
-                      </small>
-                      <b>{p.name}</b>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <button
-                className="view-oct"
-                onClick={() => {
-                  setOctober(false);
-                  document
-                    .querySelector('.catalogue-shell')
-                    ?.scrollIntoView();
+            <search aria-label="Category search">
+              <form
+                className="category-search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (categoryTiles[0]) window.location.assign(categoryHref(categoryTiles[0]));
                 }}
               >
+                <label htmlFor="home-category-query">Search categories</label>
+                <input
+                  id="home-category-query"
+                  type="search"
+                  value={categoryQuery}
+                  onChange={(event) => setCategoryQuery(event.target.value)}
+                  aria-controls="home-category-results"
+                />
+                <output htmlFor="home-category-query">{categoryTiles.length ? '' : 'No categories match.'}</output>
+              </form>
+            </search>
+            <div className={isCategorySearch ? 'category-grid' : 'category-grid category-grid-default'} id="home-category-results">
+              {categoryTiles.map(categoryTile)}
+            </div>
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+            <a className="all-categories-link" href="/categories/">All categories ({themes.length})</a>
+          </section>
+          {novemberProducts.length > 0 && (
+            <section className="new-releases shell" aria-labelledby="new-releases-heading">
+              <div className="category-heading">
+                <div>
+                  <span className="cat-kicker">NOVEMBER 2026</span>
+                  <h2 id="new-releases-heading">New releases</h2>
+                  <p>
+                    Confirmed on LEGO UK; release status and source links shown on
+                    each set.
+                  </p>
+                </div>
+              </div>
+              <div className="product-grid">
+                {novemberProducts.map((p) => (
+                  <ProductCard
+                    key={p.set}
+                    p={p}
+                    watched={watch.includes(p.set)}
+                    onWatch={() => toggleWatch(p.set)}
+                    onOpen={() => open(p)}
+                  />
+                ))}
+              </div>
+              <a className="view-catalogue-link" href="#catalogue" onClick={() => setOctober(false)}>
                 View catalogue ↓
-              </button>
+              </a>
             </section>
           )}
 
@@ -407,7 +418,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <div>
                 <span className="cat-kicker">CATALOGUE</span>
                 <h2>
-                  {october ? 'October 2026 releases' : 'New LEGO Products'}
+                  {october ? 'October 2026 releases' : 'All LEGO sets'}
                 </h2>
                 <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`}</p>
               </div>
@@ -719,6 +730,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           >
             Price changelog
           </Link>
+          <a className="cookie-footer-link" href="/privacy/">Privacy</a>
+          <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
+            Cookie settings
+          </button>
           <small className="site-version">v{version}</small>
         </div>
       </footer>
@@ -726,56 +741,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   );
 }
 
-function imageSource(image?: string | null) {
-  return image?.startsWith('/product-images/') && image.endsWith('.webp')
-    ? image + assetVersion
-    : image || undefined;
-}
-
-function ProductArt({ product }: { product: Product }) {
-  const fallbackImage = `/product-images/${product.set}.jpg`;
-  const primaryImage = imageSource(product.image) ?? fallbackImage;
-  const [failure, setFailure] = useState<{
-    primaryImage: string;
-    fallbackImage: string;
-    src: string;
-  } | null>(null);
-  const failedSrc =
-    failure?.primaryImage === primaryImage && failure.fallbackImage === fallbackImage
-      ? failure.src
-      : null;
-  const src = failedSrc === primaryImage ? fallbackImage : primaryImage;
-  const imageUnavailable = product.image === null || failedSrc === fallbackImage;
-  const handleImageError = () => setFailure({ primaryImage, fallbackImage, src });
-
-  return (
-    <div
-      className="product-art"
-      style={{ '--theme': product.color } as React.CSSProperties}
-    >
-      {!imageUnavailable && (
-        <img
-          key={src}
-          src={src}
-          alt={`${product.name} product set`}
-          width={400}
-          height={400}
-          loading="lazy"
-          ref={(image) => {
-            if (image?.complete && image.naturalWidth === 0) handleImageError();
-          }}
-          onError={handleImageError}
-        />
-      )}
-      <span className="photo-set">#{product.set}</span>
-      {imageUnavailable && (
-        <span className="missing-art" aria-label="Product image unavailable">
-          Image unavailable
-        </span>
-      )}
-    </div>
-  );
-}
 function FeaturedCarousel({
   products,
   onOpen,
@@ -959,244 +924,6 @@ function ProductVideos({ p }: { p: Product }) {
         ))}
       </ul>
     </section>
-  );
-}
-function carousellListingId(url: string) {
-  if (!isSellerPriceUrl(url)) return undefined;
-  const { hostname, pathname } = new URL(url);
-  if (!/(^|\.)carousell\.com(\.hk)?$/.test(hostname)) return undefined;
-  return pathname.match(/^\/p\/(?:[^/]+-)?(\d+)\/?$/)?.[1];
-}
-
-const cardPrices = new WeakMap<Product, ReturnType<typeof computeCardPrices>>();
-function getCardPrices(p: Product) {
-  const cached = cardPrices.get(p);
-  if (cached) return cached;
-  const prices = computeCardPrices(p);
-  cardPrices.set(p, prices);
-  return prices;
-}
-function computeCardPrices(p: Product) {
-  const prices = productPrices(p);
-  const cheapest = cheapestOffer(prices, exchangeRates.rates);
-  const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
-  const offers = productOffers(p, deduplicatePrices(
-    prices.filter((row) => row !== announcedRrp),
-    cheapest?.offer,
-  ));
-  return { offers, cheapest, announcedRrp };
-}
-
-function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
-  const winningListing = winner && carousellListingId(winner.sellerUrl);
-  const uniquePrices = new Map<string, PriceRecord>();
-  for (const row of prices) {
-    const listing = carousellListingId(row.sellerUrl);
-    if (row === winner || (listing && listing === winningListing)) continue;
-    const key = listing
-      ? JSON.stringify(['Carousell', listing])
-      : JSON.stringify([row.seller, row.marketId, row.sellerUrl]);
-    const previous = uniquePrices.get(key);
-    if (!previous || row.checkedDate >= previous.checkedDate) {
-      uniquePrices.set(key, row);
-    }
-  }
-  return [...uniquePrices.values()];
-}
-
-function cardPriceSortValue(p: Product) {
-  return getCardPrices(p).cheapest?.amountGbp ?? Infinity;
-}
-
-function cardOfferStatus(offer: PriceRecord) {
-  if (offer.sourceType === 'official-rrp')
-    return offer.availability || 'Official price reference';
-  if (offer.sourceType === 'marketplace-ask') return 'Asking price';
-  return offer.availability || 'Retailer price recorded';
-}
-
-function ProductCard({
-  p,
-  watched,
-  onWatch,
-  onOpen,
-}: {
-  p: Product;
-  watched: boolean;
-  onWatch: () => void;
-  onOpen: () => void;
-}) {
-  const { offers, cheapest, announcedRrp } = getCardPrices(p);
-  const winner = cheapest?.offer;
-  const gift = p.status === 'Gift with purchase';
-  const checkedDate = winner?.checkedDate || announcedRrp?.checkedDate || (gift ? p.checked : undefined);
-  const marketStatus = winner ? cardOfferStatus(winner) : gift
-    ? p.status
-    : announcedRrp ? 'Announced' : 'Price unavailable';
-  return (
-    <article className="product-card">
-      <div className="product-media">
-        <ProductArt product={p} />
-        <span className={`quality ${qualityClass(p.quality)}`}>
-          <ShieldCheck size={11} />
-          {p.quality}
-        </span>
-        {p.discount && <em>−{p.discount}%</em>}
-      </div>
-      <div className="product-content">
-        <div className="set-meta">
-          <span>{p.theme}</span>
-          <b>#{p.set}</b>
-        </div>
-        <h3>{p.name}</h3>
-        <div className="specs">
-          <span>
-            {p.pieces ? p.pieces.toLocaleString() : '—'}
-            <small>pieces</small>
-          </span>
-          <span>
-            {p.age}
-            <small>age</small>
-          </span>
-          <span>
-            {p.release}
-            <small>release</small>
-          </span>
-        </div>
-        <div className="price-block">
-          <div className="price-benchmark">
-            {winner ? (
-              <SourceLink href={winner.sellerUrl} target="_blank" rel="noreferrer">
-                <strong>{formatPrice(winner.amount, winner.currency)}</strong>
-                <small>{winner.marketId} · {winner.seller}</small>
-              </SourceLink>
-            ) : !gift && !announcedRrp ? (
-              <strong>Price unavailable</strong>
-            ) : null}
-          </div>
-          {announcedRrp && <PriceMetric label={announcedRrpLabel} price={announcedRrp} />}
-          {!gift && (!announcedRrp || offers.length > 0) && <ProductOfferList p={p} offers={offers} />}
-        </div>
-        <div className="card-status">
-          <span
-            className={
-              marketStatus.includes('Coming') || marketStatus.includes('Pre')
-                ? 'upcoming'
-                : ''
-            }
-          >
-            {marketStatus}
-          </span>
-          <small>
-            {checkedDate ? `Checked ${checkedDate}` : 'Check date not recorded'}
-          </small>
-        </div>
-        <div className="card-actions">
-          {!gift && <button onClick={onOpen}>Compare prices</button>}
-          <button onClick={onOpen}>Details</button>
-          <button
-            className={watched ? 'watched' : ''}
-            onClick={onWatch}
-            aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'}
-          >
-            <Heart size={16} fill={watched ? 'currentColor' : 'none'} />
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
-function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
-  // Preserve the previous display order for offers without usable rates.
-  const displayPrices = prices
-    .filter((r) => isSellerPriceUrl(r.sellerUrl))
-    .sort(
-      (a, b) =>
-        ['UK', 'HK', 'TW'].indexOf(a.marketId) -
-          ['UK', 'HK', 'TW'].indexOf(b.marketId) || a.amount - b.amount,
-    );
-  return sortOffersByPrice(displayPrices, exchangeRates.rates).map((r) => ({
-    retailer: r.seller,
-    country: r.marketId as PriceOffer['country'],
-    currency: r.currency as PriceOffer['currency'],
-    price: r.amount,
-    url: r.sellerUrl,
-    checked: r.checkedDate || undefined,
-    availability: r.availability,
-    condition: r.condition,
-    sourceType: r.sourceType,
-    announcedLaunch: r.announcedLaunch,
-  }));
-}
-function ProductOfferList({
-  p,
-  offers = productOffers(p),
-}: {
-  p: Product;
-  offers?: PriceOffer[];
-}) {
-  const rrp = productPrices(p).find((row) => row.sourceType === 'official-rrp');
-  if (!offers.length)
-    return (
-      <div className="price-offers-empty">
-        No additional retailer prices verified
-      </div>
-    );
-  return (
-    <div className="price-offers">
-      {offers.map((o, index) => {
-        const difference =
-          o.sourceType !== 'official-rrp' &&
-          rrp && rrp.currency === o.currency
-            ? rrp.amount - o.price
-            : null;
-        const fmt = new Intl.NumberFormat('en-GB', {
-          style: 'currency',
-          currency: o.currency,
-          minimumFractionDigits: o.currency === 'HKD' ? 0 : 2,
-          maximumFractionDigits: o.currency === 'HKD' ? 0 : 2,
-        });
-        const details = [
-          o.sourceType === 'marketplace-ask' ? 'Asking price' : undefined,
-          o.availability,
-          difference != null
-            ? difference > 0
-              ? `${fmt.format(difference)} below LEGO`
-              : difference < 0
-                ? `${fmt.format(-difference)} above LEGO`
-                : 'Same as LEGO RRP'
-            : undefined,
-        ].filter(Boolean).join(' · ');
-        return (
-          <div
-            className="price-offer"
-            key={`${o.country}-${o.retailer}-${o.price}-${index}`}
-          >
-            <span className="offer-source">
-              <b>{o.retailer}</b>
-              <small>
-                {o.country} ·{' '}
-                {o.checked ? `checked ${o.checked}` : 'check date not recorded'}
-              </small>
-            </span>
-            <strong>{fmt.format(o.price)}</strong>
-            <span className="offer-detail">
-              {details || (o.sourceType === 'official-rrp'
-                ? 'Official price reference'
-                : 'Asking price · not a completed sale')}
-              <SourceLink
-                href={o.url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${o.retailer} source`}
-              >
-                <ExternalLink size={11} />
-              </SourceLink>
-            </span>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 function ProductDetail({
@@ -1468,21 +1195,10 @@ function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
     </div>
   );
 }
-function SourceLink({ href, children, ...props }: import('react').ComponentProps<'a'>) {
-  return isSourceUrl(href) ? <a href={href} {...props}>{children}</a> : null;
-}
 function OfferPriceRow({ offer }: { offer: PriceOffer }) {
-  const formatted = new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: offer.currency,
-    minimumFractionDigits: offer.currency === 'HKD' ? 0 : 2,
-    maximumFractionDigits: offer.currency === 'HKD' ? 0 : 2,
-  }).format(offer.price);
   return (
     <div className="comp-row">
-      <b>
-        {offer.country === 'HK' ? 'Hong Kong asking price' : 'Retailer asking'}
-      </b>
+      <b>{offerSourceLabel(offer.sourceType)}</b>
       <span>
         <SourceLink href={offer.url} target="_blank" rel="noreferrer">
           {offer.retailer} <ExternalLink size={12} />
@@ -1494,35 +1210,13 @@ function OfferPriceRow({ offer }: { offer: PriceOffer }) {
         </small>
       </span>
       <span>{offer.country}</span>
-      <strong>{formatted}</strong>
+      <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>
       <span>
         {offer.availability || 'Shipping unconfirmed'}
-        <small>Asking price · not a completed sale</small>
+        {offer.condition && <small>Condition: {offer.condition}</small>}
+        {offer.sourceType === 'marketplace-ask' && <small>Asking price · not a completed sale</small>}
       </span>
       <span className="confidence">Medium</span>
-    </div>
-  );
-}
-function PriceMetric({ label, price }: { label: string; price?: PriceRecord }) {
-  return (
-    <div className={`detail-metric${price ? '' : ' warn'}`}>
-      <span>{label}</span>
-      {price ? (
-        <>
-          <strong>
-            <SourceLink href={price.sellerUrl} target="_blank" rel="noreferrer">
-              {formatPrice(price.amount, price.currency)}
-            </SourceLink>
-          </strong>
-          <small>
-            {price.announcedLaunch
-              ? `Launch ${price.announcedLaunch} · Checked ${price.checkedDate}`
-              : [price.seller, price.availability].filter(Boolean).join(' · ')}
-          </small>
-        </>
-      ) : (
-        <strong>Not verified</strong>
-      )}
     </div>
   );
 }

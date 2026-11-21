@@ -4,11 +4,11 @@ import { catalogueBootstrap } from './catalogue-bootstrap';
 import { pageMetadata, siteName, siteUrl } from '@/lib/site-metadata';
 
 const description =
-  'Compare prices for new and upcoming LEGO sets on ZoeBrick with verified UK sources, Hong Kong price coverage and gaps, and market context.';
+  'Compare prices for LEGO sets on ZoeBrick with verified UK sources, Hong Kong price coverage and gaps, and market context.';
 
 export const metadata = pageMetadata(
   '/',
-  'ZoeBrick — New LEGO Product Intelligence',
+  'ZoeBrick — LEGO Price Comparison',
   description,
 );
 
