@@ -2,17 +2,12 @@ import {
   legoOfficialRetiring, products, retiringProducts, serializeProduct,
 } from './catalogue-data';
 import { legoRetiring, retirementChecked } from './catalogue-config';
-import { matchesCategory } from './catalogue-categories';
+import { catalogueThemes, matchesCategory } from './catalogue-categories';
 import { taiwanProducts } from './taiwan-products';
 import categoryImages from '@/data/category-images.json';
 import type { Product } from './catalogue-types';
 
-const themes = [
-  'All themes',
-  'Collectible Minifigures',
-  ...new Set(products.map((p) => p.theme).filter((t) => t !== 'Collectible Minifigures')),
-  'F1',
-];
+const themes = catalogueThemes(products);
 const categoryCounts = Object.fromEntries(
   themes.map((t) => [t, products.filter((p) => matchesCategory(p, t)).length]),
 );

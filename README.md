@@ -101,7 +101,7 @@ The project includes a Hostinger compatibility step because Hostinger's static h
 
 ## Disclaimer
 
-ZoeBrick is an independent research prototype and is not affiliated with the LEGO Group or any retailer.
+ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.
 
 ## Multi-market price observations
 

@@ -1,6 +1,55 @@
 import type { Product } from './catalogue-types';
 
-export const featuredCategories = ['Star Wars', 'City', 'F1'];
+const firstCategories = ['Star Wars', 'City', 'F1', 'All themes', 'Collectible Minifigures'];
+
+const categoryAliases: Record<string, string> = {
+  allsets: 'allthemes',
+  starwar: 'starwars',
+  cities: 'city',
+  formula1: 'f1',
+  formulaone: 'f1',
+  speedchampionsf1: 'f1',
+  speedchampionf1: 'f1',
+  ideasandcuusoo: 'ideas',
+  superheroesdc: 'dc',
+  superheroesmarvel: 'marvel',
+  sonicthehedgehog: 'sonic',
+};
+
+// Use the catalogue's plural spellings for singular English variants.
+const pluralCategories = [
+  'animals', 'botanicals', 'chinesetraditionalfestivals', 'collectibleminifigures',
+  'editions', 'editionssports', 'games',
+  'icons', 'ideas', 'minifigures', 'minions', 'modularbuildings',
+  'monsterfighters', 'otherlegosets', 'speedchampions',
+];
+const singularAliases = new Map(pluralCategories.map((key) => [key.slice(0, -1), key]));
+
+export function categoryKey(label: string) {
+  const key = label.normalize('NFKD').toLowerCase().trim()
+    .replace(/^lego[\s\p{P}\p{S}]+/u, '').replace(/[^a-z0-9]/g, '');
+  return Object.hasOwn(categoryAliases, key)
+    ? categoryAliases[key]
+    : singularAliases.get(key) ?? key;
+}
+
+const canonicalLabels = new Map([
+  ['brickheadz', 'BrickHeadz'], ['duplo', 'DUPLO'], ['gabbysdollhouse', "Gabby's Dollhouse"],
+  ['ideas', 'Ideas'], ['dc', 'DC'], ['marvel', 'Marvel'], ['sonic', 'Sonic'],
+]);
+
+export function catalogueThemes(products: readonly Pick<Product, 'theme'>[]) {
+  const categories = new Map<string, string>();
+  for (const label of [...firstCategories, ...products.map((p) => p.theme)]) {
+    const key = categoryKey(label);
+    if (!categories.has(key)) categories.set(key, canonicalLabels.get(key) ?? label);
+  }
+  return [...categories.values()];
+}
+
+export function categoryLabel(theme: string) {
+  return theme === 'All themes' ? 'All sets' : theme;
+}
 
 const f1NameTerms = [
   'McLaren MP4/4',
@@ -18,6 +67,8 @@ export function f1MatchedTerm(name: string) {
 }
 
 export function matchesCategory(product: Pick<Product, 'theme' | 'name'>, category: string) {
-  return category === 'All themes' ||
-    (category === 'F1' ? Boolean(f1MatchedTerm(product.name)) : product.theme === category);
+  const key = categoryKey(category);
+  if (key === 'allthemes') return true;
+  if (key === 'f1') return Boolean(f1MatchedTerm(product.name));
+  return categoryKey(product.theme) === key;
 }

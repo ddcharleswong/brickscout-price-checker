@@ -34,7 +34,7 @@ import { cataloguePriceObservations } from '@/lib/catalogue-price-observations';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import type { PriceOffer, Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
-import { featuredCategories, matchesCategory } from './catalogue-categories';
+import { categoryLabel, matchesCategory } from './catalogue-categories';
 import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
 
 const qualityClass = (q: string) =>
@@ -69,7 +69,7 @@ function loadCatalogue() {
   return catalogueRequest;
 }
 
-export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) {
+export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, hkVerified, twVerified, taiwanCount,
     ukPriceCount, retiringCount, novemberProducts, featuredProducts, categoryImages,
@@ -220,6 +220,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
         aria-pressed={theme === category}
         onClick={() => {
           setTheme(category);
+          setQuery('');
           setOctober(false);
           document.getElementById('catalogue')?.scrollIntoView();
         }}
@@ -228,7 +229,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
         {/* oxlint-disable-next-line next/no-img-element */}
         <img src={image.path + assetVersion} alt={image.name}
           width={image.width} height={image.height} loading="lazy" />
-        <span>{category === 'All themes' ? 'All sets' : category}</span>
+        <span>{categoryLabel(category)}</span>
         <b>{categoryCounts[category]}</b>
       </button>
     );
@@ -291,13 +292,8 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
           </div>
         )}
       </header>
-      <div className="research-banner">
-        <Info size={15} />
-        <span>
-          <b>Research prototype</b> · Hong Kong prices include recorded retailer
-          prices and Carousell asking prices. Prices and stock may change after
-          the recorded check date.
-        </span>
+      <div className="price-check-note">
+        Prices may change after check dates. HK: retail and Carousell asking prices.{' '}
         <button
           onClick={() =>
             notify(
@@ -333,7 +329,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
                 <em>with the evidence attached.</em>
               </h1>
               <p>
-                Explore {total} researched sets across current and
+                Explore {total} tracked sets across current and
                 upcoming releases. Asking prices, official RRPs and sold
                 evidence stay separate.
               </p>
@@ -376,9 +372,6 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
               >
                 BidBuy4U category source <ExternalLink size={14} />
               </a>
-            </div>
-            <div className="category-grid category-featured" aria-label="Featured categories">
-              {featuredCategories.map(categoryButton)}
             </div>
             <div className="category-grid">
               {themes.map(categoryButton)}
@@ -428,7 +421,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
                 <h2>
                   {october ? 'October 2026 releases' : 'New LEGO Products'}
                 </h2>
-                <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`} · English-first research view</p>
+                <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`}</p>
               </div>
               <div>
                 <button
@@ -469,7 +462,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
                     onChange={(e) => setTheme(e.target.value)}
                   >
                     {themes.map((t) => (
-                      <option key={t}>{t}</option>
+                      <option key={t} value={t}>{categoryLabel(t)}</option>
                     ))}
                   </select>
                 </label>
@@ -723,7 +716,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
         <div className="shell">
           <b>ZoeBrick</b>
           <span>
-            Independent research prototype · Not affiliated with the LEGO Group
+            Independent price comparison · Not affiliated with the LEGO Group
             or any retailer.
           </span>
           <span>
@@ -738,6 +731,7 @@ export default function Catalogue({ initial }: { initial: CatalogueBootstrap }) 
           >
             Price changelog
           </Link>
+          <small className="site-version">v{version}</small>
         </div>
       </footer>
     </main>

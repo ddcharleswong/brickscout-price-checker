@@ -53,70 +53,63 @@ Art uses set 31218 to keep the tile caption free of personal names.
 
 | Category | Sets | Image set | Recorded product name |
 | --- | ---: | --- | --- |
-| All themes | 1577 | 21065 | Lego 21065 Sagrada Família |
-| Animal Crossing | 8 | 77052 | Lego 77052 K.K.'s Concert at the Plaza |
-| Animals | 1 | 40814 | Lego 40814 Baby Elephant in the Sky |
-| Architecture | 16 | 21065 | Lego 21065 Sagrada Família |
-| Art | 12 | 31218 | Lego 31218 Japanese Cherry Blossom Landscape |
-| Bluey | 6 | 11221 | 小迪與布麗上學趣 |
-| Botanicals | 29 | 11503 | Lego 11503 Flower Wall |
-| BrickHeadz | 39 | 40676 | Lego 40676 The Phantom Menace |
-| BrickLink | 5 | 910058 | 紅杉樹步道 Sequoia Tree Trail |
-| Brickheadz | 8 | 40879 | Lego 40879 Eleven, Max, Demogorgon and Holly Figures |
-| Chinese Traditional Festivals | 13 | 80119 | Lego 80119 Galloping Horse Canvas |
-| City | 81 | 60445 | Lego 60445 F1 Truck with RB20 & AMR24 F1 Cars |
-| Classic | 8 | 11036 | Lego 11036 Creative Vehicles |
-| Collectible Minifigures | 3 | 71053 | Lego 71053 Shrek Series |
-| Creator | 41 | 10256 | Lego 10256 Taj Mahal |
-| Creator 3-in-1 | 13 | 31392 | 音樂裝飾鋼琴與貓咪 |
-| DC | 13 | 76271 | Lego 76271 Batman: The Animated Series Gotham City |
-| DREAMZzz | 2 | 71477 | Lego 71477 The Sandman's Tower |
-| DUPLO | 1 | 10884 | Lego 10884 My First Balancing Animals |
-| Despicable Me 4 | 1 | 75582 | Lego 75582 Brick-Built Gru and Minions |
-| Disney | 63 | 43302 | Lego 43302 Main Street, U.S.A. |
-| Duplo | 54 | 11045 | 創意繽紛積木套裝 |
-| Editions | 21 | 43020 | Lego 43020 FIFA World Cup Official Trophy |
-| Editions Sports | 1 | 43018 | Lionel Messi 梅西 - 慶祝時刻 |
-| Fortnite | 12 | 77073 | Lego 77073 Battle Bus |
-| Friends | 70 | 42704 | Lego 42704 Heartlake City Grand Hotel |
-| Gabby's Dollhouse | 2 | 11214 | Lego 11214 Fairy Roller Coaster and Tea Party |
-| Gabby’s Dollhouse | 6 | 11212 | 精靈喵的花園小屋 |
-| Games | 1 | 40719 | Lego 40719 Traditional Chess Set |
-| Gaming | 2 | 72306 | Lego 72306 PlayStation |
-| Harry Potter | 49 | 71043 | Lego 71043 Hogwarts Castle |
-| Iconic | 24 | 40975 | 迷你霍格華茲™ 城堡 |
-| Icons | 63 | 10366 | Lego 10366 Tropical Aquarium |
-| Ideas | 44 | 21373 | Lego 21373 Downton Abbey |
-| Jurassic World | 10 | 76968 | Lego 76968 Dinosaur Fossils: Tyrannosaurus Rex |
-| KPop Demon Hunters | 1 | 72537 | Lego 72537 Derpy Tiger and Sussie Bird |
-| LEGO Brand Store | 1 | 40145 | Lego 40145 LEGO Store |
-| LEGO Ideas and CUUSOO | 4 | 21325 | Lego 21325 Medieval Blacksmith |
-| Marvel | 51 | 76269 | Lego 76269 Avengers Tower |
-| Marvel & DC | 18 | 76346 | 蜘蛛人 英雄玩偶 |
-| Minecraft | 36 | 21589 | Lego 21589 Mini Biomes |
-| Minifigures | 2 | 40819 | Lego 40819 Up-Scaled Racing Driver Minifigure |
-| Minions | 1 | 75583 | 小小兵和格魯家住宅 |
-| Modular Buildings | 13 | 10326 | Lego 10326 Natural History Museum |
-| Monkie Kid | 5 | 30562 | Lego 30562 Monkie Kid's Underwater Journey |
-| Monster Fighters | 1 | 10228 | Lego 10228 Haunted House |
-| Nike | 4 | 43010 | Lego 43010 Nike Slam Dunk |
-| Ninjago | 54 | 71814 | Lego 71814 Tournament Temple City |
-| One Piece | 12 | 75640 | Lego 75640 The Baratie Floating Restaurant |
-| Other LEGO Sets | 296 | 77092 | 德庫樹 Great Deku Tree 2-in-1 |
-| Pokémon | 13 | 72153 | Lego 72153 Venusaur, Charizard and Blastoise |
-| Promotional | 13 | 40775 | Lego 40775 Mini Knight's Castle |
-| Seasonal | 53 | 10267 | Lego 10267 Gingerbread House |
-| Shrek | 1 | 72423 | Lego 72423 Shrek, Donkey & Puss in Boots |
-| Sonic | 8 | 77120 | Lego 77120 Shadow's Mech vs. G.U.N. Trooper |
-| Sonic The Hedgehog | 1 | 30676 | Lego 30676 Kiki's Coconut Attack |
-| Speed Champions | 67 | 75889 | Lego 75889 Ferrari Ultimate Garage |
 | Star Wars | 86 | 75192 | Lego 75192 Millennium Falcon |
-| Super Heroes DC | 3 | 6860 | Lego 6860 The Batcave |
-| Super Heroes Marvel | 10 | 76191 | Lego 76191 Infinity Gauntlet |
-| Super Mario | 24 | 72037 | Lego 72037 Mario Kart – Mario & Standard Kart |
-| Technic | 61 | 42232 | Lego 42232 Koenigsegg Sadair's Spear Megacar |
-| Teenage Mutant Ninja Turtles | 1 | 30271 | Lego 30271 Mikey's Mini-Shellraiser |
-| The Legend of Zelda | 1 | 77093 | Lego 77093 Ocarina of Time – The Final Battle |
-| Wednesday | 8 | 76788 | Lego 76788 Nevermore Academy |
-| Wicked | 6 | 75688 | Lego 75688 Glinda’s Wedding Day |
+| City | 81 | 60445 | Lego 60445 F1 Truck with RB20 & AMR24 F1 Cars |
 | F1 | 38 | 42228 | Lego 42228 McLaren MCL39 F1® Car |
+| All themes | 1577 | 21065 | Lego 21065 Sagrada Família |
+| Collectible Minifigures | 3 | 71053 | Lego 71053 Shrek Series |
+| Icons | 63 | 10366 | Lego 10366 Tropical Aquarium |
+| Architecture | 16 | 21065 | Lego 21065 Sagrada Família |
+| Disney | 63 | 43302 | Lego 43302 Main Street, U.S.A. |
+| Marvel | 61 | 76269 | Lego 76269 Avengers Tower |
+| Technic | 61 | 42232 | Lego 42232 Koenigsegg Sadair's Spear Megacar |
+| Seasonal | 53 | 10267 | Lego 10267 Gingerbread House |
+| Pokémon | 13 | 72153 | Lego 72153 Venusaur, Charizard and Blastoise |
+| Ideas | 48 | 21373 | Lego 21373 Downton Abbey |
+| Gaming | 2 | 72306 | Lego 72306 PlayStation |
+| Wednesday | 8 | 76788 | Lego 76788 Nevermore Academy |
+| BrickHeadz | 47 | 40676 | Lego 40676 The Phantom Menace |
+| Friends | 70 | 42704 | Lego 42704 Heartlake City Grand Hotel |
+| Harry Potter | 49 | 71043 | Lego 71043 Hogwarts Castle |
+| Creator | 41 | 10256 | Lego 10256 Taj Mahal |
+| Botanicals | 29 | 11503 | Lego 11503 Flower Wall |
+| Minecraft | 36 | 21589 | Lego 21589 Mini Biomes |
+| Speed Champions | 67 | 75889 | Lego 75889 Ferrari Ultimate Garage |
+| Animal Crossing | 8 | 77052 | Lego 77052 K.K.'s Concert at the Plaza |
+| Modular Buildings | 13 | 10326 | Lego 10326 Natural History Museum |
+| Monster Fighters | 1 | 10228 | Lego 10228 Haunted House |
+| Classic | 8 | 11036 | Lego 11036 Creative Vehicles |
+| DUPLO | 55 | 10884 | Lego 10884 My First Balancing Animals |
+| DC | 16 | 76271 | Lego 76271 Batman: The Animated Series Gotham City |
+| Gabby's Dollhouse | 8 | 11214 | Lego 11214 Fairy Roller Coaster and Tea Party |
+| Editions | 21 | 43020 | Lego 43020 FIFA World Cup Official Trophy |
+| Art | 12 | 31218 | Lego 31218 Japanese Cherry Blossom Landscape |
+| Promotional | 13 | 40775 | Lego 40775 Mini Knight's Castle |
+| Ninjago | 54 | 71814 | Lego 71814 Tournament Temple City |
+| Chinese Traditional Festivals | 13 | 80119 | Lego 80119 Galloping Horse Canvas |
+| Animals | 1 | 40814 | Lego 40814 Baby Elephant in the Sky |
+| Minifigures | 2 | 40819 | Lego 40819 Up-Scaled Racing Driver Minifigure |
+| Nike | 4 | 43010 | Lego 43010 Nike Slam Dunk |
+| DREAMZzz | 2 | 71477 | Lego 71477 The Sandman's Tower |
+| Super Mario | 24 | 72037 | Lego 72037 Mario Kart – Mario & Standard Kart |
+| Shrek | 1 | 72423 | Lego 72423 Shrek, Donkey & Puss in Boots |
+| KPop Demon Hunters | 1 | 72537 | Lego 72537 Derpy Tiger and Sussie Bird |
+| One Piece | 12 | 75640 | Lego 75640 The Baratie Floating Restaurant |
+| Wicked | 6 | 75688 | Lego 75688 Glinda’s Wedding Day |
+| Jurassic World | 10 | 76968 | Lego 76968 Dinosaur Fossils: Tyrannosaurus Rex |
+| Fortnite | 12 | 77073 | Lego 77073 Battle Bus |
+| The Legend of Zelda | 1 | 77093 | Lego 77093 Ocarina of Time – The Final Battle |
+| Sonic | 9 | 77120 | Lego 77120 Shadow's Mech vs. G.U.N. Trooper |
+| Bluey | 6 | 11221 | 小迪與布麗上學趣 |
+| BrickLink | 5 | 910058 | 紅杉樹步道 Sequoia Tree Trail |
+| Creator 3-in-1 | 13 | 31392 | 音樂裝飾鋼琴與貓咪 |
+| Editions Sports | 1 | 43018 | Lionel Messi 梅西 - 慶祝時刻 |
+| Iconic | 24 | 40975 | 迷你霍格華茲™ 城堡 |
+| Marvel & DC | 18 | 76346 | 蜘蛛人 英雄玩偶 |
+| Minions | 1 | 75583 | 小小兵和格魯家住宅 |
+| Monkie Kid | 5 | 30562 | Lego 30562 Monkie Kid's Underwater Journey |
+| Other LEGO Sets | 296 | 77092 | 德庫樹 Great Deku Tree 2-in-1 |
+| Teenage Mutant Ninja Turtles | 1 | 30271 | Lego 30271 Mikey's Mini-Shellraiser |
+| LEGO Brand Store | 1 | 40145 | Lego 40145 LEGO Store |
+| Games | 1 | 40719 | Lego 40719 Traditional Chess Set |
+| Despicable Me 4 | 1 | 75582 | Lego 75582 Brick-Built Gru and Minions |
