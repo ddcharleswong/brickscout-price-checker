@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 const panelStyle = {
   background: 'var(--card)',
   border: '1px solid var(--line)',
-  borderRadius: 14,
+  borderRadius: 'var(--radius-panel)',
   padding: 24,
   marginBottom: 16,
 };
 
 const bodyStyle = {
   color: 'var(--muted)',
-  fontSize: 16,
+  fontSize: 18,
   lineHeight: 1.65,
 };
 
@@ -29,11 +29,11 @@ const sourceLinkStyle = {
 
 export default function ChangelogPage() {
   return (
-    <main className="shell" style={{ paddingBlock: 42, maxWidth: 900 }}>
+    <main className="shell price-changelog" style={{ paddingBlock: 42, maxWidth: 900 }}>
       <Link
         className="back"
         href="/"
-        style={{ fontSize: 14, marginBottom: 24 }}
+        style={{ fontSize: 'var(--text-small)', marginBottom: 24 }}
       >
         ← Back to ZoeBrick
       </Link>
@@ -42,7 +42,7 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 12,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             letterSpacing: '.12em',
             marginBottom: 8,
@@ -75,7 +75,25 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
+          BidBuy4U Taiwan price refresh
+        </h2>
+        <p style={bodyStyle}>
+          The refresh ran from 19:55 to 20:35 London time and added 1,133 dated
+          BidBuy4U observations, bringing the price history to 3,698 rows.
+          Sixteen BidBuy4U listings had no unambiguous price. Five BidBuy4U
+          requests and one LCSTW request returned HTTP 302 redirects.
+        </p>
+        <p style={bodyStyle}>
+          LEGO UK and HobbyDigi each returned an HTTP 403 challenge on the first
+          request, so checks stopped for both sources. Kidsland and LCSTW price
+          checks were skipped because verified parsers were unavailable.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           Smyths Toys UK Black Friday shelf prices
         </h2>
         <p style={bodyStyle}>
@@ -88,7 +106,7 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           Announced sets and gift-with-purchase details
         </h2>
         <p style={bodyStyle}>
@@ -142,14 +160,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           21 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           Costco UK member price source
         </h2>
         <p style={bodyStyle}>
@@ -174,14 +192,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           16 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           BrickDeal Carousell price recheck
         </h2>
         <p style={bodyStyle}>
@@ -242,14 +260,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           15 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           BrickDeal profile snapshot — 978 additional boxed sets
         </h2>
         <p style={bodyStyle}>
@@ -291,14 +309,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           15 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           BrickDeal Carousell Hong Kong asking prices
         </h2>
         <p style={bodyStyle}>
@@ -342,14 +360,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           15 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           Additional BrickDeal boxed-set asking prices
         </h2>
         <p style={bodyStyle}>
@@ -443,14 +461,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           14 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           Hong Kong and Taiwan official-store price observations
         </h2>
         <p style={bodyStyle}>
@@ -475,12 +493,12 @@ export default function ChangelogPage() {
             style={{
               background: '#f6f8fb',
               border: '1px solid var(--line)',
-              borderRadius: 10,
+              borderRadius: 'var(--radius-inset)',
               padding: 16,
             }}
           >
             <h3
-              style={{ color: 'var(--ink)', fontSize: 17, margin: '0 0 8px' }}
+              style={{ color: 'var(--ink)', fontSize: 19, margin: '0 0 8px' }}
             >
               Hong Kong · 115 observations
             </h3>
@@ -500,12 +518,12 @@ export default function ChangelogPage() {
             style={{
               background: '#f6f8fb',
               border: '1px solid var(--line)',
-              borderRadius: 10,
+              borderRadius: 'var(--radius-inset)',
               padding: 16,
             }}
           >
             <h3
-              style={{ color: 'var(--ink)', fontSize: 17, margin: '0 0 8px' }}
+              style={{ color: 'var(--ink)', fontSize: 19, margin: '0 0 8px' }}
             >
               Taiwan · 115 observations
             </h3>
@@ -528,14 +546,14 @@ export default function ChangelogPage() {
         <p
           style={{
             color: 'var(--blue)',
-            fontSize: 13,
+            fontSize: 'var(--text-small)',
             fontWeight: 850,
             margin: '0 0 8px',
           }}
         >
           14 November 2026
         </p>
-        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 12px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           HobbyDigi Hong Kong LEGO prices
         </h2>
         <p style={bodyStyle}>
@@ -596,7 +614,7 @@ export default function ChangelogPage() {
       </article>
 
       <article style={panelStyle}>
-        <h2 style={{ color: 'var(--ink)', fontSize: 21, margin: '0 0 10px' }}>
+        <h2 style={{ color: 'var(--ink)', fontSize: 24, margin: '0 0 10px' }}>
           Matching and availability notes
         </h2>
         <ul style={{ ...bodyStyle, paddingLeft: 22 }}>
@@ -620,7 +638,7 @@ export default function ChangelogPage() {
         </ul>
       </article>
 
-      <p style={{ ...bodyStyle, fontSize: 13 }}>
+      <p style={{ ...bodyStyle, fontSize: 'var(--text-small)' }}>
         Browse a set to see its recorded offers and direct seller links. For
         implementation notes, see the project changelog in the repository.
       </p>

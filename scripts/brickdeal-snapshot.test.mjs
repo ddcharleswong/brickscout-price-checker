@@ -144,7 +144,7 @@ test('BrickDeal catalogue additions have recorded offers and every BrickDeal set
   assert.equal(newProductIds.size, 259);
 
   const catalogueIds = new Set([
-    ...setIdsFromArrays('app/catalogue.tsx', ['baseProducts', 'carousellProducts']),
+    ...setIdsFromArrays('app/catalogue-data.ts', ['baseProducts', 'carousellProducts']),
     ...setIdsFromArrays('app/taiwan-products.ts', ['taiwanProducts']),
     ...newProductIds,
   ]);
@@ -154,7 +154,7 @@ test('BrickDeal catalogue additions have recorded offers and every BrickDeal set
   }
   assert.deepEqual([...allBrickDealIds].filter((setId) => !catalogueIds.has(setId)), []);
   assert.match(
-    fs.readFileSync(path.join(root, 'app/catalogue.tsx'), 'utf8'),
+    fs.readFileSync(path.join(root, 'app/catalogue-data.ts'), 'utf8'),
     /\.\.\.brickdealSnapshotProducts/,
   );
 });

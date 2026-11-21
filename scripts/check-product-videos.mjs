@@ -5,9 +5,10 @@ import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 const source = fs.readFileSync('app/catalogue.tsx', 'utf8');
+const data = fs.readFileSync('app/catalogue-data.ts', 'utf8');
 const ast = ts.createSourceFile(
   'page.tsx',
-  source,
+  data,
   ts.ScriptTarget.Latest,
   true,
   ts.ScriptKind.TSX,
@@ -33,7 +34,7 @@ assert.equal(
   'https://www.youtube.com/watch?v=nMrz2_qU4gg',
 );
 const component = source.slice(
-  source.indexOf('function ProductVideos('),
+  source.indexOf('function imageSource('),
   source.indexOf('function ProductCard('),
 );
 const code = ts.transpile(component, {
@@ -51,6 +52,7 @@ for (let selected = 0; selected < 2; selected++) {
       },
     ],
     SourceLink: 'a',
+    assetVersion: '?v=20261121e',
     ExternalLink: () => null,
   });
   vm.runInContext(code, context);

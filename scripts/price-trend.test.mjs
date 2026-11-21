@@ -129,9 +129,9 @@ test('10371 ranks the latest original prices with zero-based bars and availabili
   assert.equal(chart.points.length, 7);
 });
 
-test('10371 renders one ranked comparison and one original-currency sparkline', () => {
+test('10371 renders one ranked comparison and original-currency sparklines', () => {
   const html = renderToStaticMarkup(
-    createElement(PriceHistoryChart, { setNumber: '10371' }),
+    createElement(PriceHistoryChart, { setNumber: '10371', records: [...require('../data/prices.json'), ...officialUkPricesForSet('10371')] }),
   );
   assert.equal(html.match(/<h3[^>]*>Price comparison<\/h3>/g)?.length, 1);
   const comparison = html.slice(html.indexOf('<ol'), html.indexOf('</ol>'));
@@ -139,12 +139,12 @@ test('10371 renders one ranked comparison and one original-currency sparkline', 
     assert.ok(comparison.includes(price));
   }
   assert.doesNotMatch(html.replaceAll('£17.99', ''), /£|about £/i);
-  assert.equal(html.match(/<svg\b/g)?.length, 1);
+  assert.equal(html.match(/<svg\b/g)?.length, 2);
   assert.match(
     html,
     /aria-label="Price history for BrickDeal \(Carousell\) · HK in HKD"/,
   );
-  assert.match(html, /<details[^>]*><summary[^>]*>Observations \(7\)/);
+  assert.match(html, /<details[^>]*><summary[^>]*>Observations \(8\)/);
   assert.match(html, /<title>2026-11-15 · HK\$120<\/title>/);
 });
 

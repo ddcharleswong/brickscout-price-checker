@@ -14,6 +14,7 @@ type Product = {
   rrp: number | null;
   official?: boolean;
   officialRrpSource?: string;
+  priceChecked?: string;
   officialRrpChecked?: string;
   officialAvailability?: string;
   source: string;
@@ -47,7 +48,7 @@ export function cataloguePriceObservations(
       sellerUrl: p.officialRrpSource || p.source,
       amount: p.rrp,
       currency: 'GBP',
-      checkedDate: p.officialRrpChecked || (p.official ? p.checked : '') || '',
+      checkedDate: p.officialRrpChecked || (p.official ? p.priceChecked ?? p.checked : '') || '',
       availability: p.officialAvailability,
       source: 'LEGO UK official product page',
       sourceType: 'official-rrp',

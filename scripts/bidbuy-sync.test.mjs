@@ -7,9 +7,14 @@ const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(stripType
 const load = (code) => import(moduleUrl(code));
 const prices = JSON.parse(read('data/prices.json'));
 const {taiwanProducts} = await load(read('app/taiwan-products.ts'));
-const priceLib = await load(read('lib/price-data.ts')
+const observationDate = JSON.stringify(new URL('../lib/observation-date.mjs', import.meta.url).href);
+const priceTypes = moduleUrl(read('lib/price-types.ts')
+  .replace("'./observation-date.mjs'", observationDate)
   .replace("'./source-url'", JSON.stringify(moduleUrl(read('lib/source-url.ts'))))
-  .replace("import marketData from '@/data/markets.json';", `const marketData = ${read('data/markets.json')};`)
+  .replace("import marketData from '@/data/markets.json';", `const marketData = ${read('data/markets.json')};`));
+const priceLib = await load(read('lib/price-data.ts')
+  .replace("'./observation-date.mjs'", observationDate)
+  .replaceAll("'./price-types'", JSON.stringify(priceTypes))
   .replace("import priceData from '@/data/prices.json';", `const priceData = ${JSON.stringify(prices)};`));
 test('boxed coverage and dated selling observations', () => {
   assert.equal(taiwanProducts.length,1154);
@@ -24,7 +29,7 @@ test('dated pay-today prices win while list observations are preserved',()=>{
     const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
     assert.equal(row.amount,amount);
     assert.equal(row.listAmount,list);
-    assert.equal(row.checkedDate,'2026-11-11');
+    assert.equal(row.checkedDate,market==='TW' ? '2026-11-21' : '2026-11-11');
   }
   assert.equal(priceLib.latestPricesForSet('10214').find(r=>r.marketId==='HK').availability,'Backorder : 1-2 weeks');
   const fallback={...prices[0],checkedDate:''};

@@ -1,0 +1,47 @@
+import { verifiedObservationDate } from './observation-date.mjs';
+import marketData from '@/data/markets.json';
+import { isSellerPriceUrl } from './source-url';
+export type Market = { id: string; name: string; currency: string };
+export const announcedRrpLabel = 'Official RRP (announced)';
+export type PriceRecord = {
+  setNumber: string;
+  marketId: string;
+  seller: string;
+  sellerUrl: string;
+  amount: number;
+  currency: string;
+  checkedDate: string;
+  dateUnverified?: boolean;
+  note?: string;
+  source: string;
+  listAmount?: number;
+  availability?: string;
+  condition?: string;
+  sourceType?: string;
+  announcedLaunch?: string;
+};
+export const markets: Market[] = marketData;
+// Dated file observations win over catalogue fallbacks and undated rows.
+// Latest check date wins; append order breaks same-day ties.
+export function selectLatestPrices(records: PriceRecord[]): PriceRecord[] {
+  const latest = new Map<string, PriceRecord>();
+  for (const record of records) {
+    const checkedDate = verifiedObservationDate(record);
+    if (!checkedDate || markets.find((m) => m.id === record.marketId)?.currency !== record.currency)
+      continue;
+    const key = JSON.stringify([record.marketId, record.seller.trim().toLowerCase()]);
+    const previous = latest.get(key);
+    if (!previous || checkedDate >= previous.checkedDate) {
+      latest.set(key, checkedDate === record.checkedDate ? record : { ...record, checkedDate });
+    }
+  }
+  return [...latest.values()];
+}
+
+export function latestLinkedPrices(records: PriceRecord[]): PriceRecord[] {
+  const linked = records.flatMap((record) => {
+    if (isSellerPriceUrl(record.sellerUrl)) return [record];
+    return isSellerPriceUrl(record.source) ? [{ ...record, sellerUrl: record.source }] : [];
+  });
+  return selectLatestPrices(linked);
+}

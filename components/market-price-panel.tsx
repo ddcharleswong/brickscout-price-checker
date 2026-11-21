@@ -3,7 +3,7 @@ import {
   announcedRrpLabel,
   markets,
   type PriceRecord,
-} from '@/lib/price-data';
+} from '@/lib/price-types';
 import { formatPrice } from '@/lib/format-price';
 export function MarketPricePanel({
   prices,
@@ -17,7 +17,7 @@ export function MarketPricePanel({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 16,
           marginTop: 16,
         }}
@@ -29,7 +29,7 @@ export function MarketPricePanel({
               key={market.id}
               style={{
                 border: '1px solid #ddd',
-                borderRadius: 12,
+                borderRadius: 'var(--radius-panel)',
                 padding: 16,
               }}
             >

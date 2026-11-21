@@ -42,8 +42,13 @@ function load(relativePath, expose = '') {
   return exports;
 }
 
-const { default: Home, products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue, applyDatedPrices } =
-  load('app/catalogue.tsx', '\nexport { products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue, applyDatedPrices };');
+const { default: Catalogue, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue } =
+  load('app/catalogue.tsx', '\nexport { productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue };');
+const data = load('app/catalogue-data.ts');
+const { applyDatedPrices, serializeProduct } = data;
+const products = data.products.map(serializeProduct);
+const retiringProducts = data.retiringProducts.map(serializeProduct);
+const { catalogueBootstrap } = load('app/catalogue-bootstrap.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 
@@ -80,7 +85,7 @@ test('the display selector can use a recorded source and skips invalid fallbacks
     marketId: 'HK',
     currency: 'HKD',
     amount: 79,
-    checkedDate: '',
+    checkedDate: '2026-11-21',
     sellerUrl: '',
     source: 'https://www.carousell.com.hk/u/brickdeal_ins145_ins146/',
   };
@@ -91,20 +96,10 @@ test('the display selector can use a recorded source and skips invalid fallbacks
   assert.deepEqual(rows, [{ ...record, sellerUrl: record.source }]);
 });
 
-test('the HK reference merge preserves linked base prices and omits unlinked fallbacks', () => {
-  for (const [set, amount] of [
-    ['30729', 79],
-    ['42698', 149],
-    ['43026', 679],
-    ['43298', 215],
-    ['76332', 209],
-    ['76340', 219],
-  ]) {
+test('the HK reference merge displays only dated offers', () => {
+  for (const set of ['30729', '42698', '43026', '43298', '76332', '76340']) {
     const p = products.find((entry) => entry.set === set);
-    const offer = productOffers(p).find((row) => row.retailer === 'HobbyDigi');
-    assert.ok(offer, set);
-    assert.equal(offer.price, amount, set);
-    assert.equal(new URL(offer.url).pathname, `/en_us/catalogsearch/result/index/q/${set}`);
+    assert.ok(!productOffers(p).some((row) => row.retailer === 'HobbyDigi'), set);
   }
   for (const [set, amount] of [['10371', 125], ['76347', 429]]) {
     const p = products.find((entry) => entry.set === set);
@@ -130,9 +125,8 @@ test('offer cards, comparison, and market panel render recorded source links', (
     ['21067', 'toysdotcom (Carousell)'],
     ['72168', 'BrickDeal (Carousell)'],
     ['30707', 'BrickDeal (Carousell)'],
-    ['30729', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/30729'],
     ['10214', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/10214'],
-    ['60510', 'Smyths Toys', 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/lego-city/c/SM06010702'],
+    ['60510', 'BidBuy4U', 'https://www.bidbuy4u.com.tw/products/60510'],
   ]) {
     const p = products.find((product) => product.set === set);
     const row = productPrices(p).find((entry) => entry.seller === seller);
@@ -162,12 +156,12 @@ test('offer cards, comparison, and market panel render recorded source links', (
 test('dated pay-today amounts and availability flow into cards and offers', () => {
   for (const [set, amount, list] of [['11386', 6400, 7999], ['11390', 4320, 4799]]) {
     const p = applyDatedPrices({ set, twPrice: list });
-    const offer = productOffers(p).find((row) => row.retailer === 'BidBuy4U');
+    const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);
     if (set === '11386') assert.equal(p.checked, '2026-11-21');
-    if (set === '11390') assert.equal(offer.availability, 'Sold out');
+    assert.equal(offer.checked, '2026-11-21');
   }
   const search = applyDatedPrices({ set: '10214' });
   assert.equal(search.hkPrice, 2099);
@@ -176,7 +170,7 @@ test('dated pay-today amounts and availability flow into cards and offers', () =
   const hk = applyDatedPrices({ set: '10371', hkPrice: 125, hkSource: 'None' });
   assert.equal(hk.hkPrice, 125);
   assert.ok(isSellerPriceUrl(hk.hkSource));
-  const regional = productOffers({ set: '21067' }).filter((row) => row.retailer.includes('Store'));
+  const regional = productOffers(serializeProduct({ set: '21067' })).filter((row) => row.retailer.includes('Store'));
   assert.deepEqual(regional.map((row) => [row.retailer, row.price, row.checked, row.availability]), [
     ['LEGO Authorized Store Taiwan (LCSTW)', 7999, '2026-11-14', 'Sold out on the exact product page'],
     ['LEGO Certified Store HK (Kidsland)', 2184, '2026-11-14', 'Sold out on the exact product page'],
@@ -190,8 +184,7 @@ test('dated pay-today amounts and availability flow into cards and offers', () =
     twListPrice: 400,
     twSource: 'https://example.com',
   });
-  assert.equal(fallback.find((row) => row.country === 'HK').price, 100);
-  assert.equal(fallback.find((row) => row.country === 'TW').price, 300);
+  assert.deepEqual(fallback, []);
 });
 
 const { cheapestOffer, sortOffersByPrice } = load('lib/cheapest-offer.ts');
@@ -299,7 +292,7 @@ test('product card shows the original regional winning price and source once', (
   assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), remaining10371Offers);
   const official = listed.match(/<div class="price-offer"><span class="offer-source"><b>LEGO UK<\/b>[\s\S]*?<\/div>/)?.[0];
   assert.ok(official);
-  assert.match(official, /<small>UK · checked 8 October 2026<\/small>/);
+  assert.match(official, /<small>UK · checked 2026-10-08<\/small>/);
   assert.match(official, /<strong>£17\.99<\/strong>/);
   assert.match(official, /Coming Soon/);
   assert.ok(official.includes('href="https://www.lego.com/en-gb/product/cozy-plants-10371"'));
@@ -343,6 +336,7 @@ test('a sole linked official price is prominent once and unlinked RRP is omitted
   const p = {
     ...original,
     set: 'official-price-fixture',
+    observations: [],
     price: null,
     hkPrice: undefined,
     twPrice: undefined,
@@ -374,7 +368,8 @@ test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal
     url: row.sellerUrl, checked: row.checkedDate, availability: row.availability,
   });
   const fixture = {
-    ...original, set: 'carousell-listing-fixture', price: null, rrp: null,
+    ...original, set: 'carousell-listing-fixture',
+    observations: [], price: null, rrp: null,
     hkPrice: undefined, twPrice: undefined,
   };
   const render = (offers) => renderToStaticMarkup(React.createElement(ProductCard, { p: { ...fixture, offers } }));
@@ -398,7 +393,7 @@ test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal
 });
 
 test('the rendered homepage header has the watchlist and mobile controls without a market switcher', () => {
-  const markup = renderToStaticMarkup(React.createElement(Home));
+  const markup = renderToStaticMarkup(React.createElement(Catalogue, { initial: catalogueBootstrap() }));
   const header = markup.match(/<header\b[\s\S]*?<\/header>/)?.[0];
   assert.ok(header);
   assert.doesNotMatch(header, /country-toggle|<button\b[^>]*>\s*(?:UK|HK|TW)\s*<\/button>/);
@@ -414,6 +409,7 @@ test('a different seller at the winning amount stays in the list', () => {
   const p = {
     ...original,
     set: 'tied-price-fixture',
+    observations: [],
     price: null,
     hkPrice: undefined,
     twPrice: undefined,
@@ -427,17 +423,18 @@ test('a different seller at the winning amount stays in the list', () => {
 
 test('a sole sold-out offer keeps its prominent price and availability with an empty list', () => {
   const original = products.find(({ set }) => set === '21067');
-  const { amount, seller, sellerUrl, availability } = productPrices(original).find(
+  const { amount, seller, sellerUrl, availability, checkedDate } = productPrices(original).find(
     ({ seller }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)',
   );
   const p = {
     ...original,
     set: 'sold-out-fixture',
+    observations: [],
     price: null,
     rrp: null,
     hkPrice: undefined,
     twPrice: undefined,
-    offers: [{ retailer: seller, country: 'TW', currency: 'TWD', price: amount, url: sellerUrl, availability }],
+    offers: [{ retailer: seller, country: 'TW', currency: 'TWD', price: amount, url: sellerUrl, availability, checked: checkedDate }],
   };
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /<strong>NT\$7,999<\/strong><small>TW · LEGO Authorized Store Taiwan \(LCSTW\)<\/small>/);
@@ -447,7 +444,7 @@ test('a sole sold-out offer keeps its prominent price and availability with an e
 });
 
 test('Costco member price flows through linked catalogue, comparison, market and history views', () => {
-  const p = { ...products.find(({ set }) => set === '10371') };
+  let p = { ...products.find(({ set }) => set === '10371') };
   const costco = offer('UK', 'GBP', 5, {
     setNumber: p.set,
     seller: 'Costco UK',
@@ -459,6 +456,7 @@ test('Costco member price flows through linked catalogue, comparison, market and
   const records = require('../data/prices.json');
   records.push(costco);
   try {
+    p = serializeProduct(p);
     const prices = productPrices(p);
     assert.equal(prices.find(({ seller }) => seller === 'Costco UK'), costco);
     assert.equal(cheapestOffer(prices, testRates).offer, costco);
@@ -599,4 +597,24 @@ test('the second Smyths shelf-price batch records the exact amounts and readable
     assert.equal(Object.hasOwn(row, 'listAmount'), listAmount !== undefined, set);
     assert.equal(row.listAmount, listAmount, set);
   }
+});
+
+
+test('the undated 10214 HobbyDigi row is retained but excluded from current offers and history', () => {
+  const records = require('../data/prices.json').filter((row) => row.setNumber === '10214');
+  const undated = records.find((row) => row.seller === 'HobbyDigi' && row.checkedDate === '');
+  assert.equal(undated.dateUnverified, true);
+  const { pricesForSet, latestPricesForSet } = load('lib/price-data.ts');
+  const { trendChartForSet } = load('lib/price-trend.ts');
+  const invalid = { ...undated, dateUnverified: false, checkedDate: '2026-11-31' };
+  const flagged = { ...undated, checkedDate: '2026-11-22' };
+  const product = products.find((row) => row.set === '10214');
+  const expected = ['2026-11-11'];
+  const hobbyDigiDates = (rows) => rows.filter((row) => row.seller === 'HobbyDigi').map((row) => row.checkedDate);
+
+  assert.deepEqual(hobbyDigiDates(pricesForSet('10214')), expected);
+  assert.deepEqual(hobbyDigiDates(latestPricesForSet('10214', [invalid, flagged])), expected);
+  assert.deepEqual(hobbyDigiDates(productPrices({ ...product, observations: [...records, invalid, flagged] })), expected);
+  const trend = trendChartForSet([...records, invalid, flagged], '10214', testRates);
+  assert.deepEqual(hobbyDigiDates(trend.points), expected);
 });
