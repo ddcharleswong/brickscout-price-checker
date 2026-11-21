@@ -1,10 +1,11 @@
-# BrickScout Price Checker
+# ZoeBrick Price Checker
 
-BrickScout is a LEGO price-comparison and market-intelligence website focused on new and upcoming sets. It brings together UK, Hong Kong, and Taiwan pricing, product photography, release information, category browsing, source confidence, and a local watchlist in one responsive catalogue.
+ZoeBrick is a LEGO price-comparison and market-intelligence website focused on new and upcoming sets. It brings together UK, Hong Kong, and Taiwan pricing, product photography, release information, category browsing, source confidence, and a local watchlist in one responsive catalogue.
 
 ## Live sites
 
-- Hostinger: https://yellow-fox-979107.hostingersite.com/
+- Hostinger production: https://zoebrick.com/
+- Hostinger staging: https://yellow-fox-979107.hostingersite.com/
 - Original Sites deployment: https://brickscout-price-checker.ukddcharleswong.chatgpt.site/
 
 ## Data sources
@@ -100,7 +101,7 @@ The project includes a Hostinger compatibility step because Hostinger's static h
 
 ## Disclaimer
 
-BrickScout is an independent research prototype and is not affiliated with the LEGO Group or any retailer.
+ZoeBrick is an independent research prototype and is not affiliated with the LEGO Group or any retailer.
 
 ## Multi-market price observations
 
@@ -171,7 +172,7 @@ ends the crawl without appending rows. The script writes a dated report under
 The 21 November 2026 crawl fetched four category pages and inspected 91 product
 cards. It matched 89 cards and skipped two assortments with ambiguous model
 numbers. One matched card appeared on two pages, leaving 88 unique observations.
-Of those set numbers, 58 have BrickScout product pages that can show the offer
+Of those set numbers, 58 have ZoeBrick product pages that can show the offer
 and 30 are stored pending catalogue coverage. [Crawl report](docs/recrawl-costco-uk-2026-11-21.md)
 
 ### BidBuy boxed sync — 2026-11-11
@@ -211,7 +212,7 @@ On 2026-11-16, 10 of those boxed-set listings were rechecked on direct pages and
 The saved user-supplied 15 November profile-text ledger contains 1,011 distinct eligible boxed-set IDs. After excluding the 33 set IDs already recorded, 978 additional HKD `marketplace-ask` observations were appended with the capture date, not presented as a fresh direct-page recheck. These rows retain only the seller profile URL; individual listing URLs and direct-page verification were not retained, and current stock is unverified. The 1,556-card capture is partial: the profile still showed “View more,” so it does not establish a complete seller inventory. The 137 previously missing catalogue records were added using Rebrickable's downloadable set/theme data; 134 matching local JPEGs decode successfully, while `10781`, `10782`, and `60290` have no local image. Age and LEGO RRP are not inferred. A further 294 Minifigure-related cards were left out of set-price history because single figures and complete-series bundles share series set IDs and the current price model has no variant key.
 ## Product videos
 
-Catalogue products in `app/page.tsx` may include `videos`, ordered with official
+Catalogue products in `app/catalogue.tsx` may include `videos`, ordered with official
 content first. Each entry has `kind` (`official-product` or `designer-interview`),
 `title`, `sourceName`, `sourcePageUrl`, and either `mediaType: 'mp4'` with
 `mediaUrl`, or `mediaType: 'youtube'` with `youtubeId`. Use verified media and

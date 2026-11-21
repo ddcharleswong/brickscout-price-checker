@@ -2,6 +2,7 @@
 
 ## 2026-11-21
 
+- Codex for Charles via 馬拉糕 updated the public domain, page metadata, crawler files, favicon, product image handling, initial catalogue rendering and Apache response headers for the 21 November 2026 site audit. Added the ZoeBrick name, logo, icons and social sharing image after the owner chose the ZoeBrick brand and zoebrick.com domain. [Pull request #15](https://github.com/ddcharleswong/brickscout-price-checker/pull/15).
 - Codex for Charles via 馬拉糕 appended 22 more UK Smyths Toys in-store shelf-price observations across Speed Champions, Technic, Architecture and Editions/Botanicals after the owner sent four more photos from the same visit (request t835u). Updated the visit notes, public price changelog and regression tests. [Pull request #14](https://github.com/ddcharleswong/brickscout-price-checker/pull/14).
 
 - Codex for Charles via 馬拉糕 appended eight UK LEGO Speed Champions observations to record Black Friday shelf deals seen in a Smyths Toys store on 21 November 2026. Documented the shelf labels, updated the public price changelog, added display coverage and refreshed the Hostinger fallback. Pull request `https://github.com/ddcharleswong/brickscout-price-checker/pull/14`.

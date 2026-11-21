@@ -43,7 +43,7 @@ function load(relativePath, expose = '') {
 }
 
 const { default: Home, products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue, applyDatedPrices } =
-  load('app/page.tsx', '\nexport { products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue, applyDatedPrices };');
+  load('app/catalogue.tsx', '\nexport { products, retiringProducts, productPrices, productOffers, ProductOfferList, ProductDetail, ProductCard, cardPriceSortValue, applyDatedPrices };');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 

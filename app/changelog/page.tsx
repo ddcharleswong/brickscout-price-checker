@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Price changelog | BrickScout',
+  title: 'Price changelog | ZoeBrick',
   description:
-    'Dated, source-backed updates to BrickScout LEGO prices across the UK, Hong Kong and Taiwan.',
+    'Dated, source-backed updates to ZoeBrick LEGO prices across the UK, Hong Kong and Taiwan.',
 };
 
 const panelStyle = {
@@ -35,7 +35,7 @@ export default function ChangelogPage() {
         href="/"
         style={{ fontSize: 14, marginBottom: 24 }}
       >
-        ← Back to BrickScout
+        ← Back to ZoeBrick
       </Link>
 
       <header style={{ marginBottom: 28 }}>
@@ -161,7 +161,7 @@ export default function ChangelogPage() {
         <p style={bodyStyle}>
           Costco UK publishes these prices for members and online-only annual
           subscribers. Offers show Member price, the check date and a link to
-          the exact Costco product page. BrickScout already has product pages
+          the exact Costco product page. ZoeBrick already has product pages
           for 58 of the sets. The other 30 price records are stored for future
           catalogue coverage.
         </p>

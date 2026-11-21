@@ -353,7 +353,7 @@ export async function discoverTargets(readSource = read) {
     add(row.setNumber, row.sellerUrl);
   // Direct official URLs include the set number; never fabricate a slug.
   for (const path of [
-    'app/page.tsx',
+    'app/catalogue.tsx',
     'app/lego-uk-official-prices.ts',
     'app/lego-uk-new-store-snapshot.ts',
   ]) {
@@ -371,7 +371,7 @@ export async function discoverTargets(readSource = read) {
     )?.[0];
     if (set && url) add(set, url);
   }
-  const catalogue = await readSource('app/page.tsx');
+  const catalogue = await readSource('app/catalogue.tsx');
   for (const match of catalogue.matchAll(
     /https:\/\/www\.hobbydigi\.com\/(?:en_us|zh_hant_hk)\/catalogsearch\/result\/index\/q\/(\d+)\/?(?=[\x27"\s])/g,
   ))

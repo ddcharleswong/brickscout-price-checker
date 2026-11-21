@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { siteUrl } from '@/lib/site-metadata';
 import './globals.css';
 
 export const dynamic = 'force-static';
@@ -14,26 +15,16 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const siteUrl = new URL(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://yellow-fox-979107.hostingersite.com/');
-if (!['https:', 'http:'].includes(siteUrl.protocol) || ['localhost', '127.0.0.1', '[::1]'].includes(siteUrl.hostname)) {
-  throw new Error('SITE_URL must be an absolute public HTTP(S) URL');
-}
-
 export const metadata: Metadata = {
-  title: 'BrickScout — New LEGO Product Intelligence',
-  description: 'Research new and upcoming LEGO sets with verified UK sources, honest Hong Kong data gaps, price evidence and market context.',
   metadataBase: siteUrl,
-  icons: { icon: '/brickscout-logo.svg' },
-  openGraph: {
-    title: 'BrickScout — New LEGO Product Intelligence',
-    description: 'Research new and upcoming LEGO sets with source confidence and transparent price evidence.',
-    images: ['/og.png'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'BrickScout — New LEGO Product Intelligence',
-    description: 'Research new and upcoming LEGO sets with source confidence and transparent price evidence.',
-    images: ['/og.png'],
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=20261121b', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/zoebrick-icon-192.png?v=20261121b', sizes: '192x192', type: 'image/png' },
+      { url: '/zoebrick-icon-512.png?v=20261121b', sizes: '512x512', type: 'image/png' },
+      { url: '/zoebrick-icon-32.png?v=20261121b', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: { url: '/apple-touch-icon.png?v=20261121b', sizes: '180x180', type: 'image/png' },
   },
 };
 
