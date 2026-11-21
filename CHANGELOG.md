@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v1.3.0 — 2026-11-21
 
-- Codex for Charles via 馬拉糕 removed prototype and research wording, replaced the top banner with a small price-date note, and merged the category tiles into one uniform, de-duplicated grid with normalized filters and counts because the owner said the site is live and reported inconsistent, duplicated category tiles. Added a footer version label sourced from `package.json` so readers can identify the live release. PR_URL_TBD
+- Codex for Charles via 馬拉糕 removed prototype and research wording, replaced the top banner with a small price-date note, and merged the category tiles into one uniform, de-duplicated grid with normalized filters and counts because the owner said the site is live and reported inconsistent, duplicated category tiles. Added a footer version label sourced from `package.json` so readers can identify the live release. [Pull request #17](https://github.com/ddcharleswong/brickscout-price-checker/pull/17).
 
 ## v1.2.0 — 2026-11-21
 
