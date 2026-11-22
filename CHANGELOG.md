@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.3.2 — 2026-11-22
 
-- On 2026-11-22, 馬拉糕 via Codex gave PNG images a one-week cache because Hostinger did not apply the versioned-asset rule to PNGs, and made sitemap.xml declare UTF-8, at Charles's request after the v2.3.1 live check, so repeat visits load faster and the sitemap's encoding is explicit. [Pull request](PR_URL_TBD).
+- On 2026-11-22, 馬拉糕 via Codex gave PNG images a one-week cache because Hostinger did not apply the versioned-asset rule to PNGs, and made sitemap.xml declare UTF-8, at Charles's request after the v2.3.1 live check, so repeat visits load faster and the sitemap's encoding is explicit. [Pull request #23](https://github.com/ddcharleswong/brickscout-price-checker/pull/23).
 
 ## v2.3.1 — 2026-11-22
 
