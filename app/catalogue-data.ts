@@ -1,3 +1,4 @@
+import { localWebp } from '@/lib/local-product-images';
 import { jays2026, legoRetiring, retirementChecked } from './catalogue-config';
 import { existsSync } from 'node:fs';
 import catalogueEnglish from '@/data/catalogue-english-overrides.json';
@@ -20,6 +21,7 @@ import {
   legoUkNewStoreListings,
 } from './lego-uk-new-store-snapshot';
 import { brickdealSnapshotProducts } from './brickdeal-snapshot-products';
+import { modularBuildingProducts } from './modular-building-products';
 
 const lego = 'https://www.lego.com/en-gb/product/';
 const smyths =
@@ -16340,6 +16342,7 @@ const hkReference: Record<
 const existingSetNumbers = new Set(baseProducts.map((p) => p.set));
 const carousellProducts: Product[] = [
   ...brickdealSnapshotProducts,
+  ...modularBuildingProducts,
   {
     set: '40924',
     name: 'Lego 40924 Megatron Robot & Vehicle',
@@ -16629,7 +16632,9 @@ const localImage = createProductImageLookup(
 );
 
 export function withProductAssets<T extends { set: string; image?: string | null }>(product: T): T {
-  return { ...product, image: localImage(product.set, product.image) };
+  const image = localImage(product.set, product.image);
+  const webp = image && localWebp(image);
+  return { ...product, image: webp && existsSync(`public${webp}`) ? webp : image };
 }
 
 export function serializeProduct(product: Product): Product {

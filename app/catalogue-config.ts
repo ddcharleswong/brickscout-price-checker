@@ -1,5 +1,5 @@
-export const assetVersion = "?v=20261122a";
-export const catalogueUrl = "/catalogue.json?v=20261122a";
+export const assetVersion = "?v=20261122c";
+export const catalogueUrl = "/catalogue.json?v=20261122c";
 export const brickFanaticsRetiring =
   'https://www.brickfanatics.com/every-lego-set-retiring-in-2026-august-update';
 export const legoRetiring = 'https://www.lego.com/en-gb/categories/last-chance-to-buy';

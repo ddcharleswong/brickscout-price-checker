@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalogueData } from './catalogue-assets.mjs';
@@ -10,14 +10,12 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261121b';
+const socialImage = '/og-zoebrick.png?v=20261122c';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 const absolute = (path) => new URL(path, site).href;
-const setPath = ({ set }) => '/set/' + set + '/';
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
-const textValue = (value) => !value || /^(?:—|unverified|not verified)$/i.test(value) ? 'Not recorded' : value;
 const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
 
 function jsonLd(data) {
@@ -30,6 +28,12 @@ function layout({ title, description, path, image = socialImage, crumbs, product
   const canonical = path ? escape(absolute(path)) : '';
   const seo = path ? `<link rel="canonical" href="${canonical}">
 <meta property="og:title" content="${heading}">
+<meta property="og:type" content="${product ? 'product' : 'website'}">
+<meta property="og:description" content="${escape(description)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${heading}">
+<meta name="twitter:description" content="${escape(description)}">
+<meta name="twitter:image" content="${escape(absolute(image))}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${escape(absolute(image))}">
 <meta property="og:site_name" content="ZoeBrick">
@@ -45,10 +49,10 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261121b">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261122c">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261121b" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261122c" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/changelog/', 'Changelog')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 <footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
@@ -56,14 +60,16 @@ ${seo}</head><body>
 `;
 }
 
-function imagePaths(product, outDir, assetVersion) {
+function imagePaths(product, outDir, assetVersion, localWebp) {
   const jpg = '/product-images/' + product.set + '.jpg';
-  const localJpg = existsSync(join(outDir, jpg)) ? jpg : undefined;
+  const webp = localWebp(jpg);
+  const localFallback = webp && existsSync(join(outDir, webp)) ? webp + assetVersion
+    : existsSync(join(outDir, jpg)) ? jpg : undefined;
   const image = product.image;
   const local = image?.startsWith('/product-images/') && existsSync(join(outDir, image));
   const remote = /^https?:\/\//i.test(image ?? '') && URL.canParse(image);
-  const primary = local ? (image.endsWith('.webp') ? image + assetVersion : image) : remote ? image : localJpg;
-  return { primary, fallback: remote ? localJpg : undefined };
+  const primary = local ? (image.endsWith('.webp') ? image + assetVersion : image) : remote ? image : localFallback;
+  return { primary, fallback: remote ? localFallback : undefined };
 }
 
 function art({ product, image }, eager = false) {
@@ -77,7 +83,7 @@ function art({ product, image }, eager = false) {
 function cards(ProductCard, items, heading) {
   const html = items.map(({ product, image }) =>
     renderToStaticMarkup(createElement(ProductCard, {
-      p: product, image, heading, detailsHref: setPath(product),
+      p: product, image, heading,
     })),
   );
   return `<div class="product-grid">${html.join('')}</div>`;
@@ -96,17 +102,19 @@ function pagination(path, page, total) {
 
 function priceSections(item, priceLabel, { markets, offerSourceLabel, offerDetailLines }) {
   const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
+  if (!item.prices.length) return '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>';
   return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
     const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
+    if (!rows.length) return '';
     const prices = rows.map((price) => {
       const date = escape(price.checkedDate);
-      const checked = date ? `Checked <time datetime="${date}">${date}</time>` : 'Check date not recorded';
+      const checked = date ? `Checked <time datetime="${date}">${date}</time>` : '';
       return `<li><strong>${priceLabel(price)}</strong>
 <a href="${escape(price.sellerUrl)}" rel="nofollow noopener">${escape(price.seller)}</a>
-<small>${escape(offerSourceLabel(price.sourceType))} · ${checked}</small>
+<small>${escape(offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
 ${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
     });
-    return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3>${prices.length ? `<ul class="static-prices">${prices.join('')}</ul>` : '<p class="static-muted">Not recorded</p>'}</div>`;
+    return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3><ul class="static-prices">${prices.join('')}</ul></div>`;
   }).join('')}</div></section>`;
 }
 
@@ -141,14 +149,16 @@ function trendSection(series, priceLabel) {
   return charts.length ? `<section><h2>Price trends</h2><div class="static-trends">${charts.join('')}</div></section>` : '';
 }
 
-function setPage(ProductCard, item, category, css, priceLabel, trends, offerDetails) {
+function setPage({
+  ProductCard, item, category, css, priceLabel, trends, offerDetails,
+  path, metadata, recordedRelease, recordedFact,
+}) {
   const { product, image, prices } = item;
-  const path = setPath(product);
   const facts = [
-    ['Theme', textValue(product.theme)],
-    ['Pieces', product.pieces == null ? 'Not recorded' : product.pieces.toLocaleString('en-GB')],
-    ['Age', textValue(product.age)],
-    ['Release', textValue(product.release)],
+    ['Theme', recordedFact(product.theme)],
+    ['Pieces', product.pieces?.toLocaleString('en-GB')],
+    ['Age', recordedFact(product.age)],
+    ['Release', recordedRelease(product.release)],
   ];
   if (product.status === 'Gift with purchase') {
     facts.push(['Release status', product.status]);
@@ -160,23 +170,69 @@ function setPage(ProductCard, item, category, css, priceLabel, trends, offerDeta
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
   }));
   return layout({
-    title: `${product.name} (#${product.set})`,
-    description: `LEGO set ${product.set}, ${product.name}. View recorded set details and price observations in the UK, Hong Kong and Taiwan.`,
+    ...metadata,
     path,
     image: image.primary?.startsWith('/') ? image.primary : socialImage,
     crumbs: [['Home', '/'], [category.label, category.path], [product.name, path]],
     css,
     product: {
-      '@type': 'Product', name: product.name, sku: product.set, mpn: product.set,
+      '@type': 'Product', name: product.name, sku: product.set, mpn: product.set, url: absolute(path),
       brand: { '@type': 'Brand', name: 'LEGO' },
       ...(image.primary && { image: absolute(image.primary) }),
       ...(offers.length && { offers }),
     },
-    body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(textValue(product.theme))}</p><h1>${escape(product.name)}</h1>
-<dl class="detail-panel static-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
+    body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
+<dl class="detail-panel static-facts">${facts.filter(([, value]) => value).map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
 ${priceSections(item, priceLabel, offerDetails)}${trendSection(trends, priceLabel)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(ProductCard, related, 'h3')}</section>` : ''}`,
   });
+}
+
+function redirectPage(path) {
+  const canonical = escape(absolute(path));
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Set page moved | ZoeBrick</title>
+<link rel="canonical" href="${canonical}"><meta http-equiv="refresh" content="0; url=${canonical}">
+<script>location.replace(${JSON.stringify(path)} + location.search + location.hash)</script>
+</head><body><p>This set page has moved. ${link(path, 'Go to the set page')}</p></body></html>
+`;
+}
+
+const redirectsBlock = /(# BEGIN generated set redirects[^\n]*\n)[\s\S]*?(  # END generated set redirects)/;
+const htaccessFile = new URL('../public/.htaccess', import.meta.url);
+
+function redirectFiles(products, setRoute) {
+  const setNumbers = products.map(({ set }) => set);
+  if (new Set(setNumbers).size !== products.length || setNumbers.some((set) => !/^\d+$/.test(set)))
+    throw new Error('Invalid or duplicate set number');
+
+  const mapping = products.map((product) => ({
+    set: product.set, old: `/set/${product.set}/`, ...setRoute(product),
+  })).sort((a, b) => Number(a.set) - Number(b.set));
+  if (new Set(mapping.map(({ path }) => path)).size !== mapping.length ||
+      mapping.some(({ path }) => !/^\/[a-z0-9-]+\/\d+(?:-[a-z0-9-]+)?\/$/.test(path) ||
+        /^\/(?:category|categories|privacy|changelog|set)\//.test(path))) {
+    throw new Error('Invalid, duplicate or reserved set path');
+  }
+  const rules = mapping.map(({ set, path }) => `  RewriteRule ^set/${set}/?$ ${path} [R=301,L]
+`).join('');
+  const template = readFileSync(htaccessFile, 'utf8');
+  if (!redirectsBlock.test(template)) throw new Error('Missing generated redirect block in public/.htaccess');
+  const htaccess = template.replace(redirectsBlock, (_, start, end) => start + rules + end);
+  const csv = ['set_number,old_url,new_url,category_slug,name_slug',
+    ...mapping.map(({ set, old, path, category, name }) => [set, old, path, category, name].join(',')),
+    '',
+  ].join('\n');
+  return { mapping, htaccess, csv };
+}
+
+async function writeUrlMap() {
+  const [{ fullCatalogue }, { setRoute }] = await Promise.all(
+    ['app/catalogue-bootstrap.ts', 'app/set-path.ts'].map(loadCatalogueData),
+  );
+  const { htaccess, csv } = redirectFiles(fullCatalogue().products, setRoute);
+  writeFileSync(htaccessFile, htaccess);
+  writeFileSync(new URL(`../data/set-url-map-v${packageInfo.version}.csv`, import.meta.url), csv);
 }
 
 export async function buildStaticPages(outDir = 'dist/client') {
@@ -185,10 +241,10 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }] =
+    { productPrices, cataloguePriceObservations }, { markets, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
@@ -199,16 +255,20 @@ export async function buildStaticPages(outDir = 'dist/client') {
   const { products } = fullCatalogue();
   const themes = catalogueThemes(products);
   const slugs = themes.map(categorySlug);
-  const setNumbers = products.map(({ set }) => set);
-  if (new Set(slugs).size !== themes.length || slugs.some((slug) => !/^[a-z0-9-]+$/.test(slug)))
+  if (new Set(slugs).size !== themes.length || slugs.some((slug) => !/^[a-z0-9]+$/.test(slug)))
     throw new Error('Invalid or duplicate category slug');
-  if (new Set(setNumbers).size !== products.length || setNumbers.some((set) => !/^\d+$/.test(set)))
-    throw new Error('Invalid or duplicate set number');
+
+  const { mapping, htaccess } = redirectFiles(products, setRoute);
+  const routesBySet = new Map(mapping.map((row) => [row.set, row]));
+  if (readFileSync(htaccessFile, 'utf8') !== htaccess) {
+    throw new Error('Set redirects are stale. Run node scripts/build-static-pages.mjs --write-url-map.');
+  }
+  writeFileSync(join(outDir, '.htaccess'), htaccess);
 
   const items = products.map((product) => ({
     product,
     prices: productPrices(product),
-    image: imagePaths(product, outDir, assetVersion),
+    image: imagePaths(product, outDir, assetVersion, localWebp),
   }));
   const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>
     [categorySlug(theme), {
@@ -218,14 +278,14 @@ export async function buildStaticPages(outDir = 'dist/client') {
     }],
   ));
 
-  // Both trees are owned by this generator. Remove paths from previous catalogue builds.
+  // Remove generated category pages and legacy redirects before writing the current inventory.
   for (const dir of ['category', 'set']) rmSync(join(outDir, dir), { recursive: true, force: true });
   const routes = ['/', '/changelog/'];
-  const save = (path, html) => {
+  const save = (path, html, indexable = path.endsWith('/')) => {
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
-    if (path.endsWith('/')) routes.push(path);
+    if (indexable) routes.push(path);
   };
 
   for (const { label, path, items: categoryItems } of categories.values()) {
@@ -256,7 +316,13 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       ...(product.observations ?? []),
     ];
     const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
-    save(setPath(product), setPage(ProductCard, item, category, css, priceLabel, trends, offerDetails));
+    const { path, old } = routesBySet.get(product.set);
+    const metadata = setMetadata(product, item.prices, exchangeRates.rates);
+    save(path, setPage({
+      ProductCard, item, category, css, priceLabel, trends, offerDetails,
+      path, metadata, recordedRelease, recordedFact,
+    }));
+    save(old, redirectPage(path), false);
   }
 
   const allSets = themes[0];
@@ -323,4 +389,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
   console.log(`Built ${routes.length - items.length - 4} category pages, ${items.length} set pages, a category directory, a privacy page, a 404 page and a sitemap.`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await buildStaticPages();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--write-url-map')) await writeUrlMap();
+  else await buildStaticPages();
+}

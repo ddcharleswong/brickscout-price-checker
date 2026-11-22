@@ -12,9 +12,9 @@ import { getSiteUrl } from '../lib/site-url.mjs';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
-const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }, { setPath, setRoute }] =
   await Promise.all([
-    'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
+    'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts', 'app/set-path.ts',
   ].map(loadCatalogueData));
 const { products } = fullCatalogue();
 const { themes, categoryCounts, novemberProducts } = catalogueBootstrap();
@@ -22,7 +22,14 @@ const site = getSiteUrl();
 const compareText = (a, b) => a.localeCompare(b);
 const pageFile = (path) => join(outDir, path, 'index.html');
 const document = (path) => readFileSync(pageFile(path), 'utf8');
-const listedSets = (html) => [...html.matchAll(/class="card-details-link" href="\/set\/(\d+)\//g)].map(([, set]) => set);
+const productsBySet = new Map(products.map((product) => [product.set, product]));
+const setDocument = (set) => document(setPath(productsBySet.get(set)));
+const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
+const setByPath = new Map(products.map((product) => [setPath(product), product.set]));
+const listedSets = (html) => cardPaths(html).map((path) => setByPath.get(path));
+const decode = (value) => value.replace(/&(amp|quot|lt|gt|#39);/g, (_, entity) =>
+  ({ amp: '&', quot: '"', lt: '<', gt: '>', '#39': "'" })[entity],
+);
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
   .map(([, json]) => JSON.parse(json));
 
@@ -68,7 +75,7 @@ test('the static category directory lists exact links and counts, All sets first
     ordered.map((theme) => [categoryHref(theme), categoryCounts[theme]]));
   assert.equal(entries[0][3], 'All sets');
   assert.match(html, /<label for="directory-category-query">Search categories<\/label>/);
-  for (const [query, label] of [['lego star wars', 'Star Wars'], ['formula 1', 'F1']]) {
+  for (const [query, label] of [['lego star wars', 'Star Wars'], ['formula 1', 'F1'], ['街景', 'Modular Buildings']]) {
     assert.equal(entries.find(([, terms]) => matchesCategoryQuery(terms.split(' '), query))?.[3], label);
   }
   assert.ok(existsSync(join(outDir, 'category-search.js')));
@@ -80,7 +87,7 @@ function productCards(html) {
 
 function assertSharedCard(card) {
   for (const name of ['product-media', 'product-art', 'quality', 'product-content', 'set-meta',
-    'card-title', 'specs', 'price-block', 'card-actions']) {
+    'card-title', 'price-block', 'card-actions']) {
     assert.match(card, new RegExp(`class="${name}(?: |")`), name);
   }
   assert.doesNotMatch(card, /class="(?:card-status|offer-detail)"/);
@@ -92,13 +99,13 @@ function assertSharedCard(card) {
 }
 
 test('static category and related sets use the same product cards with detail links', () => {
-  for (const html of [document(categoryHref('F1')), document('/set/42228/')]) {
+  for (const html of [document(categoryHref('F1')), setDocument('42228')]) {
     const cards = productCards(html);
     assert.ok(cards.length > 0);
     assert.ok(cards.some((card) => /class="price-benchmark">.*<strong>/.test(card)));
     for (const card of cards) {
       assertSharedCard(card);
-      assert.match(card, /<a class="card-details-link" href="\/set\/\d+\/">Details<\/a>/);
+      assert.ok(setByPath.has(cardPaths(card)[0]));
     }
   }
 });
@@ -147,12 +154,44 @@ test('category pages contain exactly the expected sets across 48-card pages, inc
   }
 });
 
-test('each exact set number has one generated page', () => {
+test('every exact set number has one canonical page and one fallback with matching CSV and Apache rule', () => {
   const numbers = products.map(({ set }) => set);
   assert.equal(new Set(numbers).size, numbers.length);
-  assert.deepEqual(readdirSync(join(outDir, 'set')).sort(compareText), numbers.sort(compareText));
-  for (const set of numbers) {
+  assert.equal(setByPath.size, numbers.length);
+  assert.deepEqual(readdirSync(join(outDir, 'set')).sort(compareText), [...numbers].sort(compareText));
+  const rules = [...readFileSync(join(outDir, '.htaccess'), 'utf8').matchAll(
+    /^  RewriteRule \^set\/(\d+)\/\?\$ (\S+) \[R=301,L\]$/gm,
+  )];
+  assert.equal(rules.length, numbers.length);
+  const redirects = new Map(rules.map(([, set, path]) => [set, path]));
+  const csv = readFileSync('data/set-url-map-v2.3.0.csv', 'utf8').trimEnd().split('\n');
+  assert.equal(csv.shift(), 'set_number,old_url,new_url,category_slug,name_slug');
+  assert.equal(csv.length, products.length);
+  const csvRows = new Set(csv);
+  assert.equal(setPath(productsBySet.get('10280')), '/botanicals/10280-flower-bouquet/');
+  assert.equal(setPath(productsBySet.get('10243')), '/modularbuildings/10243-parisian-restaurant/');
+  assert.equal(setPath(productsBySet.get('10230')), '/modularbuildings/10230-mini-modulars/');
+  const reserved = ['category', 'categories', 'privacy', 'changelog', 'set'];
+  assert.ok(products.every(({ theme }) => !reserved.includes(categorySlug(theme))));
+  for (const theme of reserved) {
+    assert.equal(setPath({ set: '12345', name: 'LEGO Set #12345 — Éléphant', theme }), `/lego-${theme}/12345-elephant/`);
+  }
+  assert.equal(setPath({ set: '12345', name: 'LEGO 12345 —', theme: 'Botanicals' }), '/botanicals/12345/');
+
+  for (const product of products) {
+    const { set } = product;
+    const { path, category, name } = setRoute(product);
+    const old = `/set/${set}/`;
+    assert.ok(existsSync(pageFile(path)), path);
+    assert.equal(redirects.get(set), path);
+    assert.ok(csvRows.has([set, old, path, category, name].join(',')), path);
     assert.deepEqual(readdirSync(join(outDir, 'set', set)), ['index.html']);
+    const fallback = document(old);
+    const canonical = new URL(path, site).href;
+    assert.ok(fallback.includes(`<link rel="canonical" href="${canonical}">`));
+    assert.ok(fallback.includes(`<meta http-equiv="refresh" content="0; url=${canonical}">`));
+    assert.ok(fallback.includes(`location.replace("${path}"`));
+    assert.ok(fallback.includes(`<a href="${path}">`));
   }
 });
 
@@ -166,13 +205,27 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
       index === 0 ? path : path + 'page/' + (index + 1) + '/',
     );
   });
-  const generatedRoutes = ['/privacy/', '/categories/', ...categoryRoutes, ...products.map(({ set }) => '/set/' + set + '/')];
+  const generatedRoutes = ['/privacy/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
   const expected = ['/', '/changelog/', ...generatedRoutes].map((path) => new URL(path, site).href);
+  assert.equal(urls.length, 1662);
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
-    assert.ok(document(path).includes('<link rel="canonical" href="' + new URL(path, site).href + '">'), path);
+    const html = document(path);
+    const type = setByPath.has(path) ? 'product' : 'website';
+    assert.ok(html.includes('<link rel="canonical" href="' + new URL(path, site).href + '">'), path);
+    assert.ok(html.includes(`<meta property="og:type" content="${type}">`), path);
+    assert.match(html, /<meta property="og:description" content="[^"]+">/, path);
+    for (const field of ['card', 'title', 'description', 'image']) {
+      assert.ok(html.includes(`<meta name="twitter:${field}" content="`), path);
+    }
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)[1]);
+    const description = decode(html.match(/<meta name="description" content="([^"]+)">/)[1]);
+    assert.ok(Array.from(title).length <= 60, path);
+    assert.ok(Array.from(description).length <= 160, path);
+    assert.ok(!/Not recorded|>Taiwan catalogue<|<dd>(?:Unverified|Not verified)<\/dd>/.test(html), path);
+    if (type === 'product') assert.ok(title.includes(setByPath.get(path)), path);
   }
   assert.match(readFileSync(join(outDir, '/404.html'), 'utf8'), /name="robots" content="noindex"/);
 });
@@ -183,11 +236,13 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
   assert.equal(category.itemListElement.at(-1).item, new URL(categoryHref('F1'), site).href);
   for (const set of ['11390', '10214', '21375', '10280', '77059', '43103']) {
     const product = products.find((entry) => entry.set === set);
-    const html = document('/set/' + set + '/');
+    const html = setDocument(set);
     const [breadcrumbs, structured] = jsonLd(html);
     assert.equal(breadcrumbs.itemListElement[1].item, new URL(categoryHref(product.theme), site).href);
     assert.equal(structured['@type'], 'Product');
     assert.equal(structured.sku, set);
+    assert.equal(structured.url, new URL(setPath(product), site).href);
+    assert.equal(breadcrumbs.itemListElement.at(-1).item, structured.url);
     assert.equal(structured.mpn, set);
     assert.equal(structured.name, product.name);
     const offers = productPrices(product);
@@ -212,7 +267,7 @@ test('static set price rows keep their recorded offer details', () => {
   for (const [set, seller, details] of fixtures) {
     const price = productPrices(products.find((entry) => entry.set === set)).find((offer) => offer.seller === seller);
     assert.ok(price, seller);
-    const prices = document('/set/' + set + '/').split('<h2>Prices by market</h2>')[1].split('</section>')[0];
+    const prices = setDocument(set).split('<h2>Prices by market</h2>')[1].split('</section>')[0];
     const row = [...prices.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, content]) => content)
       .find((content) => content.includes(`>${seller}</a>`));
     assert.ok(row, seller);
@@ -220,7 +275,7 @@ test('static set price rows keep their recorded offer details', () => {
     for (const detail of details) assert.ok(row.includes(detail), `${seller} · ${detail}`);
     if (price.condition) assert.ok(row.includes(`Condition: ${price.condition}`));
   }
-  const gift = document('/set/40888/');
+  const gift = setDocument('40888');
   assert.match(gift, /Gift with purchase/);
   assert.match(gift, /purchase of 21375 Godzilla during the Black Friday 2026 shopping event/);
 });
@@ -241,7 +296,7 @@ function assertConsentSnippet(html, file) {
 
 test('generated HTML uses only the shared consent script, JSON-LD and the directory search enhancement', () => {
   const files = readdirSync(outDir, { recursive: true }).filter((file) => file.endsWith('.html'));
-  for (const file of files) {
+  for (const file of files.filter((file) => !file.startsWith('set/'))) {
     const html = readFileSync(join(outDir, file), 'utf8');
     assert.doesNotMatch(html, /prototype/i, file);
     assertConsentSnippet(html, file);
@@ -255,17 +310,21 @@ test('generated HTML uses only the shared consent script, JSON-LD and the direct
   }
 });
 
-test('homepage and changelog snapshots include v2.2.0 and the shared consent controls', () => {
+test('homepage and changelog snapshots include v2.3.0 and the shared consent controls', () => {
   for (const name of ['index.html', 'changelog.html']) {
     const html = snapshot(name);
     assertConsentSnippet(html, name);
-    assert.match(html, /class="site-version">v(?:<!-- -->)?2\.2\.0<\/small>/, name);
+    assert.match(html, /property="og:type" content="website"/, name);
+    assert.ok(html.includes(`rel="canonical" href="${new URL(name === 'index.html' ? '/' : '/changelog/', site).href}"`), name);
+    assert.ok(!html.includes('href="/changelog"'), name);
+    if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
+    assert.match(html, /class="site-version">v(?:<!-- -->)?2\.3\.0<\/small>/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
 
 test('set detail charts keep unchanged prices and label the dated endpoints', () => {
-  const html = document('/set/42228/');
+  const html = setDocument('42228');
   const bidBuyChart = html.match(/<figcaption>BidBuy4U · TW<\/figcaption>([\s\S]*?)<\/figure>/)?.[1];
   assert.ok(bidBuyChart);
   assert.match(bidBuyChart, /No change/);

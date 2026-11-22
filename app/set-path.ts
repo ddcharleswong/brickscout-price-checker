@@ -1,0 +1,25 @@
+import { categorySlug } from './catalogue-categories';
+import type { Product } from './catalogue-types';
+
+type SetIdentity = Pick<Product, 'set' | 'name' | 'theme'>;
+const reserved = new Set(['category', 'categories', 'privacy', 'changelog', 'set']);
+
+export function setName({ name, set }: Pick<Product, 'name' | 'set'>) {
+  const prefix = new RegExp(
+    `^\\s*(?:lego[®™]?\\s*)?(?:set\\s*)?#?${set}(?![a-z0-9])(?:\\s|[:.–—-])*`, 'i',
+  );
+  return name.replace(prefix, '').trim();
+}
+
+export function setRoute(product: SetIdentity) {
+  const category = categorySlug(product.theme);
+  // Category slugs are alphanumeric, leaving this hyphenated prefix available.
+  const segment = reserved.has(category) ? `lego-${category}` : category;
+  const name = setName(product).normalize('NFKD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return { path: `/${segment}/${product.set}${name ? '-' + name : ''}/`, category, name };
+}
+
+export function setPath(product: SetIdentity) {
+  return setRoute(product).path;
+}

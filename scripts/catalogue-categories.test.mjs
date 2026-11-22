@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
-const [{ catalogueBootstrap, fullCatalogue }, { categoryKey, categoryLabel, matchesCategory }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryKey, categoryLabel, categorySearchTerms, matchesCategory }] =
   await Promise.all([
     loadCatalogueData('app/catalogue-bootstrap.ts'),
     loadCatalogueData('app/catalogue-categories.ts'),
@@ -77,7 +78,7 @@ test('verified English names and themes reach the live catalogue', () => {
   const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
   const bySet = new Map(products.map((product) => [product.set, product]));
 
-  assert.equal(products.length, 1577);
+  assert.equal(products.length, 1586);
   for (const { name, theme } of products) {
     assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     assert.notEqual(categoryKey(theme), 'f1');
@@ -108,4 +109,32 @@ test('the two unmapped sets stay in Other LEGO Sets with review notes and CSV en
     const product = reviewed.find(({ set }) => row.startsWith(set + ','));
     assert.ok(row.includes(`,${product.name},${product.theme},theme-unmapped,`));
   }
+});
+
+test('Modular Buildings search aliases match only that theme', () => {
+  const { themes } = catalogueBootstrap();
+  for (const query of ['street view', 'streetview', 'streetscape', 'street', '街景', 'modular', 'modulars']) {
+    assert.deepEqual(themes.filter((theme) => matchesCategoryQuery(categorySearchTerms(theme), query)),
+      ['Modular Buildings'], query);
+  }
+  assert.ok(!matchesCategoryQuery(categorySearchTerms('Modular Buildings'), '星球大戰'));
+});
+
+test('new Rebrickable Modular Buildings records join the category without fabricated prices or check dates', () => {
+  const { products } = fullCatalogue();
+  const added = ['10182', '10197', '10218', '10224', '10230', '10232', '10246', '10251', '10278'];
+  for (const set of added) {
+    const product = products.find((entry) => entry.set === set);
+    assert.ok(product, set);
+    assert.equal(product.theme, 'Modular Buildings');
+    assert.match(product.release, /^20\d{2}$/);
+    assert.ok(product.pieces > 0);
+    assert.equal(product.age, '');
+    assert.equal(product.rrp, null);
+    assert.equal(product.price, null);
+    assert.equal(product.checked, undefined);
+    assert.equal(product.observations.length, 0);
+    assert.equal(product.officialHistory.length, 0);
+  }
+  assert.equal(catalogueBootstrap().categoryCounts['Modular Buildings'], 22);
 });

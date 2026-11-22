@@ -1,7 +1,7 @@
 'use client';
 
+import { recordedFact, recordedRelease } from '@/lib/set-metadata';
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   ArrowLeft,
   Bell,
@@ -225,7 +225,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           aria-label="ZoeBrick home"
         >
           <img
-            src="/zoebrick-logo.png?v=20261121b"
+            src="/zoebrick-logo.png?v=20261122c"
             alt="ZoeBrick"
             width={144}
             height={43}
@@ -632,6 +632,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <ProductCard
                 key={card.set}
                 p={card}
+                detailsProduct={products.find(({ set }) => set === card.set) ?? null}
                 watched={watch.includes(card.set)}
                 onWatch={() => toggleWatch(card.set)}
                 onOpen={() => open(detail)}
@@ -648,6 +649,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 <ProductCard
                   key={p.set}
                   p={p}
+                  detailsProduct={products.find(({ set }) => set === p.set) ?? null}
                   watched={watch.includes(p.set)}
                   onWatch={() => toggleWatch(p.set)}
                   onOpen={() => open(p)}
@@ -724,12 +726,12 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             · TW: LCSTW LEGO Authorized Store (checked 14 Nov 2026) and BidBuy4U
             boxed catalogue; older records retain their own dates
           </span>
-          <Link
-            href="/changelog"
+          <a
+            href="/changelog/"
             style={{ color: 'var(--blue)', fontWeight: 800 }}
           >
             Price changelog
-          </Link>
+          </a>
           <a className="cookie-footer-link" href="/privacy/">Privacy</a>
           <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
             Cookie settings
@@ -952,6 +954,11 @@ function ProductDetail({
     prices.find((row) => row.marketId === 'HK' && row.seller === 'HobbyDigi') ||
     prices.find((row) => row.marketId === 'HK');
   const twAsk = prices.find((row) => row.marketId === 'TW' && row.seller === 'BidBuy4U');
+  const facts = [
+    p.pieces != null && `${p.pieces.toLocaleString()} pieces`,
+    recordedFact(p.age),
+    p.minifigs != null && `${p.minifigs} figures`,
+  ].filter(Boolean);
   return (
     <section className="detail-page shell">
       <button className="back" onClick={onBack}>
@@ -964,19 +971,13 @@ function ProductDetail({
             {p.theme} · SET {p.set}
           </span>
           <h1>{p.name}</h1>
-          <p>
-            {p.pieces ? p.pieces.toLocaleString() : 'Piece count not verified'}{' '}
-            pieces · {p.age} ·{' '}
-            {p.minifigs != null
-              ? `${p.minifigs} figures`
-              : 'Figure count not listed'}
-          </p>
+          {facts.length > 0 && <p>{facts.join(' · ')}</p>}
           <div className="detail-badges">
             <span className={`quality ${qualityClass(p.quality)}`}>
               <ShieldCheck size={12} />
               {p.quality}
             </span>
-            <span>{p.status}</span>
+            {p.status && <span>{p.status}</span>}
             {p.checked && <span>Checked {p.checked}</span>}
             {p.officialAvailability && (
               <span>LEGO UK: {p.officialAvailability}</span>
@@ -1093,10 +1094,12 @@ function ProductDetail({
             </SourceLink>
           )}
           <dl>
-            <div>
-              <dt>Release date</dt>
-              <dd>{p.release}</dd>
-            </div>
+            {recordedRelease(p.release) && (
+              <div>
+                <dt>Release date</dt>
+                <dd>{p.release}</dd>
+              </div>
+            )}
             <div>
               <dt>HK availability</dt>
               <dd>
@@ -1131,14 +1134,18 @@ function ProductDetail({
         <div className="detail-panel release-panel">
           <h2>Release intelligence</h2>
           <dl>
-            <div>
-              <dt>Release status</dt>
-              <dd>{p.status}</dd>
-            </div>
-            <div>
-              <dt>General release</dt>
-              <dd>{p.release}</dd>
-            </div>
+            {p.status && (
+              <div>
+                <dt>Release status</dt>
+                <dd>{p.status}</dd>
+              </div>
+            )}
+            {recordedRelease(p.release) && (
+              <div>
+                <dt>General release</dt>
+                <dd>{p.release}</dd>
+              </div>
+            )}
             <div>
               <dt>Official exclusive</dt>
               <dd>{p.exclusive ? 'Yes' : 'Not confirmed'}</dd>

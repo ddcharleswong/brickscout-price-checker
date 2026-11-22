@@ -38,6 +38,7 @@ export function categorySearchTerms(theme: string) {
   const key = categoryKey(theme);
   return [
     key,
+    ...(key === 'modularbuildings' ? ['streetview', 'streetscape', 'street', '街景', 'modular', 'modulars'] : []),
     ...Object.keys(categoryAliases).filter((alias) => categoryAliases[alias] === key),
     ...[...singularAliases].filter(([, canonical]) => canonical === key).map(([alias]) => alias),
   ];
