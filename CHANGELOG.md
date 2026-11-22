@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.2.0 — 2026-11-22
 
-- On 2026-11-22, 馬拉糕 via Codex applied verified English names and theme assignments so sets are easier to find across the catalogue. Converted 721 Chinese or mixed-language names, reduced Other LEGO Sets by 289, and added a VIDIYO category for its three sets. Recorded two unresolved theme assignments for review and refreshed the category thumbnails and Hostinger snapshots. PR_URL_TBD
+- On 2026-11-22, 馬拉糕 via Codex applied verified English names and theme assignments so sets are easier to find across the catalogue. Converted 721 Chinese or mixed-language names, reduced Other LEGO Sets by 289, and added a VIDIYO category for its three sets. Recorded two unresolved theme assignments for review and refreshed the category thumbnails and Hostinger snapshots. [Pull request #20](https://github.com/ddcharleswong/brickscout-price-checker/pull/20).
 
 ## v2.1.0 — 2026-11-21
 
