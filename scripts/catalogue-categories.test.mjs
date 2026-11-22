@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
@@ -22,12 +22,19 @@ test('category keys unify spelling, spacing, punctuation and equivalent themes',
     ['DC', 'Super Heroes DC'],
     ['Sonic', 'Sonic The Hedgehog'],
     ['Speed Champions', 'Speed Champion'],
+    ['VIDIYO', 'Lego Vidiyo'],
   ];
   for (const [theme, ...aliases] of groups) {
     for (const alias of aliases) {
       assert.equal(categoryKey(alias), categoryKey(theme), alias);
       if (theme !== 'F1') assert.ok(matchesCategory({ theme: alias, name: '' }, theme), alias);
     }
+  }
+  for (const [first, second] of [
+    ['Creator 3-in-1', 'Creator'], ['Games', 'Gaming'], ['Collectible Minifigures', 'Minifigures'],
+    ['Iconic', 'Icons'], ['Marvel & DC', 'Marvel'], ['Marvel & DC', 'DC'],
+  ]) {
+    assert.notEqual(categoryKey(first), categoryKey(second));
   }
 });
 
@@ -50,10 +57,55 @@ test('every category tile has a unique key and label, an accurate count and a ma
     const sets = new Set(results.map(({ set }) => set));
     assert.equal(results.length, sets.size, theme);
     assert.equal(categoryCounts[theme], sets.size, theme);
-    assert.ok(sets.has(categoryImages[theme]?.set), theme);
-    assert.ok(existsSync('public' + categoryImages[theme].path), theme);
+    const image = categoryImages[theme];
+    assert.ok(image, theme);
+    if (image.set === null) {
+      assert.match(image.name, /no local set photo/);
+      assert.ok(results.every(({ set }) => !existsSync(`public/product-images/${set}.jpg`)), theme);
+    } else {
+      assert.ok(sets.has(image.set), theme);
+    }
+    assert.ok(existsSync('public' + image.path), theme);
   }
   for (const product of products) {
     assert.ok(keys.includes(categoryKey(product.theme)), product.theme);
+  }
+});
+
+test('verified English names and themes reach the live catalogue', () => {
+  const { products } = fullCatalogue();
+  const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
+  const bySet = new Map(products.map((product) => [product.set, product]));
+
+  assert.equal(products.length, 1577);
+  for (const { name, theme } of products) {
+    assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+    assert.notEqual(categoryKey(theme), 'f1');
+  }
+  assert.equal(bySet.get('10280').name, 'Lego 10280 Flower Bouquet');
+  assert.equal(bySet.get('10280').theme, 'Botanicals');
+  assert.equal(bySet.get('77059').name, "Lego 77059 Timmy & Tommy's Fun Day Out");
+
+  assert.equal(categoryCounts['Other LEGO Sets'], 7);
+  assert.equal(categoryCounts.VIDIYO, 3);
+  assert.deepEqual(products.filter((product) => product.theme === 'VIDIYO').map(({ set }) => set).sort(),
+    ['43103', '43104', '43106']);
+  assert.equal(categoryImages.VIDIYO.set, null);
+  for (const label of ['Iconic', 'Marvel & DC', 'Minions', 'Editions Sports']) {
+    assert.ok(!themes.includes(label), label);
+  }
+});
+
+test('the two unmapped sets stay in Other LEGO Sets with review notes and CSV entries', () => {
+  const { products } = fullCatalogue();
+  const reviewed = products.filter(({ notes }) => notes?.includes('Catalogue theme needs review:'));
+  assert.deepEqual(reviewed.map(({ set }) => set).sort(), ['77015', '77037']);
+  for (const { theme } of reviewed) assert.equal(theme, 'Other LEGO Sets');
+
+  const [, ...rows] = readFileSync('docs/other-sets-english-review.csv', 'utf8').trim().split(/\r?\n/);
+  assert.deepEqual(rows.map((row) => row.split(',')[0]).sort(), ['77015', '77037']);
+  for (const row of rows) {
+    const product = reviewed.find(({ set }) => row.startsWith(set + ','));
+    assert.ok(row.includes(`,${product.name},${product.theme},theme-unmapped,`));
   }
 });

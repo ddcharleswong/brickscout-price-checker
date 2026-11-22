@@ -8,7 +8,7 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +50,17 @@ def thumbnail(source, destination):
         image.thumbnail((max(1, image.width * 4 // 5), max(1, image.height * 4 // 5)))
 
 
+def placeholder(theme, destination):
+    image = Image.new("RGB", (320, 200), "#e8eef5")
+    draw = ImageDraw.Draw(image)
+    draw.text((160, 86), theme, fill="#24384e",
+              font=ImageFont.load_default(size=30), anchor="mm")
+    draw.text((160, 122), "No local set photo", fill="#24384e",
+              font=ImageFont.load_default(size=14), anchor="mm")
+    image.save(destination, "WEBP", lossless=True)
+    return image.size
+
+
 def main():
     catalogue = json.loads(subprocess.check_output(
         ["node", "--input-type=module", "-e", QUERY], cwd=ROOT, text=True,
@@ -65,14 +76,22 @@ def main():
             (p for p in members if (source / f"{p['set']}.jpg").is_file()
              and p["set"] == REPRESENTATIVES.get(theme, p["set"])),
             key=lambda p: (p["pieces"] or 0, int(p["set"])),
+            default=None,
         )
-        number = product["set"]
         filename = f"{slugify(theme)}.webp"
-        width, height = thumbnail(source / f"{number}.jpg", output / filename)
+        destination = output / filename
+        if product:
+            number = product["set"]
+            name = product["name"]
+            width, height = thumbnail(source / f"{number}.jpg", destination)
+        else:
+            number = None
+            name = f"{theme} — no local set photo"
+            width, height = placeholder(theme, destination)
         images[theme] = {
             "path": f"/category-images/{filename}",
             "set": number,
-            "name": product["name"],
+            "name": name,
             "width": width,
             "height": height,
         }
@@ -95,10 +114,11 @@ def main():
         "Each tile uses the existing local JPG with the highest recorded piece count in its category.",
         "For ties or missing piece counts, the generator uses the highest set number.",
         "Art uses set 31218 to keep the tile caption free of personal names.",
+        "Categories without a local JPG use a typographic placeholder.",
         "", "| Category | Sets | Image set | Recorded product name |", "| --- | ---: | --- | --- |",
     ])
     for theme, image in images.items():
-        lines.append(f"| {theme} | {counts[theme]} | {image['set']} | {image['name']} |")
+        lines.append(f"| {theme} | {counts[theme]} | {image['set'] or '—'} | {image['name']} |")
     (ROOT / "docs/f1-category-sets-2026-11-21.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
