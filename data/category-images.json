@@ -1,4 +1,11 @@
 {
+  "All themes": {
+    "path": "/category-images/all-themes.webp",
+    "set": "21065",
+    "name": "Lego 21065 Sagrada Família",
+    "width": 176,
+    "height": 200
+  },
   "Star Wars": {
     "path": "/category-images/star-wars.webp",
     "set": "75192",
@@ -19,13 +26,6 @@
     "name": "Lego 42228 McLaren MCL39 F1® Car",
     "width": 320,
     "height": 140
-  },
-  "All themes": {
-    "path": "/category-images/all-themes.webp",
-    "set": "21065",
-    "name": "Lego 21065 Sagrada Família",
-    "width": 176,
-    "height": 200
   },
   "Collectible Minifigures": {
     "path": "/category-images/collectible-minifigures.webp",
@@ -328,52 +328,38 @@
     "width": 212,
     "height": 200
   },
-  "Bluey": {
-    "path": "/category-images/bluey.webp",
-    "set": "11221",
-    "name": "小迪與布麗上學趣",
-    "width": 320,
-    "height": 166
-  },
   "BrickLink": {
     "path": "/category-images/bricklink.webp",
     "set": "910058",
-    "name": "紅杉樹步道 Sequoia Tree Trail",
+    "name": "Lego 910058 Sequoia Tree Trail",
     "width": 267,
     "height": 200
+  },
+  "Bluey": {
+    "path": "/category-images/bluey.webp",
+    "set": "11221",
+    "name": "Lego 11221 School with Rusty and Bluey",
+    "width": 320,
+    "height": 166
   },
   "Creator 3-in-1": {
     "path": "/category-images/creator-3-in-1.webp",
     "set": "31392",
-    "name": "音樂裝飾鋼琴與貓咪",
+    "name": "Lego 31392 Music Decor Piano with Cat",
     "width": 213,
     "height": 200
   },
-  "Editions Sports": {
-    "path": "/category-images/editions-sports.webp",
-    "set": "43018",
-    "name": "Lionel Messi 梅西 - 慶祝時刻",
-    "width": 191,
-    "height": 200
-  },
-  "Iconic": {
-    "path": "/category-images/iconic.webp",
-    "set": "40975",
-    "name": "迷你霍格華茲™ 城堡",
-    "width": 245,
-    "height": 200
-  },
-  "Marvel & DC": {
-    "path": "/category-images/marvel-dc.webp",
-    "set": "76346",
-    "name": "蜘蛛人 英雄玩偶",
+  "Other LEGO Sets": {
+    "path": "/category-images/other-lego-sets.webp",
+    "set": "40955",
+    "name": "Lego 40955 Maersk Dual-Fuel Container Vessel",
     "width": 200,
     "height": 200
   },
-  "Minions": {
-    "path": "/category-images/minions.webp",
+  "Despicable Me 4": {
+    "path": "/category-images/despicable-me-4.webp",
     "set": "75583",
-    "name": "小小兵和格魯家住宅",
+    "name": "Lego 75583 Minions and Gru's Family Mansion",
     "width": 200,
     "height": 200
   },
@@ -384,11 +370,11 @@
     "width": 267,
     "height": 200
   },
-  "Other LEGO Sets": {
-    "path": "/category-images/other-lego-sets.webp",
-    "set": "77092",
-    "name": "德庫樹 Great Deku Tree 2-in-1",
-    "width": 200,
+  "VIDIYO": {
+    "path": "/category-images/vidiyo.webp",
+    "set": null,
+    "name": "VIDIYO — no local set photo",
+    "width": 320,
     "height": 200
   },
   "Teenage Mutant Ninja Turtles": {
@@ -409,13 +395,6 @@
     "path": "/category-images/games.webp",
     "set": "40719",
     "name": "Lego 40719 Traditional Chess Set",
-    "width": 200,
-    "height": 200
-  },
-  "Despicable Me 4": {
-    "path": "/category-images/despicable-me-4.webp",
-    "set": "75582",
-    "name": "Lego 75582 Brick-Built Gru and Minions",
     "width": 200,
     "height": 200
   }

@@ -48,11 +48,15 @@ const canonicalLabels = new Map([
   ['ideas', 'Ideas'], ['dc', 'DC'], ['marvel', 'Marvel'], ['sonic', 'Sonic'],
 ]);
 
+export function canonicalCategoryLabel(label: string) {
+  return canonicalLabels.get(categoryKey(label)) ?? label;
+}
+
 export function catalogueThemes(products: readonly Pick<Product, 'theme'>[]) {
   const categories = new Map<string, string>();
   for (const label of [...firstCategories, ...products.map((p) => p.theme)]) {
     const key = categoryKey(label);
-    if (!categories.has(key)) categories.set(key, canonicalLabels.get(key) ?? label);
+    if (!categories.has(key)) categories.set(key, canonicalCategoryLabel(label));
   }
   return [...categories.values()];
 }

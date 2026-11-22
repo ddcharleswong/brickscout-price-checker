@@ -1,5 +1,7 @@
 import { jays2026, legoRetiring, retirementChecked } from './catalogue-config';
 import { existsSync } from 'node:fs';
+import catalogueEnglish from '@/data/catalogue-english-overrides.json';
+import { canonicalCategoryLabel } from './catalogue-categories';
 import manifest from '@/data/product-image-manifest.json';
 import localSources from '@/data/product-image-local-sources.json';
 import { createProductImageLookup } from '@/lib/product-image-manifest.mjs';
@@ -16494,6 +16496,8 @@ const collectibleMinifigureSetNumbers = new Set([
   '71052',
   '71053',
 ]);
+const englishOverrides = new Map(catalogueEnglish.overrides.map((row) => [row.set, row]));
+
 export const products: Product[] = [
   ...catalogueProducts.map((p) => {
     const carousell = carousellProducts.find((item) => item.set === p.set);
@@ -16535,7 +16539,19 @@ export const products: Product[] = [
       : p,
   )
   .map(applyDatedPrices)
-  .filter((p) => p.theme !== 'Parts');
+  .filter((p) => p.theme !== 'Parts')
+  .map((p) => {
+    const override = englishOverrides.get(p.set);
+    if (!override) return p;
+    return {
+      ...p,
+      name: override.name,
+      theme: canonicalCategoryLabel(override.theme),
+      ...(override.flag && {
+        notes: [p.notes, `Catalogue theme needs review: ${override.flag}.`].filter(Boolean).join(' '),
+      }),
+    };
+  });
 export const retiringProducts: Product[] = retirementCandidates.map((p) => ({
   set: p.set,
   name: p.name,

@@ -52,7 +52,7 @@ for (let selected = 0; selected < 2; selected++) {
       },
     ],
     SourceLink: 'a',
-    assetVersion: '?v=20261121f',
+    assetVersion: '?v=20261122a',
     ExternalLink: () => null,
   });
   vm.runInContext(code, context);

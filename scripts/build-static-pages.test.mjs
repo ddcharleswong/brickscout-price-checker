@@ -181,7 +181,7 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
   const [category] = jsonLd(document(categoryHref('F1')));
   assert.equal(category['@type'], 'BreadcrumbList');
   assert.equal(category.itemListElement.at(-1).item, new URL(categoryHref('F1'), site).href);
-  for (const set of ['11390', '10214', '21375']) {
+  for (const set of ['11390', '10214', '21375', '10280', '77059', '43103']) {
     const product = products.find((entry) => entry.set === set);
     const html = document('/set/' + set + '/');
     const [breadcrumbs, structured] = jsonLd(html);
@@ -255,11 +255,11 @@ test('generated HTML uses only the shared consent script, JSON-LD and the direct
   }
 });
 
-test('homepage and changelog snapshots include v2.1.0 and the shared consent controls', () => {
+test('homepage and changelog snapshots include v2.2.0 and the shared consent controls', () => {
   for (const name of ['index.html', 'changelog.html']) {
     const html = snapshot(name);
     assertConsentSnippet(html, name);
-    assert.match(html, /class="site-version">v(?:<!-- -->)?2\.1\.0<\/small>/, name);
+    assert.match(html, /class="site-version">v(?:<!-- -->)?2\.2\.0<\/small>/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });

@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.2.0 — 2026-11-22
+
+- On 2026-11-22, 馬拉糕 via Codex applied verified English names and theme assignments so sets are easier to find across the catalogue. Converted 721 Chinese or mixed-language names, reduced Other LEGO Sets by 289, and added a VIDIYO category for its three sets. Recorded two unresolved theme assignments for review and refreshed the category thumbnails and Hostinger snapshots. PR_URL_TBD
+
 ## v2.1.0 — 2026-11-21
 
 - On 2026-11-21, 馬拉糕 via Codex updated shared product cards to show the three cheapest prices, with a chevron to expand the rest. Charles requested the change to keep collapsed card heights consistent. [Pull request #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19).
