@@ -6,7 +6,7 @@ export const siteUrl = getSiteUrl();
 
 export function pageMetadata(path: string, title: string, description: string): Metadata {
   const url = new URL(path, siteUrl);
-  const image = new URL('/og-zoebrick.png?v=20261122g', siteUrl);
+  const image = new URL('/og-zoebrick.png?v=20261122h', siteUrl);
   return {
     title,
     description,

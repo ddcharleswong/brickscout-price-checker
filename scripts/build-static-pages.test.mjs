@@ -267,6 +267,21 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   assert.match(readFileSync(join(outDir, '/404.html'), 'utf8'), /name="robots" content="noindex"/);
 });
 
+test('every catalogue image is local and recovered photos reach set pages and social previews', () => {
+  for (const { set, image } of products) {
+    assert.match(image, /^\/product-images\/.*\.webp$/, set);
+    assert.ok(existsSync(join(outDir, image)), set);
+  }
+  for (const set of ['42179', '10182', '10781', '21375', '77056']) {
+    const image = productsBySet.get(set).image;
+    assert.ok(image.startsWith(`/product-images/${set}-`), set);
+    const html = setDocument(set);
+    const versionedImage = image + '?v=20261122h';
+    assert.ok(html.includes(`<img src="${versionedImage}"`), set);
+    assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
+  }
+});
+
 test('category and set JSON-LD parses and set offers match dated source rows', () => {
   const [category] = jsonLd(document(categoryHref('F1')));
   assert.equal(category['@type'], 'BreadcrumbList');
@@ -345,7 +360,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261122g" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261122h" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -364,7 +379,7 @@ test('homepage and changelog snapshots include the package version and shared co
     if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261122g/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261122h/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
