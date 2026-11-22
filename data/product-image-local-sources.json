@@ -8017,5 +8017,203 @@
     "width": 400,
     "height": 400,
     "bytes": 20856
+  },
+  {
+    "setNumber": "42179",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/42179.jpg",
+    "localPath": "/product-images/42179-8ac0200d5ed0.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 300,
+    "bytes": 15150,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40865",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40865.jpg",
+    "localPath": "/product-images/40865-de58f99d4cb1.webp",
+    "status": "local-jpg",
+    "width": 198,
+    "height": 400,
+    "bytes": 11810,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40866",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40866.jpg",
+    "localPath": "/product-images/40866-c48bf284a4ed.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 285,
+    "bytes": 18716,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40862",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40862.jpg",
+    "localPath": "/product-images/40862-4777628ab17f.webp",
+    "status": "local-jpg",
+    "width": 343,
+    "height": 400,
+    "bytes": 17418,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40868",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40868.jpg",
+    "localPath": "/product-images/40868-1ec3981c745e.webp",
+    "status": "local-jpg",
+    "width": 247,
+    "height": 400,
+    "bytes": 11850,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "75457",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/75457.jpg",
+    "localPath": "/product-images/75457-7bc3ea029d54.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 161,
+    "bytes": 9620,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40874",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40874.jpg",
+    "localPath": "/product-images/40874-ed55ec9948b4.webp",
+    "status": "local-jpg",
+    "width": 286,
+    "height": 400,
+    "bytes": 16368,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "40875",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/40875.jpg",
+    "localPath": "/product-images/40875-e7a4fe21a752.webp",
+    "status": "local-jpg",
+    "width": 274,
+    "height": 400,
+    "bytes": 12288,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "72164",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/72164.jpg",
+    "localPath": "/product-images/72164-51b63f61110e.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 312,
+    "bytes": 16178,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "77051",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/77051.jpg",
+    "localPath": "/product-images/77051-76f0fc74e90c.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 213,
+    "bytes": 11176,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "10698",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/10698.jpg",
+    "localPath": "/product-images/10698-f01a601fd8bb.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 300,
+    "bytes": 14992,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "31215",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/31215.jpg",
+    "localPath": "/product-images/31215-395a226ba435.webp",
+    "status": "local-jpg",
+    "width": 286,
+    "height": 400,
+    "bytes": 26806,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "42171",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/42171.jpg",
+    "localPath": "/product-images/42171-e194942c6a88.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 16516,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "71043",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/71043.jpg",
+    "localPath": "/product-images/71043-e014bcef8459.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 300,
+    "bytes": 16716,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "42170",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/42170.jpg",
+    "localPath": "/product-images/42170-3b4663e1db4a.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 300,
+    "bytes": 18628,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "43237",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/43237.jpg",
+    "localPath": "/product-images/43237-da99103ee484.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 300,
+    "bytes": 11234,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "75375",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/75375.jpg",
+    "localPath": "/product-images/75375-a1160f8b4cd1.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 28414,
+    "convertedDate": "2026-11-22"
+  },
+  {
+    "setNumber": "75376",
+    "sourceUrl": null,
+    "sourceLocalPath": "/product-images/75376.jpg",
+    "localPath": "/product-images/75376-4d6ea812234d.webp",
+    "status": "local-jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 17140,
+    "convertedDate": "2026-11-22"
   }
 ]
