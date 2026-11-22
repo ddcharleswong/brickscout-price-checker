@@ -248,8 +248,7 @@ content first. Each entry has `kind` (`official-product` or `designer-interview`
 plain source links, and label third-party interviews truthfully. Adding future
 KOL / unboxing videos requires consent; none are included now.
 
-Run `node scripts/check-product-videos.mjs` for focused video data, player and
-selection checks.
+Run `node scripts/check-product-videos.mjs` for focused checks of the recorded videos and players on the static set page.
 
 
 ### Catalogue images and static data

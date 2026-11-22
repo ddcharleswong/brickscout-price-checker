@@ -127,7 +127,7 @@ export function cardPriceSortValue(p: Product) {
 
 type CardActions =
   | { image: CardImage }
-  | { watched: boolean; onWatch: () => void; onOpen: () => void; detailsProduct?: Product | null };
+  | { watched: boolean; onWatch: () => void; detailsProduct?: Product | null };
 
 export function ProductCard({
   p,
@@ -192,22 +192,19 @@ export function ProductCard({
           )}
         </div>
         <div className="card-actions">
-          {'image' in actions ? (
-            <a className="card-details-link" href={setPath(p)}>Details</a>
-          ) : (
-            <>
-              {!gift && <button onClick={actions.onOpen}>Compare prices</button>}
-              {detailsProduct
-                ? <a className="card-details-link" href={setPath(detailsProduct)}>Details</a>
-                : <button onClick={actions.onOpen}>Details</button>}
-              <button
-                className={actions.watched ? 'watched' : ''}
-                onClick={actions.onWatch}
-                aria-label={actions.watched ? 'Remove from watchlist' : 'Add to watchlist'}
-              >
-                <Heart size={16} fill={actions.watched ? 'currentColor' : 'none'} />
-              </button>
-            </>
+          {detailsProduct && (
+            <a className="card-details-link" href={setPath(detailsProduct)}>
+              {gift ? 'Details' : 'Compare prices'}
+            </a>
+          )}
+          {'onWatch' in actions && (
+            <button
+              className={actions.watched ? 'watched' : ''}
+              onClick={actions.onWatch}
+              aria-label={actions.watched ? 'Remove from watchlist' : 'Add to watchlist'}
+            >
+              <Heart size={16} fill={actions.watched ? 'currentColor' : 'none'} />
+            </button>
           )}
         </div>
       </div>
@@ -257,27 +254,4 @@ function ProductOfferList({ offers }: { offers: PriceOffer[] }) {
 }
 export function SourceLink({ href, children, ...props }: ComponentProps<'a'>) {
   return isSourceUrl(href) ? <a href={href} {...props}>{children}</a> : null;
-}
-export function PriceMetric({ label, price }: { label: string; price?: PriceRecord }) {
-  return (
-    <div className={`detail-metric${price ? '' : ' warn'}`}>
-      <span>{label}</span>
-      {price ? (
-        <>
-          <strong>
-            <SourceLink href={price.sellerUrl} target="_blank" rel="noreferrer">
-              {formatPrice(price.amount, price.currency)}
-            </SourceLink>
-          </strong>
-          <small>
-            {price.announcedLaunch
-              ? `Launch ${price.announcedLaunch} · Checked ${price.checkedDate}`
-              : [price.seller, price.availability].filter(Boolean).join(' · ')}
-          </small>
-        </>
-      ) : (
-        <strong>Not verified</strong>
-      )}
-    </div>
-  );
 }

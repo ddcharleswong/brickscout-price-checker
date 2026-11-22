@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { buildStaticPages } from './build-static-pages.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
@@ -124,6 +125,12 @@ test('home snapshot uses full product cards in New releases and the main catalog
   const catalogueCards = productCards(catalogue);
   assert.ok(catalogueCards.length > 0);
   for (const card of [...releaseCards, ...catalogueCards]) assertSharedCard(card);
+  for (const [set, label] of [['21375', 'Compare prices'], ['40888', 'Details']]) {
+    const path = setPath(productsBySet.get(set));
+    const card = releaseCards.find((markup) => cardPaths(markup).includes(path));
+    assert.ok(card?.includes(`href="${path}">${label}</a>`));
+  }
+  assert.ok(home.includes(`class="featured-primary" href="${setPath(productsBySet.get('11390'))}">View product`));
   assert.doesNotMatch(home, /october-mini/);
 });
 
@@ -264,7 +271,7 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
   const [category] = jsonLd(document(categoryHref('F1')));
   assert.equal(category['@type'], 'BreadcrumbList');
   assert.equal(category.itemListElement.at(-1).item, new URL(categoryHref('F1'), site).href);
-  for (const set of ['11390', '10214', '21375', '10280', '77059', '43103']) {
+  for (const set of ['11390', '10243', '40888', '10214', '21375', '10280', '77059', '43103']) {
     const product = products.find((entry) => entry.set === set);
     const html = setDocument(set);
     const [breadcrumbs, structured] = jsonLd(html);
@@ -324,7 +331,7 @@ function assertConsentSnippet(html, file) {
   assert.match(footer, /<button[^>]*data-cookie-settings[^>]*>Cookie settings<\/button>/, file);
 }
 
-test('generated HTML uses only the shared consent script, JSON-LD and the directory search enhancement', () => {
+test('generated HTML only loads the expected scripts', () => {
   const files = readdirSync(outDir, { recursive: true }).filter((file) => file.endsWith('.html'));
   for (const file of files.filter((file) => !file.startsWith('set/'))) {
     const html = readFileSync(join(outDir, file), 'utf8');
@@ -335,6 +342,12 @@ test('generated HTML uses only the shared consent script, JSON-LD and the direct
       const enhancement = /<script type="module">\nimport \{ initializeCategorySearch \} from '\/category-search\.js\?v=[a-z0-9]+';\ninitializeCategorySearch\(document\.getElementById\('directory-category-search'\)\);\n<\/script>/;
       assert.match(remaining, enhancement);
       remaining = remaining.replace(enhancement, '');
+    }
+    const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
+    if (set) {
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261122g" defer><\/script>/;
+      assert.match(remaining, watchlist);
+      remaining = remaining.replace(watchlist, '');
     }
     assert.doesNotMatch(remaining, /<script(?! type="application\/ld\+json")/i, file);
   }
@@ -351,6 +364,7 @@ test('homepage and changelog snapshots include the package version and shared co
     if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261122g/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -365,4 +379,111 @@ test('set detail charts keep unchanged prices and label the dated endpoints', ()
     [...bidBuyChart.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date),
     ['2026-11-11', '2026-11-21'],
   );
+});
+
+test('11390 details show recorded facts, videos, linked prices and dated observations', () => {
+  const html = setDocument('11390');
+  const product = productsBySet.get('11390');
+  assert.match(html, /<dt>Minifigures<\/dt><dd>1<\/dd>/);
+  assert.match(html, /<dt>Official exclusive<\/dt><dd>Yes<\/dd>/);
+  assert.match(html, /<span>Coming soon<\/span><span>LEGO UK: Coming Soon<\/span><span>LEGO UK checked 8 October 2026<\/span>/);
+  assert.match(html, /<h2>Notes<\/h2><p>.*LEGO Insiders early access 1 Nov 2026/);
+  assert.match(html, /<dt>HK availability<\/dt><dd>Pre-order: 2027年2月 1-28日<\/dd>/);
+  assert.match(html, /<dt>TW availability<\/dt><dd>Sold out<\/dd>/);
+  assert.match(html, /<video controls preload="metadata" poster="[^"]+"/);
+  assert.ok(html.includes(product.videos[0].mediaUrl));
+  assert.ok(html.includes(`href="${product.videos[0].sourcePageUrl}">LEGO source</a>`));
+  assert.ok(html.includes(product.videos[0].title));
+  assert.ok(html.includes(product.videos[1].title.replaceAll('&', '&amp;')));
+  assert.equal((html.match(/<(?:video|iframe)\b/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /\bautoplay\b/i);
+  assert.match(html, /Official product video · <a[^>]+>LEGO source<\/a>/);
+  assert.match(html, /<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/nMrz2_qU4gg"[^>]+loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen>/);
+  assert.match(html, /Third-party designer interview · <a href="https:\/\/www\.youtube\.com\/watch\?v=nMrz2_qU4gg">Blocks magazine source/);
+  assert.match(html, /data-watchlist-set="11390" aria-pressed="false" disabled>Add to watchlist/);
+  const sources = html.match(/<h2>Sources<\/h2>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(!sources?.includes(product.source));
+  const observations = html.split('class="detail-panel static-observations"')[1].split('</details>')[0];
+  assert.match(observations, /<summary>Observations \(\d+\)<\/summary>/);
+  for (const [seller, currency] of [['LEGO UK', 'GBP'], ['HobbyDigi', 'HKD'], ['BidBuy4U', 'TWD']]) {
+    assert.ok(observations.split('</li>').some((row) => row.includes(seller) && row.includes(currency) && /<time datetime="\d{4}-\d{2}-\d{2}">/.test(row)), seller);
+  }
+});
+
+test('10243 shows backorder and a source without the undated HK amount', () => {
+  const html = setDocument('10243');
+  const hobbyDigi = productsBySet.get('10243').hkSource;
+  assert.equal(html.split(`href="${hobbyDigi}"`).length - 1, 1);
+  assert.match(html, /<dt>HK availability<\/dt><dd>Backorder<\/dd>/);
+  assert.match(html, /<h2>Notes<\/h2><p>HobbyDigi HK price listing/);
+  assert.match(html, /<h2>Price history<\/h2>[\s\S]*?<figcaption>LEGO UK · UK<\/figcaption><strong>£142\.99 GBP<\/strong> · <time datetime="2026-10-08">2026-10-08<\/time>/);
+  assert.match(html, /<summary>Observations \(1\)<\/summary>/);
+  assert.doesNotMatch(html, /HK\$2,599|2599|Official exclusive/);
+});
+
+test('40888 preserves gift facts and links without dated prices, and 21375 keeps both offers', () => {
+  const gift = setDocument('40888').split('<h2>Related sets</h2>')[0];
+  const product = productsBySet.get('40888');
+  assert.match(gift, /<h2>Purchase conditions<\/h2><p>Available with purchase of 21375 Godzilla/);
+  assert.ok(gift.includes(`href="${product.source}"`));
+  assert.ok(gift.includes(`href="${product.announcementSource}"`));
+  assert.match(gift, /No dated prices recorded/);
+  assert.doesNotMatch(gift, /<h2>Price history|Official exclusive|<video|<iframe/);
+
+  const godzilla = setDocument('21375');
+  const prices = godzilla.split('<h2>Prices by market</h2>')[1].split('</section>')[0];
+  assert.match(prices, /£349\.99 GBP[\s\S]*?Official RRP \(announced\)[\s\S]*?Launch 27 November 2026/);
+  assert.match(prices, /HK\$2,949 HKD[\s\S]*?>HobbyDigi<\/a>/);
+  const sources = godzilla.split('<h2>Sources</h2>')[1].split('</section>')[0];
+  for (const { sellerUrl } of productPrices(productsBySet.get('21375'))) {
+    assert.ok(!sources.includes(sellerUrl));
+  }
+});
+
+test('set pages omit the retired comparison controls and boilerplate', () => {
+  for (const set of ['11390', '10243', '40888', '21375']) {
+    assert.doesNotMatch(setDocument(set), /Create price alert|Demo alert|<select\b|Fair-market value|Confidence|Shipping unconfirmed|VAT included where stated|No source conflict observed\./i);
+  }
+  assert.equal(productsBySet.has('31378'), false);
+  assert.equal(existsSync(pageFile('/set/31378/')), false);
+});
+
+test('static watchlist shares the SPA storage format and tolerates unavailable storage', () => {
+  const script = readFileSync('public/set-watchlist.js', 'utf8');
+  const attributes = new Map();
+  let click;
+  const button = {
+    dataset: { watchlistSet: '11390' },
+    disabled: true,
+    setAttribute: (key, value) => attributes.set(key, value),
+    addEventListener: (event, listener) => { if (event === 'click') click = listener; },
+  };
+  const document = { querySelector: (selector) => selector === '[data-watchlist-set]' ? button : null };
+  let stored = '["10243"]';
+  const localStorage = {
+    getItem(key) {
+      assert.equal(key, 'brickscout.watchlist');
+      return stored;
+    },
+    setItem(key, value) {
+      assert.equal(key, 'brickscout.watchlist');
+      stored = value;
+    },
+  };
+  runInNewContext(script, { document, localStorage });
+  assert.equal(button.disabled, false);
+  assert.equal(button.textContent, 'Add to watchlist');
+  click();
+  assert.deepEqual(JSON.parse(stored), ['10243', '11390']);
+  assert.equal(button.textContent, 'Saved to watchlist');
+  assert.equal(attributes.get('aria-pressed'), 'true');
+  click();
+  assert.deepEqual(JSON.parse(stored), ['10243']);
+  assert.equal(attributes.get('aria-pressed'), 'false');
+
+  click = undefined;
+  button.disabled = true;
+  runInNewContext(script, { document, get localStorage() { throw new Error('Storage unavailable'); } });
+  assert.equal(button.disabled, true);
+  assert.equal(click, undefined);
 });
