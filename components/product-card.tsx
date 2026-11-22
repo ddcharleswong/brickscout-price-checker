@@ -1,6 +1,9 @@
 import { useState, type ComponentProps, type CSSProperties } from 'react';
 import { ChevronDown, Heart, ShieldCheck } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
+import { localWebp } from '@/lib/local-product-images';
+import { recordedFact, recordedRelease } from '@/lib/set-metadata';
+import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
 import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
@@ -29,7 +32,8 @@ export function imageSource(image?: string | null) {
 type CardImage = { primary?: string; fallback?: string };
 
 export function ProductArt({ product, image }: { product: Product; image?: CardImage }) {
-  const fallbackImage = `/product-images/${product.set}.jpg`;
+  const jpg = `/product-images/${product.set}.jpg`;
+  const fallbackImage = imageSource(localWebp(jpg)) ?? jpg;
   const primaryImage = image ? image.primary : imageSource(product.image) ?? fallbackImage;
   const [failure, setFailure] = useState<{
     primaryImage: string;
@@ -122,8 +126,8 @@ export function cardPriceSortValue(p: Product) {
 }
 
 type CardActions =
-  | { detailsHref: string; image: CardImage }
-  | { watched: boolean; onWatch: () => void; onOpen: () => void };
+  | { image: CardImage }
+  | { watched: boolean; onWatch: () => void; onOpen: () => void; detailsProduct?: Product | null };
 
 export function ProductCard({
   p,
@@ -132,6 +136,12 @@ export function ProductCard({
 }: { p: Product; heading?: 'h2' | 'h3' } & CardActions) {
   const { offers, featured } = getCardPrices(p);
   const gift = p.status === 'Gift with purchase';
+  const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
+  const specs = [
+    [p.pieces?.toLocaleString('en-GB'), 'pieces'],
+    [recordedFact(p.age), 'age'],
+    [recordedRelease(p.release), 'release'],
+  ].filter(([value]) => value);
   const visibleOfferCount = featured ? 2 : 3;
   const hiddenOffers = offers.slice(visibleOfferCount);
   return (
@@ -150,20 +160,11 @@ export function ProductCard({
           <b>#{p.set}</b>
         </div>
         <Heading className="card-title">{p.name}</Heading>
-        <div className="specs">
-          <span>
-            {p.pieces ? p.pieces.toLocaleString('en-GB') : '—'}
-            <small>pieces</small>
-          </span>
-          <span>
-            {p.age}
-            <small>age</small>
-          </span>
-          <span>
-            {p.release}
-            <small>release</small>
-          </span>
-        </div>
+        {specs.length > 0 && (
+          <div className="specs">
+            {specs.map(([value, label]) => <span key={label}>{value}<small>{label}</small></span>)}
+          </div>
+        )}
         <div className="price-block">
           {featured ? (
             <div className="price-benchmark">
@@ -191,12 +192,14 @@ export function ProductCard({
           )}
         </div>
         <div className="card-actions">
-          {'detailsHref' in actions ? (
-            <a className="card-details-link" href={actions.detailsHref}>Details</a>
+          {'image' in actions ? (
+            <a className="card-details-link" href={setPath(p)}>Details</a>
           ) : (
             <>
               {!gift && <button onClick={actions.onOpen}>Compare prices</button>}
-              <button onClick={actions.onOpen}>Details</button>
+              {detailsProduct
+                ? <a className="card-details-link" href={setPath(detailsProduct)}>Details</a>
+                : <button onClick={actions.onOpen}>Details</button>}
               <button
                 className={actions.watched ? 'watched' : ''}
                 onClick={actions.onWatch}

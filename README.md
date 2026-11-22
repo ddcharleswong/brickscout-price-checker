@@ -107,12 +107,21 @@ See [refreshing the Hostinger snapshots](scripts/hostinger-fallback/README.md).
 `npm run build` runs `scripts/build-static-pages.mjs` after Vinext and the
 Hostinger snapshot steps. The script uses the same catalogue, category matching
 and dated price sources as the homepage. It writes HTML into `dist/client`
-without a listener or client-side JavaScript and reuses Vinext’s built stylesheet.
+without a listener and reuses Vinext’s built stylesheet.
 Category pages show up to 48 sets per page, including the derived F1 category.
 The All sets tile links to the homepage catalogue at `/#catalogue`.
 
 Set pages show the latest linked dated check per seller and market, with a price
-trend when multiple distinct check dates are recorded. The generator also writes
+trend when multiple distinct check dates are recorded. Set URLs use
+`/<primary-theme-slug>/<set-number>-<english-name-slug>/`. If a theme slug
+matches `category`, `categories`, `privacy`, `changelog` or `set`, its
+set pages use `lego-<theme-slug>`. No current theme uses those reserved slugs.
+Legacy `/set/<number>/` links have both an Apache 301 and a static fallback page.
+When set numbers, names or primary themes change, run
+`node scripts/build-static-pages.mjs --write-url-map` to update the redirects
+and release CSV before building.
+
+The generator also writes
 the sitemap and Apache’s 404 page. Set `SITE_URL` to override the default
 `https://zoebrick.com` origin for canonicals and sitemap URLs. Keep the generated
 output out of Git.
