@@ -154,6 +154,20 @@ test('category pages contain exactly the expected sets across 48-card pages, inc
   }
 });
 
+test('generated hosting config retains the canonical redirects and cache policies', () => {
+  const htaccess = readFileSync(join(outDir, '.htaccess'), 'utf8');
+  const firstRewrite = htaccess.match(/^  Rewrite(?:Cond|Rule) .*$/m);
+  assert.equal(firstRewrite?.[0], String.raw`  RewriteCond %{HTTP_HOST} ^www\.zoebrick\.com(:[0-9]+)?$ [NC]`);
+  assert.match(htaccess, /www\\\.zoebrick[^\n]*\n  RewriteRule \^ https:\/\/zoebrick\.com%\{REQUEST_URI\} \[R=301,L,NE\]/);
+  assert.match(htaccess, /^  RewriteCond %\{HTTPS\} !=on\n  RewriteCond %\{HTTP:X-Forwarded-Proto\} \^http\$ \[NC\]\n  RewriteRule \^ https:\/\/zoebrick\.com%\{REQUEST_URI\} \[R=301,L,NE\]/m);
+  assert.match(htaccess, /^  RewriteCond %\{THE_REQUEST\} [^\n]+\n  RewriteRule \^index\\\.html\$ \/ \[R=301,L\]/m);
+  assert.match(htaccess, /^  AddDefaultCharset UTF-8$/m);
+  assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.html\$">\n    Header always set Cache-Control "no-cache"/);
+  assert.match(htaccess, /^  RewriteCond %\{QUERY_STRING\} \(\^\|&\)v=\[\^&\]\+\n  RewriteRule [^\n]+E=ZB_VERSIONED:1\]/m);
+  assert.match(htaccess, /Header set Cache-Control "public, max-age=600"[\s\S]*?Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED\n/);
+  assert.doesNotMatch(htaccess, /expr\s*=/i);
+});
+
 test('every exact set number has one canonical page and one fallback with matching CSV and Apache rule', () => {
   const numbers = products.map(({ set }) => set);
   assert.equal(new Set(numbers).size, numbers.length);
@@ -310,7 +324,8 @@ test('generated HTML uses only the shared consent script, JSON-LD and the direct
   }
 });
 
-test('homepage and changelog snapshots include v2.3.0 and the shared consent controls', () => {
+test('homepage and changelog snapshots include the package version and shared consent controls', () => {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
   for (const name of ['index.html', 'changelog.html']) {
     const html = snapshot(name);
     assertConsentSnippet(html, name);
@@ -318,7 +333,8 @@ test('homepage and changelog snapshots include v2.3.0 and the shared consent con
     assert.ok(html.includes(`rel="canonical" href="${new URL(name === 'index.html' ? '/' : '/changelog/', site).href}"`), name);
     assert.ok(!html.includes('href="/changelog"'), name);
     if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
-    assert.match(html, /class="site-version">v(?:<!-- -->)?2\.3\.0<\/small>/, name);
+    const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
+    assert.equal(footerVersion, version, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
