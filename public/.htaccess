@@ -1633,6 +1633,9 @@ ErrorDocument 404 /404.html
 </FilesMatch>
 
 <IfModule mod_headers.c>
+  <FilesMatch "(?i)\.xml$">
+    Header set Content-Type "application/xml; charset=UTF-8"
+  </FilesMatch>
   <FilesMatch "(?i)\.html$">
     Header always set Cache-Control "no-cache"
   </FilesMatch>

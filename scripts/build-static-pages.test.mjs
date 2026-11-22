@@ -166,6 +166,13 @@ test('generated hosting config retains the canonical redirects and cache policie
   assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.html\$">\n    Header always set Cache-Control "no-cache"/);
   assert.match(htaccess, /^  RewriteCond %\{QUERY_STRING\} \(\^\|&\)v=\[\^&\]\+\n  RewriteRule [^\n]+E=ZB_VERSIONED:1\]/m);
   assert.match(htaccess, /Header set Cache-Control "public, max-age=600"[\s\S]*?Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED\n/);
+  const headerModules = [...htaccess.matchAll(/^<IfModule mod_headers\.c>\n([\s\S]*?)^<\/IfModule>$/gm)];
+  const xmlHeaders = headerModules.flatMap(([, directives]) => [
+    ...directives.matchAll(/^  <FilesMatch "\(\?i\)\\\.xml\$">\n([\s\S]*?)^  <\/FilesMatch>$/gm),
+  ]);
+  assert.deepEqual(xmlHeaders.map(([, directives]) => directives.trim()), [
+    'Header set Content-Type "application/xml; charset=UTF-8"',
+  ]);
   const pngCache = htaccess.match(/<FilesMatch "\(\?i\)\\\.png\$">\n([\s\S]*?)\n  <\/FilesMatch>/)?.[1];
   assert.deepEqual(pngCache?.trim().split(/\n\s*/), [
     'Header set Cache-Control "public, max-age=604800"',
