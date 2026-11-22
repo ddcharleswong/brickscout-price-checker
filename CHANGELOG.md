@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.3.3 — 2026-11-22
 
-- On 2026-11-22, 馬拉糕 via Codex made sitemap.xml and other XML files declare UTF-8 with a response header, because Hostinger ignored the v2.3.2 ForceType rule, at Charles's request, so the sitemap's encoding is explicit. Link: [Pull request](PR_URL_TBD).
+- On 2026-11-22, 馬拉糕 via Codex made sitemap.xml and other XML files declare UTF-8 with a response header, because Hostinger ignored the v2.3.2 ForceType rule, at Charles's request, so the sitemap's encoding is explicit. Link: [Pull request #24](https://github.com/ddcharleswong/brickscout-price-checker/pull/24).
 
 ## v2.3.2 — 2026-11-22
 
