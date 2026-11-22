@@ -1628,14 +1628,24 @@ ErrorDocument 404 /404.html
   AddCharset UTF-8 .html .css .js .mjs .json .xml .svg .txt
 </IfModule>
 
+<FilesMatch "(?i)\.xml$">
+  ForceType "application/xml; charset=UTF-8"
+</FilesMatch>
+
 <IfModule mod_headers.c>
   <FilesMatch "(?i)\.html$">
     Header always set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "(?i)\.(xml|txt|css|js|mjs|webp|png|jpe?g|gif|svg|ico|woff2?|avif|json)$">
+  <FilesMatch "(?i)\.(xml|txt|css|js|mjs|webp|jpe?g|gif|svg|ico|woff2?|avif|json)$">
     Header set Cache-Control "public, max-age=600"
     # Set the default and overrides in the same section to preserve their order.
     Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED
     Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ZB_VERSIONED
+  </FilesMatch>
+  <FilesMatch "(?i)\.png$">
+    Header set Cache-Control "public, max-age=604800"
+    Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ZB_VERSIONED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_REDIRECT_ZB_VERSIONED
   </FilesMatch>
 </IfModule>

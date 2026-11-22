@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.3.2 — 2026-11-22
+
+- On 2026-11-22, 馬拉糕 via Codex gave PNG images a one-week cache because Hostinger did not apply the versioned-asset rule to PNGs, and made sitemap.xml declare UTF-8, at Charles's request after the v2.3.1 live check, so repeat visits load faster and the sitemap's encoding is explicit. [Pull request](PR_URL_TBD).
+
 ## v2.3.1 — 2026-11-22
 
 - On 2026-11-22, 馬拉糕 via Codex enabled the hosting rules prepared in v2.3.0 after Charles approved them. Redirected www to apex, guarded HTTP-to-HTTPS redirects, redirected /index.html to /, enabled UTF-8, and added cache headers that require HTML revalidation and keep versioned assets for a year. These changes remove duplicate URLs for search engines and speed up repeat visits. [Pull request #22](https://github.com/ddcharleswong/brickscout-price-checker/pull/22).

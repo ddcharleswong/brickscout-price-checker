@@ -162,10 +162,19 @@ test('generated hosting config retains the canonical redirects and cache policie
   assert.match(htaccess, /^  RewriteCond %\{HTTPS\} !=on\n  RewriteCond %\{HTTP:X-Forwarded-Proto\} \^http\$ \[NC\]\n  RewriteRule \^ https:\/\/zoebrick\.com%\{REQUEST_URI\} \[R=301,L,NE\]/m);
   assert.match(htaccess, /^  RewriteCond %\{THE_REQUEST\} [^\n]+\n  RewriteRule \^index\\\.html\$ \/ \[R=301,L\]/m);
   assert.match(htaccess, /^  AddDefaultCharset UTF-8$/m);
+  assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.xml\$">\n  ForceType "application\/xml; charset=UTF-8"\n<\/FilesMatch>/);
   assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.html\$">\n    Header always set Cache-Control "no-cache"/);
   assert.match(htaccess, /^  RewriteCond %\{QUERY_STRING\} \(\^\|&\)v=\[\^&\]\+\n  RewriteRule [^\n]+E=ZB_VERSIONED:1\]/m);
   assert.match(htaccess, /Header set Cache-Control "public, max-age=600"[\s\S]*?Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED\n/);
+  const pngCache = htaccess.match(/<FilesMatch "\(\?i\)\\\.png\$">\n([\s\S]*?)\n  <\/FilesMatch>/)?.[1];
+  assert.deepEqual(pngCache?.trim().split(/\n\s*/), [
+    'Header set Cache-Control "public, max-age=604800"',
+    'Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED',
+    'Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ZB_VERSIONED',
+    'Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_REDIRECT_ZB_VERSIONED',
+  ]);
   assert.doesNotMatch(htaccess, /expr\s*=/i);
+  assert.doesNotMatch(htaccess, /<If\s/i);
 });
 
 test('every exact set number has one canonical page and one fallback with matching CSV and Apache rule', () => {
