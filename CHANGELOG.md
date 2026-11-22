@@ -4,8 +4,8 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.3.0 — 2026-11-22
 
-- On 2026-11-22, 馬拉糕 via Codex applied Charles’s requested audit fixes and introduced theme-and-name URLs for sets. Updated search and social metadata, hid unrecorded facts, and converted referenced local JPEGs to smaller WebP images. Added permanent redirects and fallback pages to preserve existing set links. Prepared additional hosting rules for Charles’s approval. [Pull request](PR_URL_TBD).
-- On 2026-11-22, 馬拉糕 via Codex added Modular Buildings search aliases, including 街景, and nine missing sets at Charles’s request. Exact set numbers, English names, release years, and piece counts came from Rebrickable’s public dumps. The new sets have no recorded price. [Pull request](PR_URL_TBD).
+- On 2026-11-22, 馬拉糕 via Codex applied Charles’s requested audit fixes and introduced theme-and-name URLs for sets. Updated search and social metadata, hid unrecorded facts, and converted referenced local JPEGs to smaller WebP images. Added permanent redirects and fallback pages to preserve existing set links. Prepared additional hosting rules for Charles’s approval. [Pull request #21](https://github.com/ddcharleswong/brickscout-price-checker/pull/21).
+- On 2026-11-22, 馬拉糕 via Codex added Modular Buildings search aliases, including 街景, and nine missing sets at Charles’s request. Exact set numbers, English names, release years, and piece counts came from Rebrickable’s public dumps. The new sets have no recorded price. [Pull request #21](https://github.com/ddcharleswong/brickscout-price-checker/pull/21).
 
 ## v2.2.0 — 2026-11-22
 
