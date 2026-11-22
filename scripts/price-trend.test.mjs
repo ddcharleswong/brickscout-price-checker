@@ -3,8 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { build } from 'esbuild';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { formatPrice } from '../lib/format-price.ts';
 import { trendChartForSet } from '../lib/price-trend.ts';
 
@@ -14,7 +12,6 @@ const {
 } = await build({
   stdin: {
     contents: `
-      export { PriceHistoryChart } from './components/price-history-chart';
       export { officialUkPricesForSet } from './lib/official-trend-prices';
     `,
     resolveDir: new URL('../', import.meta.url).pathname,
@@ -27,7 +24,7 @@ const {
 });
 const chartModule = { exports: {} };
 new Function('require', 'module', bundle.text)(require, chartModule);
-const { PriceHistoryChart, officialUkPricesForSet } = chartModule.exports;
+const { officialUkPricesForSet } = chartModule.exports;
 
 const rows = JSON.parse(
   await readFile(new URL('../data/prices.json', import.meta.url)),
@@ -127,25 +124,6 @@ test('10371 ranks the latest original prices with zero-based bars and availabili
     ],
   );
   assert.equal(chart.points.length, 7);
-});
-
-test('10371 renders one ranked comparison and original-currency sparklines', () => {
-  const html = renderToStaticMarkup(
-    createElement(PriceHistoryChart, { setNumber: '10371', records: [...require('../data/prices.json'), ...officialUkPricesForSet('10371')] }),
-  );
-  assert.equal(html.match(/<h3[^>]*>Price comparison<\/h3>/g)?.length, 1);
-  const comparison = html.slice(html.indexOf('<ol'), html.indexOf('</ol>'));
-  for (const price of ['£17.99', 'HK$120', 'NT$749']) {
-    assert.ok(comparison.includes(price));
-  }
-  assert.doesNotMatch(html.replaceAll('£17.99', ''), /£|about £/i);
-  assert.equal(html.match(/<svg\b/g)?.length, 2);
-  assert.match(
-    html,
-    /aria-label="Price history for BrickDeal \(Carousell\) · HK in HKD"/,
-  );
-  assert.match(html, /<details[^>]*><summary[^>]*>Observations \(8\)/);
-  assert.match(html, /<title>2026-11-15 · HK\$120<\/title>/);
 });
 
 test('official records require valid dates and HTTPS links and are deduplicated', () => {

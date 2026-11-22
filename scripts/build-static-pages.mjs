@@ -10,7 +10,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261122f';
+const socialImage = '/og-zoebrick.png?v=20261122g';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -49,10 +49,10 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261122f">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261122g">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261122f" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261122g" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/changelog/', 'Changelog')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 <footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
@@ -100,7 +100,7 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
-function priceSections(item, priceLabel, { markets, offerSourceLabel, offerDetailLines }) {
+function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines }) {
   const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
   if (!item.prices.length) return '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>';
   return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
@@ -111,20 +111,30 @@ function priceSections(item, priceLabel, { markets, offerSourceLabel, offerDetai
       const checked = date ? `Checked <time datetime="${date}">${date}</time>` : '';
       return `<li><strong>${priceLabel(price)}</strong>
 <a href="${escape(price.sellerUrl)}" rel="nofollow noopener">${escape(price.seller)}</a>
-<small>${escape(offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
+<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
 ${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
     });
     return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3><ul class="static-prices">${prices.join('')}</ul></div>`;
   }).join('')}</div></section>`;
 }
 
-function trendSection(series, priceLabel) {
-  const charts = series.flatMap(({ seller, marketId, points: observations }) => {
-    // The same dated amount can appear in both the catalogue and the price file.
-    const points = [...new Map(observations.map((point) => [JSON.stringify([point.checkedDate, point.amount]), point])).values()];
-    if (points.length < 2) return [];
+function observationDate(date) {
+  return `<time datetime="${escape(date)}">${escape(date)}</time>`;
+}
+
+function trendSection(series, priceLabel, isSourceUrl) {
+  if (!series.length) return '';
+  const observations = [];
+  const charts = series.map(({ seller, marketId, points: records }) => {
+    // A dated amount can appear in both the catalogue and the price file.
+    const points = [...new Map(records.map((point) => [JSON.stringify([point.checkedDate, point.amount]), point])).values()];
+    observations.push(...points);
     const first = points[0];
     const last = points.at(-1);
+    const caption = `<figcaption>${escape(seller)} · ${escape(marketId)}</figcaption>`;
+    if (points.length === 1) {
+      return `<figure class="detail-panel">${caption}<strong>${priceLabel(first)}</strong> · ${observationDate(first.checkedDate)}</figure>`;
+    }
     const amounts = points.map((point) => point.amount);
     const min = Math.min(...amounts);
     const max = Math.max(...amounts);
@@ -140,31 +150,77 @@ function trendSection(series, priceLabel) {
     const scale = range
       ? `<span>Max ${label(max)}</span><span>Min ${label(min)}</span>`
       : `<span>${label(min)}<br>No change</span>`;
-    return `<figure class="detail-panel"><figcaption>${escape(seller)} · ${escape(marketId)}</figcaption>
+    return `<figure class="detail-panel">${caption}
 <div class="static-chart"><div class="static-chart-scale${range ? '' : ' static-chart-flat'}">${scale}</div>
 <svg viewBox="0 0 100 140" preserveAspectRatio="none" role="img" aria-label="Price from ${label(first.amount)} to ${label(last.amount)}" focusable="false">
 <polyline points="${coordinates.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
 <div class="static-chart-dates"><time datetime="${first.checkedDate}">${first.checkedDate}</time><time datetime="${last.checkedDate}">${last.checkedDate}</time></div></figure>`;
   });
-  return charts.length ? `<section><h2>Price trends</h2><div class="static-trends">${charts.join('')}</div></section>` : '';
+  const rows = observations.sort((a, b) => b.time - a.time).map((point) => {
+    const { checkedDate, seller, marketId, sellerUrl, availability } = point;
+    const source = isSourceUrl(sellerUrl) ? link(sellerUrl, seller) : escape(seller);
+    return `<li>${observationDate(checkedDate)} · ${source} · ${escape(marketId)} · <strong>${priceLabel(point)}</strong>${availability ? ' · ' + escape(availability) : ''}</li>`;
+  });
+  return `<section><h2>Price history</h2><div class="static-trends">${charts.join('')}</div>
+<details class="detail-panel static-observations"><summary>Observations (${rows.length})</summary><ul>${rows.join('')}</ul></details></section>`;
+}
+
+function productVideos(videos, poster, isSourceUrl) {
+  if (!videos?.length) return '';
+  const players = videos.map((video) => {
+    const title = escape(video.title);
+    const kind = video.kind === 'official-product' ? 'Official product video' : 'Third-party designer interview';
+    const player = video.mediaType === 'mp4'
+      ? `<video controls preload="metadata"${poster ? ` poster="${escape(poster)}"` : ''} aria-label="${title}"><source src="${escape(video.mediaUrl)}" type="video/mp4"></video>`
+      : `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}" title="${title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    const source = isSourceUrl(video.sourcePageUrl) ? link(video.sourcePageUrl, video.sourceName + ' source') : '';
+    return `<figure class="detail-panel"><div class="product-videos-player">${player}</div>
+<figcaption><strong>${title}</strong><div>${kind}${source ? ' · ' + source : ''}</div></figcaption></figure>`;
+  });
+  return `<section><h2>Product videos</h2><div class="static-videos">${players.join('')}</div></section>`;
+}
+
+function sourceSection(product, prices, isSourceUrl) {
+  const destinations = new Set(prices.map(({ sellerUrl }) => new URL(sellerUrl).href));
+  const sources = [
+    [product.announcementSource, 'Announcement'],
+    [product.officialRrpSource, 'Official UK price source'],
+    [product.hkSource, 'Hong Kong source'],
+    [product.twSource, 'Taiwan source'],
+    [product.source, 'Primary source'],
+  ].flatMap(([url, label]) => {
+    if (!isSourceUrl(url)) return [];
+    const destination = new URL(url).href;
+    if (destinations.has(destination)) return [];
+    destinations.add(destination);
+    return [`<li>${link(url, label)}</li>`];
+  });
+  return sources.length ? `<section><h2>Sources</h2><ul>${sources.join('')}</ul></section>` : '';
 }
 
 function setPage({
   ProductCard, item, category, css, priceLabel, trends, offerDetails,
-  path, metadata, recordedRelease, recordedFact,
+  path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
 }) {
   const { product, image, prices } = item;
+  const gift = product.status === 'Gift with purchase';
   const facts = [
     ['Theme', recordedFact(product.theme)],
     ['Pieces', product.pieces?.toLocaleString('en-GB')],
     ['Age', recordedFact(product.age)],
     ['Release', recordedRelease(product.release)],
+    ['Minifigures', product.minifigs],
+    ['Official exclusive', product.exclusive === true ? 'Yes' : undefined],
+    ['HK availability', recordedFact(product.hkAvailability)],
+    ['TW availability', recordedFact(product.twAvailability)],
+    ['Last checked', gift ? product.checked : undefined],
   ];
-  if (product.status === 'Gift with purchase') {
-    facts.push(['Release status', product.status]);
-    if (product.checked) facts.push(['Last checked', product.checked]);
-    if (product.notes) facts.push(['Purchase conditions', product.notes]);
-  }
+  const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
+  const badges = [
+    recordedFact(product.status),
+    product.officialAvailability && `LEGO UK: ${product.officialAvailability}`,
+    product.officialRrpChecked && `LEGO UK checked ${product.officialRrpChecked}`,
+  ].filter(Boolean);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
@@ -182,8 +238,15 @@ function setPage({
       ...(offers.length && { offers }),
     },
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
-<dl class="detail-panel static-facts">${facts.filter(([, value]) => value).map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div></div>
-${priceSections(item, priceLabel, offerDetails)}${trendSection(trends, priceLabel)}
+${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${escape(badge)}</span>`).join('')}</div>` : ''}
+<dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+<button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
+<script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
+${productVideos(product.videos, image.primary, isSourceUrl)}
+${notes ? `<section><h2>${gift ? 'Purchase conditions' : 'Notes'}</h2><p>${escape(notes)}</p></section>` : ''}
+${priceSections(item, priceLabel, offerDetails)}
+${sourceSection(product, prices, isSourceUrl)}
+${trendSection(trends, priceLabel, isSourceUrl)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(ProductCard, related, 'h3')}</section>` : ''}`,
   });
 }
@@ -241,13 +304,14 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }] =
+    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
+    announcedRrpLabel,
     offerSourceLabel,
     offerDetailLines,
   };
@@ -314,13 +378,14 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       ...cataloguePriceObservations(product, product.offers ?? []),
       ...(product.officialHistory ?? []),
       ...(product.observations ?? []),
+      ...item.prices,
     ];
     const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
     const { path, old } = routesBySet.get(product.set);
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
       ProductCard, item, category, css, priceLabel, trends, offerDetails,
-      path, metadata, recordedRelease, recordedFact,
+      path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
     }));
     save(old, redirectPage(path), false);
   }

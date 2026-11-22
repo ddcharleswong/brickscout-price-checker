@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.0 — 2026-11-22
+
+- On 2026-11-22, 馬拉糕 via Codex moved recorded videos, set facts, source links, price history, and watchlist controls to the static set pages at Charles's request. Catalogue cards and featured picks now open those pages directly, so visitors can compare recorded prices and sources in one place. Removed the demo price alert, condition selector, and placeholder market-value and confidence UI. [Pull request #25](https://github.com/ddcharleswong/brickscout-price-checker/pull/25).
+
 ## v2.3.3 — 2026-11-22
 
 - On 2026-11-22, 馬拉糕 via Codex made sitemap.xml and other XML files declare UTF-8 with a response header, because Hostinger ignored the v2.3.2 ForceType rule, at Charles's request, so the sitemap's encoding is explicit. Link: [Pull request #24](https://github.com/ddcharleswong/brickscout-price-checker/pull/24).

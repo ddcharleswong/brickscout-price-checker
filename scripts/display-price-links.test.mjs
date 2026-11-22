@@ -42,14 +42,15 @@ function load(relativePath, expose = '') {
   return exports;
 }
 
-const { default: Catalogue, ProductDetail } = load('app/catalogue.tsx', '\nexport { ProductDetail };');
+const { default: Catalogue } = load('app/catalogue.tsx');
 const { ProductCard, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
 const { productPrices } = load('lib/catalogue-price-observations.ts');
 const data = load('app/catalogue-data.ts');
 const { applyDatedPrices, serializeProduct } = data;
 const products = data.products.map(serializeProduct);
 const retiringProducts = data.retiringProducts.map(serializeProduct);
-const { catalogueBootstrap } = load('app/catalogue-bootstrap.ts');
+const { setPath } = load('app/set-path.ts');
+const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 
@@ -121,7 +122,7 @@ test('the HK reference merge displays only dated offers', () => {
   }
 });
 
-test('offer cards, comparison, and market panel render recorded source links', () => {
+test('offer cards render recorded seller links', () => {
   for (const [set, seller, url] of [
     ['21067', 'toysdotcom (Carousell)'],
     ['72168', 'BrickDeal (Carousell)'],
@@ -135,23 +136,32 @@ test('offer cards, comparison, and market panel render recorded source links', (
     if (url) assert.equal(row.sellerUrl, url);
     const link = `href="${row.sellerUrl.replaceAll('&', '&amp;')}"`;
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
-    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-    const comparison = detail.slice(detail.indexOf('class="comparison-table"'), detail.indexOf('class="detail-panel evidence"'));
-    const marketPanel = detail.slice(detail.indexOf('aria-label="Prices by market"'));
     assert.ok(card.includes(link), `Missing ${set} offer card link`);
-    assert.ok(comparison.includes(link), `Missing ${set} comparison link`);
-    assert.ok(marketPanel.includes(link), `Missing ${set} market panel link`);
-    if (seller.includes('Carousell')) assert.match(marketPanel, /Asking price/);
     if (set === '72168') assert.ok(new URL(row.sellerUrl).pathname.startsWith('/p/'));
   }
-  const p = products.find((product) => product.set === '21067');
-  const rows = productPrices(p);
-  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-  for (const seller of ['LEGO UK', 'LEGO Certified Store HK (Kidsland)']) {
-    const row = rows.find((entry) => entry.seller === seller);
-    assert.ok(row, seller);
-    assert.ok(detail.includes(`href="${row.sellerUrl}"`), `Missing ${seller} link`);
+});
+
+test('catalogue cards use one set link with a label appropriate to the product', () => {
+  const renderCard = (p, props) => renderToStaticMarkup(React.createElement(ProductCard, { p, ...props }));
+  const watch = { watched: false, onWatch() {} };
+  for (const [set, label] of [['11390', 'Compare prices'], ['40888', 'Details']]) {
+    const p = products.find((product) => product.set === set);
+    for (const props of [watch, { image: {} }]) {
+      const markup = renderCard(p, props);
+      assert.deepEqual([...markup.matchAll(/class="card-details-link" href="([^"]+)">([^<]+)<\/a>/g)]
+        .map(([, href, text]) => [href, text]), [[setPath(p), label]]);
+      assert.doesNotMatch(markup, /<button[^>]*>(?:Details|Compare prices)/);
+    }
   }
+  const { officialRetiring } = fullCatalogue();
+  const { card: missing } = officialRetiring.find(({ card }) => card.set === '31378');
+  assert.ok(!products.some(({ set }) => set === missing.set));
+  assert.doesNotMatch(renderCard(missing, { ...watch, detailsProduct: null }), /Compare prices|>Details<|class="card-details-link"/);
+
+  const { card } = officialRetiring.find(({ card }) => products.some(({ set }) => set === card.set));
+  const detailsProduct = products.find(({ set }) => set === card.set);
+  assert.ok(renderCard(card, { ...watch, detailsProduct })
+    .includes(`href="${setPath(detailsProduct)}">Compare prices</a>`));
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {
@@ -300,19 +310,6 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.doesNotMatch(markup, /card-status|checked \d|Coming Soon|Asking price|below LEGO|above LEGO|Official price reference|Retailer price recorded/i);
 });
 
-test('10371 comparison sorts all offers by GBP and includes the official UK price', () => {
-  const p = products.find(({ set }) => set === '10371');
-  const markup = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-  const comparison = markup.slice(markup.indexOf('class="comparison-table"'), markup.indexOf('class="detail-panel evidence"'));
-  const rows = [...comparison.matchAll(/<div class="comp-row">[\s\S]*?<a\b[^>]*>([^<]+?) <svg[\s\S]*?<strong>([^<]+)<\/strong>/g)];
-  assert.deepEqual(rows.map(([, seller, amount]) => [seller, amount]), [
-    ['BrickDeal (Carousell)', 'HK$120'],
-    ...remaining10371Offers,
-  ]);
-  assert.match(comparison, /Official RRP[\s\S]*?£17\.99[\s\S]*?Coming Soon/);
-  assert.doesNotMatch(comparison, /about\s*£|converted/i);
-});
-
 test('all cards show their recorded linked LEGO UK official price', () => {
   let eligible = 0;
   for (const p of [...products, ...retiringProducts]) {
@@ -419,7 +416,7 @@ test('a different seller at the winning amount stays in the list', () => {
   assert.doesNotMatch(markup, /More prices/);
 });
 
-test('a sole sold-out offer keeps its prominent price and puts availability on the set detail', () => {
+test('a sole sold-out offer keeps its prominent card price and recorded availability', () => {
   const original = products.find(({ set }) => set === '21067');
   const { amount, seller, sellerUrl, availability, checkedDate } = productPrices(original).find(
     ({ seller }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)',
@@ -437,12 +434,9 @@ test('a sole sold-out offer keeps its prominent price and puts availability on t
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /<strong>NT\$7,999<\/strong><small>TW · LEGO Authorized Store Taiwan \(LCSTW\)<\/small>/);
   assert.doesNotMatch(markup, /Sold out|checked \d|class="price-offer"|card-status/i);
-  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-  assert.match(detail, /Sold out on the exact product page/);
-  assert.ok(detail.includes(`Checked ${checkedDate}`));
 });
 
-test('Costco member price flows through linked catalogue, comparison, market and history views', () => {
+test('Costco member price flows through linked catalogue and cards', () => {
   let p = { ...products.find(({ set }) => set === '10371') };
   const costco = offer('UK', 'GBP', 5, {
     setNumber: p.set,
@@ -462,24 +456,8 @@ test('Costco member price flows through linked catalogue, comparison, market and
     const render = (component) => renderToStaticMarkup(React.createElement(component, { p }));
     const card = render(ProductCard);
     assert.match(card, /<strong>£5\.00<\/strong><small>UK · Costco UK<\/small>/);
-    const detail = render(ProductDetail);
-    const comparisonStart = detail.indexOf('class="comparison-table"');
-    const comparisonEnd = detail.indexOf('class="detail-panel evidence"');
-    const marketStart = detail.indexOf('aria-label="Prices by market"');
-    const historyStart = detail.indexOf('class="detail-panel chart-panel"');
-    assert.ok(comparisonStart < comparisonEnd && marketStart < historyStart);
     assert.doesNotMatch(card, /Member price|2026-11-21/);
     assert.ok(card.includes(`href="${costco.sellerUrl}"`));
-    for (const markup of [
-      detail.slice(comparisonStart, comparisonEnd),
-      detail.slice(marketStart, historyStart),
-      detail.slice(historyStart),
-    ]) {
-      assert.match(markup, /Costco UK/);
-      assert.match(markup, /Member price/);
-      assert.match(markup, /2026-11-21/);
-      assert.ok(markup.includes(`href="${costco.sellerUrl}"`));
-    }
   } finally {
     records.pop();
   }
@@ -504,18 +482,13 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     const winner = cheapestOffer(prices, testRates)?.offer;
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
-    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
     assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
     assert.doesNotMatch(card, /Official RRP \(announced\)|Launch |Checked 2026-11-21/);
-    assert.ok(detail.includes(`href="${official.sellerUrl}"`));
-    assert.ok(detail.includes('Official RRP (announced)'));
-    assert.ok(detail.includes(`Launch ${launch}`));
-    assert.ok(detail.includes('Checked 2026-11-21'));
   }
 });
 
-test('announced gift-with-purchase product pages show conditions without price observations', () => {
+test('announced gift-with-purchase sets have conditions without price observations', () => {
   for (const [set, conditions] of [
     ['40888', 'purchase of 21375 Godzilla during the Black Friday 2026 shopping event'],
     ['40914', '£225, $250 or €250'],
@@ -525,11 +498,7 @@ test('announced gift-with-purchase product pages show conditions without price o
     assert.equal(matches.length, 1, set);
     const [p] = matches;
     assert.deepEqual(productPrices(p), []);
-    const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-    assert.ok(detail.includes('Gift with purchase'));
-    assert.ok(detail.includes(conditions));
-    assert.ok(detail.includes(`href="${p.announcementSource}"`));
-    assert.doesNotMatch(detail, /<img\b/);
+    assert.ok(p.notes.includes(conditions));
   }
 });
 
@@ -550,15 +519,6 @@ test('Smyths in-store shelf prices appear in product comparisons and use the rec
   const ukRetailPrices = prices.filter(({ marketId, sourceType }) => marketId === 'UK' && sourceType === 'retailer-ask');
   assert.equal(cheapestOffer(ukRetailPrices, testRates)?.offer, smyths);
 
-  const detail = renderToStaticMarkup(React.createElement(ProductDetail, { p }));
-  const comparison = detail.slice(
-    detail.indexOf('class="comparison-table"'),
-    detail.indexOf('class="detail-panel evidence"'),
-  );
-  assert.match(comparison, /Smyths Toys/);
-  assert.match(comparison, /£16\.99/);
-  assert.match(comparison, /In-store shelf label only · shelf slot empty · online price not verified/);
-  assert.ok(comparison.includes(`href="${smyths.sellerUrl}"`));
 });
 
 test('the second Smyths shelf-price batch records the exact amounts and readable label references', () => {

@@ -1,11 +1,8 @@
 'use client';
 
-import { recordedFact, recordedRelease } from '@/lib/set-metadata';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   Bell,
-  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -14,26 +11,18 @@ import {
   Menu,
   PackageSearch,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  ProductCard, ProductArt, PriceMetric, SourceLink, cardPriceSortValue,
-  deduplicatePrices, imageSource, productOffers, qualityClass,
-} from '@/components/product-card';
-import { MarketPricePanel } from '@/components/market-price-panel';
-import { PriceHistoryChart } from '@/components/price-history-chart';
-import {
-  announcedRrpLabel, offerSourceLabel,
-} from '@/lib/price-types';
-import { formatOfferPrice, formatPrice } from '@/lib/format-price';
+import { ProductCard, ProductArt, cardPriceSortValue } from '@/components/product-card';
+import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
-import type { PriceOffer, Product } from './catalogue-types';
+import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
+import { setPath } from './set-path';
 import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
@@ -71,9 +60,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setLoadAttempt((attempt) => attempt + 1);
   };
   const [page, setPage] = useState<
-    'catalogue' | 'detail' | 'watchlist' | 'retiring'
+    'catalogue' | 'watchlist' | 'retiring'
   >('catalogue');
-  const [selected, setSelected] = useState(products[0]);
   const [query, setQuery] = useState('');
   const [categoryQuery, setCategoryQuery] = useState('');
   const [theme, setTheme] = useState('All themes');
@@ -87,7 +75,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     let mounted = true;
-    queueMicrotask(() => {
+    const readWatchlist = () => {
       if (!mounted) return;
       try {
         const saved: unknown = JSON.parse(
@@ -98,15 +86,22 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         }
       } catch { /* Storage may be unavailable or contain invalid JSON. */ }
       setWatchLoaded(true);
-    });
-    return () => { mounted = false; };
+    };
+    const restoreWatchlist = (event: PageTransitionEvent) => {
+      if (event.persisted) readWatchlist();
+    };
+    queueMicrotask(readWatchlist);
+    window.addEventListener('pageshow', restoreWatchlist);
+    return () => {
+      mounted = false;
+      window.removeEventListener('pageshow', restoreWatchlist);
+    };
   }, []);
   useEffect(() => {
     if (!watchLoaded) return;
     try { localStorage.setItem('brickscout.watchlist', JSON.stringify(watch)); }
     catch { /* Keep the in-memory watchlist usable when storage is unavailable. */ }
   }, [watch, watchLoaded]);
-  const [alert, setAlert] = useState(false);
   const needsFull = Boolean(query || theme !== 'All themes' || october || sort !== 'Newest release' || showAll);
   const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring';
   const visibleCount = fullCatalogue || needsFull ? undefined : total;
@@ -123,11 +118,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const notify = (x: string) => {
     setToast(x);
     setTimeout(() => setToast(''), 2200);
-  };
-  const open = (p: Product) => {
-    setSelected(p);
-    setPage('detail');
-    window.scrollTo(0, 0);
   };
   const visible = useMemo(() => {
     let list = products.filter(
@@ -225,7 +215,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           aria-label="ZoeBrick home"
         >
           <img
-            src="/zoebrick-logo.png?v=20261122f"
+            src={'/zoebrick-logo.png' + assetVersion}
             alt="ZoeBrick"
             width={144}
             height={43}
@@ -294,7 +284,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       {page === 'catalogue' && (
         <FeaturedCarousel
           products={featuredProducts}
-          onOpen={open}
           onBrowse={() => {
             setQuery('');
             document
@@ -403,7 +392,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     p={p}
                     watched={watch.includes(p.set)}
                     onWatch={() => toggleWatch(p.set)}
-                    onOpen={() => open(p)}
                   />
                 ))}
               </div>
@@ -524,7 +512,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                           p={p}
                           watched={watch.includes(p.set)}
                           onWatch={() => toggleWatch(p.set)}
-                          onOpen={() => open(p)}
                         />
                       ))}
                     </div>
@@ -628,14 +615,13 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             </span>
           </div>
           <div className="product-grid">
-            {fullCatalogue.officialRetiring.map(({ card, detail }) => (
+            {fullCatalogue.officialRetiring.map(({ card }) => (
               <ProductCard
                 key={card.set}
                 p={card}
                 detailsProduct={products.find(({ set }) => set === card.set) ?? null}
                 watched={watch.includes(card.set)}
                 onWatch={() => toggleWatch(card.set)}
-                onOpen={() => open(detail)}
               />
             ))}
           </div>
@@ -652,7 +638,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   detailsProduct={products.find(({ set }) => set === p.set) ?? null}
                   watched={watch.includes(p.set)}
                   onWatch={() => toggleWatch(p.set)}
-                  onOpen={() => open(p)}
                 />
               ))}
             </div>
@@ -666,19 +651,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             </a>
           </div>
         </section>
-      )}
-      {page === 'detail' && (
-        <ProductDetail
-          p={selected}
-          watched={watch.includes(selected.set)}
-          onBack={() => setPage('catalogue')}
-          onWatch={() => toggleWatch(selected.set)}
-          alert={alert}
-          setAlert={(v) => {
-            setAlert(v);
-            notify(v ? 'Demo alert created' : 'Demo alert removed');
-          }}
-        />
       )}
       {page === 'watchlist' && (
         <section className="shell watchlist-page">
@@ -697,7 +669,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   p={p}
                   watched
                   onWatch={() => toggleWatch(p.set)}
-                  onOpen={() => open(p)}
                 />
               ))}
           </div>
@@ -745,11 +716,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
 
 function FeaturedCarousel({
   products,
-  onOpen,
   onBrowse,
 }: {
   products: Product[];
-  onOpen: (p: Product) => void;
   onBrowse: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -802,9 +771,9 @@ function FeaturedCarousel({
             </div>
           </div>
           <div className="featured-actions">
-            <button className="featured-primary" onClick={() => onOpen(p)}>
+            <a className="featured-primary" href={setPath(p)}>
               View product <ChevronRight size={16} />
-            </button>
+            </a>
             <button className="featured-secondary" onClick={onBrowse}>
               Browse catalogue
             </button>
@@ -844,9 +813,9 @@ function FeaturedCarousel({
             </span>
           </div>
         </div>
-        <button
+        <a
           className="featured-art"
-          onClick={() => onOpen(p)}
+          href={setPath(p)}
           aria-label={`View ${p.name}`}
         >
           <div className="featured-slide featured-image" key={p.set}>
@@ -855,376 +824,9 @@ function FeaturedCarousel({
           <span className="featured-art-label">
             FEATURED SET <b>#{p.set}</b>
           </span>
-        </button>
+        </a>
       </div>
     </section>
-  );
-}
-function ProductVideos({ p }: { p: Product }) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const videos = p.videos ?? [];
-  const selected = videos[selectedIndex] ?? videos[0];
-  if (!selected) return null;
-  return (
-    <section
-      className="detail-panel product-videos"
-      aria-label="Product videos"
-    >
-      <h2>Product videos</h2>
-      <div className="product-videos-player">
-        {selected.mediaType === 'mp4' ? (
-          <video
-            key={selected.mediaUrl}
-            controls
-            preload="metadata"
-            poster={imageSource(p.image)}
-            aria-label={selected.title}
-          >
-            <source src={selected.mediaUrl} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        ) : (
-          <iframe
-            key={selected.youtubeId}
-            src={`https://www.youtube-nocookie.com/embed/${selected.youtubeId}`}
-            title={selected.title}
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        )}
-      </div>
-      <ul className="product-videos-list">
-        {videos.map((video, index) => (
-          <li key={video.sourcePageUrl + video.title}>
-            <button
-              type="button"
-              aria-pressed={selected === video}
-              onClick={() => setSelectedIndex(index)}
-            >
-              <strong>{video.title}</strong>
-              <span>
-                {video.sourceName} ·{' '}
-                {video.kind === 'official-product'
-                  ? 'Official product video'
-                  : 'Third-party designer interview'}
-              </span>
-            </button>
-            <SourceLink
-              href={video.sourcePageUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Source:{' '}
-              {video.kind === 'official-product'
-                ? 'LEGO official product page'
-                : `${video.sourceName} YouTube`}{' '}
-              <ExternalLink size={13} />
-            </SourceLink>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-function ProductDetail({
-  p,
-  watched,
-  onBack,
-  onWatch,
-  alert,
-  setAlert,
-}: {
-  p: Product;
-  watched: boolean;
-  onBack: () => void;
-  onWatch: () => void;
-  alert: boolean;
-  setAlert: (v: boolean) => void;
-}) {
-  const [condition, setCondition] = useState('New / sealed');
-  const prices = productPrices(p);
-  const officialPrice = prices.find((row) => row.sourceType === 'official-rrp');
-  const ukAsk = prices.find(
-    (row) =>
-      row.marketId === 'UK' && row.seller === p.retailer && row.sourceType !== 'official-rrp',
-  );
-  const hkAsk =
-    prices.find((row) => row.marketId === 'HK' && row.seller === 'HobbyDigi') ||
-    prices.find((row) => row.marketId === 'HK');
-  const twAsk = prices.find((row) => row.marketId === 'TW' && row.seller === 'BidBuy4U');
-  const facts = [
-    p.pieces != null && `${p.pieces.toLocaleString()} pieces`,
-    recordedFact(p.age),
-    p.minifigs != null && `${p.minifigs} figures`,
-  ].filter(Boolean);
-  return (
-    <section className="detail-page shell">
-      <button className="back" onClick={onBack}>
-        <ArrowLeft size={16} /> Back to catalogue
-      </button>
-      <div className="detail-top">
-        <ProductArt product={p} />
-        <div>
-          <span className="cat-kicker">
-            {p.theme} · SET {p.set}
-          </span>
-          <h1>{p.name}</h1>
-          {facts.length > 0 && <p>{facts.join(' · ')}</p>}
-          <div className="detail-badges">
-            <span className={`quality ${qualityClass(p.quality)}`}>
-              <ShieldCheck size={12} />
-              {p.quality}
-            </span>
-            {p.status && <span>{p.status}</span>}
-            {p.checked && <span>Checked {p.checked}</span>}
-            {p.officialAvailability && (
-              <span>LEGO UK: {p.officialAvailability}</span>
-            )}
-            {p.officialAvailability && p.officialRrpChecked && (
-              <span>LEGO UK checked {p.officialRrpChecked}</span>
-            )}
-          </div>
-          <div className="detail-buttons">
-            <button className={watched ? 'saved' : ''} onClick={onWatch}>
-              <Bookmark size={17} fill={watched ? 'currentColor' : 'none'} />
-              {watched ? 'Saved to watchlist' : 'Add to watchlist'}
-            </button>
-            <button onClick={() => setAlert(!alert)}>
-              <Bell size={17} />
-              {alert ? 'Demo alert active' : 'Create price alert'}
-            </button>
-          </div>
-        </div>
-        <div className="market-box">
-          <small>FAIR-MARKET VALUE</small>
-          <strong>Not verified</strong>
-          <p>
-            We need dated sold-price evidence before estimating value. Retailer
-            asking prices and official RRP are not sold prices.
-          </p>
-          <span>
-            <i /> No verified comparable sales recorded
-          </span>
-        </div>
-      </div>
-      {!!p.videos?.length && <ProductVideos key={p.set} p={p} />}
-      <div className="detail-metrics">
-        <PriceMetric label={officialPrice?.announcedLaunch ? announcedRrpLabel : 'Official UK price'} price={officialPrice} />
-        <PriceMetric label="Current UK ask" price={ukAsk} />
-        <PriceMetric
-          label={
-            hkAsk?.sourceType === 'marketplace-ask'
-              ? 'Hong Kong marketplace ask'
-              : 'Hong Kong retail'
-          }
-          price={hkAsk}
-        />
-        <PriceMetric label="Taiwan retail" price={twAsk} />
-      </div>
-      <div className="detail-grid">
-        <div className="detail-panel wide">
-          <div className="panel-title">
-            <div>
-              <h2>Price comparison</h2>
-              <p>
-                Prices are shown in each seller’s currency.
-              </p>
-            </div>
-            <select
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-            >
-              <option>New / sealed</option>
-              <option>Open box / complete</option>
-              <option>Used / complete</option>
-            </select>
-          </div>
-          <div className="comparison-table">
-            <div className="comp-head">
-              <span>Price type</span>
-              <span>Source</span>
-              <span>Country</span>
-              <span>Price</span>
-              <span>Shipping / VAT</span>
-              <span>Confidence</span>
-            </div>
-            {productOffers(p, deduplicatePrices(prices)).map((o) => {
-              const key = JSON.stringify([o.country, o.retailer, o.url]);
-              return o.sourceType === 'official-rrp'
-                ? <OfficialPriceRow key={key} offer={o} />
-                : <OfferPriceRow key={key} offer={o} />;
-            })}
-          </div>
-        </div>
-        <div className="detail-panel evidence">
-          <h2>Source & evidence</h2>
-          <div className="evidence-row">
-            <ShieldCheck />
-            <span>
-              <b>{p.quality}</b>
-              <small>Check dates are shown per source where available.</small>
-            </span>
-          </div>
-          <SourceLink href={p.source} target="_blank" rel="noreferrer">
-            Open primary source <ExternalLink size={14} />
-          </SourceLink>
-          {p.officialRrpSource && (
-            <SourceLink href={p.officialRrpSource} target="_blank" rel="noreferrer">
-              {officialPrice?.announcedLaunch ? 'Open announced RRP source' : 'Open LEGO UK official price page'} <ExternalLink size={14} />
-            </SourceLink>
-          )}
-          {p.announcementSource && (
-            <SourceLink href={p.announcementSource} target="_blank" rel="noreferrer">
-              Open announcement <ExternalLink size={14} />
-            </SourceLink>
-          )}
-          {p.hkSource && (
-            <SourceLink href={p.hkSource} target="_blank" rel="noreferrer">
-              {p.hkPrice != null
-                ? 'Open HobbyDigi listing'
-                : 'Open Hong Kong product page'}{' '}
-              <ExternalLink size={14} />
-            </SourceLink>
-          )}
-          {p.twSource && p.twSource !== p.source && (
-            <SourceLink href={p.twSource} target="_blank" rel="noreferrer">
-              Open BidBuy4U listing <ExternalLink size={14} />
-            </SourceLink>
-          )}
-          <dl>
-            {recordedRelease(p.release) && (
-              <div>
-                <dt>Release date</dt>
-                <dd>{p.release}</dd>
-              </div>
-            )}
-            <div>
-              <dt>HK availability</dt>
-              <dd>
-                {p.hkAvailability ||
-                  (p.offers?.some((o) => o.country === 'HK')
-                    ? 'Carousell asking price listed; confirm stock with seller'
-                    : 'Price not verified')}
-              </dd>
-            </div>
-            <div>
-              <dt>TW availability</dt>
-              <dd>{p.twAvailability || 'Price not verified'}</dd>
-            </div>
-            <div>
-              <dt>Notes</dt>
-              <dd>{p.notes || 'No source conflict observed.'}</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-      <MarketPricePanel prices={prices} />
-      <div className="detail-grid">
-        <div className="detail-panel chart-panel">
-          <div className="panel-title">
-            <div>
-              <h2>Price history</h2>
-              <p>Historical observations only</p>
-            </div>
-          </div>
-          <PriceHistoryChart setNumber={p.set} records={[...(p.observations ?? []), ...(p.officialHistory ?? [])]} />
-        </div>
-        <div className="detail-panel release-panel">
-          <h2>Release intelligence</h2>
-          <dl>
-            {p.status && (
-              <div>
-                <dt>Release status</dt>
-                <dd>{p.status}</dd>
-              </div>
-            )}
-            {recordedRelease(p.release) && (
-              <div>
-                <dt>General release</dt>
-                <dd>{p.release}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Official exclusive</dt>
-              <dd>{p.exclusive ? 'Yes' : 'Not confirmed'}</dd>
-            </div>
-            <div>
-              <dt>UK availability</dt>
-              <dd>{ukAsk || officialPrice ? 'Price verified' : 'Needs verification'}</dd>
-            </div>
-            <div>
-              <dt>Hong Kong</dt>
-              <dd>
-                {hkAsk?.availability || (hkAsk ? 'Asking price recorded' : 'Price not verified')}
-              </dd>
-            </div>
-            <div>
-              <dt>Taiwan</dt>
-              <dd>
-                {twAsk?.availability || (twAsk ? 'Asking price recorded' : 'Price not verified')}
-              </dd>
-            </div>
-          </dl>
-          <span className="needs">
-            <Info size={14} /> Retailer stock and prices can change after the
-            check date.
-          </span>
-        </div>
-      </div>
-    </section>
-  );
-}
-function OfficialPriceRow({ offer }: { offer: PriceOffer }) {
-  return (
-    <div className="comp-row">
-      <b>{offer.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</b>
-      <span>
-        <SourceLink href={offer.url} target="_blank" rel="noreferrer">
-          {offer.retailer} <ExternalLink size={12} />
-        </SourceLink>
-        <small>
-          {offer.checked ? `Checked ${offer.checked}` : 'Check date not recorded'}
-        </small>
-      </span>
-      <span>{offer.country === 'UK' ? '🇬🇧 UK' : offer.country}</span>
-      <strong>{formatPrice(offer.price, offer.currency)}</strong>
-      <span>
-        {offer.announcedLaunch ? <small>Launch {offer.announcedLaunch}</small> : (
-          <>
-            Shipping unconfirmed<small>VAT included where stated</small>
-            {offer.availability && <small>{offer.availability}</small>}
-          </>
-        )}
-      </span>
-      <span className="confidence high">High</span>
-    </div>
-  );
-}
-function OfferPriceRow({ offer }: { offer: PriceOffer }) {
-  return (
-    <div className="comp-row">
-      <b>{offerSourceLabel(offer.sourceType)}</b>
-      <span>
-        <SourceLink href={offer.url} target="_blank" rel="noreferrer">
-          {offer.retailer} <ExternalLink size={12} />
-        </SourceLink>
-        <small>
-          {offer.checked
-            ? `Checked ${offer.checked}`
-            : 'Check date not recorded'}
-        </small>
-      </span>
-      <span>{offer.country}</span>
-      <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>
-      <span>
-        {offer.availability || 'Shipping unconfirmed'}
-        {offer.condition && <small>Condition: {offer.condition}</small>}
-        {offer.sourceType === 'marketplace-ask' && <small>Asking price · not a completed sale</small>}
-      </span>
-      <span className="confidence">Medium</span>
-    </div>
   );
 }
 function FilterChecks({ title, labels }: { title: string; labels: string[] }) {
