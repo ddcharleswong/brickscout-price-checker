@@ -12,16 +12,18 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Pending Charles's explicit deploy approval. Keep disabled until approved.
-  # Hostinger can enforce HTTPS in hPanel. Confirm HTTPS detection at the origin
-  # behind the CDN before enabling the HTTP rule to avoid a redirect loop.
-  # RewriteCond %{HTTP_HOST} ^www\.zoebrick\.com$ [NC]
-  # RewriteRule ^ https://zoebrick.com%{REQUEST_URI} [R=301,L,NE]
-  # RewriteCond %{HTTP_HOST} ^zoebrick\.com$ [NC]
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://zoebrick.com%{REQUEST_URI} [R=301,L,NE]
-  # RewriteCond %{THE_REQUEST} "\s/+index\.html[?\s]"
-  # RewriteRule ^index\.html$ / [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.zoebrick\.com(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://zoebrick.com%{REQUEST_URI} [R=301,L,NE]
+
+  # The CDN already upgrades HTTP. Redirect here only when it reports plain HTTP.
+  RewriteCond %{HTTP_HOST} ^zoebrick\.com(:[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} ^http$ [NC]
+  RewriteRule ^ https://zoebrick.com%{REQUEST_URI} [R=301,L,NE]
+
+  # Only redirect a client request, so DirectoryIndex can serve index.html.
+  RewriteCond %{THE_REQUEST} "\s/+index\.html[?\s]"
+  RewriteRule ^index\.html$ / [R=301,L]
 
   # BEGIN generated set redirects (requested by Charles, 22 Nov 2026)
   RewriteRule ^set/6860/?$ /dc/6860-the-batcave/ [R=301,L]
@@ -1614,12 +1616,26 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^(category/[a-z0-9-]+(/page/[0-9]+)?|[a-z0-9-]+/[0-9]+(-[a-z0-9-]+)?)$ /$1/ [R=301,L]
+
+  RewriteCond %{QUERY_STRING} (^|&)v=[^&]+
+  RewriteRule \.(css|js|mjs|webp|png|jpe?g|gif|svg|ico|woff2?|avif|json)$ - [NC,E=ZB_VERSIONED:1]
+
+  RewriteRule ^_next/static/(.*/)?[^/]+[.-][A-Za-z0-9_-]{8,}\.(css|js|mjs|webp|png|jpe?g|gif|svg|ico|woff2?|avif|json)$ - [E=ZB_VERSIONED:1]
 </IfModule>
 
-# Pending Charles's explicit deploy approval. Keep disabled until approved.
-# AddDefaultCharset UTF-8
-# <IfModule mod_headers.c>
-#   Header set Cache-Control "public, max-age=300" "expr=%{CONTENT_TYPE} =~ m#^text/html#"
-#   Header set Cache-Control "public, max-age=300" "expr=%{REQUEST_URI} == '/catalogue.json'"
-#   Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#^/_next/static/(?:[^/]+/)*[^/]+[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$# || (%{QUERY_STRING} =~ m#(?:^|&)v=[a-z0-9]+(?:&|$)# && %{REQUEST_URI} =~ m#\.(?:css|js|webp|png|jpg|jpeg|ico|svg|woff2)$#)"
-# </IfModule>
+<IfModule mod_mime.c>
+  AddDefaultCharset UTF-8
+  AddCharset UTF-8 .html .css .js .mjs .json .xml .svg .txt
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "(?i)\.html$">
+    Header always set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "(?i)\.(xml|txt|css|js|mjs|webp|png|jpe?g|gif|svg|ico|woff2?|avif|json)$">
+    Header set Cache-Control "public, max-age=600"
+    # Set the default and overrides in the same section to preserve their order.
+    Header set Cache-Control "public, max-age=31536000, immutable" env=ZB_VERSIONED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ZB_VERSIONED
+  </FilesMatch>
+</IfModule>

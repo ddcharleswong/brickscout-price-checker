@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.3.1 — 2026-11-22
+
+- On 2026-11-22, 馬拉糕 via Codex enabled the hosting rules prepared in v2.3.0 after Charles approved them. Redirected www to apex, guarded HTTP-to-HTTPS redirects, redirected /index.html to /, enabled UTF-8, and added cache headers that require HTML revalidation and keep versioned assets for a year. These changes remove duplicate URLs for search engines and speed up repeat visits. [Pull request #22](https://github.com/ddcharleswong/brickscout-price-checker/pull/22).
+
 ## v2.3.0 — 2026-11-22
 
 - On 2026-11-22, 馬拉糕 via Codex applied Charles’s requested audit fixes and introduced theme-and-name URLs for sets. Updated search and social metadata, hid unrecorded facts, and converted referenced local JPEGs to smaller WebP images. Added permanent redirects and fallback pages to preserve existing set links. Prepared additional hosting rules for Charles’s approval. [Pull request #21](https://github.com/ddcharleswong/brickscout-price-checker/pull/21).

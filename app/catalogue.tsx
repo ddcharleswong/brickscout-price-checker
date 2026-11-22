@@ -225,7 +225,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           aria-label="ZoeBrick home"
         >
           <img
-            src="/zoebrick-logo.png?v=20261122c"
+            src="/zoebrick-logo.png?v=20261122d"
             alt="ZoeBrick"
             width={144}
             height={43}
