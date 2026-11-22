@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.1 — 2026-11-22
 
-- 馬拉糕 via Codex wired WebP thumbnails from 18 repository JPEGs, 430 Rebrickable images, and 3 Brickset replacements into the catalogue, set pages, and social previews. This filled 52 missing images and removed 399 hotlinks so the catalogue can serve its product photos locally. Shopline was left unfetched because its robots.txt disallows this crawler. Bumped the public asset cache token to `20261122h`. PR_URL_TBD
+- 馬拉糕 via Codex wired WebP thumbnails from 18 repository JPEGs, 430 Rebrickable images, and 3 Brickset replacements into the catalogue, set pages, and social previews. This filled 52 missing images and removed 399 hotlinks so the catalogue can serve its product photos locally. Shopline was left unfetched because its robots.txt disallows this crawler. Bumped the public asset cache token to `20261122h`. [Pull request #26](https://github.com/ddcharleswong/brickscout-price-checker/pull/26).
 
 ## v2.4.0 — 2026-11-22
 
