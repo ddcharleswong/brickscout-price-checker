@@ -385,13 +385,17 @@ test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal
   }
 });
 
-test('the rendered homepage header has the watchlist and mobile controls without a market switcher', () => {
+test('the rendered homepage has the navigation controls and featured picks in order', () => {
   const markup = renderToStaticMarkup(React.createElement(Catalogue, { initial: catalogueBootstrap() }));
   const header = markup.match(/<header\b[\s\S]*?<\/header>/)?.[0];
   assert.ok(header);
   assert.doesNotMatch(header, /country-toggle|<button\b[^>]*>\s*(?:UK|HK|TW)\s*<\/button>/);
   assert.match(header, /aria-label="Watchlist alerts"/);
   assert.match(header, /aria-label="Toggle navigation"/);
+  const dots = markup.match(/<div class="featured-dots"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(dots);
+  assert.deepEqual([...dots.matchAll(/aria-label="Show Lego (\d+) /g)].map(([, set]) => set),
+    ['11390', '10307', '21323', '21375']);
 });
 
 test('a different seller at the winning amount stays in the list', () => {

@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.2 — 2026-11-23
+
+- 馬拉糕 via Codex updated the homepage to the featured picks Charles chose on 23 Nov 2026: Dragon Ball (11390), Eiffel Tower (10307), Grand Piano (21323), and Godzilla (21375). Added Eiffel Tower to the catalogue with its own set page so it could appear among the picks. PR_URL_TBD
+
 ## v2.4.1 — 2026-11-22
 
 - 馬拉糕 via Codex wired WebP thumbnails from 18 repository JPEGs, 430 Rebrickable images, and 3 Brickset replacements into the catalogue, set pages, and social previews. This filled 52 missing images and removed 399 hotlinks so the catalogue can serve its product photos locally. Shopline was left unfetched because its robots.txt disallows this crawler. Bumped the public asset cache token to `20261122h`. [Pull request #26](https://github.com/ddcharleswong/brickscout-price-checker/pull/26).
