@@ -53,9 +53,9 @@ ${jsonLd({
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261123a" width="144" height="43" alt="ZoeBrick"></a>
-<nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/changelog/', 'Changelog')}</nav></header>
+<nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · ${link('/changelog/', 'Changelog')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
 </body></html>
 `;
 }
@@ -344,7 +344,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
 
   // Remove generated category pages and legacy redirects before writing the current inventory.
   for (const dir of ['category', 'set']) rmSync(join(outDir, dir), { recursive: true, force: true });
-  const routes = ['/', '/changelog/'];
+  const routes = ['/'];
   const save = (path, html, indexable = path.endsWith('/')) => {
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
     mkdirSync(dirname(file), { recursive: true });

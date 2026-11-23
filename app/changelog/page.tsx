@@ -1,12 +1,5 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { version } from '@/package.json';
-
-export const metadata: Metadata = {
-  title: 'Price changelog | ZoeBrick',
-  description:
-    'Dated, source-backed updates to ZoeBrick LEGO prices across the UK, Hong Kong and Taiwan.',
-};
 
 const panelStyle = {
   background: 'var(--card)',

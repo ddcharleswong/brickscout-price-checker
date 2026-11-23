@@ -4,6 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.2 — 2026-11-23
 
+- 馬拉糕 via Codex removed the price changelog from site navigation and the sitemap and added `noindex, follow` to the page while keeping its direct URL working. Charles asked on 23 Nov 2026 to hide the public changelog from visitors and search engines. [Pull request #27](https://github.com/ddcharleswong/brickscout-price-checker/pull/27).
 - 馬拉糕 via Codex updated the homepage to the featured picks Charles chose on 23 Nov 2026: Dragon Ball (11390), Eiffel Tower (10307), Grand Piano (21323), and Godzilla (21375). Added Eiffel Tower to the catalogue with its own set page so it could appear among the picks. [Pull request #27](https://github.com/ddcharleswong/brickscout-price-checker/pull/27).
 
 ## v2.4.1 — 2026-11-22

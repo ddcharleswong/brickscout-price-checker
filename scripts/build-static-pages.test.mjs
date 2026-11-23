@@ -24,6 +24,7 @@ const site = getSiteUrl();
 const compareText = (a, b) => a.localeCompare(b);
 const pageFile = (path) => join(outDir, path, 'index.html');
 const document = (path) => readFileSync(pageFile(path), 'utf8');
+const changelogLink = /<a\b[^>]*\bhref=["'](?:https:\/\/zoebrick\.com)?\/changelog\/?(?=["'?#])/i;
 const productsBySet = new Map(products.map((product) => [product.set, product]));
 const setDocument = (set) => document(setPath(productsBySet.get(set)));
 const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
@@ -276,11 +277,13 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   const generatedRoutes = ['/privacy/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
-  const expected = ['/', '/changelog/', ...generatedRoutes].map((path) => new URL(path, site).href);
-  assert.equal(urls.length, 1663);
+  const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
+  assert.equal(urls.length, 1662);
+  assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
     const html = document(path);
+    assert.doesNotMatch(html, changelogLink, path);
     const type = setByPath.has(path) ? 'product' : 'website';
     assert.ok(html.includes('<link rel="canonical" href="' + new URL(path, site).href + '">'), path);
     assert.ok(html.includes(`<meta property="og:type" content="${type}">`), path);
@@ -295,7 +298,9 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
     assert.ok(!/Not recorded|>Taiwan catalogue<|<dd>(?:Unverified|Not verified)<\/dd>/.test(html), path);
     if (type === 'product') assert.ok(title.includes(setByPath.get(path)), path);
   }
-  assert.match(readFileSync(join(outDir, '/404.html'), 'utf8'), /name="robots" content="noindex"/);
+  const notFound = readFileSync(join(outDir, '404.html'), 'utf8');
+  assert.doesNotMatch(notFound, changelogLink);
+  assert.match(notFound, /name="robots" content="noindex"/);
 });
 
 test('every catalogue image is local and recovered photos reach set pages and social previews', () => {
@@ -406,13 +411,21 @@ test('homepage and changelog snapshots include the package version and shared co
     assertConsentSnippet(html, name);
     assert.match(html, /property="og:type" content="website"/, name);
     assert.ok(html.includes(`rel="canonical" href="${new URL(name === 'index.html' ? '/' : '/changelog/', site).href}"`), name);
-    assert.ok(!html.includes('href="/changelog"'), name);
-    if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
+    assert.equal(html.match(changelogLink)?.[0], undefined, name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.match(html, /og-zoebrick\.png\?v=20261123a/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
+});
+
+test('the changelog snapshot retains its content and asks robots not to index it', () => {
+  const html = snapshot('changelog.html');
+  assert.match(html, /<h1\b[^>]*>Price changelog<\/h1>/);
+  assert.match(html, /BidBuy4U Taiwan price refresh/);
+  const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1];
+  assert.match(robots ?? '', /^noindex,\s*follow$/);
+  assert.doesNotMatch(snapshot('index.html'), /<meta name="robots" content="[^"]*noindex/);
 });
 
 test('set detail charts keep unchanged prices and label the dated endpoints', () => {

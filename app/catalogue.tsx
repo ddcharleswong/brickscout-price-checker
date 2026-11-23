@@ -697,12 +697,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             · TW: LCSTW LEGO Authorized Store (checked 14 Nov 2026) and BidBuy4U
             boxed catalogue; older records retain their own dates
           </span>
-          <a
-            href="/changelog/"
-            style={{ color: 'var(--blue)', fontWeight: 800 }}
-          >
-            Price changelog
-          </a>
           <a className="cookie-footer-link" href="/privacy/">Privacy</a>
           <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
             Cookie settings
