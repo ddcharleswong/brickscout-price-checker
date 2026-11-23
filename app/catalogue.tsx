@@ -20,6 +20,7 @@ import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
+import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
@@ -44,6 +45,14 @@ function loadCatalogue() {
     }
   })();
   return catalogueRequest;
+}
+
+function catalogueFilter(query: string, theme: string, october: boolean) {
+  const matchesQuery = catalogueQueryMatcher(query);
+  return (product: Product) =>
+    matchesQuery(product) &&
+    matchesCategory(product, theme) &&
+    (!october || product.month === 'October 2026');
 }
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
@@ -102,7 +111,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     try { localStorage.setItem('brickscout.watchlist', JSON.stringify(watch)); }
     catch { /* Keep the in-memory watchlist usable when storage is unavailable. */ }
   }, [watch, watchLoaded]);
-  const needsFull = Boolean(query || theme !== 'All themes' || october || sort !== 'Newest release' || showAll);
+  const catalogueFiltering = Boolean(query.trim()) || theme !== 'All themes' || october;
+  const needsFull = catalogueFiltering || sort !== 'Newest release' || showAll;
   const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring';
   const visibleCount = fullCatalogue || needsFull ? undefined : total;
   useEffect(() => {
@@ -120,15 +130,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setTimeout(() => setToast(''), 2200);
   };
   const visible = useMemo(() => {
-    let list = products.filter(
-      (p) =>
-        (!query ||
-          `${p.set} ${p.name} ${p.theme}`
-            .toLowerCase()
-            .includes(query.toLowerCase())) &&
-        matchesCategory(p, theme) &&
-        (!october || p.month === 'October 2026'),
-    );
+    let list = products.filter(catalogueFilter(query, theme, october));
     if (sort === 'Lowest current price') {
       list.sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
@@ -160,7 +162,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           name: 'search_catalogue',
           title: 'Search catalogue',
           description:
-            'Search the visible ZoeBrick LEGO catalogue by set number or name.',
+            'Search the visible ZoeBrick LEGO catalogue by set number, name or theme.',
           inputSchema: {
             type: 'object',
             properties: { query: { type: 'string' } },
@@ -174,9 +176,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             setPage('catalogue');
             const { products } = await loadCatalogue();
             return {
-              matches: products.filter((p) =>
-                `${p.set} ${p.name}`.toLowerCase().includes(q.toLowerCase()),
-              ).length,
+              matches: products.filter(catalogueFilter(q, theme, october)).length,
             };
           },
         },
@@ -184,7 +184,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       ),
     ).catch(() => undefined);
     return () => a.abort();
-  }, []);
+  }, [theme, october]);
   const toggleWatch = (set: string) =>
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
@@ -281,7 +281,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           How we verify data
         </button>
       </div>
-      {page === 'catalogue' && (
+      {page === 'catalogue' && !catalogueFiltering && (
         <FeaturedCarousel
           products={featuredProducts}
           onBrowse={() => {
@@ -334,46 +334,48 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </div>
             </div>
           </section>
-          <section className="category-directory shell" id="categories">
-            <div className="category-heading">
-              <div>
-                <span className="cat-kicker">SHOP BY LEGO SERIES</span>
-                <h2>Browse categories</h2>
+          {!catalogueFiltering && (
+            <section className="category-directory shell" id="categories">
+              <div className="category-heading">
+                <div>
+                  <span className="cat-kicker">SHOP BY LEGO SERIES</span>
+                  <h2>Browse categories</h2>
+                </div>
+                <a
+                  href="https://www.bidbuy4u.com.tw/pages/sets-category"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  BidBuy4U category source <ExternalLink size={14} />
+                </a>
               </div>
-              <a
-                href="https://www.bidbuy4u.com.tw/pages/sets-category"
-                target="_blank"
-                rel="noreferrer"
-              >
-                BidBuy4U category source <ExternalLink size={14} />
-              </a>
-            </div>
-            <search aria-label="Category search">
-              <form
-                className="category-search"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (categoryTiles[0]) window.location.assign(categoryHref(categoryTiles[0]));
-                }}
-              >
-                <label htmlFor="home-category-query">Search categories</label>
-                <input
-                  id="home-category-query"
-                  type="search"
-                  value={categoryQuery}
-                  onChange={(event) => setCategoryQuery(event.target.value)}
-                  aria-controls="home-category-results"
-                />
-                <output htmlFor="home-category-query">{categoryTiles.length ? '' : 'No categories match.'}</output>
-              </form>
-            </search>
-            <div className={isCategorySearch ? 'category-grid' : 'category-grid category-grid-default'} id="home-category-results">
-              {categoryTiles.map(categoryTile)}
-            </div>
-            {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
-            <a className="all-categories-link" href="/categories/">All categories ({themes.length})</a>
-          </section>
-          {novemberProducts.length > 0 && (
+              <search aria-label="Category search">
+                <form
+                  className="category-search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (categoryTiles[0]) window.location.assign(categoryHref(categoryTiles[0]));
+                  }}
+                >
+                  <label htmlFor="home-category-query">Search categories</label>
+                  <input
+                    id="home-category-query"
+                    type="search"
+                    value={categoryQuery}
+                    onChange={(event) => setCategoryQuery(event.target.value)}
+                    aria-controls="home-category-results"
+                  />
+                  <output htmlFor="home-category-query">{categoryTiles.length ? '' : 'No categories match.'}</output>
+                </form>
+              </search>
+              <div className={isCategorySearch ? 'category-grid' : 'category-grid category-grid-default'} id="home-category-results">
+                {categoryTiles.map(categoryTile)}
+              </div>
+              {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+              <a className="all-categories-link" href="/categories/">All categories ({themes.length})</a>
+            </section>
+          )}
+          {!catalogueFiltering && novemberProducts.length > 0 && (
             <section className="new-releases shell" aria-labelledby="new-releases-heading">
               <div className="category-heading">
                 <div>

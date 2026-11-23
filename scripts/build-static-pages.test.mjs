@@ -10,7 +10,6 @@ import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet, measurementId } from '../lib/analytics-snippet.mjs';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
-import packageInfo from '../package.json' with { type: 'json' };
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
@@ -203,7 +202,10 @@ test('every exact set number has one canonical page and one fallback with matchi
   )];
   assert.equal(rules.length, numbers.length);
   const redirects = new Map(rules.map(([, set, path]) => [set, path]));
-  const csv = readFileSync(`data/set-url-map-v${packageInfo.version}.csv`, 'utf8').trimEnd().split('\n');
+  // Set URL maps are versioned only when set URLs change.
+  const latestUrlMap = readdirSync('data').filter((file) => /^set-url-map-v\d+\.\d+\.\d+\.csv$/.test(file))
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop();
+  const csv = readFileSync(join('data', latestUrlMap), 'utf8').trimEnd().split('\n');
   assert.equal(csv.shift(), 'set_number,old_url,new_url,category_slug,name_slug');
   assert.equal(csv.length, products.length);
   const csvRows = new Set(csv);
@@ -312,7 +314,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261123a';
+    const versionedImage = image + '?v=20261123b';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -396,7 +398,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261123a" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261123b" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -414,7 +416,7 @@ test('homepage and changelog snapshots include the package version and shared co
     assert.equal(html.match(changelogLink)?.[0], undefined, name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261123a/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261123b/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });

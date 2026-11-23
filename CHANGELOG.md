@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.3 — 2026-11-23
+
+- On 23 Nov 2026, 馬拉糕 via Codex hid the featured carousel, category directory and New releases while a catalogue search or filter is active, so results follow the search hero. Catalogue search now matches accented and spaced names such as “Poké Ball” when visitors type “Pokeball”. Charles requested the change at 15:27 on 23 Nov 2026 after searching for Pokeball on his phone and finding New releases between the search box and the results. [Pull request #28](https://github.com/ddcharleswong/brickscout-price-checker/pull/28).
+
 ## v2.4.2 — 2026-11-23
 
 - 馬拉糕 via Codex removed the price changelog from site navigation and the sitemap and added `noindex, follow` to the page while keeping its direct URL working. Charles asked on 23 Nov 2026 to hide the public changelog from visitors and search engines. [Pull request #27](https://github.com/ddcharleswong/brickscout-price-checker/pull/27).
