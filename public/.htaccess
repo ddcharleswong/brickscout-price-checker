@@ -75,6 +75,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^set/10300/?$ /icons/10300-back-to-the-future-time-machine/ [R=301,L]
   RewriteRule ^set/10302/?$ /icons/10302-optimus-prime/ [R=301,L]
   RewriteRule ^set/10305/?$ /icons/10305-creator-expert-lion-knight-castle/ [R=301,L]
+  RewriteRule ^set/10307/?$ /icons/10307-eiffel-tower/ [R=301,L]
   RewriteRule ^set/10309/?$ /botanicals/10309-succulents/ [R=301,L]
   RewriteRule ^set/10311/?$ /botanicals/10311-orchid/ [R=301,L]
   RewriteRule ^set/10312/?$ /modularbuildings/10312-jazz-club/ [R=301,L]

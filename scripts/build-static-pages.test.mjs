@@ -10,6 +10,7 @@ import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet, measurementId } from '../lib/analytics-snippet.mjs';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
+import packageInfo from '../package.json' with { type: 'json' };
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
@@ -23,6 +24,7 @@ const site = getSiteUrl();
 const compareText = (a, b) => a.localeCompare(b);
 const pageFile = (path) => join(outDir, path, 'index.html');
 const document = (path) => readFileSync(pageFile(path), 'utf8');
+const changelogLink = /<a\b[^>]*\bhref=["'](?:https:\/\/zoebrick\.com)?\/changelog\/?(?=["'?#])/i;
 const productsBySet = new Map(products.map((product) => [product.set, product]));
 const setDocument = (set) => document(setPath(productsBySet.get(set)));
 const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
@@ -201,7 +203,7 @@ test('every exact set number has one canonical page and one fallback with matchi
   )];
   assert.equal(rules.length, numbers.length);
   const redirects = new Map(rules.map(([, set, path]) => [set, path]));
-  const csv = readFileSync('data/set-url-map-v2.3.0.csv', 'utf8').trimEnd().split('\n');
+  const csv = readFileSync(`data/set-url-map-v${packageInfo.version}.csv`, 'utf8').trimEnd().split('\n');
   assert.equal(csv.shift(), 'set_number,old_url,new_url,category_slug,name_slug');
   assert.equal(csv.length, products.length);
   const csvRows = new Set(csv);
@@ -232,6 +234,36 @@ test('every exact set number has one canonical page and one fallback with matchi
   }
 });
 
+test('Eiffel Tower has a canonical set page, LEGO UK price history, and a featured spot', () => {
+  const product = productsBySet.get('10307');
+  assert.ok(product);
+  assert.equal(product.name, 'Lego 10307 Eiffel Tower');
+  assert.equal(product.theme, 'Icons');
+  assert.equal(product.pieces, 10001);
+  assert.equal(product.age, '—');
+
+  const path = '/icons/10307-eiffel-tower/';
+  const source = 'https://www.lego.com/en-gb/product/eiffel-tower-10307';
+  assert.equal(setPath(product), path);
+  assert.equal(setRoute(product).path, path);
+  assert.equal(product.rrp, 554.99);
+  assert.equal(product.officialRrpSource, source);
+  assert.deepEqual(product.officialHistory.map(({ currency, amount, sellerUrl, checkedDate, sourceType }) =>
+    [currency, amount, sellerUrl, checkedDate, sourceType]),
+  [['GBP', 554.99, source, '8 October 2026', 'official-rrp']]);
+  assert.deepEqual(catalogueBootstrap().featuredProducts.map(({ set }) => set),
+    ['11390', '10307', '21323', '21375']);
+
+  const html = document(path);
+  assert.match(html, /<h1>Lego 10307 Eiffel Tower<\/h1>/);
+  assert.match(html, /<dt>Pieces<\/dt><dd>10,001<\/dd>/);
+  assert.match(html, /<dt>Release<\/dt><dd>2022<\/dd>/);
+  assert.doesNotMatch(html, /<dt>Age<\/dt>/);
+  assert.match(html, /£554\.99/);
+  assert.ok(html.includes(`href="${source}"`));
+  assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
+});
+
 test('sitemap lists exactly the indexable routes, with trailing-slash canonicals', () => {
   const categoryRoutes = themes.flatMap((theme) => {
     const path = categoryHref(theme);
@@ -245,11 +277,13 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   const generatedRoutes = ['/privacy/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
-  const expected = ['/', '/changelog/', ...generatedRoutes].map((path) => new URL(path, site).href);
+  const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
   assert.equal(urls.length, 1662);
+  assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
     const html = document(path);
+    assert.doesNotMatch(html, changelogLink, path);
     const type = setByPath.has(path) ? 'product' : 'website';
     assert.ok(html.includes('<link rel="canonical" href="' + new URL(path, site).href + '">'), path);
     assert.ok(html.includes(`<meta property="og:type" content="${type}">`), path);
@@ -264,7 +298,9 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
     assert.ok(!/Not recorded|>Taiwan catalogue<|<dd>(?:Unverified|Not verified)<\/dd>/.test(html), path);
     if (type === 'product') assert.ok(title.includes(setByPath.get(path)), path);
   }
-  assert.match(readFileSync(join(outDir, '/404.html'), 'utf8'), /name="robots" content="noindex"/);
+  const notFound = readFileSync(join(outDir, '404.html'), 'utf8');
+  assert.doesNotMatch(notFound, changelogLink);
+  assert.match(notFound, /name="robots" content="noindex"/);
 });
 
 test('every catalogue image is local and recovered photos reach set pages and social previews', () => {
@@ -272,11 +308,11 @@ test('every catalogue image is local and recovered photos reach set pages and so
     assert.match(image, /^\/product-images\/.*\.webp$/, set);
     assert.ok(existsSync(join(outDir, image)), set);
   }
-  for (const set of ['42179', '10182', '10781', '21375', '77056']) {
+  for (const set of ['42179', '10182', '10307', '10781', '21375', '77056']) {
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261122h';
+    const versionedImage = image + '?v=20261123a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -360,7 +396,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261122h" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261123a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -375,13 +411,21 @@ test('homepage and changelog snapshots include the package version and shared co
     assertConsentSnippet(html, name);
     assert.match(html, /property="og:type" content="website"/, name);
     assert.ok(html.includes(`rel="canonical" href="${new URL(name === 'index.html' ? '/' : '/changelog/', site).href}"`), name);
-    assert.ok(!html.includes('href="/changelog"'), name);
-    if (name === 'index.html') assert.ok(html.includes('href="/changelog/"'), name);
+    assert.equal(html.match(changelogLink)?.[0], undefined, name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261122h/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261123a/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
+});
+
+test('the changelog snapshot retains its content and asks robots not to index it', () => {
+  const html = snapshot('changelog.html');
+  assert.match(html, /<h1\b[^>]*>Price changelog<\/h1>/);
+  assert.match(html, /BidBuy4U Taiwan price refresh/);
+  const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1];
+  assert.match(robots ?? '', /^noindex,\s*follow$/);
+  assert.doesNotMatch(snapshot('index.html'), /<meta name="robots" content="[^"]*noindex/);
 });
 
 test('set detail charts keep unchanged prices and label the dated endpoints', () => {
