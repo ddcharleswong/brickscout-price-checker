@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.8 — 2026-11-24
 
-- On 24 Nov 2026 (Europe/London), 馬拉糕 via Codex CLI added a Contact Us page at `/contact/` and footer links after zoebrick.com email was set up that day. The page links to `hello@zoebrick.com` via mailto and has no form. PR_URL_TBD
+- On 24 Nov 2026 (Europe/London), 馬拉糕 via Codex CLI added a Contact Us page at `/contact/` and footer links after zoebrick.com email was set up that day. The page links to `hello@zoebrick.com` via mailto and has no form. [Pull request #33](https://github.com/ddcharleswong/brickscout-price-checker/pull/33).
 
 ## v2.4.6 — 2026-11-24
 
