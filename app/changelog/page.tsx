@@ -648,6 +648,7 @@ export default function ChangelogPage() {
           <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
             Cookie settings
           </button>
+          <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a>
           <small className="site-version">v{version}</small>
         </div>
       </footer>
