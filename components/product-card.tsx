@@ -132,8 +132,9 @@ type CardActions =
 export function ProductCard({
   p,
   heading: Heading = 'h3',
+  officialProductPage = false,
   ...actions
-}: { p: Product; heading?: 'h2' | 'h3' } & CardActions) {
+}: { p: Product; heading?: 'h2' | 'h3'; officialProductPage?: boolean } & CardActions) {
   const { offers, featured } = getCardPrices(p);
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
@@ -144,10 +145,12 @@ export function ProductCard({
   ].filter(([value]) => value);
   const visibleOfferCount = featured ? 2 : 3;
   const hiddenOffers = offers.slice(visibleOfferCount);
+  const image = 'image' in actions ? actions.image
+    : officialProductPage ? { primary: imageSource(p.image) } : undefined;
   return (
     <article className="product-card">
       <div className="product-media">
-        <ProductArt product={p} image={'image' in actions ? actions.image : undefined} />
+        <ProductArt product={p} image={image} />
         <span className={`quality ${qualityClass(p.quality)}`}>
           <ShieldCheck size={11} />
           {p.quality}
@@ -191,6 +194,9 @@ export function ProductCard({
             </>
           )}
         </div>
+        {officialProductPage && (
+          <a className="data-source-link" href={p.source} target="_blank" rel="noreferrer">LEGO UK product page</a>
+        )}
         <div className="card-actions">
           {detailsProduct && (
             <a className="card-details-link" href={setPath(detailsProduct)}>

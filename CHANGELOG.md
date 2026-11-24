@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.6 — 2026-11-24
+
+- 馬拉糕 via Codex for Charles added 17 Marvel sets to Retiring soon using LEGO UK product pages checked on 24 Nov 2026, alongside the 7 Oct Last Chance to Buy sample. Charles sent the Instagram reel and asked to add these sets on 24 Nov 2026 (Europe/London).
+
 ## v2.4.5 — 2026-11-24
 
 - 馬拉糕 via Codex removed Notes from set pages, kept gift-with-purchase conditions, and added the Rebrickable catalogue credit to the site footer. Charles asked at 01:01 Europe/London on 24 Nov 2026 whether the product-page Notes block could be removed. [Pull request #30](https://github.com/ddcharleswong/brickscout-price-checker/pull/30).

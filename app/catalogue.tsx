@@ -35,7 +35,8 @@ function loadCatalogue() {
       if (!response.ok) throw new Error('Catalogue request failed');
       const data: FullCatalogue = await response.json();
       if (!Array.isArray(data.products) || !data.products.length ||
-          !Array.isArray(data.officialRetiring) || !Array.isArray(data.retiringProducts)) {
+          !Array.isArray(data.officialRetiring) || !Array.isArray(data.marvelRetiring?.cards) ||
+          !Array.isArray(data.retiringProducts)) {
         throw new Error('Invalid catalogue response');
       }
       return data;
@@ -589,8 +590,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             </span>
             <h1>LEGO sets retiring soon</h1>
             <p>
-              Every set below was present in the first four product pages
-              checked on LEGO UK’s official “Last Chance to Buy” category, on{' '}
+              Every set in the Last Chance to Buy sample below was present in the
+              first four product pages checked on LEGO UK’s official “Last Chance to Buy” category, on{' '}
               {retirementChecked}. This is a verified sample, not the full
               listing of 329 products; LEGO’s product cards currently omit the
               sets from pages 1–4 whose exact product details are shown here.
@@ -627,6 +628,30 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               />
             ))}
           </div>
+          <section aria-labelledby="marvel-retiring-heading">
+            <div className="retirement-notice">
+              <h2 id="marvel-retiring-heading"><b>Marvel sets retiring soon</b></h2>
+              LEGO UK marked these {fullCatalogue.marvelRetiring.cards.length} sets
+              “Retiring soon” on their individual product pages when checked on{' '}
+              {fullCatalogue.marvelRetiring.checked}.
+              <span className="retirement-source-note">
+                LEGO UK also displayed “Retired product” alongside “Retiring soon”
+                for sets 76317, 76320 and 76327 on that date.
+              </span>
+            </div>
+            <div className="product-grid">
+              {fullCatalogue.marvelRetiring.cards.map((card) => (
+                <ProductCard
+                  key={card.set}
+                  p={card}
+                  officialProductPage
+                  detailsProduct={products.find(({ set }) => set === card.set) ?? null}
+                  watched={watch.includes(card.set)}
+                  onWatch={() => toggleWatch(card.set)}
+                />
+              ))}
+            </div>
+          </section>
           <div className="retirement-notice">
             <b>Third-party forecast · separate from LEGO confirmation.</b> These
             three sets are reported by Brick Fanatics as expected to retire in
