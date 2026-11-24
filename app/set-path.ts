@@ -2,7 +2,7 @@ import { categorySlug } from './catalogue-categories';
 import type { Product } from './catalogue-types';
 
 type SetIdentity = Pick<Product, 'set' | 'name' | 'theme'>;
-const reserved = new Set(['category', 'categories', 'privacy', 'changelog', 'set']);
+const reserved = new Set(['category', 'categories', 'privacy', 'contact', 'changelog', 'set']);
 
 export function setName({ name, set }: Pick<Product, 'name' | 'set'>) {
   const prefix = new RegExp(
