@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.4 — 2026-11-24
 
-- 馬拉糕 via Codex added LEGO 67006 The Marvel Skyline to the catalogue with its own Marvel set page, local official photo and a fifth spot in the homepage featured picks. Charles approved the catalogue and featured addition at 00:27 Europe/London on 24 Nov 2026. PR_URL_TBD
+- 馬拉糕 via Codex added LEGO 67006 The Marvel Skyline to the catalogue with its own Marvel set page, local official photo and a fifth spot in the homepage featured picks. Charles approved the catalogue and featured addition at 00:27 Europe/London on 24 Nov 2026. [Pull request #29](https://github.com/ddcharleswong/brickscout-price-checker/pull/29).
 
 ## v2.4.3 — 2026-11-23
 
