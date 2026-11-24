@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.5 — 2026-11-24
 
-- 馬拉糕 via Codex removed Notes from set pages, kept gift-with-purchase conditions, and added the Rebrickable catalogue credit to the site footer. Charles asked at 01:01 Europe/London on 24 Nov 2026 whether the product-page Notes block could be removed. PR_URL_TBD
+- 馬拉糕 via Codex removed Notes from set pages, kept gift-with-purchase conditions, and added the Rebrickable catalogue credit to the site footer. Charles asked at 01:01 Europe/London on 24 Nov 2026 whether the product-page Notes block could be removed. [Pull request #30](https://github.com/ddcharleswong/brickscout-price-checker/pull/30).
 
 ## v2.4.4 — 2026-11-24
 
