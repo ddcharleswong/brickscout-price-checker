@@ -254,7 +254,7 @@ test('Eiffel Tower has a canonical set page, LEGO UK price history, and a featur
     [currency, amount, sellerUrl, checkedDate, sourceType]),
   [['GBP', 554.99, source, '8 October 2026', 'official-rrp']]);
   assert.deepEqual(catalogueBootstrap().featuredProducts.map(({ set }) => set),
-    ['11390', '10307', '21323', '21375']);
+    ['11390', '10307', '21323', '21375', '67006']);
 
   const html = document(path);
   assert.match(html, /<h1>Lego 10307 Eiffel Tower<\/h1>/);
@@ -264,6 +264,34 @@ test('Eiffel Tower has a canonical set page, LEGO UK price history, and a featur
   assert.match(html, /£554\.99/);
   assert.ok(html.includes(`href="${source}"`));
   assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
+});
+
+test('The Marvel Skyline has a canonical set page and one official UK pre-order record', () => {
+  const product = productsBySet.get('67006');
+  assert.ok(product);
+  const path = '/marvel/67006-the-marvel-skyline/';
+  const source = 'https://www.lego.com/en-gb/product/the-marvel-skyline-67006';
+  assert.equal(setPath(product), path);
+  assert.equal(setRoute(product).path, path);
+  assert.equal(product.rrp, 89.99);
+  assert.equal(product.officialRrpSource, source);
+  assert.equal(product.officialRrpChecked, '8 October 2026');
+  assert.equal(product.officialAvailability, 'Pre-order');
+  assert.deepEqual(product.officialHistory.map(({
+    marketId, currency, amount, sellerUrl, checkedDate, sourceType, availability,
+  }) => [marketId, currency, amount, sellerUrl, checkedDate, sourceType, availability]), [
+    ['UK', 'GBP', 89.99, source, '8 October 2026', 'official-rrp', 'Pre-order'],
+  ]);
+  assert.deepEqual(product.observations, []);
+
+  const html = document(path);
+  assert.match(html, /<h1>Lego 67006 The Marvel Skyline<\/h1>/);
+  assert.match(html, /<dt>Pieces<\/dt><dd>1,261<\/dd>/);
+  assert.match(html, /<dt>Age<\/dt><dd>18\+<\/dd>/);
+  assert.match(html, /LEGO UK: Pre-order/);
+  assert.match(html, /dispatch from 1 January 2027/);
+  assert.match(html, /£89\.99/);
+  assert.ok(html.includes(`href="${source}"`));
 });
 
 test('sitemap lists exactly the indexable routes, with trailing-slash canonicals', () => {
@@ -280,7 +308,7 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
   const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
-  assert.equal(urls.length, 1662);
+  assert.equal(urls.length, 1663);
   assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
@@ -310,11 +338,11 @@ test('every catalogue image is local and recovered photos reach set pages and so
     assert.match(image, /^\/product-images\/.*\.webp$/, set);
     assert.ok(existsSync(join(outDir, image)), set);
   }
-  for (const set of ['42179', '10182', '10307', '10781', '21375', '77056']) {
+  for (const set of ['42179', '10182', '10307', '10781', '21375', '67006', '77056']) {
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261123b';
+    const versionedImage = image + '?v=20261124a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -398,7 +426,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261123b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -416,7 +444,7 @@ test('homepage and changelog snapshots include the package version and shared co
     assert.equal(html.match(changelogLink)?.[0], undefined, name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261123b/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261124a/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });

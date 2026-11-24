@@ -1036,6 +1036,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^set/60509/?$ /city/60509-harbor-freight-train-with-crane-truck/ [R=301,L]
   RewriteRule ^set/60510/?$ /seasonal/60510-city-advent-calendar-2026/ [R=301,L]
   RewriteRule ^set/60511/?$ /city/60511-vintage-steam-train/ [R=301,L]
+  RewriteRule ^set/67006/?$ /marvel/67006-the-marvel-skyline/ [R=301,L]
   RewriteRule ^set/70911/?$ /dc/70911-the-penguin-arctic-roller/ [R=301,L]
   RewriteRule ^set/71043/?$ /harrypotter/71043-hogwarts-castle/ [R=301,L]
   RewriteRule ^set/71051/?$ /collectibleminifigures/71051-series-28-random-box/ [R=301,L]
