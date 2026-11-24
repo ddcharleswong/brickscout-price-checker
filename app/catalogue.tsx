@@ -725,6 +725,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             boxed catalogue; older records retain their own dates
           </span>
           <a className="cookie-footer-link" href="/privacy/">Privacy</a>
+          <a className="cookie-footer-link" href="/contact/">Contact</a>
           <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
             Cookie settings
           </button>

@@ -10,7 +10,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261124c';
+const socialImage = '/og-zoebrick.png?v=20261124e';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -49,13 +49,13 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261124c">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261124e">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261124c" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261124e" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
 </body></html>
 `;
 }
@@ -274,7 +274,7 @@ function redirectFiles(products, setRoute) {
   })).sort((a, b) => Number(a.set) - Number(b.set));
   if (new Set(mapping.map(({ path }) => path)).size !== mapping.length ||
       mapping.some(({ path }) => !/^\/[a-z0-9-]+\/\d+(?:-[a-z0-9-]+)?\/$/.test(path) ||
-        /^\/(?:category|categories|privacy|changelog|set)\//.test(path))) {
+        /^\/(?:category|categories|privacy|contact|changelog|set)\//.test(path))) {
     throw new Error('Invalid, duplicate or reserved set path');
   }
   const rules = mapping.map(({ set, path }) => `  RewriteRule ^set/${set}/?$ ${path} [R=301,L]
@@ -432,7 +432,24 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <p>Analytics data is kept as configured in Google Analytics.</p>
 <h2>How to change your choice</h2>
 <p>Use Cookie settings in the footer at any time and choose Reject to withdraw consent. You can also delete ZoeBrick’s site data in your browser settings.</p>
-<p>For privacy questions, get in touch via the contact details on this site.</p>
+<p>For privacy questions, see the <a href="/contact/">Contact Us page</a>.</p>
+</div>`,
+  }));
+
+  save('/contact/', layout({
+    title: 'Contact Us',
+    description: 'Email hello@zoebrick.com for general enquiries, price or catalogue corrections, and partnership or affiliate enquiries.',
+    path: '/contact/',
+    crumbs: [['Home', '/'], ['Contact Us', '/contact/']],
+    css,
+    body: `<div class="static-privacy">
+<h1>Contact Us</h1>
+<p>Email <a href="mailto:hello@zoebrick.com">hello@zoebrick.com</a> for:</p>
+<ul>
+<li>General enquiries</li>
+<li>Corrections to recorded prices or catalogue data</li>
+<li>Partnership or affiliate enquiries</li>
+</ul>
 </div>`,
   }));
 
@@ -451,7 +468,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - 4} category pages, ${items.length} set pages, a category directory, a privacy page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - 4} category pages, ${items.length} set pages, a category directory, a privacy page, a contact page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

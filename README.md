@@ -114,7 +114,7 @@ The All sets tile links to the homepage catalogue at `/#catalogue`.
 Set pages show the latest linked dated check per seller and market, with a price
 trend when multiple distinct check dates are recorded. Set URLs use
 `/<primary-theme-slug>/<set-number>-<english-name-slug>/`. If a theme slug
-matches `category`, `categories`, `privacy`, `changelog` or `set`, its
+matches `category`, `categories`, `privacy`, `contact`, `changelog` or `set`, its
 set pages use `lego-<theme-slug>`. No current theme uses those reserved slugs.
 Legacy `/set/<number>/` links have both an Apache 301 and a static fallback page.
 When set numbers, names or primary themes change, run

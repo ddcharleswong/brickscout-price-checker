@@ -213,7 +213,7 @@ test('every exact set number has one canonical page and one fallback with matchi
   assert.equal(setPath(productsBySet.get('10280')), '/botanicals/10280-flower-bouquet/');
   assert.equal(setPath(productsBySet.get('10243')), '/modularbuildings/10243-parisian-restaurant/');
   assert.equal(setPath(productsBySet.get('10230')), '/modularbuildings/10230-mini-modulars/');
-  const reserved = ['category', 'categories', 'privacy', 'changelog', 'set'];
+  const reserved = ['category', 'categories', 'privacy', 'contact', 'changelog', 'set'];
   assert.ok(products.every(({ theme }) => !reserved.includes(categorySlug(theme))));
   for (const theme of reserved) {
     assert.equal(setPath({ set: '12345', name: 'LEGO Set #12345 — Éléphant', theme }), `/lego-${theme}/12345-elephant/`);
@@ -305,15 +305,16 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
       index === 0 ? path : path + 'page/' + (index + 1) + '/',
     );
   });
-  const generatedRoutes = ['/privacy/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
+  const generatedRoutes = ['/privacy/', '/contact/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
   const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
-  assert.equal(urls.length, 1663);
+  assert.equal(urls.length, 1664);
   assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
     const html = document(path);
+    assertContactFooter(html, path);
     assert.doesNotMatch(html, changelogLink, path);
     const type = setByPath.has(path) ? 'product' : 'website';
     assert.ok(html.includes('<link rel="canonical" href="' + new URL(path, site).href + '">'), path);
@@ -330,8 +331,29 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
     if (type === 'product') assert.ok(title.includes(setByPath.get(path)), path);
   }
   const notFound = readFileSync(join(outDir, '404.html'), 'utf8');
+  assertContactFooter(notFound, '404.html');
   assert.doesNotMatch(notFound, changelogLink);
   assert.match(notFound, /name="robots" content="noindex"/);
+});
+
+test('Contact Us provides only the ZoeBrick email and lists the enquiry types', () => {
+  const html = document('/contact/');
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /<title>Contact Us \| ZoeBrick<\/title>/);
+  assert.match(html, /<li><a href="\/">Home<\/a><\/li><li aria-current="page">Contact Us<\/li>/);
+  assert.doesNotMatch(html, /<(?:form|address)\b|href=["']tel:/i);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.deepEqual(main.match(/<div class="static-privacy">([\s\S]*?)<\/div>/)?.[1].trim().split('\n'), [
+    '<h1>Contact Us</h1>',
+    '<p>Email <a href="mailto:hello@zoebrick.com">hello@zoebrick.com</a> for:</p>',
+    '<ul>',
+    '<li>General enquiries</li>',
+    '<li>Corrections to recorded prices or catalogue data</li>',
+    '<li>Partnership or affiliate enquiries</li>',
+    '</ul>',
+  ]);
+  assert.match(document('/privacy/'), /For privacy questions, see the <a href="\/contact\/">Contact Us page<\/a>/);
 });
 
 test('every catalogue image is local and recovered photos reach set pages and social previews', () => {
@@ -343,7 +365,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261124c';
+    const versionedImage = image + '?v=20261124e';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -399,6 +421,12 @@ test('static set price rows keep their recorded offer details', () => {
   assert.match(gift, /purchase of 21375 Godzilla during the Black Friday 2026 shopping event/);
 });
 
+function assertContactFooter(html, file) {
+  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer, file);
+  assert.match(footer, /<a class="cookie-footer-link" href="\/contact\/">Contact<\/a>/, file);
+}
+
 function assertConsentSnippet(html, file) {
   assert.equal(html.split(analyticsSnippet).length - 1, 1, file);
   assert.equal(measurementId, 'G-078VN7XRL3');
@@ -427,13 +455,19 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124c" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124e" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
     assert.doesNotMatch(remaining, /<script(?! type="application\/ld\+json")/i, file);
   }
 });
+
+for (const name of ['index.html', 'changelog.html']) {
+  test(`${name} snapshot links to Contact in its footer`, () => {
+    assertContactFooter(snapshot(name), name);
+  });
+}
 
 test('homepage and changelog snapshots include the package version, catalogue credit and shared consent controls', () => {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -446,7 +480,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261124c/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261124e/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
