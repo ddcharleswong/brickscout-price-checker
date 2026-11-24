@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.7 — 2026-11-24
+
+- At Charles’s request on 24 Nov 2026 (Europe/London), 馬拉糕 via Codex added a daily Rebrickable catalogue sync. It downloads `sets.csv.gz` and `themes.csv.gz` at most once per day, updates English names and themes, fills missing years and piece counts for tracked sets, and records discrepancies for review. The full Rebrickable catalogue, prices, and Rebrickable images are outside the sync. PR_URL_TBD
+
 ## v2.4.6 — 2026-11-24
 
 - 馬拉糕 via Codex for Charles added 17 Marvel sets to Retiring soon using LEGO UK product pages checked on 24 Nov 2026, alongside the 7 Oct Last Chance to Buy sample. Charles sent the Instagram reel and asked to add these sets on 24 Nov 2026 (Europe/London). [Pull request #31](https://github.com/ddcharleswong/brickscout-price-checker/pull/31).

@@ -19,7 +19,7 @@ ZoeBrick is a LEGO price-comparison site. It brings together UK, Hong Kong, and 
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
 - Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
-- LEGO set-theme classifications: [Rebrickable's downloadable LEGO catalog](https://rebrickable.com/downloads) (`sets.csv.gz` and `themes.csv.gz`, checked 8 October 2026)
+- LEGO set metadata: [Rebrickable's public CSV downloads](https://rebrickable.com/downloads) (daily sync first run 24 November 2026)
 - Upcoming 2026 releases: [Jay's Brick Blog](https://jaysbrickblog.com/complete-list-of-upcoming-2026-lego-sets/)
 
 ## Product catalogue and name format
@@ -30,7 +30,21 @@ Product names use the format `Lego {set number} {English product name}` (for exa
 
 The product catalogue is broader than the market-price coverage: a product record does not imply that an offer is available in every market. Offers retain the source, market, currency, and any available list/special-price distinction. HobbyDigi prices are retailer offers, not LEGO official RRP or completed-sale prices; availability is only as current as the captured source record.
 
-Product names, release years, piece counts, set images, and categories for records without those details are matched by exact set number to Rebrickable's downloadable LEGO-set catalogue (`sets.csv.gz` and `themes.csv.gz`); images are stored locally as `public/product-images/{set}.jpg`. Age recommendations are marked unverified when the source catalogue does not provide them. Categories are grouped under parent themes (for example, Technic, Ideas, or Star Wars). A small number of generic `Other` records are assigned a descriptive category from the product itself (such as Gaming or Home & Decor); LEGO part-design numbers are labelled `Parts` rather than treated as set themes. Rebrickable is acknowledged as the source of the catalog data and images; see its [catalog download terms](https://rebrickable.com/downloads).
+The daily catalogue sync uses Rebrickable's public `sets.csv.gz` and `themes.csv.gz` for exact set-number matches. It prefers English names from the in-repo LEGO UK store snapshot, walks Rebrickable parent themes to find existing ZoeBrick categories, and fills missing release years and piece counts. Age recommendations can remain unverified. Existing set images are stored locally under `public/product-images/`. ZoeBrick credits [Rebrickable](https://rebrickable.com/downloads) for catalogue data.
+
+### Daily Rebrickable catalogue sync
+
+Run once daily from the repository root:
+
+```sh
+node scripts/sync-rebrickable-catalogue.mjs
+```
+
+Each official CDN CSV is requested at most once per Europe/London calendar day. The script reuses that day's files in the gitignored `data/rebrickable-cache/` directory. Commit the updated catalogue overrides and `docs/rebrickable-sync-YYYY-MM-DD.md` report for review. Keep the raw CSVs local.
+
+The report lists matches, unmatched set numbers, metadata fills and discrepancies. Existing piece counts and verified release years are retained for review. Release statuses, price observations and images are outside the sync. When names or themes change, regenerate the [set URL map](#static-catalogue-pages) and [Hostinger snapshots](scripts/hostinger-fallback/README.md) before release.
+
+Run the fixture tests with `node --test scripts/sync-rebrickable-catalogue.test.mjs`.
 
 As of 8 October 2026, the displayed catalogue contains 1,205 products and all 1,205 have a local JPEG image. The four LEGO part-design records previously missing images (2417, 2423, 24866, and 32607) have been removed because the catalogue focuses on sets and collectible Minifigure series, not loose parts.
 

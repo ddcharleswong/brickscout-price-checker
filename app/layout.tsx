@@ -19,12 +19,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   icons: {
     icon: [
-      { url: '/favicon.ico?v=20261124c', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
-      { url: '/zoebrick-icon-192.png?v=20261124c', sizes: '192x192', type: 'image/png' },
-      { url: '/zoebrick-icon-512.png?v=20261124c', sizes: '512x512', type: 'image/png' },
-      { url: '/zoebrick-icon-32.png?v=20261124c', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.ico?v=20261124d', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/zoebrick-icon-192.png?v=20261124d', sizes: '192x192', type: 'image/png' },
+      { url: '/zoebrick-icon-512.png?v=20261124d', sizes: '512x512', type: 'image/png' },
+      { url: '/zoebrick-icon-32.png?v=20261124d', sizes: '32x32', type: 'image/png' },
     ],
-    apple: { url: '/apple-touch-icon.png?v=20261124c', sizes: '180x180', type: 'image/png' },
+    apple: { url: '/apple-touch-icon.png?v=20261124d', sizes: '180x180', type: 'image/png' },
   },
 };
 

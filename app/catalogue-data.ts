@@ -16503,9 +16503,10 @@ const collectibleMinifigureSetNumbers = new Set([
   '71052',
   '71053',
 ]);
-const englishOverrides = new Map(catalogueEnglish.overrides.map((row) => [row.set, row]));
+type CatalogueOverride = (typeof catalogueEnglish.overrides)[number] & { year?: string; pieces?: number };
+const englishOverrides = new Map<string, CatalogueOverride>(catalogueEnglish.overrides.map((row) => [row.set, row]));
 
-export const products: Product[] = [
+export const trackedCatalogueProducts: Product[] = [
   ...catalogueProducts.map((p) => {
     const carousell = carousellProducts.find((item) => item.set === p.set);
     return carousell
@@ -16546,19 +16547,28 @@ export const products: Product[] = [
       : p,
   )
   .map(applyDatedPrices)
-  .filter((p) => p.theme !== 'Parts')
-  .map((p) => {
-    const override = englishOverrides.get(p.set);
-    if (!override) return p;
-    return {
-      ...p,
-      name: override.name,
-      theme: canonicalCategoryLabel(override.theme),
-      ...(override.flag && {
-        notes: [p.notes, `Catalogue theme needs review: ${override.flag}.`].filter(Boolean).join(' '),
-      }),
-    };
-  });
+  .filter((p) => p.theme !== 'Parts');
+
+export const products: Product[] = trackedCatalogueProducts.map((p) => {
+  const override = englishOverrides.get(p.set);
+  if (!override) return p;
+  return {
+    ...p,
+    name: override.name,
+    theme: collectibleMinifigureSetNumbers.has(p.set)
+      ? p.theme
+      : canonicalCategoryLabel(override.theme),
+    pieces: (p.pieces == null || p.pieces === 0) && override.pieces != null && override.pieces > 0
+      ? override.pieces
+      : p.pieces,
+    release: override.year && (!p.release?.trim() || /^unverified$/i.test(p.release.trim()))
+      ? override.year
+      : p.release,
+    ...(override.flag && {
+      notes: [p.notes, `Catalogue theme needs review: ${override.flag}.`].filter(Boolean).join(' '),
+    }),
+  };
+});
 export const retiringProducts: Product[] = retirementCandidates.map((p) => ({
   set: p.set,
   name: p.name,

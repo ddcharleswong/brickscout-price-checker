@@ -97,11 +97,14 @@ test('verified English names and themes reach the live catalogue', () => {
   }
 });
 
-test('the two unmapped sets stay in Other LEGO Sets with review notes and CSV entries', () => {
+test('the two historically unmapped sets stay in Other LEGO Sets with review notes and CSV entries', () => {
   const { products } = fullCatalogue();
-  const reviewed = products.filter(({ notes }) => notes?.includes('Catalogue theme needs review:'));
-  assert.deepEqual(reviewed.map(({ set }) => set).sort(), ['77015', '77037']);
-  for (const { theme } of reviewed) assert.equal(theme, 'Other LEGO Sets');
+  const reviewed = products.filter(({ set }) => ['77015', '77037'].includes(set));
+  assert.equal(reviewed.length, 2);
+  for (const { theme, notes } of reviewed) {
+    assert.equal(theme, 'Other LEGO Sets');
+    assert.match(notes, /Catalogue theme needs review:/);
+  }
 
   const [, ...rows] = readFileSync('docs/other-sets-english-review.csv', 'utf8').trim().split(/\r?\n/);
   assert.deepEqual(rows.map((row) => row.split(',')[0]).sort(), ['77015', '77037']);

@@ -1,4 +1,4 @@
-export const assetVersion = "?v=20261124c";
+export const assetVersion = "?v=20261124d";
 export const catalogueUrl = "/catalogue.json" + assetVersion;
 export const brickFanaticsRetiring =
   'https://www.brickfanatics.com/every-lego-set-retiring-in-2026-august-update';
