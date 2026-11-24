@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.7 — 2026-11-24
 
-- At Charles’s request on 24 Nov 2026 (Europe/London), 馬拉糕 via Codex added a daily Rebrickable catalogue sync. It downloads `sets.csv.gz` and `themes.csv.gz` at most once per day, updates English names and themes, fills missing years and piece counts for tracked sets, and records discrepancies for review. The full Rebrickable catalogue, prices, and Rebrickable images are outside the sync. PR_URL_TBD
+- At Charles’s request on 24 Nov 2026 (Europe/London), 馬拉糕 via Codex added a daily Rebrickable catalogue sync. It downloads `sets.csv.gz` and `themes.csv.gz` at most once per day, updates English names and themes, fills missing years and piece counts for tracked sets, and records discrepancies for review. The full Rebrickable catalogue, prices, and Rebrickable images are outside the sync. [Pull request #32](https://github.com/ddcharleswong/brickscout-price-checker/pull/32).
 
 ## v2.4.6 — 2026-11-24
 
