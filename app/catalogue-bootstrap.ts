@@ -4,6 +4,7 @@ import {
 import { legoRetiring, retirementChecked } from './catalogue-config';
 import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-categories';
 import { taiwanProducts } from './taiwan-products';
+import { marvelRetiring, marvelRetirementChecked } from './marvel-retiring';
 import categoryImages from '@/data/category-images.json';
 import type { Product } from './catalogue-types';
 
@@ -28,7 +29,9 @@ export function catalogueBootstrap() {
     hkVerified: products.filter((p) => p.hkPrice != null || p.offers?.some((o) => o.country === 'HK')).length,
     twVerified: products.filter((p) => p.twPrice != null).length,
     taiwanCount: taiwanProducts.length,
-    retiringCount: retiringProducts.length,
+    retiringCount: new Set([
+      ...legoOfficialRetiring, ...marvelRetiring, ...retiringProducts,
+    ].map(({ set }) => set)).size,
     ukPriceCount: products.filter((p) => p.price != null).length,
     novemberProducts: products.filter((p) => p.month === 'November 2026').map(serializeProduct),
     featuredProducts: ['11390', '10307', '21323', '21375', '67006'].flatMap((set) => {
@@ -68,6 +71,33 @@ export function fullCatalogue() {
         card: { ...detail, officialRrpSource: p.officialSource, officialRrpChecked: retirementChecked, official: false },
       };
     }),
+    marvelRetiring: {
+      checked: marvelRetirementChecked,
+      cards: marvelRetiring.map(({ set, name, officialSource, rrp, rrpChecked, image, specs }) => {
+        const product = products.find((p) => p.set === set);
+        const card = serializeProduct({
+          set,
+          name,
+          theme: 'Marvel',
+          pieces: specs?.pieces ?? product?.pieces ?? null,
+          age: specs?.age ?? product?.age ?? '—',
+          rrp,
+          price: null,
+          retailer: 'LEGO UK',
+          release: 'Retiring soon',
+          month: 'Retiring soon',
+          status: 'Officially retiring soon',
+          quality: 'Official LEGO UK product page',
+          source: officialSource,
+          checked: marvelRetirementChecked,
+          officialRrpSource: officialSource,
+          officialRrpChecked: rrpChecked,
+          color: product?.color ?? '#52657c',
+        });
+        // The catalogue image lookup may select a non-LEGO image for this set.
+        return { ...card, image };
+      }),
+    },
     retiringProducts: retiringProducts.map(serializeProduct),
   };
 }

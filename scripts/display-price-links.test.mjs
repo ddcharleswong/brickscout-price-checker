@@ -154,6 +154,8 @@ test('catalogue cards use one set link with a label appropriate to the product',
     }
   }
   const { officialRetiring } = fullCatalogue();
+  assert.equal(officialRetiring.length, 22);
+  assert.ok(officialRetiring.every(({ card }) => card.checked === '7 Oct 2026'));
   const { card: missing } = officialRetiring.find(({ card }) => card.set === '31378');
   assert.ok(!products.some(({ set }) => set === missing.set));
   assert.doesNotMatch(renderCard(missing, { ...watch, detailsProduct: null }), /Compare prices|>Details<|class="card-details-link"/);
@@ -162,6 +164,39 @@ test('catalogue cards use one set link with a label appropriate to the product',
   const detailsProduct = products.find(({ set }) => set === card.set);
   assert.ok(renderCard(card, { ...watch, detailsProduct })
     .includes(`href="${setPath(detailsProduct)}">Compare prices</a>`));
+});
+
+test('Marvel retirement cards use the dated LEGO UK product-page evidence and existing set routes', () => {
+  const { marvelRetiring } = fullCatalogue();
+  assert.equal(marvelRetiring.checked, '24 Nov 2026');
+  assert.deepEqual(marvelRetiring.cards.map(({ set }) => set), [
+    '76294', '76307', '76308', '76309', '76313', '76315', '76316', '76317',
+    '76320', '76321', '76322', '76323', '76324', '76325', '76326', '76327', '76329',
+  ]);
+  assert.equal(catalogueBootstrap().retiringCount, 41);
+
+  for (const card of marvelRetiring.cards) {
+    const detailsProduct = products.find(({ set }) => set === card.set);
+    assert.ok(detailsProduct, card.set);
+    assert.equal(card.checked, marvelRetiring.checked);
+    assert.equal(card.status, 'Officially retiring soon');
+    assert.equal(new URL(card.source).origin, 'https://www.lego.com');
+    assert.ok(new URL(card.source).pathname.endsWith('-' + card.set));
+    assert.match(card.image, /^https:\/\/www\.lego\.com\/cdn\//);
+
+    const markup = renderToStaticMarkup(React.createElement(ProductCard, {
+      p: card, detailsProduct, officialProductPage: true, watched: false, onWatch() {},
+    }));
+    assert.ok(markup.includes(`href="${card.source}" target="_blank" rel="noreferrer">LEGO UK product page`));
+    assert.ok(markup.includes(`href="${setPath(detailsProduct)}">Compare prices`));
+  }
+  const drones = marvelRetiring.cards.find(({ set }) => set === '76320');
+  assert.equal(drones.rrp, 17.99);
+  assert.equal(drones.officialRrpChecked, '24 Nov 2026');
+  assert.equal(drones.image, 'https://www.lego.com/cdn/cs/set/assets/blt432d46fc27e0198a/76320_Prod.png');
+  const quinjet = marvelRetiring.cards.find(({ set }) => set === '76325');
+  assert.equal(quinjet.rrp, 109.99);
+  assert.equal(quinjet.officialRrpChecked, '8 October 2026');
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {
