@@ -24,6 +24,7 @@ const compareText = (a, b) => a.localeCompare(b);
 const pageFile = (path) => join(outDir, path, 'index.html');
 const document = (path) => readFileSync(pageFile(path), 'utf8');
 const changelogLink = /<a\b[^>]*\bhref=["'](?:https:\/\/zoebrick\.com)?\/changelog\/?(?=["'?#])/i;
+const catalogueCredit = '<a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a>';
 const productsBySet = new Map(products.map((product) => [product.set, product]));
 const setDocument = (set) => document(setPath(productsBySet.get(set)));
 const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
@@ -289,7 +290,7 @@ test('The Marvel Skyline has a canonical set page and one official UK pre-order 
   assert.match(html, /<dt>Pieces<\/dt><dd>1,261<\/dd>/);
   assert.match(html, /<dt>Age<\/dt><dd>18\+<\/dd>/);
   assert.match(html, /LEGO UK: Pre-order/);
-  assert.match(html, /dispatch from 1 January 2027/);
+  assert.match(product.notes, /dispatch from 1 January 2027/);
   assert.match(html, /£89\.99/);
   assert.ok(html.includes(`href="${source}"`));
 });
@@ -342,7 +343,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261124a';
+    const versionedImage = image + '?v=20261124b';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -426,7 +427,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124a" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124b" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -434,7 +435,7 @@ test('generated HTML only loads the expected scripts', () => {
   }
 });
 
-test('homepage and changelog snapshots include the package version and shared consent controls', () => {
+test('homepage and changelog snapshots include the package version, catalogue credit and shared consent controls', () => {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
   for (const name of ['index.html', 'changelog.html']) {
     const html = snapshot(name);
@@ -444,7 +445,8 @@ test('homepage and changelog snapshots include the package version and shared co
     assert.equal(html.match(changelogLink)?.[0], undefined, name);
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261124a/, name);
+    assert.equal(html.split(catalogueCredit).length - 1, 1, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261124b/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -470,13 +472,25 @@ test('set detail charts keep unchanged prices and label the dated endpoints', ()
   );
 });
 
+test('all set pages omit Notes and credit the catalogue in the footer', () => {
+  assert.equal(products.length, 1588);
+  for (const product of products) {
+    const html = setDocument(product.set);
+    assert.doesNotMatch(html, /<h2>Notes<\/h2>/, product.set);
+    const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer?.includes(catalogueCredit), product.set);
+    assert.equal(html.split(catalogueCredit).length - 1, 1, product.set);
+    assert.equal(html.includes('<h2>Purchase conditions</h2>'),
+      product.status === 'Gift with purchase' && Boolean(product.notes?.trim()), product.set);
+  }
+});
+
 test('11390 details show recorded facts, videos, linked prices and dated observations', () => {
   const html = setDocument('11390');
   const product = productsBySet.get('11390');
   assert.match(html, /<dt>Minifigures<\/dt><dd>1<\/dd>/);
   assert.match(html, /<dt>Official exclusive<\/dt><dd>Yes<\/dd>/);
   assert.match(html, /<span>Coming soon<\/span><span>LEGO UK: Coming Soon<\/span><span>LEGO UK checked 8 October 2026<\/span>/);
-  assert.match(html, /<h2>Notes<\/h2><p>.*LEGO Insiders early access 1 Nov 2026/);
   assert.match(html, /<dt>HK availability<\/dt><dd>Pre-order: 2027年2月 1-28日<\/dd>/);
   assert.match(html, /<dt>TW availability<\/dt><dd>Sold out<\/dd>/);
   assert.match(html, /<video controls preload="metadata" poster="[^"]+"/);
@@ -504,7 +518,6 @@ test('10243 shows backorder and a source without the undated HK amount', () => {
   const hobbyDigi = productsBySet.get('10243').hkSource;
   assert.equal(html.split(`href="${hobbyDigi}"`).length - 1, 1);
   assert.match(html, /<dt>HK availability<\/dt><dd>Backorder<\/dd>/);
-  assert.match(html, /<h2>Notes<\/h2><p>HobbyDigi HK price listing/);
   assert.match(html, /<h2>Price history<\/h2>[\s\S]*?<figcaption>LEGO UK · UK<\/figcaption><strong>£142\.99 GBP<\/strong> · <time datetime="2026-10-08">2026-10-08<\/time>/);
   assert.match(html, /<summary>Observations \(1\)<\/summary>/);
   assert.doesNotMatch(html, /HK\$2,599|2599|Official exclusive/);

@@ -10,7 +10,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261124a';
+const socialImage = '/og-zoebrick.png?v=20261124b';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -49,13 +49,13 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261124a">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261124b">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261124a" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261124b" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · v${packageInfo.version}</div></footer>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
 </body></html>
 `;
 }
@@ -243,7 +243,7 @@ ${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${e
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
-${notes ? `<section><h2>${gift ? 'Purchase conditions' : 'Notes'}</h2><p>${escape(notes)}</p></section>` : ''}
+${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${priceSections(item, priceLabel, offerDetails)}
 ${sourceSection(product, prices, isSourceUrl)}
 ${trendSection(trends, priceLabel, isSourceUrl)}
