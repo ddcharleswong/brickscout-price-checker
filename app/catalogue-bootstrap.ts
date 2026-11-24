@@ -31,7 +31,7 @@ export function catalogueBootstrap() {
     retiringCount: retiringProducts.length,
     ukPriceCount: products.filter((p) => p.price != null).length,
     novemberProducts: products.filter((p) => p.month === 'November 2026').map(serializeProduct),
-    featuredProducts: ['11390', '10307', '21323', '21375'].flatMap((set) => {
+    featuredProducts: ['11390', '10307', '21323', '21375', '67006'].flatMap((set) => {
       const product = products.find((p) => p.set === set);
       return product ? [serializeProduct(product)] : [];
     }),

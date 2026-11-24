@@ -395,7 +395,7 @@ test('the rendered homepage has the navigation controls and featured picks in or
   const dots = markup.match(/<div class="featured-dots"[^>]*>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(dots);
   assert.deepEqual([...dots.matchAll(/aria-label="Show Lego (\d+) /g)].map(([, set]) => set),
-    ['11390', '10307', '21323', '21375']);
+    ['11390', '10307', '21323', '21375', '67006']);
 });
 
 test('a different seller at the winning amount stays in the list', () => {
