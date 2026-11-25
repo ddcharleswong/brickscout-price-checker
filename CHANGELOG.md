@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.9 — 2026-11-25
 
-- On 25 Nov 2026 (Europe/London), 馬拉糕 via Codex made Prices by market amounts open their stored sources after Charles reported that clicking the Godzilla prices did nothing. Set 21375’s UK RRP opens Brickset, the stored source. No official LEGO UK product listing is recorded for that price. At 19:16–19:17, Charles also requested compact Related sets cards with one featured price and its shop, product card images that open their set pages, and removal of the homepage October 2026 archive control and filter. October sets remain in the catalogue. At 19:18–19:19, Charles asked to remove the BidBuy4U link beside Browse categories and replace the rounded active navigation underline with darker, bolder text. PR_URL_TBD
+- On 25 Nov 2026 (Europe/London), 馬拉糕 via Codex made Prices by market amounts open their stored sources after Charles reported that clicking the Godzilla prices did nothing. Set 21375’s UK RRP opens Brickset, the stored source. No official LEGO UK product listing is recorded for that price. At 19:16–19:17, Charles also requested compact Related sets cards with one featured price and its shop, product card images that open their set pages, and removal of the homepage October 2026 archive control and filter. October sets remain in the catalogue. At 19:18–19:19, Charles asked to remove the BidBuy4U link beside Browse categories and replace the rounded active navigation underline with darker, bolder text. [Pull request #34](https://github.com/ddcharleswong/brickscout-price-checker/pull/34).
 
 ## v2.4.8 — 2026-11-24
 
