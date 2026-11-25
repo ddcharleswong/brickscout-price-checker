@@ -51,7 +51,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
 - Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
-- Price trends appear after two dated, source-backed observations and show each seller and market in its original currency.
+- Set pages show interactive price history in the original recorded currencies, with seller toggles and links to recorded checks.
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
@@ -111,8 +111,8 @@ without a listener and reuses Vinext’s built stylesheet.
 Category pages show up to 48 sets per page, including the derived F1 category.
 The All sets tile links to the homepage catalogue at `/#catalogue`.
 
-Set pages show the latest linked dated check per seller and market, with a price
-trend when multiple distinct check dates are recorded. Set URLs use
+Below the set information, pages show Prices by market, Price history, Related
+sets and Sources in that order when those sections have content. Set URLs use
 `/<primary-theme-slug>/<set-number>-<english-name-slug>/`. If a theme slug
 matches `category`, `categories`, `privacy`, `contact`, `changelog` or `set`, its
 set pages use `lego-<theme-slug>`. No current theme uses those reserved slugs.
@@ -150,7 +150,7 @@ as a refresh. Keep a seller's name consistent within a market. The latest dated
 record per set/market/seller wins, with append order breaking same-day ties.
 Undated rows cannot erase a dated observation. Dated data-file records precede
 catalogue snapshots for the same seller;
-uncopied catalogue prices with recorded offer links remain visible as current observations only.
+dated catalogue prices with recorded offer links can also contribute to history.
 
 Every displayed price links to its recorded HTTPS source. Use the exact listing
 or product page when recorded. Otherwise, use the recorded seller profile or
@@ -161,12 +161,13 @@ current offers. Carousell
 snapshots are seller asking prices. Never invent prices, links, product facts
 or check dates. Rows with missing or invalid dates stay in the source file and are excluded from offers, trends and latest-price calculations.
 
-Only dated records in `data/prices.json` enter history; catalogue fallbacks do not.
-Each monthly bar is the latest dated observation for that market in that month
-(last appended record wins a same-date tie), rather than an average or total.
-Tooltips identify the seller and date. Markets have separate charts/scales labelled
-with their currency, with no currency conversion. An undated price remains in
-the market panel but contributes no history month.
+Price history combines verified, dated, HTTPS-linked checks from the price file,
+catalogue offers and the LEGO UK official snapshot. Duplicate copies of the
+same dated amount count once per seller and market. Each currency has its own
+scale, and marketplace asks have separate charts and tables. The date ranges
+count back from the latest recorded check for the set. A single check plots as
+a marker and fills only the Current price column. The average uses all recorded
+checks in the row. The tables and Observations remain readable without JavaScript.
 
 ## Append-only price recrawl
 
