@@ -428,7 +428,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261125a';
+    const versionedImage = image + '?v=20261125b';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -518,9 +518,12 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125a" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125b" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
+      const priceHistory = /<script src="\/price-history\.js\?v=20261125b" type="module" defer><\/script>/;
+      assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
+      remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
     assert.doesNotMatch(remaining, /<script(?! type="application\/ld\+json")/i, file);
   }
@@ -543,7 +546,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261125a/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261125b/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -557,16 +560,39 @@ test('the changelog snapshot retains its content and asks robots not to index it
   assert.doesNotMatch(snapshot('index.html'), /<meta name="robots" content="[^"]*noindex/);
 });
 
-test('set detail charts keep unchanged prices and label the dated endpoints', () => {
-  const html = setDocument('42228');
-  const bidBuyChart = html.match(/<figcaption>BidBuy4U · TW<\/figcaption>([\s\S]*?)<\/figure>/)?.[1];
-  assert.ok(bidBuyChart);
-  assert.match(bidBuyChart, /No change/);
-  assert.match(bidBuyChart, /<polyline /);
-  assert.deepEqual(
-    [...bidBuyChart.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date),
-    ['2026-11-11', '2026-11-21'],
-  );
+test('recorded history separates currencies and marketplace asks with linked amounts', () => {
+  const html = setDocument('75380');
+  const history = html.split('<h2>Price history</h2>')[1].split('</section>')[0];
+  const groups = [...history.matchAll(/data-price-history="([^"]+)" data-latest="([^"]+)" hidden><script type="application\/json">(.*?)<\/script>/g)]
+    .map(([, currency, latest, json]) => [currency, latest, JSON.parse(json)]);
+  assert.deepEqual(groups, [
+    ['GBP', '2026-11-21', [['LEGO UK', 'UK', [['2026-10-08', 69.99]]]]],
+    ['HKD', '2026-11-21', [['BrickDeal (Carousell)', 'HK', [['2026-11-15', 450]]]]],
+    ['TWD', '2026-11-21', [['BidBuy4U', 'TW', [['2026-11-11', 2400], ['2026-11-21', 1799]]]]],
+  ]);
+  assert.match(history, /<h4>Marketplace asks \(Carousell\) · HKD<\/h4>/);
+  const bidBuy = history.match(/<tr><th scope="row">BidBuy4U · TW([\s\S]*?)<\/tr>/)?.[1];
+  const source = productPrices(productsBySet.get('75380')).find(({ seller }) => seller === 'BidBuy4U').sellerUrl;
+  assert.deepEqual([...bidBuy.matchAll(/<td><a href="([^"]+)">([^<]+)<\/a><br><time datetime="([^"]+)"/g)].map(([, href, amount, date]) => [decode(href), amount, date]), [
+    [source, 'NT$1,799 TWD', '2026-11-21'],
+    [source, 'NT$2,400 TWD', '2026-11-11'],
+    [source, 'NT$1,799 TWD', '2026-11-21'],
+  ]);
+  assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
+  assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
+  assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261125b" type="module" defer><\/script>/);
+  assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
+});
+
+test('recorded history keeps flat checks and set sources follow related sets', () => {
+  const html = setDocument('11390');
+  assert.doesNotMatch(html, /<h2>Sources<\/h2>/);
+  assert.match(setDocument('21375'), /<h2>Prices by market<\/h2>[^]*?<h2>Price history<\/h2>[^]*?<h2>Related sets<\/h2>[^]*?<h2>Sources<\/h2>[^]*?<\/section>\s*<\/main>\s*<footer/);
+  const flat = html.match(/<tr><th scope="row">BidBuy4U · TW([\s\S]*?)<\/tr>/)?.[1];
+  assert.ok(flat);
+  assert.equal([...flat.matchAll(/<a href="https:\/\/[^"]+">(NT\$[^<]+)<\/a>/g)].length, 3);
+  assert.match(flat, /href="#price-observations">NT\$[^<]+<\/a><\/td><td>2<\/td>/);
 });
 
 test('all set pages omit Notes and credit the catalogue in the footer', () => {
@@ -615,13 +641,13 @@ test('10243 shows backorder and a source without the undated HK amount', () => {
   const hobbyDigi = productsBySet.get('10243').hkSource;
   assert.equal(html.split(`href="${hobbyDigi}"`).length - 1, 1);
   assert.match(html, /<dt>HK availability<\/dt><dd>Backorder<\/dd>/);
-  assert.match(html, /<h2>Price history<\/h2>[\s\S]*?<figcaption>LEGO UK · UK<\/figcaption><strong>£142\.99 GBP<\/strong> · <time datetime="2026-10-08">2026-10-08<\/time>/);
+  assert.match(html, /<h2>Price history<\/h2>[^]*?LEGO UK · UK[^]*?<a href="https:\/\/www\.lego\.com[^"]+">£142\.99 GBP<\/a><br><time datetime="2026-10-08">2026-10-08<\/time>/);
   assert.match(html, /<summary>Observations \(1\)<\/summary>/);
   assert.doesNotMatch(html, /HK\$2,599|2599|Official exclusive/);
 });
 
 test('40888 preserves gift facts and links without dated prices, and 21375 keeps both offers', () => {
-  const gift = setDocument('40888').split('<h2>Related sets</h2>')[0];
+  const gift = setDocument('40888');
   const product = productsBySet.get('40888');
   assert.match(gift, /<h2>Purchase conditions<\/h2><p>Available with purchase of 21375 Godzilla/);
   assert.ok(gift.includes(`href="${product.source}"`));

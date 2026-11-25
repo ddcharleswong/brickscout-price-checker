@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { recordedPriceGroups, recordedStats } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
@@ -10,7 +11,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261125a';
+const socialImage = '/og-zoebrick.png?v=20261125b';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -49,10 +50,10 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261125a">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261125b">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261125a" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261125b" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 <footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
@@ -129,47 +130,43 @@ function observationDate(date) {
   return `<time datetime="${escape(date)}">${escape(date)}</time>`;
 }
 
-function trendSection(series, priceLabel, isSourceUrl) {
-  if (!series.length) return '';
-  const observations = [];
-  const charts = series.map(({ seller, marketId, points: records }) => {
-    // A dated amount can appear in both the catalogue and the price file.
-    const points = [...new Map(records.map((point) => [JSON.stringify([point.checkedDate, point.amount]), point])).values()];
-    observations.push(...points);
-    const first = points[0];
-    const last = points.at(-1);
-    const caption = `<figcaption>${escape(seller)} · ${escape(marketId)}</figcaption>`;
-    if (points.length === 1) {
-      return `<figure class="detail-panel">${caption}<strong>${priceLabel(first)}</strong> · ${observationDate(first.checkedDate)}</figure>`;
-    }
-    const amounts = points.map((point) => point.amount);
-    const min = Math.min(...amounts);
-    const max = Math.max(...amounts);
-    const range = max - min;
-    const duration = last.time - first.time;
-    const coordinates = points.map((point, index) => {
-      const progress = duration ? (point.time - first.time) / duration : index / (points.length - 1);
-      const x = 2 + 96 * progress;
-      const y = range ? 136 - 132 * (point.amount - min) / range : 70;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
-    const label = (amount) => priceLabel({ amount, currency: first.currency });
-    const scale = range
-      ? `<span>Max ${label(max)}</span><span>Min ${label(min)}</span>`
-      : `<span>${label(min)}<br>No change</span>`;
-    return `<figure class="detail-panel">${caption}
-<div class="static-chart"><div class="static-chart-scale${range ? '' : ' static-chart-flat'}">${scale}</div>
-<svg viewBox="0 0 100 140" preserveAspectRatio="none" role="img" aria-label="Price from ${label(first.amount)} to ${label(last.amount)}" focusable="false">
-<polyline points="${coordinates.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
-<div class="static-chart-dates"><time datetime="${first.checkedDate}">${first.checkedDate}</time><time datetime="${last.checkedDate}">${last.checkedDate}</time></div></figure>`;
+function historyGroup(series, currency, latest, priceLabel, marketplace) {
+  const data = series.map(({ seller, marketId, points }) =>
+    [seller, marketId, points.map(({ checkedDate, amount }) => [checkedDate, amount])]);
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  const recordedAmount = (point) => point
+    ? `${link(point.sellerUrl, priceLabel(point))}<br>${observationDate(point.checkedDate)}`
+    : '—';
+  const rows = series.map(({ seller, marketId, points }) => {
+    const { first, current, lowest, highest, average } = recordedStats(points);
+    return `<tr><th scope="row">${escape(seller)} · ${escape(marketId)}<small>Recorded since ${observationDate(first.checkedDate)}</small></th><td>${recordedAmount(lowest)}</td><td>${recordedAmount(highest)}</td><td>${recordedAmount(current)}</td><td>${average === undefined ? '—' : link('#price-observations', priceLabel({ amount: average, currency }))}</td><td>${points.length}</td></tr>`;
+  });
+  const label = marketplace ? 'Marketplace asks (Carousell)' : 'Retailer prices';
+  const heading = `${label} · ${escape(currency)}`;
+  return `<div class="detail-panel static-history-group"><h4>${heading}</h4>
+${marketplace ? '<p>Third-party asking prices, separate from retailer shelf prices.</p>' : ''}
+<div data-price-history="${escape(currency)}" data-latest="${latest}" hidden><script type="application/json">${json}</script></div>
+<div class="static-history-table" role="region" aria-label="${heading}" tabindex="0"><table aria-label="${heading}"><thead><tr><th scope="col">${marketplace ? 'Seller' : 'Retailer'} · Market</th><th scope="col">Lowest recorded</th><th scope="col">Highest recorded</th><th scope="col">Current</th><th scope="col">Average</th><th scope="col"># checks</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
+}
+
+function trendSection(groups, priceLabel, assetVersion) {
+  if (!groups.size) return '';
+  const observations = [...groups.values()].flat(2).flatMap(({ points }) => points);
+  const latest = observations.reduce((date, point) => point.checkedDate > date ? point.checkedDate : date, '');
+  const charts = [...groups.keys()].sort((a, b) => a.localeCompare(b)).map((currency) => {
+    const [retailers, marketplace] = groups.get(currency);
+    return `<div class="static-history-currency"><h3>${escape(currency)}</h3>
+${retailers.length ? historyGroup(retailers, currency, latest, priceLabel, false) : ''}
+${marketplace.length ? historyGroup(marketplace, currency, latest, priceLabel, true) : ''}</div>`;
   });
   const rows = observations.sort((a, b) => b.time - a.time).map((point) => {
-    const { checkedDate, seller, marketId, sellerUrl, availability } = point;
-    const source = isSourceUrl(sellerUrl) ? link(sellerUrl, seller) : escape(seller);
-    return `<li>${observationDate(checkedDate)} · ${source} · ${escape(marketId)} · <strong>${priceLabel(point)}</strong>${availability ? ' · ' + escape(availability) : ''}</li>`;
+    const { checkedDate, seller, marketId, sellerUrl, availability, condition } = point;
+    const notes = [availability, condition].filter(Boolean).map((note) => ' · ' + escape(note)).join('');
+    return `<li>${observationDate(checkedDate)} · ${link(sellerUrl, seller)} · ${escape(marketId)} · <strong>${priceLabel(point)}</strong>${notes}</li>`;
   });
-  return `<section><h2>Price history</h2><div class="static-trends">${charts.join('')}</div>
-<details class="detail-panel static-observations"><summary>Observations (${rows.length})</summary><ul>${rows.join('')}</ul></details></section>`;
+  return `<section><h2>Price history</h2>${charts.join('')}
+<details id="price-observations" class="detail-panel static-observations"><summary>Observations (${rows.length})</summary><ul>${rows.join('')}</ul></details>
+<script src="/price-history.js${assetVersion}" type="module" defer></script></section>`;
 }
 
 function productVideos(videos, poster, isSourceUrl) {
@@ -210,6 +207,7 @@ function setPage({
   path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
 }) {
   const { product, image, prices } = item;
+  const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
   const gift = product.status === 'Gift with purchase';
   const facts = [
     ['Theme', recordedFact(product.theme)],
@@ -252,9 +250,9 @@ ${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${e
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${priceSections(item, priceLabel, offerDetails)}
-${sourceSection(product, prices, isSourceUrl)}
-${trendSection(trends, priceLabel, isSourceUrl)}
-${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}`,
+${trendSection(trends, priceLabel, assetVersion)}
+${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}
+${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
   });
 }
 
@@ -388,7 +386,9 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       ...(product.observations ?? []),
       ...item.prices,
     ];
-    const trends = trendChartForSet(history, product.set, exchangeRates.rates)?.series ?? [];
+    const trends = recordedPriceGroups(
+      trendChartForSet(history, product.set, {})?.series ?? [], isSellerPriceUrl,
+    );
     const { path, old } = routesBySet.get(product.set);
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
@@ -403,6 +403,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     allSets,
     ...themes.slice(1).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB')),
   ];
+  copyFileSync(new URL('../public/price-history.js', import.meta.url), join(outDir, 'price-history.js'));
   copyFileSync(new URL('../lib/category-search.mjs', import.meta.url), join(outDir, 'category-search.js'));
   save('/categories/', layout({
     title: 'All categories',

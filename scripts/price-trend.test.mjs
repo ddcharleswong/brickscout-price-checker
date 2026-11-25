@@ -223,3 +223,16 @@ test('unusable rates place offers last without bars and leave original-currency 
   assert.equal(chart.comparison.length, 1);
   assert.equal(chart.comparison[0].barRatio, undefined);
 });
+
+test('a repeated official amount can be the latest check on a shared date', () => {
+  const [official] = officialUkPricesForSet('10371');
+  const updatedSource = 'https://www.lego.com/en-gb/product/cozy-plants-10371?source=updated';
+  const chart = trendChartForSet([
+    official,
+    { ...official, amount: official.amount - 1 },
+    { ...official, sellerUrl: updatedSource },
+  ], '10371', rates);
+  assert.equal(chart.points.length, 2);
+  assert.equal(chart.comparison[0].amount, official.amount);
+  assert.equal(chart.comparison[0].sellerUrl, updatedSource);
+});

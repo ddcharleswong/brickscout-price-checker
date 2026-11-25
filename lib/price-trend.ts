@@ -11,9 +11,15 @@ export function trendChartForSet(
   setNumber: string,
   rates: Readonly<Partial<Record<string, number>>>,
 ) {
-  const officialKeys = new Set<string>();
+  const officialChecks = new Map<string, {
+    availability?: string;
+    soldOut: boolean;
+    comingSoon: boolean;
+  }>();
   const points = records
     .filter((row) => row.setNumber === setNumber)
+    // Keep the latest copy of an official check while preserving append order.
+    .reverse()
     .flatMap((row) => {
       const official =
         row.sourceType === 'official-rrp' ||
@@ -26,8 +32,20 @@ export function trendChartForSet(
 
       const sellerUrl =
         official && !httpsUrl(row.sellerUrl) ? row.source : row.sellerUrl;
+      if (official && !httpsUrl(sellerUrl)) return [];
+      const point = {
+        ...row,
+        sellerUrl,
+        checkedDate,
+        time,
+        marketplace: row.sourceType === 'marketplace-ask',
+        soldOut:
+          /^sold out(?: \(store listing\)| on the exact product page)?$/i.test(
+            availability,
+          ),
+        comingSoon: /\bcoming soon\b/i.test(availability),
+      };
       if (official) {
-        if (!httpsUrl(sellerUrl)) return [];
         const key = JSON.stringify([
           row.seller,
           row.marketId,
@@ -35,25 +53,21 @@ export function trendChartForSet(
           checkedDate,
           row.amount,
         ]);
-        if (officialKeys.has(key)) return [];
-        officialKeys.add(key);
+        const existing = officialChecks.get(key);
+        if (existing) {
+          // A duplicate from the store snapshot may carry the availability.
+          if (!existing.availability?.trim() && availability) {
+            existing.availability = row.availability;
+            existing.soldOut = point.soldOut;
+            existing.comingSoon = point.comingSoon;
+          }
+          return [];
+        }
+        officialChecks.set(key, point);
       }
-
-      return [
-        {
-          ...row,
-          sellerUrl,
-          checkedDate,
-          time,
-          marketplace: row.sourceType === 'marketplace-ask',
-          soldOut:
-            /^sold out(?: \(store listing\)| on the exact product page)?$/i.test(
-              availability,
-            ),
-          comingSoon: /\bcoming soon\b/i.test(availability),
-        },
-      ];
+      return [point];
     })
+    .reverse()
     .sort((a, b) => a.time - b.time);
   if (!points.length) return null;
 
