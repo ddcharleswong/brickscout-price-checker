@@ -428,7 +428,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261125b';
+    const versionedImage = image + '?v=20261125c';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -518,10 +518,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125c" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261125b" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261125c" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -546,7 +546,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261125b/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261125c/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -581,7 +581,7 @@ test('recorded history separates currencies and marketplace asks with linked amo
   assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
   assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
   assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
-  assert.match(history, /<script src="\/price-history\.js\?v=20261125b" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261125c" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 

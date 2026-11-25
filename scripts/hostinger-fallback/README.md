@@ -12,6 +12,11 @@ The static script also copies `changelog.html` to `changelog/index.html` so
 Hostinger can serve the extensionless route. The retarget script updates asset
 hashes for both routes to match the current build.
 
+Refresh snapshots in a clean checkout with a real `node_modules` directory
+created by `npm ci`. A symlinked `node_modules` changes client-reference IDs.
+The deployment build verifies that the snapshot client-reference IDs appear in
+the built JavaScript chunks.
+
 After app, data, or UI changes, run `npx --no-install vinext build` on a machine that permits
 localhost listeners. The deployment build (`npm run build`) skips Vinext's
 listener and restores these snapshots. Confirm Vinext successfully prerendered both routes and
