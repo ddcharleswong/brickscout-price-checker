@@ -10,7 +10,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261124e';
+const socialImage = '/og-zoebrick.png?v=20261125a';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -49,10 +49,10 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261124e">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261125a">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261124e" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261125a" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 <footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
@@ -100,7 +100,7 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
-function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines }) {
+function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl }) {
   const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
   if (!item.prices.length) return '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>';
   return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
@@ -109,8 +109,15 @@ function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSour
     const prices = rows.map((price) => {
       const date = escape(price.checkedDate);
       const checked = date ? `Checked <time datetime="${date}">${date}</time>` : '';
-      return `<li><strong>${priceLabel(price)}</strong>
-<a href="${escape(price.sellerUrl)}" rel="nofollow noopener">${escape(price.seller)}</a>
+      const amount = priceLabel(price);
+      const seller = escape(price.seller);
+      const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
+      const priceLink = href
+        ? `<a class="static-price-link" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${amount}<span aria-hidden="true">↗</span></a>`
+        : amount;
+      const sellerLink = href ? `<a href="${href}" rel="nofollow noopener">${seller}</a>` : seller;
+      return `<li><strong>${priceLink}</strong>
+${sellerLink}
 <small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
 ${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
     });
@@ -199,7 +206,7 @@ function sourceSection(product, prices, isSourceUrl) {
 }
 
 function setPage({
-  ProductCard, item, category, css, priceLabel, trends, offerDetails,
+  RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
   path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
 }) {
   const { product, image, prices } = item;
@@ -247,7 +254,7 @@ ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p><
 ${priceSections(item, priceLabel, offerDetails)}
 ${sourceSection(product, prices, isSourceUrl)}
 ${trendSection(trends, priceLabel, isSourceUrl)}
-${related.length ? `<section><h2>Related sets</h2>${cards(ProductCard, related, 'h3')}</section>` : ''}`,
+${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}`,
   });
 }
 
@@ -304,7 +311,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl }] =
+    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts',
@@ -314,6 +321,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
     announcedRrpLabel,
     offerSourceLabel,
     offerDetailLines,
+    isSellerPriceUrl,
   };
   const priceLabel = ({ amount, currency }) => `${escape(formatPrice(amount, currency))} ${escape(currency)}`;
   const { products } = fullCatalogue();
@@ -384,7 +392,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     const { path, old } = routesBySet.get(product.set);
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
-      ProductCard, item, category, css, priceLabel, trends, offerDetails,
+      RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
       path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
     }));
     save(old, redirectPage(path), false);

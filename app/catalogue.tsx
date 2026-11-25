@@ -48,12 +48,11 @@ function loadCatalogue() {
   return catalogueRequest;
 }
 
-function catalogueFilter(query: string, theme: string, october: boolean) {
+function catalogueFilter(query: string, theme: string) {
   const matchesQuery = catalogueQueryMatcher(query);
   return (product: Product) =>
     matchesQuery(product) &&
-    matchesCategory(product, theme) &&
-    (!october || product.month === 'October 2026');
+    matchesCategory(product, theme);
 }
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
@@ -75,7 +74,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [query, setQuery] = useState('');
   const [categoryQuery, setCategoryQuery] = useState('');
   const [theme, setTheme] = useState('All themes');
-  const [october, setOctober] = useState(false);
   const [sort, setSort] = useState('Newest release');
   const [showAll, setShowAll] = useState(false);
   const [filters, setFilters] = useState(false);
@@ -112,7 +110,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     try { localStorage.setItem('brickscout.watchlist', JSON.stringify(watch)); }
     catch { /* Keep the in-memory watchlist usable when storage is unavailable. */ }
   }, [watch, watchLoaded]);
-  const catalogueFiltering = Boolean(query.trim()) || theme !== 'All themes' || october;
+  const catalogueFiltering = Boolean(query.trim()) || theme !== 'All themes';
   const needsFull = catalogueFiltering || sort !== 'Newest release' || showAll;
   const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring';
   const visibleCount = fullCatalogue || needsFull ? undefined : total;
@@ -131,7 +129,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     setTimeout(() => setToast(''), 2200);
   };
   const visible = useMemo(() => {
-    let list = products.filter(catalogueFilter(query, theme, october));
+    let list = products.filter(catalogueFilter(query, theme));
     if (sort === 'Lowest current price') {
       list.sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
@@ -146,7 +144,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [products, query, theme, october, sort]);
+  }, [products, query, theme, sort]);
   useEffect(() => {
     const c = (
       document as unknown as {
@@ -177,7 +175,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             setPage('catalogue');
             const { products } = await loadCatalogue();
             return {
-              matches: products.filter(catalogueFilter(q, theme, october)).length,
+              matches: products.filter(catalogueFilter(q, theme)).length,
             };
           },
         },
@@ -185,7 +183,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       ),
     ).catch(() => undefined);
     return () => a.abort();
-  }, [theme, october]);
+  }, [theme]);
   const toggleWatch = (set: string) =>
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
@@ -227,20 +225,11 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             className={page === 'catalogue' ? 'active' : ''}
             onClick={() => {
               setPage('catalogue');
-              setOctober(false);
               setQuery('');
               setTheme('All themes');
             }}
           >
             All sets
-          </button>
-          <button
-            onClick={() => {
-              setPage('catalogue');
-              setOctober(true);
-            }}
-          >
-            October 2026 (archive)
           </button>
           <button
             className={page === 'retiring' ? 'active' : ''}
@@ -342,13 +331,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   <span className="cat-kicker">SHOP BY LEGO SERIES</span>
                   <h2>Browse categories</h2>
                 </div>
-                <a
-                  href="https://www.bidbuy4u.com.tw/pages/sets-category"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  BidBuy4U category source <ExternalLink size={14} />
-                </a>
               </div>
               <search aria-label="Category search">
                 <form
@@ -398,7 +380,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   />
                 ))}
               </div>
-              <a className="view-catalogue-link" href="#catalogue" onClick={() => setOctober(false)}>
+              <a className="view-catalogue-link" href="#catalogue">
                 View catalogue ↓
               </a>
             </section>
@@ -408,9 +390,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             <div className="catalogue-top">
               <div>
                 <span className="cat-kicker">CATALOGUE</span>
-                <h2>
-                  {october ? 'October 2026 releases' : 'All LEGO sets'}
-                </h2>
+                <h2>All LEGO sets</h2>
                 <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`}</p>
               </div>
               <div>
@@ -418,7 +398,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   className="filters-button"
                   onClick={() => setFilters(!filters)}
                 >
-                  <SlidersHorizontal size={16} /> Filters {october && <i>1</i>}
+                  <SlidersHorizontal size={16} /> Filters
                 </button>
                 <select
                   value={sort}
@@ -456,14 +436,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     ))}
                   </select>
                 </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={october}
-                    onChange={(e) => setOctober(e.target.checked)}
-                  />
-                  <span>October 2026 releases</span>
-                </label>
                 <FilterChecks
                   title="Availability"
                   labels={[
@@ -488,7 +460,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   className="clear"
                   onClick={() => {
                     setTheme('All themes');
-                    setOctober(false);
                     setQuery('');
                   }}
                 >
@@ -503,7 +474,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     clear={() => {
                       setQuery('');
                       setTheme('All themes');
-                      setOctober(false);
                     }}
                   />
                 ) : (

@@ -10,12 +10,14 @@ import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet, measurementId } from '../lib/analytics-snippet.mjs';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
+import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
-const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }, { setPath, setRoute }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }, { setPath, setRoute }, { cheapestOffer }, { formatPrice }] =
   await Promise.all([
     'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts', 'app/set-path.ts',
+    'lib/cheapest-offer.ts', 'lib/format-price.ts',
   ].map(loadCatalogueData));
 const { products } = fullCatalogue();
 const { themes, categoryCounts, novemberProducts } = catalogueBootstrap();
@@ -30,8 +32,8 @@ const setDocument = (set) => document(setPath(productsBySet.get(set)));
 const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
 const setByPath = new Map(products.map((product) => [setPath(product), product.set]));
 const listedSets = (html) => cardPaths(html).map((path) => setByPath.get(path));
-const decode = (value) => value.replace(/&(amp|quot|lt|gt|#39);/g, (_, entity) =>
-  ({ amp: '&', quot: '"', lt: '<', gt: '>', '#39': "'" })[entity],
+const decode = (value) => value.replace(/&(amp|quot|lt|gt|#39|#x27);/g, (_, entity) =>
+  ({ amp: '&', quot: '"', lt: '<', gt: '>', '#39': "'", '#x27': "'" })[entity],
 );
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
   .map(([, json]) => JSON.parse(json));
@@ -69,6 +71,35 @@ test('home snapshot links the popular category tiles in order and links to the f
   }
 });
 
+test('home keeps its Taiwan category source in the data summary and clears the Browse categories heading', () => {
+  const home = snapshot('index.html');
+  const heading = home.split('id="categories"')[1].split('<search')[0];
+  const source = 'https://www.bidbuy4u.com.tw/pages/sets-category';
+  assert.match(heading, /<h2>Browse categories<\/h2>/);
+  assert.ok(!heading.includes(source));
+  assert.doesNotMatch(home, /BidBuy4U category source/);
+  assert.match(home, /href="https:\/\/www\.bidbuy4u\.com\.tw\/pages\/sets-category"[^>]*>Taiwan category directory/);
+});
+
+test('the active homepage nav tab uses darker, heavier text without a tab underline', () => {
+  const home = snapshot('index.html');
+  const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.match(nav, /<button class="active">All sets<\/button>/);
+  assert.doesNotMatch(nav, /October 2026 \(archive\)/);
+
+  const css = readFileSync('app/globals.css', 'utf8');
+  const tabs = [...css.matchAll(/\.catalogue-header nav(?:\.menu-open)? button(?:\.active)?\s*\{([^}]+)\}/g)];
+  assert.ok(tabs.length >= 3);
+  for (const [, declarations] of tabs) {
+    assert.doesNotMatch(declarations, /border-bottom|border-color|text-decoration/);
+  }
+  const base = css.match(/\.catalogue-header nav button\s*\{([^}]+)\}/)[1];
+  const active = css.match(/\.catalogue-header nav button\.active\s*\{([^}]+)\}/)[1];
+  assert.match(base, /color:\s*var\(--muted\)/);
+  assert.match(active, /color:\s*var\(--ink\)/);
+  assert.ok(Number(active.match(/font-weight:\s*(\d+)/)[1]) > Number(base.match(/font-weight:\s*(\d+)/)[1]));
+});
+
 test('the static category directory lists exact links and counts, All sets first and then A–Z', () => {
   const html = document('/categories/');
   const entries = [...html.matchAll(/<li data-category-terms="([^"]+)"><a href="([^"]+)"><span>([^<]+)<\/span><b>(\d+)<\/b><\/a><\/li>/g)];
@@ -94,6 +125,11 @@ function assertSharedCard(card) {
     assert.match(card, new RegExp(`class="${name}(?: |")`), name);
   }
   assert.doesNotMatch(card, /class="(?:card-status|offer-detail)"/);
+  const [, path, label, image] = card.match(/<a class="card-image-link" href="([^"]+)" aria-label="([^"]+)">([\s\S]*?)<\/a>/) ?? [];
+  assert.ok(setByPath.has(path), path);
+  assert.equal(path, cardPaths(card)[0]);
+  assert.equal(decode(label), `View ${productsBySet.get(setByPath.get(path)).name}`);
+  assert.match(image, /<img\b|Image unavailable/);
   const prices = card.replaceAll('<!-- -->', '').split('class="price-block"')[1].split('class="card-actions"')[0];
   assert.doesNotMatch(prices.replace(/<[^>]+>/g, ' '), /Checked \d|check date not recorded|Coming Soon|Pre-order|Sold out|Add to Bag|Asking price|not a completed sale|(?:below|above) LEGO|Official price reference|Retailer price recorded|Condition:|Launch \d/i);
   for (const [, row] of prices.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
@@ -101,16 +137,39 @@ function assertSharedCard(card) {
   }
 }
 
-test('static category and related sets use the same product cards with detail links', () => {
-  for (const html of [document(categoryHref('F1')), setDocument('42228')]) {
-    const cards = productCards(html);
-    assert.ok(cards.length > 0);
-    assert.ok(cards.some((card) => /class="price-benchmark">.*<strong>/.test(card)));
-    for (const card of cards) {
-      assertSharedCard(card);
-      assert.ok(setByPath.has(cardPaths(card)[0]));
-    }
+test('static category cards retain full offers and link their images to their detail pages', () => {
+  const cards = productCards(document(categoryHref('F1')));
+  assert.ok(cards.length > 0);
+  assert.ok(cards.some((card) => /class="price-benchmark">.*<strong>/.test(card)));
+  for (const card of cards) assertSharedCard(card);
+});
+
+test('related sets link the entire compact card to the set page and show only the featured price', () => {
+  const related = setDocument('42228').split('<h2>Related sets</h2>')[1].split('</section>')[0];
+  const cards = [...related.matchAll(/<article class="product-card related-set-card">([\s\S]*?)<\/article>/g)];
+  assert.ok(cards.length > 0);
+  let priced = 0;
+  for (const [, card] of cards) {
+    assert.doesNotMatch(card, /More prices|Compare prices|card-details-link|>Details<|price-offer/);
+    assert.equal([...card.matchAll(/<a\b/g)].length, 1);
+    const [, href, content] = card.match(/<a class="related-set-link" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    const product = productsBySet.get(setByPath.get(href));
+    assert.ok(product, href);
+    assert.ok(existsSync(pageFile(href)), href);
+    assert.match(content, /<img\b/);
+    assert.match(content, /class="card-title"/);
+    assert.match(content, /class="specs"/);
+    const prices = productPrices(product);
+    const expected = cheapestOffer(prices, exchangeRates.rates)?.offer ??
+      prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
+    const amounts = [...content.matchAll(/<div class="related-set-price"><strong>([^<]+)<\/strong><small>([^<]+)<\/small><\/div>/g)]
+      .map(([, amount, shop]) => [decode(amount), decode(shop)]);
+    assert.deepEqual(amounts, expected
+      ? [[formatPrice(expected.amount, expected.currency), `${expected.marketId} · ${expected.seller}`]]
+      : [], href);
+    if (expected) priced++;
   }
+  assert.ok(priced > 0);
 });
 
 test('home snapshot uses full product cards in New releases and the main catalogue', () => {
@@ -133,7 +192,11 @@ test('home snapshot uses full product cards in New releases and the main catalog
     assert.ok(card?.includes(`href="${path}">${label}</a>`));
   }
   assert.ok(home.includes(`class="featured-primary" href="${setPath(productsBySet.get('11390'))}">View product`));
-  assert.doesNotMatch(home, /october-mini/);
+  assert.doesNotMatch(home, /october-mini|October 2026 \(archive\)|October 2026 releases/);
+  const octoberPaths = products.filter((product) => product.month === 'October 2026').map(setPath);
+  assert.ok(octoberPaths.length > 0);
+  assert.ok(cardPaths(catalogue).some((path) => octoberPaths.includes(path)));
+  for (const path of octoberPaths) assert.ok(existsSync(pageFile(path)), path);
 });
 
 test('home snapshot describes general LEGO price comparison', () => {
@@ -365,7 +428,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261124e';
+    const versionedImage = image + '?v=20261125a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -455,7 +518,7 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261124e" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
     }
@@ -480,7 +543,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261124e/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261125a/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -570,6 +633,18 @@ test('40888 preserves gift facts and links without dated prices, and 21375 keeps
   const prices = godzilla.split('<h2>Prices by market</h2>')[1].split('</section>')[0];
   assert.match(prices, /£349\.99 GBP[\s\S]*?Official RRP \(announced\)[\s\S]*?Launch 27 November 2026/);
   assert.match(prices, /HK\$2,949 HKD[\s\S]*?>HobbyDigi<\/a>/);
+  for (const [market, amount, href] of [
+    ['United Kingdom', '£349.99 GBP', 'https://brickset.com/sets/21375-1'],
+    ['Hong Kong', 'HK$2,949 HKD', 'https://www.hobbydigi.com/zh_hant_hk/lego/legor-21375-ideas-godzilla'],
+  ]) {
+    const card = prices.split(`<h3>${market}</h3>`)[1].split('</ul>')[0];
+    const [, attributes, linkedAmount] = card.match(/<strong><a class="static-price-link" ([^>]+)>([^<]+)/) ?? [];
+    assert.equal(linkedAmount, amount, market);
+    assert.ok(attributes.includes(`href="${href}"`), market);
+    assert.match(attributes, /target="_blank"/);
+    const rel = attributes.match(/rel="([^"]+)"/)[1].split(/\s+/);
+    for (const token of ['nofollow', 'noopener', 'noreferrer']) assert.ok(rel.includes(token), market);
+  }
   const sources = godzilla.split('<h2>Sources</h2>')[1].split('</section>')[0];
   for (const { sellerUrl } of productPrices(productsBySet.get('21375'))) {
     assert.ok(!sources.includes(sellerUrl));

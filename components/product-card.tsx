@@ -138,11 +138,7 @@ export function ProductCard({
   const { offers, featured } = getCardPrices(p);
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
-  const specs = [
-    [p.pieces?.toLocaleString('en-GB'), 'pieces'],
-    [recordedFact(p.age), 'age'],
-    [recordedRelease(p.release), 'release'],
-  ].filter(([value]) => value);
+  const detailsPath = detailsProduct && setPath(detailsProduct);
   const visibleOfferCount = featured ? 2 : 3;
   const hiddenOffers = offers.slice(visibleOfferCount);
   const image = 'image' in actions ? actions.image
@@ -150,7 +146,11 @@ export function ProductCard({
   return (
     <article className="product-card">
       <div className="product-media">
-        <ProductArt product={p} image={image} />
+        {detailsPath ? (
+          <a className="card-image-link" href={detailsPath} aria-label={`View ${p.name}`}>
+            <ProductArt product={p} image={image} />
+          </a>
+        ) : <ProductArt product={p} image={image} />}
         <span className={`quality ${qualityClass(p.quality)}`}>
           <ShieldCheck size={11} />
           {p.quality}
@@ -163,11 +163,7 @@ export function ProductCard({
           <b>#{p.set}</b>
         </div>
         <Heading className="card-title">{p.name}</Heading>
-        {specs.length > 0 && (
-          <div className="specs">
-            {specs.map(([value, label]) => <span key={label}>{value}<small>{label}</small></span>)}
-          </div>
-        )}
+        <CardSpecs product={p} />
         <div className="price-block">
           {featured ? (
             <div className="price-benchmark">
@@ -198,8 +194,8 @@ export function ProductCard({
           <a className="data-source-link" href={p.source} target="_blank" rel="noreferrer">LEGO UK product page</a>
         )}
         <div className="card-actions">
-          {detailsProduct && (
-            <a className="card-details-link" href={setPath(detailsProduct)}>
+          {detailsPath && (
+            <a className="card-details-link" href={detailsPath}>
               {gift ? 'Details' : 'Compare prices'}
             </a>
           )}
@@ -217,6 +213,43 @@ export function ProductCard({
     </article>
   );
 }
+function CardSpecs({ product: p }: { product: Product }) {
+  const specs = [
+    [p.pieces?.toLocaleString('en-GB'), 'pieces'],
+    [recordedFact(p.age), 'age'],
+    [recordedRelease(p.release), 'release'],
+  ].filter(([value]) => value);
+  if (!specs.length) return null;
+  return (
+    <div className="specs">
+      {specs.map(([value, label]) => <span key={label}>{value}<small>{label}</small></span>)}
+    </div>
+  );
+}
+
+export function RelatedSetCard({ p, image }: { p: Product; image: CardImage }) {
+  const { featured } = getCardPrices(p);
+  return (
+    <article className="product-card related-set-card">
+      <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
+        <div className="product-media">
+          <ProductArt product={p} image={image} />
+        </div>
+        <div className="product-content">
+          <h3 className="card-title" id={`related-set-${p.set}`}>{p.name}</h3>
+          <CardSpecs product={p} />
+          {featured && (
+            <div className="related-set-price">
+              <strong>{formatPrice(featured.amount, featured.currency)}</strong>
+              <small>{featured.marketId} · {featured.seller}</small>
+            </div>
+          )}
+        </div>
+      </a>
+    </article>
+  );
+}
+
 export function productOffers(p: Product, prices = productPrices(p)): PriceOffer[] {
   // Preserve the previous display order for offers without usable rates.
   const displayPrices = prices
