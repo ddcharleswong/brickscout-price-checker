@@ -43,7 +43,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 ## Features
 
 - Search by set number, product name, or theme
-- Browse LEGO categories and October 2026 releases
+- Browse LEGO categories and sets
 - Retirement directory separates a dated, selected sample of LEGO UK “Last Chance to Buy” listings from third-party retirement forecasts
 - Home-page featured carousel for curated product picks, with Dragon Ball: Shenron & Goku first in the rotation
 - Switch between UK, Hong Kong, and Taiwan prices
