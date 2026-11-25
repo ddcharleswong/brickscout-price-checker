@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.10 — 2026-11-25
 
-- On 25 Nov 2026 (Europe/London), 馬拉糕 via Codex added interactive charts and source-linked recorded price ranges to set pages after Charles asked for camelcamelcamel-style price history. Charts keep each currency on its own scale and separate Carousell asking prices from retailer prices. Sources now appears at the bottom of each set page where source links remain after de-duplication, as Charles requested. PR_URL_TBD
+- On 25 Nov 2026 (Europe/London), 馬拉糕 via Codex added interactive charts and source-linked recorded price ranges to set pages after Charles asked for camelcamelcamel-style price history. Charts keep each currency on its own scale and separate Carousell asking prices from retailer prices. Sources now appears at the bottom of each set page where source links remain after de-duplication, as Charles requested. [Pull request #35](https://github.com/ddcharleswong/brickscout-price-checker/pull/35).
 
 ## v2.4.9 — 2026-11-25
 
