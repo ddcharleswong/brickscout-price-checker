@@ -8,6 +8,7 @@ import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
+import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -32,8 +33,7 @@ function amazonUkLink(set) {
   url.searchParams.set('tag', 'zoebrick-21');
   return {
     href: url.href,
-    sectionLabel: asin ? 'Amazon UK product' : 'Amazon UK search',
-    linkLabel: asin ? 'View this set on Amazon UK' : 'Search this set on Amazon UK',
+    linkLabel: asin ? 'Buy on Amazon' : 'View on Amazon.co.uk',
   };
 }
 
@@ -119,12 +119,25 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
+function amazonUkRow(set, priceLabel) {
+  const { href, linkLabel } = amazonUkLink(set);
+  const price = amazonUkOwnerPrices[set];
+  const details = price
+    ? `<small>Retailer price · Checked ${observationDate(price.checkedDate)}</small>
+<small>Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.</small>`
+    : '';
+  return `<li class="static-amazon"><strong>${price ? priceLabel(price) : 'See price on Amazon'}</strong>
+Amazon UK
+${details}
+<div><a class="static-amazon-button" href="${escape(href)}" rel="sponsored nofollow noopener" target="_blank">${linkLabel}</a></div></li>`;
+}
+
 function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl }) {
   const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
-  if (!item.prices.length) return '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>';
-  return `<section><h2>Prices by market</h2><div class="static-market-grid">${markets.map((market) => {
+  const emptyMessage = item.prices.length ? '' : '<p>No dated prices recorded</p>';
+  return `<section><h2>Prices by market</h2>${emptyMessage}<div class="static-market-grid">${markets.map((market) => {
     const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
-    if (!rows.length) return '';
+    if (!rows.length && market.id !== 'UK') return '';
     const prices = rows.map((price) => {
       const date = escape(price.checkedDate);
       const checked = date ? `Checked <time datetime="${date}">${date}</time>` : '';
@@ -140,6 +153,10 @@ ${sellerLink}
 <small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
 ${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
     });
+    if (market.id === 'UK') {
+      const rrpIndex = rows.findIndex((price) => price.sourceType === 'official-rrp');
+      prices.splice(rrpIndex === -1 ? prices.length : rrpIndex + 1, 0, amazonUkRow(item.product.set, priceLabel));
+    }
     return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3><ul class="static-prices">${prices.join('')}</ul></div>`;
   }).join('')}</div></section>`;
 }
@@ -245,7 +262,6 @@ function setPage({
     product.officialRrpChecked && `LEGO UK checked ${product.officialRrpChecked}`,
   ].filter(Boolean);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const amazon = amazonUkLink(product.set);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
   }));
@@ -268,10 +284,6 @@ ${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${e
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
-<section aria-label="${amazon.sectionLabel}">
-<p><a href="${escape(amazon.href)}" rel="sponsored nofollow noopener" target="_blank">${amazon.linkLabel}</a></p>
-<p><small>${amazonDisclosure} ${link('/affiliate-disclosure/', 'Affiliate disclosure')}</small></p>
-</section>
 ${priceSections(item, priceLabel, offerDetails)}
 ${trendSection(trends, priceLabel)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}
