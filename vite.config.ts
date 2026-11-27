@@ -1,4 +1,5 @@
 import { sites } from '@openai/sites-vite-plugin';
+import { londonDate } from './lib/display-cheapest';
 import { catalogueAssets } from './scripts/catalogue-assets.mjs';
 import tailwindcss from '@tailwindcss/postcss';
 import vinext from 'vinext';
@@ -46,6 +47,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import('@cloudflare/vite-plugin');
 
   return {
+    define: { __ZOEBRICK_BUILD_DATE__: JSON.stringify(londonDate()) },
     css: { postcss: { plugins: [tailwindcss()] } },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }

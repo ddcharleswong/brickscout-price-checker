@@ -6,7 +6,8 @@ import { recordedFact, recordedRelease } from '@/lib/set-metadata';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
-import { cheapestOffer, sortOffersByPrice } from '@/lib/cheapest-offer';
+import { sortOffersByPrice } from '@/lib/cheapest-offer';
+import { displayBuildDate, displayCheapest } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice } from '@/lib/format-price';
@@ -89,16 +90,17 @@ function carousellListingId(url: string) {
 }
 
 const cardPrices = new WeakMap<Product, ReturnType<typeof computeCardPrices>>();
-function getCardPrices(p: Product) {
+function getCardPrices(p: Product, asOf = displayBuildDate) {
+  if (asOf !== displayBuildDate) return computeCardPrices(p, asOf);
   const cached = cardPrices.get(p);
   if (cached) return cached;
-  const prices = computeCardPrices(p);
+  const prices = computeCardPrices(p, asOf);
   cardPrices.set(p, prices);
   return prices;
 }
-function computeCardPrices(p: Product) {
+function computeCardPrices(p: Product, asOf: string) {
   const prices = productPrices(p);
-  const cheapest = cheapestOffer(prices, exchangeRates.rates);
+  const cheapest = displayCheapest(p.set, prices, asOf);
   const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
   const featured = cheapest?.offer ?? announcedRrp;
   const offers = productOffers(p, deduplicatePrices(prices, featured));
@@ -122,8 +124,8 @@ export function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
   return [...uniquePrices.values()];
 }
 
-export function cardPriceSortValue(p: Product) {
-  return getCardPrices(p).cheapest?.amountGbp ?? Infinity;
+export function cardPriceSortValue(p: Product, asOf?: string) {
+  return getCardPrices(p, asOf).cheapest?.amountGbp ?? Infinity;
 }
 
 type CardActions =
@@ -151,15 +153,16 @@ export function ProductCard({
   p,
   heading: Heading = 'h3',
   officialProductPage = false,
+  asOf,
   ...actions
-}: { p: Product; heading?: 'h2' | 'h3'; officialProductPage?: boolean } & CardActions) {
-  const { offers, featured } = getCardPrices(p);
+}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; officialProductPage?: boolean } & CardActions) {
+  const { offers, featured, cheapest } = getCardPrices(p, asOf);
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
   const detailsPath = detailsProduct && setPath(detailsProduct);
   const amazon = amazonUkOffer(p.set);
-  const amazonPrice = amazon.price && { ...amazon, price: amazon.price };
-  const { visible, hidden } = listingOffers(gift ? [] : offers, amazonPrice, featured ? 2 : 3);
+  const amazonPrice = !cheapest?.amazon && amazon.price && { ...amazon, price: amazon.price };
+  const { visible, hidden } = listingOffers(gift ? [] : offers, amazonPrice || undefined, featured ? 2 : 3);
   const image = 'image' in actions ? actions.image
     : officialProductPage ? { primary: imageSource(p.image) } : undefined;
   return (
@@ -186,7 +189,7 @@ export function ProductCard({
         <div className="price-block">
           {featured ? (
             <div className="price-benchmark">
-              <SourceLink href={featured.sellerUrl} target="_blank" rel="noreferrer">
+              <SourceLink href={featured.sellerUrl} target="_blank" rel={cheapest?.amazon?.rel ?? 'noreferrer'}>
                 <strong>{formatPrice(featured.amount, featured.currency)}</strong>
                 <small>{featured.marketId} · {featured.seller}</small>
               </SourceLink>
@@ -242,8 +245,8 @@ function CardSpecs({ product: p }: { product: Product }) {
   );
 }
 
-export function RelatedSetCard({ p, image }: { p: Product; image: CardImage }) {
-  const { featured } = getCardPrices(p);
+export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImage; asOf?: string }) {
+  const { featured, cheapest } = getCardPrices(p, asOf);
   const amazon = amazonUkOffer(p.set);
   return (
     <article className="product-card related-set-card">
@@ -264,7 +267,9 @@ export function RelatedSetCard({ p, image }: { p: Product; image: CardImage }) {
       </a>
       {amazon.price && (
         <div className="related-set-offer">
-          <AmazonPriceLink offer={{ ...amazon, price: amazon.price }} />
+          {cheapest?.amazon ? (
+            <a className="price-offer" href={amazon.href} target={amazon.target} rel={amazon.rel}>{amazon.linkLabel}</a>
+          ) : <AmazonPriceLink offer={{ ...amazon, price: amazon.price }} />}
         </div>
       )}
     </article>

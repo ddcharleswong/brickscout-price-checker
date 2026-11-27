@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.15 — 2026-11-27
+
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex added the Best price now card and highlighted the winning market row at Charles’s request. Listing cards, related sets and price sorting now use the same comparison, including fresh owner-supplied Amazon UK prices, so shoppers see the same winner on both surfaces. PR_URL_TBD
+
 ## v2.4.14 — 2026-11-27
 
 - On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex updated listing and related-set cards after Charles found that set 31215’s card still omitted the Amazon UK price in v2.4.13. Cards now show the same owner-supplied Amazon UK prices as set detail pages. These display-only prices stay outside featured and cheapest-price calculations, structured offers, Sources and price history. The price-update procedure and automated consistency test require both surfaces to be updated together. [Pull request #39](https://github.com/ddcharleswong/brickscout-price-checker/pull/39).
