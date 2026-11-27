@@ -84,10 +84,10 @@ function art({ product, image }, eager = false) {
   return `<div class="product-art static-art">${content}</div>`;
 }
 
-function cards(ProductCard, items, heading) {
+function cards(ProductCard, items, heading, asOf) {
   const html = items.map(({ product, image }) =>
     renderToStaticMarkup(createElement(ProductCard, {
-      p: product, image, heading,
+      p: product, image, heading, asOf,
     })),
   );
   return `<div class="product-grid">${html.join('')}</div>`;
@@ -104,22 +104,57 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
-function amazonUkRow(set, priceLabel) {
-  const { href, label, linkLabel, price, rel, target } = amazonUkOffer(set);
-  const details = price
-    ? `<small>Retailer price · Checked ${observationDate(price.checkedDate)}</small>
-<small>Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.</small>`
-    : '';
-  return `<li class="static-amazon"><strong>${price ? priceLabel(price) : 'See price on Amazon'}</strong>
-${escape(label)}
-${details}
-<div><a class="static-amazon-button" href="${escape(href)}" rel="${rel}" target="${target}">${linkLabel}</a></div></li>`;
+const amazonPriceNote = 'Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.';
+
+function amazonButton({ href, linkLabel, rel, target }) {
+  return `<a class="static-amazon-button" href="${escape(href)}" rel="${rel}" target="${target}">${linkLabel}</a>`;
 }
 
-function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl }) {
+function amazonUkRow(amazon, priceLabel, winning) {
+  const { label, price } = amazon;
+  const details = price
+    ? `<small>Retailer price · Checked ${observationDate(price.checkedDate)}</small>
+<small>${amazonPriceNote}</small>`
+    : '';
+  return `<li class="static-amazon${winning ? ' cheapest-in-market' : ''}"><strong>${price ? priceLabel(price) : 'See price on Amazon'}</strong>
+${escape(label)}
+${details}
+<div>${amazonButton(amazon)}</div></li>`;
+}
+
+function gbpEquivalent(currency, amountGbp, formatPrice) {
+  return currency !== 'GBP' && amountGbp !== undefined
+    ? `<small class="gbp-equivalent">≈ ${escape(formatPrice(amountGbp, 'GBP'))} GBP</small>`
+    : '';
+}
+
+function bestPriceCard({ offer, amountGbp, amazon }, priceLabel, { markets, formatPrice }) {
+  const market = markets.find(({ id }) => id === offer.marketId)?.name ?? offer.marketId;
+  const source = amazon ? amazonButton(amazon)
+    : `<a href="${escape(offer.sellerUrl)}" target="_blank" rel="nofollow noopener noreferrer">View source</a>`;
+  const note = amazon ? amazonPriceNote : offer.sourceType === 'marketplace-ask'
+    ? 'Marketplace asking price. Completed sale and stock are unverified.'
+    : '';
+  const { date, rates, source: rateSource } = exchangeRates;
+  const rateDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+  return `<div class="detail-panel best-price"><h3>Best price now</h3>
+<div class="static-prices"><strong>${priceLabel(offer)}</strong>
+${gbpEquivalent(offer.currency, amountGbp, formatPrice)}
+<div class="best-price-seller">${escape(offer.seller)} · ${escape(market)}</div>
+${offer.checkedDate ? `<small>Checked ${observationDate(offer.checkedDate)}</small>` : ''}
+${note ? `<small>${note}</small>` : ''}
+${source}</div>
+<p class="fx-note">Compared in GBP using ${escape(rateSource)} rates dated ${rateDate} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p></div>`;
+}
+
+function priceSections(item, priceLabel, details) {
+  const { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl,
+    displayCheapest, amountInGbp, formatPrice, asOf } = details;
+  const winner = displayCheapest(item.product.set, item.prices, asOf);
+  const bestPrice = winner ? bestPriceCard(winner, priceLabel, details) : '';
   const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
   const emptyMessage = item.prices.length ? '' : '<p>No dated prices recorded</p>';
-  return `<section><h2>Prices by market</h2>${emptyMessage}<div class="static-market-grid">${markets.map((market) => {
+  return `<section><h2>Prices by market</h2>${bestPrice}${emptyMessage}<div class="static-market-grid">${markets.map((market) => {
     const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
     if (!rows.length && market.id !== 'UK') return '';
     const prices = rows.map((price) => {
@@ -132,14 +167,15 @@ function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSour
         ? `<a class="static-price-link" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${amount}<span aria-hidden="true">↗</span></a>`
         : amount;
       const sellerLink = href ? `<a href="${href}" rel="nofollow noopener">${seller}</a>` : seller;
-      return `<li><strong>${priceLink}</strong>
+      return `<li${winner?.offer === price ? ' class="cheapest-in-market"' : ''}><strong>${priceLink}</strong>
+${gbpEquivalent(price.currency, amountInGbp(price, exchangeRates.rates), formatPrice)}
 ${sellerLink}
 <small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
 ${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
     });
     if (market.id === 'UK') {
       const rrpIndex = rows.findIndex((price) => price.sourceType === 'official-rrp');
-      prices.splice(rrpIndex === -1 ? prices.length : rrpIndex + 1, 0, amazonUkRow(item.product.set, priceLabel));
+      prices.splice(rrpIndex === -1 ? prices.length : rrpIndex + 1, 0, amazonUkRow(amazonUkOffer(item.product.set), priceLabel, Boolean(winner?.amazon)));
     }
     return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3><ul class="static-prices">${prices.join('')}</ul></div>`;
   }).join('')}</div></section>`;
@@ -270,7 +306,7 @@ ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${priceSections(item, priceLabel, offerDetails)}
 ${trendSection(trends, priceLabel)}
-${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}
+${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
   });
 }
@@ -322,16 +358,16 @@ async function writeUrlMap() {
   writeFileSync(new URL(`../data/set-url-map-v${packageInfo.version}.csv`, import.meta.url), csv);
 }
 
-export async function buildStaticPages(outDir = 'dist/client') {
+export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   const cssDir = '_next/static/css';
   const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^index\.[\w-]+\.css$/.test(file));
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }] =
+    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }, { displayCheapest, displayBuildDate }, { amountInGbp }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
@@ -339,6 +375,10 @@ export async function buildStaticPages(outDir = 'dist/client') {
     offerSourceLabel,
     offerDetailLines,
     isSellerPriceUrl,
+    displayCheapest,
+    amountInGbp,
+    formatPrice,
+    asOf: asOf ?? displayBuildDate,
   };
   const priceLabel = ({ amount, currency }) => `${escape(formatPrice(amount, currency))} ${escape(currency)}`;
   const { products } = fullCatalogue();
@@ -389,7 +429,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
         description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
         path: route, crumbs, css,
         body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'} · prices from recorded observations</p></div>
-${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2')}${pagination(path, page, total)}`,
+${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2', offerDetails.asOf)}${pagination(path, page, total)}`,
       }));
     }
   }

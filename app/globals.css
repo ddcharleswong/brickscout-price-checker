@@ -568,6 +568,23 @@ small, sub, sup { font-size: var(--text-small); }
 .static-page .static-prices .static-amazon-button:hover { background: #f7ca00; color: #111; }
 .static-page .static-prices .static-amazon-button:active { background: #ffa41c; }
 .static-amazon-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.static-page .best-price {
+  margin-bottom: 14px;
+  border-color: #91bbaa;
+  background: #f3faf7;
+}
+.best-price h3 { margin: 0 0 10px; color: var(--green); font-size: 16px; }
+.best-price .static-prices strong { font-size: 26px; }
+.best-price-seller { margin-block: 6px 2px; font-weight: 700; }
+.best-price small, .gbp-equivalent, .fx-note { line-height: 1.4; }
+.best-price .fx-note { margin: 12px 0 0; }
+.static-prices li.cheapest-in-market {
+  padding: 10px;
+  border: 1px solid #91bbaa;
+  border-radius: var(--radius-inset);
+  background: #f8fcfa;
+}
+.static-prices .gbp-equivalent { margin-bottom: 6px; }
 .static-history-currency { margin-block: 16px; }
 .static-history-currency h3 { margin-block: 0 8px; }
 .static-history-group + .static-history-group { margin-top: 12px; }

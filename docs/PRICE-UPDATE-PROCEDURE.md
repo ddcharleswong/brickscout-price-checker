@@ -8,7 +8,7 @@ Every price change must update **both the product card and the set detail page**
 - Use `data/amazon-uk-asins.json` for approved ASIN overrides. The link uses the direct UK product page when the exact set has an approved ASIN and the Amazon UK search for that exact LEGO set number otherwise. Both links use the approved Associates tag `zoebrick-21`. Never invent an ASIN or price.
 - Append other retailer and marketplace observations to `data/prices.json` and follow the [catalogue observation and refresh instructions](../README.md#price-data-and-refresh-status). Preserve previous observations and keep recorded seller and observation URLs plain, without affiliate parameters. Skip uncertain matches or observations.
 
-Amazon UK owner-supplied amounts are display-only. Featured benchmarks and cheapest-price ranking use verified recorded offers, with the announced RRP fallback for the benchmark. Keep owner-supplied Amazon amounts out of those calculations, schema.org offers, Sources and price history.
+Owner-supplied Amazon UK prices can win the shared comparison used by the featured card benchmark, lowest-current-price sorting and the detail page’s Best price now card. Eligibility uses the Europe/London build date. A check from the build date through 14 calendar days earlier qualifies, including day 14. Stale amounts still appear but cannot win. Keep owner-supplied Amazon amounts out of schema.org offers, Sources, price history and Lowest recorded price metadata.
 
 ## Prepare the release
 
@@ -20,5 +20,5 @@ Amazon UK owner-supplied amounts are display-only. Featured benchmarks and cheap
 
 - At desktop and mobile widths, open the product card in the catalogue and the set detail page. Verify that the same set, amount, currency, seller label and expected seller link appear on both. Check related-set cards where present.
 - For owner-supplied Amazon prices, confirm that `UK · Amazon UK` and the GBP amount are visible with “More prices” closed. Check the Associates destination and link attributes (`target="_blank"`, `rel="sponsored nofollow noopener"`).
-- Check the detail page markup for schema.org offers and the visible Sources and price history sections. Confirm the owner-supplied Amazon price is absent from all three and the featured benchmark still follows the recorded-offer rule.
+- Check the detail page markup for schema.org offers and the visible Sources and price history sections. Confirm the owner-supplied Amazon price is absent from all three and verify that the listing card and Best price now agree on the seller, market, amount and currency. Check that the detail page frames that same offer in its market panel.
 - Run `node --test scripts/*.test.mjs`, including the [card and detail consistency test](../scripts/build-static-pages.test.mjs). Run `npm run build` after refreshing snapshots.

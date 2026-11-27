@@ -12,14 +12,14 @@ import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
-import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
+const asOf = '2026-11-27';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
-const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }, { setPath, setRoute }, { cheapestOffer }, { formatPrice }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices }, { setPath, setRoute }, { displayCheapest }, { formatPrice }] =
   await Promise.all([
     'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts', 'app/set-path.ts',
-    'lib/cheapest-offer.ts', 'lib/format-price.ts',
+    'lib/display-cheapest.ts', 'lib/format-price.ts',
   ].map(loadCatalogueData));
 const { products } = fullCatalogue();
 const { themes, categoryCounts, novemberProducts } = catalogueBootstrap();
@@ -42,13 +42,15 @@ const decode = (value) => value.replace(/&(amp|quot|lt|gt|#39|#x27);/g, (_, enti
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
   .map(([, json]) => JSON.parse(json));
 
-before(async () => {
-  const css = join(outDir, '_next/static/css');
+async function buildFixture(dir, date) {
+  const css = join(dir, '_next/static/css');
   mkdirSync(css, { recursive: true });
   writeFileSync(join(css, 'index.fixture.css'), '');
-  symlinkSync(resolve('public/product-images'), join(outDir, 'product-images'), 'dir');
-  await buildStaticPages(outDir);
-});
+  symlinkSync(resolve('public/product-images'), join(dir, 'product-images'), 'dir');
+  await buildStaticPages(dir, { asOf: date });
+}
+
+before(() => buildFixture(outDir, asOf));
 
 after(() => rmSync(outDir, { recursive: true, force: true }));
 
@@ -164,7 +166,7 @@ test('related sets link the entire compact card to the set page and show only th
     assert.match(content, /class="card-title"/);
     assert.match(content, /class="specs"/);
     const prices = productPrices(product);
-    const expected = cheapestOffer(prices, exchangeRates.rates)?.offer ??
+    const expected = displayCheapest(product.set, prices, asOf)?.offer ??
       prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
     const amounts = [...content.matchAll(/<div class="related-set-price"><strong>([^<]+)<\/strong><small>([^<]+)<\/small><\/div>/g)]
       .map(([, amount, shop]) => [decode(amount), decode(shop)]);
@@ -439,14 +441,15 @@ test('the affiliate disclosure explains commissions, search and product links, a
   assert.doesNotMatch(main, /<(?:form|img)\b/);
 });
 
-const amazonRow = (html) => html.match(/<li class="static-amazon">([\s\S]*?)<\/li>/)?.[1];
+const amazonRow = (html) => html.match(/<li class="static-amazon(?: cheapest-in-market)?">([\s\S]*?)<\/li>/)?.[1];
 
-test('every set has one Amazon UK affiliate card in its UK market panel and a footer disclosure', () => {
+test('every set has an Amazon UK row in its UK market panel and a footer disclosure', () => {
   for (const { set } of products) {
     const html = setDocument(set);
     const detail = html.split('<section><h2>Related sets</h2>')[0];
     const links = [...detail.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/[^"]*)"[^>]*>/g)];
-    assert.equal(links.length, 1, set);
+    assert.equal(links.length, /class="static-amazon cheapest-in-market"/.test(detail) ? 2 : 1, set);
+    if (links.length === 2) assert.deepEqual(links[0].slice(0, 2), links[1].slice(0, 2), set);
     const [[anchor, href]] = links;
     const asin = amazonUkAsins[set];
     const direct = asin !== undefined;
@@ -514,7 +517,7 @@ test('the detail Amazon UK row displays only approved owner-supplied prices', ()
   assert.ok(godzilla.includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
 });
 
-test('static listing and related-set cards match the set detail Amazon UK row', () => {
+test('static listing and related-set cards match the detail winner and Amazon UK row', () => {
   const detailOffers = new Map();
   for (const [set, price] of Object.entries(amazonUkOwnerPrices)) {
     const uk = setDocument(set).match(/<h3>United Kingdom<\/h3><ul class="static-prices">([\s\S]*?)<\/ul>/)?.[1];
@@ -528,6 +531,32 @@ test('static listing and related-set cards match the set detail Amazon UK row', 
     detailOffers.set(set, { amount, label, href });
   }
 
+  const winners = new Map(products.map((product) => {
+    const { set } = product;
+    const expected = displayCheapest(set, productPrices(product), asOf);
+    const html = setDocument(set);
+    const summary = html.match(/class="detail-panel best-price"><h3>Best price now<\/h3>\s*<div class="static-prices"><strong>([^<]+)<\/strong>[\s\S]*?<div class="best-price-seller">([^<]+)<\/div>/);
+    const frames = [...html.matchAll(/<li class="(?:static-amazon )?cheapest-in-market">[\s\S]*?<\/li>/g)];
+    assert.equal(frames.length, expected ? 1 : 0, set);
+    if (expected) {
+      const { offer } = expected;
+      const market = { UK: 'United Kingdom', HK: 'Hong Kong', TW: 'Taiwan' }[offer.marketId];
+      const price = formatPrice(offer.amount, offer.currency);
+      assert.deepEqual(summary?.slice(1).map(decode), [price + ' ' + offer.currency, offer.seller + ' · ' + market], set);
+      assert.ok(decode(frames[0][0]).includes(offer.sellerUrl), set);
+    } else {
+      assert.equal(summary, null, set);
+    }
+    return [set, expected];
+  }));
+  for (const [set, seller, amount, currency] of [
+    ['21034', 'Amazon UK', 26, 'GBP'], ['31218', 'Amazon UK', 70.99, 'GBP'],
+    ['31215', 'BrickDeal (Carousell)', 1100, 'HKD'],
+  ]) {
+    const winner = winners.get(set).offer;
+    assert.deepEqual([winner.seller, winner.amount, winner.currency], [seller, amount, currency]);
+  }
+
   const listed = new Set();
   for (const file of readdirSync(outDir, { recursive: true }).filter((file) => file.endsWith('.html'))) {
     for (const [card] of readFileSync(join(outDir, file), 'utf8').matchAll(
@@ -537,7 +566,20 @@ test('static listing and related-set cards match the set detail Amazon UK row', 
       assert.ok(set, file);
       const related = card.includes('class="related-set-link"');
       if (!related) listed.add(set);
+      const winner = winners.get(set);
+      const benchmark = card.match(/class="(?:price-benchmark|related-set-price)"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+      if (winner) {
+        const { offer } = winner;
+        assert.deepEqual(benchmark?.match(/<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/)?.slice(1).map(decode),
+          [formatPrice(offer.amount, offer.currency), offer.marketId + ' · ' + offer.seller], set);
+      }
       const expected = detailOffers.get(set);
+      if (winner?.amazon) {
+        assert.equal(card.split(expected.amount).length - 1, 1, set);
+        assert.ok((related ? card : benchmark).includes('href="' + expected.href + '"'), set);
+        assert.match(related ? card : benchmark, /rel="sponsored nofollow noopener"/, set);
+        continue;
+      }
       if (!expected) {
         assert.doesNotMatch(card, /UK · Amazon UK|zoebrick-21/, set);
         continue;
@@ -548,7 +590,6 @@ test('static listing and related-set cards match the set detail Amazon UK row', 
       const [[row, href, label, amount]] = rows;
       assert.deepEqual({ href, label, amount }, expected, set);
       assert.ok(card.split('<details class="more-prices">')[0].includes(row), set);
-      const benchmark = card.match(/class="(?:price-benchmark|related-set-price)"[^>]*>([\s\S]*?)<\/div>/)?.[1];
       assert.doesNotMatch(benchmark ?? '', /Amazon|zoebrick-21/, set);
       if (related) {
         assert.ok(card.indexOf(row) > card.indexOf('</a>'), set);
@@ -560,6 +601,36 @@ test('static listing and related-set cards match the set detail Amazon UK row', 
     }
   }
   for (const set of [...detailOffers.keys(), '21375']) assert.ok(listed.has(set), set);
+});
+
+test('Amazon can win on day 14 and stays visible on day 15', async () => {
+  const set = '21034';
+  const product = productsBySet.get(set);
+  const prices = productPrices(product);
+  const { ProductCard, cardPriceSortValue } = await loadCatalogueData('components/product-card.tsx');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const freshDate = '2026-12-11';
+  const staleDate = '2026-12-12';
+  const fresh = displayCheapest(set, prices, freshDate);
+  const stale = displayCheapest(set, prices, staleDate);
+  assert.equal(fresh.offer.seller, 'Amazon UK');
+  assert.equal(stale.offer.seller, 'BrickDeal (Carousell)');
+  assert.equal(cardPriceSortValue(product, freshDate), 26);
+  assert.equal(cardPriceSortValue(product, staleDate), stale.amountGbp);
+  const card = renderToStaticMarkup(createElement(ProductCard, { p: product, asOf: staleDate }));
+  assert.match(card.split('<details class="more-prices">')[0], /<span>UK · Amazon UK<\/span><strong>£26\.00<\/strong>/);
+  assert.match(card, /class="price-benchmark">.*<small>HK · BrickDeal \(Carousell\)<\/small>/);
+  const staleDir = mkdtempSync(join(tmpdir(), 'zoebrick-stale-pages-'));
+  try {
+    await buildFixture(staleDir, staleDate);
+    const html = readFileSync(join(staleDir, setPath(product), 'index.html'), 'utf8');
+    assert.match(amazonRow(html), /^<strong>£26\.00 GBP<\/strong>/);
+    assert.doesNotMatch(html, /class="static-amazon cheapest-in-market"/);
+    assert.match(html, /class="best-price-seller">BrickDeal \(Carousell\) · Hong Kong/);
+  } finally {
+    rmSync(staleDir, { recursive: true, force: true });
+  }
 });
 
 test('the Amazon text button has a touch target and a visible keyboard focus style', () => {
@@ -577,7 +648,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261127c';
+    const versionedImage = image + '?v=20261127d';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -602,8 +673,9 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
     assert.deepEqual(structured.offers ?? [], offers.map(({ amount, currency, sellerUrl }) => ({
       '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
     })));
+    const marketGrid = html.split('<div class="static-market-grid">')[1].split('</section>')[0];
     assert.deepEqual(
-      [...html.matchAll(/Checked <time datetime="([^"]+)"/g)].map(([, date]) => date).sort(compareText),
+      [...marketGrid.matchAll(/Checked <time datetime="([^"]+)"/g)].map(([, date]) => date).sort(compareText),
       offers.map(({ checkedDate }) => checkedDate).sort(compareText),
     );
   }
@@ -621,7 +693,7 @@ test('static set price rows keep their recorded offer details', () => {
     const price = productPrices(products.find((entry) => entry.set === set)).find((offer) => offer.seller === seller);
     assert.ok(price, seller);
     const prices = setDocument(set).split('<h2>Prices by market</h2>')[1].split('</section>')[0];
-    const row = [...prices.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, content]) => content)
+    const row = [...prices.matchAll(/<li(?: class="cheapest-in-market")?>([\s\S]*?)<\/li>/g)].map(([, content]) => content)
       .find((content) => content.includes(`>${seller}</a>`));
     assert.ok(row, seller);
     assert.ok(row.includes(`Checked <time datetime="${price.checkedDate}">${price.checkedDate}</time>`));
@@ -669,10 +741,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127c" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127d" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261127c" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261127d" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -697,7 +769,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261127c/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261127d/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -732,7 +804,7 @@ test('recorded history separates currencies and marketplace asks with linked amo
   assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
   assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
   assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
-  assert.match(history, /<script src="\/price-history\.js\?v=20261127c" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261127d" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
