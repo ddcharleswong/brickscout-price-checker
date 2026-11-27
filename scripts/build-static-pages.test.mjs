@@ -10,6 +10,7 @@ import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet, measurementId } from '../lib/analytics-snippet.mjs';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
+import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
@@ -443,9 +444,10 @@ test('every set has one disclosed Amazon UK affiliate link and keeps Amazon out 
     const links = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/[^"]*)"[^>]*>/g)];
     assert.equal(links.length, 1, set);
     const [[anchor, href]] = links;
-    const direct = set === '31218';
+    const asin = amazonUkAsins[set];
+    const direct = asin !== undefined;
     const expectedUrl = direct
-      ? 'https://www.amazon.co.uk/dp/B0FPXFJKPN?tag=zoebrick-21'
+      ? `https://www.amazon.co.uk/dp/${asin}?tag=zoebrick-21`
       : `https://www.amazon.co.uk/s?k=LEGO+${set}&tag=zoebrick-21`;
     assert.equal(decode(href), expectedUrl, set);
     if (direct) assert.doesNotMatch(html, /https:\/\/www\.amazon\.co\.uk\/s\?/, set);
@@ -464,7 +466,12 @@ test('every set has one disclosed Amazon UK affiliate link and keeps Amazon out 
     const structured = jsonLd(html).find((entry) => entry['@type'] === 'Product');
     assert.doesNotMatch(JSON.stringify(structured.offers ?? []), /amazon|zoebrick-21/i, set);
   }
+  assert.equal(setPath(productsBySet.get('31215')), '/art/31215-vincent-van-gogh-sunflowers/');
+  const sunflowers = setDocument('31215');
+  assert.match(sunflowers, /<a href="https:\/\/www\.amazon\.co\.uk\/dp\/B0DHSF7W4X\?tag=zoebrick-21"[^>]*>View this set on Amazon UK<\/a>/);
+  assert.doesNotMatch(sunflowers, /https:\/\/www\.amazon\.co\.uk\/s\?/);
   assert.equal(setPath(productsBySet.get('31218')), '/art/31218-japanese-cherry-blossom-landscape/');
+  assert.ok(setDocument('31218').includes('href="https://www.amazon.co.uk/dp/B0FPXFJKPN?tag=zoebrick-21"'));
   assert.ok(setDocument('21375').includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
 });
 
