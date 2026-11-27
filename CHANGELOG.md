@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.14 — 2026-11-27
 
-- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex updated listing and related-set cards after Charles found that set 31215’s card still omitted the Amazon UK price in v2.4.13. Cards now show the same owner-supplied Amazon UK prices as set detail pages. These display-only prices stay outside featured and cheapest-price calculations, structured offers, Sources and price history. The price-update procedure and automated consistency test require both surfaces to be updated together. PR_URL_TBD.
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex updated listing and related-set cards after Charles found that set 31215’s card still omitted the Amazon UK price in v2.4.13. Cards now show the same owner-supplied Amazon UK prices as set detail pages. These display-only prices stay outside featured and cheapest-price calculations, structured offers, Sources and price history. The price-update procedure and automated consistency test require both surfaces to be updated together. [Pull request #39](https://github.com/ddcharleswong/brickscout-price-checker/pull/39).
 
 ## v2.4.13 — 2026-11-27
 
