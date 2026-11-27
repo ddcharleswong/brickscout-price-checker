@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.12 — 2026-11-27
 
-- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex added an affiliate disclosure page, footer disclosures, and Amazon UK search links on set pages after Charles created Associates ID `zoebrick-21` and approved opening this pull request. The existing Contact Us page remains available. The search links use catalogue set numbers and include no ASINs or Amazon prices. PR_URL_TBD.
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex added an affiliate disclosure page, footer disclosures, and Amazon UK search links on set pages after Charles created Associates ID `zoebrick-21` and approved opening this pull request. The existing Contact Us page remains available. The search links use catalogue set numbers and include no ASINs or Amazon prices. [Pull request #37](https://github.com/ddcharleswong/brickscout-price-checker/pull/37).
 
 ## v2.4.11 — 2026-11-25
 
