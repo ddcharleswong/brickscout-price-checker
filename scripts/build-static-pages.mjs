@@ -110,75 +110,87 @@ function amazonButton({ href, linkLabel, rel, target }) {
   return `<a class="static-amazon-button" href="${escape(href)}" rel="${rel}" target="${target}">${linkLabel}</a>`;
 }
 
-function amazonUkRow(amazon, priceLabel, winning) {
-  const { label, price } = amazon;
-  const details = price
-    ? `<small>Retailer price · Checked ${observationDate(price.checkedDate)}</small>
-<small>${amazonPriceNote}</small>`
-    : '';
-  return `<li class="static-amazon${winning ? ' cheapest-in-market' : ''}"><strong>${price ? priceLabel(price) : 'See price on Amazon'}</strong>
-${escape(label)}
-${details}
-<div>${amazonButton(amazon)}</div></li>`;
+const marketLabels = { UK: ['🇬🇧', 'UK'], HK: ['🇭🇰', 'Hong Kong'], TW: ['🇹🇼', 'Taiwan'] };
+const shortDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+
+function marketLabel(market) {
+  const [flag, label] = marketLabels[market] ?? ['', market];
+  return `<span class="price-market"><span aria-hidden="true">${flag}</span> ${escape(label)}</span>`;
 }
 
-function gbpEquivalent(currency, amountGbp, formatPrice) {
-  return currency !== 'GBP' && amountGbp !== undefined
-    ? `<small class="gbp-equivalent">≈ ${escape(formatPrice(amountGbp, 'GBP'))} GBP</small>`
-    : '';
+function checkedTime(date) {
+  return `<time datetime="${escape(date)}">${shortDate.format(new Date(date))}</time>`;
 }
 
-function bestPriceCard({ offer, amountGbp, amazon }, priceLabel, { markets, formatPrice }) {
-  const market = markets.find(({ id }) => id === offer.marketId)?.name ?? offer.marketId;
-  const source = amazon ? amazonButton(amazon)
-    : `<a href="${escape(offer.sellerUrl)}" target="_blank" rel="nofollow noopener noreferrer">View source</a>`;
-  const note = amazon ? amazonPriceNote : offer.sourceType === 'marketplace-ask'
-    ? 'Marketplace asking price. Completed sale and stock are unverified.'
-    : '';
-  const { date, rates, source: rateSource } = exchangeRates;
-  const rateDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
-  return `<div class="detail-panel best-price"><h3>Best price now</h3>
-<div class="static-prices"><strong>${priceLabel(offer)}</strong>
-${gbpEquivalent(offer.currency, amountGbp, formatPrice)}
-<div class="best-price-seller">${escape(offer.seller)} · ${escape(market)}</div>
-${offer.checkedDate ? `<small>Checked ${observationDate(offer.checkedDate)}</small>` : ''}
-${note ? `<small>${note}</small>` : ''}
-${source}</div>
-<p class="fx-note">Compared in GBP using ${escape(rateSource)} rates dated ${rateDate} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p></div>`;
+function priceRowAttributes(winning, amazon = false) {
+  const classes = [amazon && 'static-amazon', winning && 'cheapest-in-market'].filter(Boolean);
+  return classes.length ? ` class="${classes.join(' ')}"` : '';
 }
 
 function priceSections(item, priceLabel, details) {
-  const { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl,
-    displayCheapest, amountInGbp, formatPrice, asOf } = details;
-  const winner = displayCheapest(item.product.set, item.prices, asOf);
-  const bestPrice = winner ? bestPriceCard(winner, priceLabel, details) : '';
-  const rrp = item.prices.find((price) => price.sourceType === 'official-rrp');
-  const emptyMessage = item.prices.length ? '' : '<p>No dated prices recorded</p>';
-  return `<section><h2>Prices by market</h2>${bestPrice}${emptyMessage}<div class="static-market-grid">${markets.map((market) => {
-    const rows = item.prices.filter((price) => price.marketId === market.id).sort((a, b) => a.amount - b.amount);
-    if (!rows.length && market.id !== 'UK') return '';
-    const prices = rows.map((price) => {
-      const date = escape(price.checkedDate);
-      const checked = date ? `Checked <time datetime="${date}">${date}</time>` : '';
-      const amount = priceLabel(price);
-      const seller = escape(price.seller);
-      const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
-      const priceLink = href
-        ? `<a class="static-price-link" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${amount}<span aria-hidden="true">↗</span></a>`
-        : amount;
-      const sellerLink = href ? `<a href="${href}" rel="nofollow noopener">${seller}</a>` : seller;
-      return `<li${winner?.offer === price ? ' class="cheapest-in-market"' : ''}><strong>${priceLink}</strong>
-${gbpEquivalent(price.currency, amountInGbp(price, exchangeRates.rates), formatPrice)}
-${sellerLink}
-<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${checked ? ' · ' + checked : ''}</small>
-${offerDetailLines(price, rrp).map((line) => `<small>${escape(line)}</small>`).join('')}</li>`;
-    });
-    if (market.id === 'UK') {
-      const rrpIndex = rows.findIndex((price) => price.sourceType === 'official-rrp');
-      prices.splice(rrpIndex === -1 ? prices.length : rrpIndex + 1, 0, amazonUkRow(amazonUkOffer(item.product.set), priceLabel, Boolean(winner?.amazon)));
-    }
-    return `<div class="detail-panel static-market"><h3>${escape(market.name)}</h3><ul class="static-prices">${prices.join('')}</ul></div>`;
-  }).join('')}</div></section>`;
+  const { announcedRrpLabel, offerSourceLabel, offerDetailLines, publicOfferAvailability, isSellerPriceUrl,
+    displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, asOf } = details;
+  const { product, prices } = item;
+  const winner = displayCheapest(product.set, prices, asOf);
+  const amazon = amazonUkOffer(product.set);
+  const fresh = freshAmazonPrice(amazon, asOf);
+  const rrp = prices.find((price) => price.sourceType === 'official-rrp');
+  const catalogueOffers = [
+    { market: 'HK', source: product.hkSource, availability: product.hkAvailability, host: 'hobbydigi.com', seller: 'HobbyDigi' },
+    { market: 'TW', source: product.twSource, availability: product.twAvailability, host: 'bidbuy4u.com.tw', seller: 'BidBuy4U' },
+  ].filter(({ source, host }) => isSellerPriceUrl(source) &&
+    new URL(source).hostname.replace(/^www\./, '') === host);
+  const rows = prices.map((price) => {
+    const winning = winner?.offer === price;
+    const gbp = amountInGbp(price, exchangeRates.rates);
+    const equivalent = price.currency !== 'GBP' && gbp !== undefined
+      ? `<small class="gbp-equivalent">≈ ${escape(formatPrice(gbp, 'GBP'))} GBP</small>`
+      : '';
+    const amount = priceLabel(price);
+    const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
+    const priceLink = href
+      ? `<a class="static-price-link" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${amount}<span aria-hidden="true">↗</span></a>`
+      : amount;
+    const recordedAvailability = catalogueOffers.find(({ market, source, seller }) =>
+      market === price.marketId && source === price.sellerUrl && seller === price.seller)?.availability;
+    const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability }, rrp);
+    if (winning && price.sourceType === 'marketplace-ask') publicDetails.push('Stock is unverified.');
+    const seller = href ? `<a href="${href}" rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
+    return { winning, gbp, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
+${equivalent}
+${marketLabel(price.marketId)} · ${seller}
+${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
+<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${price.checkedDate ? ' · Checked ' + checkedTime(price.checkedDate) : ''}</small>
+${publicDetails.map((line) => `<small>${escape(line)}</small>`).join('')}</li>` };
+  });
+  const amazonWins = Boolean(winner?.amazon);
+  const amazonDetails = amazon.price
+    ? `<small>Retailer price · Checked ${checkedTime(amazon.price.checkedDate)}</small><small>${amazonPriceNote}</small>`
+    : '';
+  rows.push({ winning: amazonWins, gbp: fresh?.amount,
+    html: `<li${priceRowAttributes(amazonWins, true)}><strong>${amazon.price ? priceLabel(amazon.price) : 'See price on Amazon'}</strong>
+${marketLabel('UK')} · Amazon UK
+${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
+${amazonDetails}
+<div>${amazonButton(amazon)}</div></li>`,
+  });
+
+  // Some catalogue records have sourced stock information without a dated price.
+  for (const { market, source, availability: rawStatus, seller } of catalogueOffers) {
+    const availability = publicOfferAvailability(rawStatus);
+    if (!availability || prices.some((price) => price.marketId === market &&
+      (price.seller === seller || price.sellerUrl === source))) continue;
+    rows.push({ html: `<li><strong>Price unavailable</strong>${marketLabel(market)} · ${link(source, seller)}<small>${escape(availability)}</small></li>` });
+  }
+
+  // The shared comparison can prefer confirmed retail within 1% or exclude an RRP.
+  // Lead with that winner, then order the remaining rows by their GBP equivalents.
+  rows.sort((a, b) => Number(Boolean(b.winning)) - Number(Boolean(a.winning)) ||
+    (a.gbp ?? Number.MAX_VALUE) - (b.gbp ?? Number.MAX_VALUE));
+  const { date, rates, source } = exchangeRates;
+  return `<section><h2>Prices by market</h2>${prices.length ? '' : '<p>No dated prices recorded</p>'}
+<ul class="detail-panel static-prices">${rows.map(({ html }) => html).join('')}</ul>
+<p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p></section>`;
 }
 
 function observationDate(date) {
@@ -259,7 +271,7 @@ function sourceSection(product, prices, isSourceUrl) {
 
 function setPage({
   RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-  path, metadata, recordedRelease, recordedFact, isSourceUrl,
+  path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl,
 }) {
   const { product, image, prices } = item;
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
@@ -271,16 +283,10 @@ function setPage({
     ['Release', recordedRelease(product.release)],
     ['Minifigures', product.minifigs],
     ['Official exclusive', product.exclusive === true ? 'Yes' : undefined],
-    ['HK availability', recordedFact(product.hkAvailability)],
-    ['TW availability', recordedFact(product.twAvailability)],
     ['Last checked', gift ? product.checked : undefined],
   ];
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
-  const badges = [
-    recordedFact(product.status),
-    product.officialAvailability && `LEGO UK: ${product.officialAvailability}`,
-    product.officialRrpChecked && `LEGO UK checked ${product.officialRrpChecked}`,
-  ].filter(Boolean);
+  const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
@@ -298,7 +304,7 @@ function setPage({
       ...(offers.length && { offers }),
     },
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
-${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${escape(badge)}</span>`).join('')}</div>` : ''}
+${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : ''}
 <dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
@@ -364,18 +370,19 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }, { displayCheapest, displayBuildDate }, { amountInGbp }] =
+    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
-    markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
     announcedRrpLabel,
     offerSourceLabel,
     offerDetailLines,
+    publicOfferAvailability,
     isSellerPriceUrl,
     displayCheapest,
+    freshAmazonPrice,
     amountInGbp,
     formatPrice,
     asOf: asOf ?? displayBuildDate,
@@ -452,7 +459,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-      path, metadata, recordedRelease, recordedFact, isSourceUrl,
+      path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl,
     }));
     save(old, redirectPage(path), false);
   }

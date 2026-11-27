@@ -529,10 +529,7 @@ small, sub, sup { font-size: var(--text-small); }
 .static-facts dt { color: var(--muted); }
 .static-facts dd { margin: 4px 0 0; font-weight: 750; }
 .static-page section + section { margin-top: 32px; }
-.static-market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .static-page .detail-panel { padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-panel); }
-.static-market { margin: 0; min-width: 0; }
-.static-market h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
 .static-prices { list-style: none; padding: 0; margin: 0; }
 .static-prices li + li { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
 .static-prices strong, .static-prices small { display: block; }
@@ -568,16 +565,16 @@ small, sub, sup { font-size: var(--text-small); }
 .static-page .static-prices .static-amazon-button:hover { background: #f7ca00; color: #111; }
 .static-page .static-prices .static-amazon-button:active { background: #ffa41c; }
 .static-amazon-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.static-page .best-price {
-  margin-bottom: 14px;
-  border-color: #91bbaa;
-  background: #f3faf7;
+.price-market { font-weight: 700; }
+.cheapest-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 800;
 }
-.best-price h3 { margin: 0 0 10px; color: var(--green); font-size: 16px; }
-.best-price .static-prices strong { font-size: 26px; }
-.best-price-seller { margin-block: 6px 2px; font-weight: 700; }
-.best-price small, .gbp-equivalent, .fx-note { line-height: 1.4; }
-.best-price .fx-note { margin: 12px 0 0; }
+.fx-note { margin: 8px 0 0; color: var(--muted); font-size: var(--text-small); }
+.gbp-equivalent, .fx-note { line-height: 1.4; }
 .static-prices li.cheapest-in-market {
   padding: 10px;
   border: 1px solid #91bbaa;

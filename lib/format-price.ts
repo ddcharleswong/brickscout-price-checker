@@ -17,9 +17,23 @@ export function formatOfferPrice(amount: number, currency: string) {
   }).format(amount);
 }
 
+const availabilityLabels: [RegExp, string][] = [
+  [/^(?:in stock(?:\s*·.*)?|add to bag)$/i, 'In stock'],
+  [/^available(?: to order\b.*)?$/i, 'Available to order'],
+  [/^pre-order(?:\s*:.*)?$/i, 'Pre-order'],
+  [/^back\s?order(?:\s*:.*)?$/i, 'Backorder'],
+  [/^coming soon$/i, 'Coming soon'],
+  [/^sold out(?: \(store listing\)| on the exact product page)?$/i, 'Sold out'],
+];
+
+export function publicOfferAvailability(availability?: string) {
+  const recorded = availability?.trim();
+  return recorded && availabilityLabels.find(([pattern]) => pattern.test(recorded))?.[1] || undefined;
+}
+
 export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
   const lines = [
-    offer.availability,
+    publicOfferAvailability(offer.availability),
     offer.condition && `Condition: ${offer.condition}`,
     offer.announcedLaunch && `Launch ${offer.announcedLaunch}`,
   ].filter((line): line is string => Boolean(line));

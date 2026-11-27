@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.16 — 2026-11-27
+
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex cleaned up set details at Charles’s request. The H1 badges keep Announced, Coming soon, Upcoming, Pre-order, Recently released, Reported retiring · 2026, Officially retiring soon and Gift with purchase. They hide HobbyDigi HK price, Carousell listing, Marketplace snapshot, More verification needed, Available, Current, Price unavailable and Back order. LEGO UK’s availability and checked-date chips move to the official RRP row, and the HK/TW fact rows move to relevant retailer rows with short, normalised availability. Prices by market is one list with the shared Cheapest winner first and the remaining prices sorted by GBP equivalent, with stale Amazon and unpriced rows at the end. This replaces both the separate Best price now block and the market headings. The shared winner rules are unchanged. PR_URL_TBD
+
 ## v2.4.15 — 2026-11-27
 
 - On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex added the Best price now card and highlighted the winning market row at Charles’s request. Listing cards, related sets and price sorting now use the same comparison, including fresh owner-supplied Amazon UK prices, so shoppers see the same winner on both surfaces. [Pull request #41](https://github.com/ddcharleswong/brickscout-price-checker/pull/41), replacing stacked [pull request #40](https://github.com/ddcharleswong/brickscout-price-checker/pull/40) after #39 was squash-merged.
