@@ -9,7 +9,7 @@ function isCurrentRetail(offer: PriceRecord): boolean {
     /^(?:in stock|available)(?:[.;]|$)/i.test(offer.availability?.trim() ?? '');
 }
 
-function amountInGbp(offer: PriceRecord, rates: Rates) {
+export function amountInGbp(offer: PriceRecord, rates: Rates) {
   const rate = rates[offer.currency];
   if (rate == null || !Number.isFinite(rate) || rate <= 0) return undefined;
   return offer.amount / rate;
