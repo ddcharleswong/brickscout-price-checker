@@ -7,6 +7,7 @@ import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -20,6 +21,21 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entit
 const absolute = (path) => new URL(path, site).href;
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
 const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
+
+function amazonUkLink(set) {
+  const override = Object.hasOwn(amazonUkAsins, set) ? amazonUkAsins[set] : null;
+  const asin = typeof override === 'string'
+    ? /^(?:https:\/\/www\.amazon\.co\.uk\/dp\/)?([A-Z0-9]{10})(?=[?#]|$)/.exec(override)?.[1]
+    : null;
+  const url = new URL(asin ? `/dp/${asin}` : '/s', 'https://www.amazon.co.uk');
+  if (!asin) url.searchParams.set('k', `LEGO ${set}`);
+  url.searchParams.set('tag', 'zoebrick-21');
+  return {
+    href: url.href,
+    sectionLabel: asin ? 'Amazon UK product' : 'Amazon UK search',
+    linkLabel: asin ? 'View this set on Amazon UK' : 'Search this set on Amazon UK',
+  };
+}
 
 function jsonLd(data) {
   const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
@@ -229,9 +245,7 @@ function setPage({
     product.officialRrpChecked && `LEGO UK checked ${product.officialRrpChecked}`,
   ].filter(Boolean);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const amazonSearch = new URL('https://www.amazon.co.uk/s');
-  amazonSearch.searchParams.set('k', `LEGO ${product.set}`);
-  amazonSearch.searchParams.set('tag', 'zoebrick-21');
+  const amazon = amazonUkLink(product.set);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
   }));
@@ -254,8 +268,8 @@ ${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${e
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
-<section aria-label="Amazon UK search">
-<p><a href="${escape(amazonSearch.href)}" rel="sponsored nofollow noopener" target="_blank">Search this set on Amazon UK</a></p>
+<section aria-label="${amazon.sectionLabel}">
+<p><a href="${escape(amazon.href)}" rel="sponsored nofollow noopener" target="_blank">${amazon.linkLabel}</a></p>
 <p><small>${amazonDisclosure} ${link('/affiliate-disclosure/', 'Affiliate disclosure')}</small></p>
 </section>
 ${priceSections(item, priceLabel, offerDetails)}
@@ -481,7 +495,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <h1>Affiliate disclosure</h1>
 <p>${amazonDisclosure}</p>
 <p>ZoeBrick may earn a commission when you follow an affiliate link and make a qualifying purchase on Amazon UK. This does not change the price you pay.</p>
-<p>These links open Amazon UK search results. They do not guarantee a product listing or a price.</p>
+<p>Most affiliate links open Amazon UK search results. A set page links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map. Affiliate links do not guarantee a product listing or a price.</p>
 <p>Recorded prices come from the dated retailer and marketplace sources shown on each set page. Amazon does not supply these recorded prices.</p>
 <p>For questions, see the <a href="/contact/">Contact Us page</a> (hello@zoebrick.com).</p>
 </div>`,

@@ -422,37 +422,49 @@ test('Contact Us provides only the ZoeBrick email and lists the enquiry types', 
   assert.match(document('/privacy/'), /For privacy questions, see the <a href="\/contact\/">Contact Us page<\/a>/);
 });
 
-test('the affiliate disclosure explains commissions, search results and recorded prices', () => {
+test('the affiliate disclosure explains commissions, search and product links, and recorded prices', () => {
   const html = document('/affiliate-disclosure/');
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<li><a href="\/">Home<\/a><\/li><li aria-current="page">Affiliate disclosure<\/li>/);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main.includes(`<p>${associateStatement}</p>`));
   assert.match(main, /earn a commission .* qualifying purchase on Amazon UK\. This does not change the price you pay\./);
-  assert.match(main, /open Amazon UK search results\. They do not guarantee a product listing or a price\./);
+  assert.match(main, /Most affiliate links open Amazon UK search results\./);
+  assert.match(main, /links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map\./);
+  assert.match(main, /Affiliate links do not guarantee a product listing or a price\./);
   assert.match(main, /dated retailer and marketplace sources shown on each set page\. Amazon does not supply these recorded prices\./);
   assert.match(main, /<a href="\/contact\/">Contact Us page<\/a> \(hello@zoebrick\.com\)/);
   assert.doesNotMatch(main, /<(?:form|img)\b/);
 });
 
-test('every set has one disclosed Amazon UK search and keeps Amazon out of prices and offers', () => {
+test('every set has one disclosed Amazon UK affiliate link and keeps Amazon out of prices, sources and offers', () => {
   for (const { set } of products) {
     const html = setDocument(set);
-    const searches = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/s\?[^"]*)"[^>]*>/g)];
-    assert.equal(searches.length, 1, set);
-    const [[anchor, href]] = searches;
-    assert.equal(decode(href), `https://www.amazon.co.uk/s?k=LEGO+${set}&tag=zoebrick-21`, set);
+    const links = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/[^"]*)"[^>]*>/g)];
+    assert.equal(links.length, 1, set);
+    const [[anchor, href]] = links;
+    const direct = set === '31218';
+    const expectedUrl = direct
+      ? 'https://www.amazon.co.uk/dp/B0FPXFJKPN?tag=zoebrick-21'
+      : `https://www.amazon.co.uk/s?k=LEGO+${set}&tag=zoebrick-21`;
+    assert.equal(decode(href), expectedUrl, set);
+    if (direct) assert.doesNotMatch(html, /https:\/\/www\.amazon\.co\.uk\/s\?/, set);
     assert.match(anchor, / rel="sponsored nofollow noopener"/, set);
     assert.match(anchor, / target="_blank"/, set);
-    const section = html.match(/<section aria-label="Amazon UK search">([\s\S]*?)<\/section>/)?.[1];
+    const sectionLabel = direct ? 'Amazon UK product' : 'Amazon UK search';
+    const linkLabel = direct ? 'View this set on Amazon UK' : 'Search this set on Amazon UK';
+    const section = html.split(`<section aria-label="${sectionLabel}">`)[1]?.split('</section>')[0];
     assert.equal(section?.trim(),
-      `<p>${anchor}Search this set on Amazon UK</a></p>\n<p><small>${associateStatement} ${disclosureLink}</small></p>`, set);
+      `<p>${anchor}${linkLabel}</a></p>\n<p><small>${associateStatement} ${disclosureLink}</small></p>`, set);
     const prices = html.match(/<section><h2>Prices by market<\/h2>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(prices, set);
     assert.doesNotMatch(prices, /amazon|zoebrick-21/i, set);
+    const sources = html.match(/<section><h2>Sources<\/h2>([\s\S]*?)<\/section>/)?.[1];
+    assert.doesNotMatch(sources ?? '', /amazon|zoebrick-21/i, set);
     const structured = jsonLd(html).find((entry) => entry['@type'] === 'Product');
     assert.doesNotMatch(JSON.stringify(structured.offers ?? []), /amazon|zoebrick-21/i, set);
   }
+  assert.equal(setPath(productsBySet.get('31218')), '/art/31218-japanese-cherry-blossom-landscape/');
   assert.ok(setDocument('21375').includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
 });
 
