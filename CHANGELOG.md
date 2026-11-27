@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.12 — 2026-11-27
+
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex added an affiliate disclosure page, footer disclosures, and Amazon UK search links on set pages after Charles created Associates ID `zoebrick-21` and approved opening this pull request. The existing Contact Us page remains available. The search links use catalogue set numbers and include no ASINs or Amazon prices. PR_URL_TBD.
+
 ## v2.4.11 — 2026-11-25
 
 - On 25 Nov 2026 (Europe/London), 馬拉糕 via Codex regenerated the Hostinger homepage and `/changelog` snapshots so their client-reference IDs match the deployed bundle and added a build-time check for those IDs. The v2.4.10 snapshots came from a checkout with a symlinked `node_modules`, so both routes showed “This page couldn't load” from about 19:46 until the fix. Set and category pages were unaffected. [Pull request #36](https://github.com/ddcharleswong/brickscout-price-checker/pull/36).

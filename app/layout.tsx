@@ -1,3 +1,4 @@
+import { assetVersion } from './catalogue-config';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { ScrollMotion } from '@/components/scroll-motion';
@@ -19,12 +20,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   icons: {
     icon: [
-      { url: '/favicon.ico?v=20261125c', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
-      { url: '/zoebrick-icon-192.png?v=20261125c', sizes: '192x192', type: 'image/png' },
-      { url: '/zoebrick-icon-512.png?v=20261125c', sizes: '512x512', type: 'image/png' },
-      { url: '/zoebrick-icon-32.png?v=20261125c', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.ico' + assetVersion, sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/zoebrick-icon-192.png' + assetVersion, sizes: '192x192', type: 'image/png' },
+      { url: '/zoebrick-icon-512.png' + assetVersion, sizes: '512x512', type: 'image/png' },
+      { url: '/zoebrick-icon-32.png' + assetVersion, sizes: '32x32', type: 'image/png' },
     ],
-    apple: { url: '/apple-touch-icon.png?v=20261125c', sizes: '180x180', type: 'image/png' },
+    apple: { url: '/apple-touch-icon.png' + assetVersion, sizes: '180x180', type: 'image/png' },
   },
 };
 

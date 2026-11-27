@@ -27,6 +27,8 @@ const pageFile = (path) => join(outDir, path, 'index.html');
 const document = (path) => readFileSync(pageFile(path), 'utf8');
 const changelogLink = /<a\b[^>]*\bhref=["'](?:https:\/\/zoebrick\.com)?\/changelog\/?(?=["'?#])/i;
 const catalogueCredit = '<a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a>';
+const associateStatement = 'As an Amazon Associate I earn from qualifying purchases.';
+const disclosureLink = '<a href="/affiliate-disclosure/">Affiliate disclosure</a>';
 const productsBySet = new Map(products.map((product) => [product.set, product]));
 const setDocument = (set) => document(setPath(productsBySet.get(set)));
 const cardPaths = (html) => [...html.matchAll(/class="card-details-link" href="([^"]+)"/g)].map(([, path]) => path);
@@ -276,8 +278,9 @@ test('every exact set number has one canonical page and one fallback with matchi
   assert.equal(setPath(productsBySet.get('10280')), '/botanicals/10280-flower-bouquet/');
   assert.equal(setPath(productsBySet.get('10243')), '/modularbuildings/10243-parisian-restaurant/');
   assert.equal(setPath(productsBySet.get('10230')), '/modularbuildings/10230-mini-modulars/');
-  const reserved = ['category', 'categories', 'privacy', 'contact', 'changelog', 'set'];
-  assert.ok(products.every(({ theme }) => !reserved.includes(categorySlug(theme))));
+  const reserved = ['category', 'categories', 'privacy', 'contact', 'affiliate-disclosure', 'changelog', 'set'];
+  const reservedCategorySlugs = reserved.map(categorySlug);
+  assert.ok(products.every(({ theme }) => !reservedCategorySlugs.includes(categorySlug(theme))));
   for (const theme of reserved) {
     assert.equal(setPath({ set: '12345', name: 'LEGO Set #12345 — Éléphant', theme }), `/lego-${theme}/12345-elephant/`);
   }
@@ -368,11 +371,11 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
       index === 0 ? path : path + 'page/' + (index + 1) + '/',
     );
   });
-  const generatedRoutes = ['/privacy/', '/contact/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
+  const generatedRoutes = ['/privacy/', '/contact/', '/affiliate-disclosure/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
   const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => url);
   const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
-  assert.equal(urls.length, 1664);
+  assert.equal(urls.length, 1665);
   assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
   assert.deepEqual(urls.sort(compareText), expected.sort(compareText));
   for (const path of generatedRoutes) {
@@ -419,6 +422,40 @@ test('Contact Us provides only the ZoeBrick email and lists the enquiry types', 
   assert.match(document('/privacy/'), /For privacy questions, see the <a href="\/contact\/">Contact Us page<\/a>/);
 });
 
+test('the affiliate disclosure explains commissions, search results and recorded prices', () => {
+  const html = document('/affiliate-disclosure/');
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /<li><a href="\/">Home<\/a><\/li><li aria-current="page">Affiliate disclosure<\/li>/);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main.includes(`<p>${associateStatement}</p>`));
+  assert.match(main, /earn a commission .* qualifying purchase on Amazon UK\. This does not change the price you pay\./);
+  assert.match(main, /open Amazon UK search results\. They do not guarantee a product listing or a price\./);
+  assert.match(main, /dated retailer and marketplace sources shown on each set page\. Amazon does not supply these recorded prices\./);
+  assert.match(main, /<a href="\/contact\/">Contact Us page<\/a> \(hello@zoebrick\.com\)/);
+  assert.doesNotMatch(main, /<(?:form|img)\b/);
+});
+
+test('every set has one disclosed Amazon UK search and keeps Amazon out of prices and offers', () => {
+  for (const { set } of products) {
+    const html = setDocument(set);
+    const searches = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/s\?[^"]*)"[^>]*>/g)];
+    assert.equal(searches.length, 1, set);
+    const [[anchor, href]] = searches;
+    assert.equal(decode(href), `https://www.amazon.co.uk/s?k=LEGO+${set}&tag=zoebrick-21`, set);
+    assert.match(anchor, / rel="sponsored nofollow noopener"/, set);
+    assert.match(anchor, / target="_blank"/, set);
+    const section = html.match(/<section aria-label="Amazon UK search">([\s\S]*?)<\/section>/)?.[1];
+    assert.equal(section?.trim(),
+      `<p>${anchor}Search this set on Amazon UK</a></p>\n<p><small>${associateStatement} ${disclosureLink}</small></p>`, set);
+    const prices = html.match(/<section><h2>Prices by market<\/h2>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(prices, set);
+    assert.doesNotMatch(prices, /amazon|zoebrick-21/i, set);
+    const structured = jsonLd(html).find((entry) => entry['@type'] === 'Product');
+    assert.doesNotMatch(JSON.stringify(structured.offers ?? []), /amazon|zoebrick-21/i, set);
+  }
+  assert.ok(setDocument('21375').includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
+});
+
 test('every catalogue image is local and recovered photos reach set pages and social previews', () => {
   for (const { set, image } of products) {
     assert.match(image, /^\/product-images\/.*\.webp$/, set);
@@ -428,7 +465,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261125c';
+    const versionedImage = image + '?v=20261127a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -488,6 +525,8 @@ function assertContactFooter(html, file) {
   const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
   assert.ok(footer, file);
   assert.match(footer, /<a class="cookie-footer-link" href="\/contact\/">Contact<\/a>/, file);
+  assert.match(footer, /<a class="cookie-footer-link" href="\/affiliate-disclosure\/">Affiliate disclosure<\/a>/, file);
+  assert.ok(footer.includes(associateStatement), file);
 }
 
 function assertConsentSnippet(html, file) {
@@ -518,10 +557,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261125c" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261125c" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261127a" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -530,7 +569,7 @@ test('generated HTML only loads the expected scripts', () => {
 });
 
 for (const name of ['index.html', 'changelog.html']) {
-  test(`${name} snapshot links to Contact in its footer`, () => {
+  test(`${name} snapshot includes the Contact link and Amazon disclosure in its footer`, () => {
     assertContactFooter(snapshot(name), name);
   });
 }
@@ -546,7 +585,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261125c/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261127a/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -581,7 +620,7 @@ test('recorded history separates currencies and marketplace asks with linked amo
   assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
   assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
   assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
-  assert.match(history, /<script src="\/price-history\.js\?v=20261125c" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261127a" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
