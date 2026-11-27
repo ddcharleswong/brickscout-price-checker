@@ -1,0 +1,24 @@
+# Price-update procedure
+
+Every price change must update **both the product card and the set detail page**. A detail-only or card-only update is incomplete. Check listing cards and related-set cards wherever the affected set appears.
+
+## Update the recorded data
+
+- For an Amazon UK price supplied by the site owner, use the exact catalogue set number as the key in `data/amazon-uk-owner-prices.json`. Record the supplied `amount`, `currency` as `GBP`, and `checkedDate` as `YYYY-MM-DD`. This single file drives both cards and the set detail UK row through `lib/amazon-uk-offer.mjs`.
+- Use `data/amazon-uk-asins.json` for approved ASIN overrides. The link uses the direct UK product page when the exact set has an approved ASIN and the Amazon UK search for that exact LEGO set number otherwise. Both links use the approved Associates tag `zoebrick-21`. Never invent an ASIN or price.
+- Append other retailer and marketplace observations to `data/prices.json` and follow the [catalogue observation and refresh instructions](../README.md#price-data-and-refresh-status). Preserve previous observations and keep recorded seller and observation URLs plain, without affiliate parameters. Skip uncertain matches or observations.
+
+Amazon UK owner-supplied amounts are display-only. Featured benchmarks and cheapest-price ranking use verified recorded offers, with the announced RRP fallback for the benchmark. Keep owner-supplied Amazon amounts out of those calculations, schema.org offers, Sources and price history.
+
+## Prepare the release
+
+1. Bump `package.json` and both the lockfile root version and `packages[""]` version. Add a top entry to `CHANGELOG.md` with what changed, why, who made the change, the date in Europe/London, and the PR URL. Use `PR_URL_TBD` until a PR exists.
+2. Bump the public asset `?v=` query in `app/catalogue-config.ts` (`assetVersion`) and all hardcoded references in tests and layouts.
+3. When the homepage or changelog UI or the asset version changes, refresh the [Hostinger fallback snapshots](../scripts/hostinger-fallback/README.md). With a real `node_modules` directory, run `npx --no-install vinext build`, verify that both routes prerendered, then run `node scripts/hostinger-static.mjs --refresh`. Include all four gzip files in the release commit.
+
+## Verify affected sets
+
+- At desktop and mobile widths, open the product card in the catalogue and the set detail page. Verify that the same set, amount, currency, seller label and expected seller link appear on both. Check related-set cards where present.
+- For owner-supplied Amazon prices, confirm that `UK · Amazon UK` and the GBP amount are visible with “More prices” closed. Check the Associates destination and link attributes (`target="_blank"`, `rel="sponsored nofollow noopener"`).
+- Check the detail page markup for schema.org offers and the visible Sources and price history sections. Confirm the owner-supplied Amazon price is absent from all three and the featured benchmark still follows the recorded-offer rule.
+- Run `node --test scripts/*.test.mjs`, including the [card and detail consistency test](../scripts/build-static-pages.test.mjs). Run `npm run build` after refreshing snapshots.

@@ -10,6 +10,7 @@ import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet, measurementId } from '../lib/analytics-snippet.mjs';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
+import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 
@@ -443,7 +444,8 @@ const amazonRow = (html) => html.match(/<li class="static-amazon">([\s\S]*?)<\/l
 test('every set has one Amazon UK affiliate card in its UK market panel and a footer disclosure', () => {
   for (const { set } of products) {
     const html = setDocument(set);
-    const links = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/[^"]*)"[^>]*>/g)];
+    const detail = html.split('<section><h2>Related sets</h2>')[0];
+    const links = [...detail.matchAll(/<a\b[^>]*\bhref="(https:\/\/www\.amazon\.co\.uk\/[^"]*)"[^>]*>/g)];
     assert.equal(links.length, 1, set);
     const [[anchor, href]] = links;
     const asin = amazonUkAsins[set];
@@ -452,7 +454,7 @@ test('every set has one Amazon UK affiliate card in its UK market panel and a fo
       ? 'https://www.amazon.co.uk/dp/' + asin + '?tag=zoebrick-21'
       : 'https://www.amazon.co.uk/s?k=LEGO+' + set + '&tag=zoebrick-21';
     assert.equal(decode(href), expectedUrl, set);
-    if (direct) assert.doesNotMatch(html, /https:\/\/www\.amazon\.co\.uk\/s\?/, set);
+    if (direct) assert.doesNotMatch(detail, /https:\/\/www\.amazon\.co\.uk\/s\?/, set);
     assert.match(anchor, / rel="sponsored nofollow noopener"/, set);
     assert.match(anchor, / target="_blank"/, set);
     assert.match(anchor, / class="static-amazon-button"/, set);
@@ -461,7 +463,7 @@ test('every set has one Amazon UK affiliate card in its UK market panel and a fo
     const uk = prices?.match(/<h3>United Kingdom<\/h3><ul class="static-prices">([\s\S]*?)<\/ul>/)?.[1];
     const card = amazonRow(uk ?? '');
     assert.ok(card, set);
-    assert.match(card, /<\/strong>\s*Amazon UK/, set);
+    assert.match(card, /<\/strong>\s*UK · Amazon UK/, set);
     assert.doesNotMatch(card, /<img\b/, set);
     const label = direct ? 'Buy on Amazon' : 'View on Amazon.co.uk';
     assert.ok(card.includes(anchor + label + '</a>'), set);
@@ -481,7 +483,7 @@ test('every set has one Amazon UK affiliate card in its UK market panel and a fo
   }
 });
 
-test('the Amazon UK card displays only the three approved owner-supplied prices', () => {
+test('the detail Amazon UK row displays only approved owner-supplied prices', () => {
   const approved = new Map([
     ['31215', ['/art/31215-vincent-van-gogh-sunflowers/', 'B0DHSF7W4X', '£117.99']],
     ['31218', ['/art/31218-japanese-cherry-blossom-landscape/', 'B0FPXFJKPN', '£70.99']],
@@ -490,11 +492,15 @@ test('the Amazon UK card displays only the three approved owner-supplied prices'
   for (const { set } of products) {
     const html = setDocument(set);
     const card = amazonRow(html);
-    if (!approved.has(set)) {
+    if (!Object.hasOwn(amazonUkOwnerPrices, set)) {
       assert.match(card, /^<strong>See price on Amazon<\/strong>/, set);
       assert.doesNotMatch(card, /£|GBP|<time\b/, set);
       continue;
     }
+    const price = amazonUkOwnerPrices[set];
+    assert.equal(price.currency, 'GBP', set);
+    assert.ok(card.startsWith('<strong>' + formatPrice(price.amount, price.currency) + ' GBP</strong>'), set);
+    if (!approved.has(set)) continue;
     const [path, asin, amount] = approved.get(set);
     assert.equal(setPath(productsBySet.get(set)), path);
     assert.ok(card.includes('href="https://www.amazon.co.uk/dp/' + asin + '?tag=zoebrick-21"'), set);
@@ -503,8 +509,57 @@ test('the Amazon UK card displays only the three approved owner-supplied prices'
     assert.ok(card.includes('Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.'), set);
     assert.doesNotMatch(html, /\b23\.49\b/, set);
   }
+  for (const set of approved.keys()) assert.ok(Object.hasOwn(amazonUkOwnerPrices, set), set);
   const godzilla = amazonRow(setDocument('21375'));
   assert.ok(godzilla.includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
+});
+
+test('static listing and related-set cards match the set detail Amazon UK row', () => {
+  const detailOffers = new Map();
+  for (const [set, price] of Object.entries(amazonUkOwnerPrices)) {
+    const uk = setDocument(set).match(/<h3>United Kingdom<\/h3><ul class="static-prices">([\s\S]*?)<\/ul>/)?.[1];
+    const row = amazonRow(uk ?? '');
+    const match = row?.match(/^<strong>([^<]+) GBP<\/strong>\s*(UK · Amazon UK)\s/);
+    assert.ok(match, set);
+    const [, amount, label] = match;
+    assert.equal(amount, formatPrice(price.amount, 'GBP'), set);
+    const href = row.match(/href="([^"]+)"/)?.[1];
+    assert.ok(href, set);
+    detailOffers.set(set, { amount, label, href });
+  }
+
+  const listed = new Set();
+  for (const file of readdirSync(outDir, { recursive: true }).filter((file) => file.endsWith('.html'))) {
+    for (const [card] of readFileSync(join(outDir, file), 'utf8').matchAll(
+      /<article class="product-card(?: related-set-card)?">[\s\S]*?<\/article>/g,
+    )) {
+      const set = setByPath.get(card.match(/class="(?:card-details-link|related-set-link)" href="([^"]+)"/)?.[1]);
+      assert.ok(set, file);
+      const related = card.includes('class="related-set-link"');
+      if (!related) listed.add(set);
+      const expected = detailOffers.get(set);
+      if (!expected) {
+        assert.doesNotMatch(card, /UK · Amazon UK|zoebrick-21/, set);
+        continue;
+      }
+
+      const rows = [...card.matchAll(/<a class="price-offer" href="([^"]+)" target="_blank" rel="sponsored nofollow noopener"><span>([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g)];
+      assert.equal(rows.length, 1, set);
+      const [[row, href, label, amount]] = rows;
+      assert.deepEqual({ href, label, amount }, expected, set);
+      assert.ok(card.split('<details class="more-prices">')[0].includes(row), set);
+      const benchmark = card.match(/class="(?:price-benchmark|related-set-price)"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+      assert.doesNotMatch(benchmark ?? '', /Amazon|zoebrick-21/, set);
+      if (related) {
+        assert.ok(card.indexOf(row) > card.indexOf('</a>'), set);
+      } else if (set === '31215') {
+        const lego = '<span>UK · LEGO UK</span><strong>£169.99</strong>';
+        assert.ok(card.indexOf(lego) > card.indexOf(row), set);
+        assert.ok(card.split('<details class="more-prices">')[0].includes(lego), set);
+      }
+    }
+  }
+  for (const set of [...detailOffers.keys(), '21375']) assert.ok(listed.has(set), set);
 });
 
 test('the Amazon text button has a touch target and a visible keyboard focus style', () => {
@@ -522,7 +577,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261127b';
+    const versionedImage = image + '?v=20261127c';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -614,10 +669,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127c" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261127b" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261127c" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -642,7 +697,7 @@ test('homepage and changelog snapshots include the package version, catalogue cr
     const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
     assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261127b/, name);
+    assert.match(html, /og-zoebrick\.png\?v=20261127c/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
 });
@@ -677,7 +732,7 @@ test('recorded history separates currencies and marketplace asks with linked amo
   assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
   assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
   assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
-  assert.match(history, /<script src="\/price-history\.js\?v=20261127b" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261127c" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
