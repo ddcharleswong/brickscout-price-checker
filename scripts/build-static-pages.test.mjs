@@ -466,6 +466,10 @@ test('every set has one disclosed Amazon UK affiliate link and keeps Amazon out 
     const structured = jsonLd(html).find((entry) => entry['@type'] === 'Product');
     assert.doesNotMatch(JSON.stringify(structured.offers ?? []), /amazon|zoebrick-21/i, set);
   }
+  assert.equal(setPath(productsBySet.get('21034')), '/architecture/21034-london/');
+  const london = setDocument('21034');
+  assert.match(london, /<a href="https:\/\/www\.amazon\.co\.uk\/dp\/B01J41MPF8\?tag=zoebrick-21"[^>]*>View this set on Amazon UK<\/a>/);
+  assert.doesNotMatch(london, /https:\/\/www\.amazon\.co\.uk\/s\?/);
   assert.equal(setPath(productsBySet.get('31215')), '/art/31215-vincent-van-gogh-sunflowers/');
   const sunflowers = setDocument('31215');
   assert.match(sunflowers, /<a href="https:\/\/www\.amazon\.co\.uk\/dp\/B0DHSF7W4X\?tag=zoebrick-21"[^>]*>View this set on Amazon UK<\/a>/);
