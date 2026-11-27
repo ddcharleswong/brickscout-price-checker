@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.14 — 2026-11-27
+
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex updated listing and related-set cards after Charles found that set 31215’s card still omitted the Amazon UK price in v2.4.13. Cards now show the same owner-supplied Amazon UK prices as set detail pages. These display-only prices stay outside featured and cheapest-price calculations, structured offers, Sources and price history. The price-update procedure and automated consistency test require both surfaces to be updated together. PR_URL_TBD.
+
 ## v2.4.13 — 2026-11-27
 
 - On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex moved the Amazon UK link into the United Kingdom panel in Prices by market at Charles’s request. The card displays owner-supplied prices from his Amazon.co.uk screenshots for 31215 (£117.99), 31218 (£70.99) and 21034 (£26.00), excluding the unapplied 21034 voucher. These amounts are display-only and excluded from structured offers, price history and cheapest-price calculations. The Associates statement appears only in the set-page footer alongside the Affiliate disclosure link. The yellow buy button uses text only because the [UK Associates Trademark Guidelines](https://affiliate-program.amazon.co.uk/help/operating/policies/) require Amazon-supplied, unaltered marks. [Pull request #38](https://github.com/ddcharleswong/brickscout-price-checker/pull/38).

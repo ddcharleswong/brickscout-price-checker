@@ -11,6 +11,7 @@ import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice } from '@/lib/format-price';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
+import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
 export const qualityClass = (q: string) =>
   q.includes('Official')
@@ -129,6 +130,23 @@ type CardActions =
   | { image: CardImage }
   | { watched: boolean; onWatch: () => void; detailsProduct?: Product | null };
 
+type AmazonCardOffer = ReturnType<typeof amazonUkOffer> & { price: { amount: number; currency: string } };
+type CardOffer = PriceOffer | AmazonCardOffer;
+
+function listingOffers(offers: PriceOffer[], amazon: AmazonCardOffer | undefined, visibleCount: number) {
+  if (!amazon) return { visible: offers.slice(0, visibleCount), hidden: offers.slice(visibleCount) };
+
+  const firstUk = offers.findIndex((offer) => offer.country === 'UK');
+  const other = offers.filter((offer) => offer.country !== 'UK');
+  const uk: CardOffer[] = [...offers.filter((offer) => offer.country === 'UK'), amazon];
+  const amount = (offer: CardOffer) => 'label' in offer ? offer.price.amount : offer.price;
+  uk.sort((a, b) => amount(a) - amount(b));
+  const groupStart = firstUk === -1 ? Math.min(visibleCount, other.length) : firstUk;
+  const display = [...other.slice(0, groupStart), ...uk, ...other.slice(groupStart)];
+  const defaultCount = Math.max(visibleCount + 1, groupStart + uk.length);
+  return { visible: display.slice(0, defaultCount), hidden: display.slice(defaultCount) };
+}
+
 export function ProductCard({
   p,
   heading: Heading = 'h3',
@@ -139,8 +157,9 @@ export function ProductCard({
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
   const detailsPath = detailsProduct && setPath(detailsProduct);
-  const visibleOfferCount = featured ? 2 : 3;
-  const hiddenOffers = offers.slice(visibleOfferCount);
+  const amazon = amazonUkOffer(p.set);
+  const amazonPrice = amazon.price && { ...amazon, price: amazon.price };
+  const { visible, hidden } = listingOffers(gift ? [] : offers, amazonPrice, featured ? 2 : 3);
   const image = 'image' in actions ? actions.image
     : officialProductPage ? { primary: imageSource(p.image) } : undefined;
   return (
@@ -172,22 +191,18 @@ export function ProductCard({
                 <small>{featured.marketId} · {featured.seller}</small>
               </SourceLink>
             </div>
-          ) : !gift && !offers.length ? (
+          ) : !gift && !visible.length ? (
             <strong>Price unavailable</strong>
           ) : null}
-          {!gift && (
-            <>
-              <ProductOfferList offers={offers.slice(0, visibleOfferCount)} />
-              {hiddenOffers.length > 0 && (
-                <details className="more-prices">
-                  <summary>
-                    <ChevronDown size={16} aria-hidden="true" />
-                    More prices ({hiddenOffers.length})
-                  </summary>
-                  <ProductOfferList offers={hiddenOffers} />
-                </details>
-              )}
-            </>
+          <ProductOfferList offers={visible} />
+          {hidden.length > 0 && (
+            <details className="more-prices">
+              <summary>
+                <ChevronDown size={16} aria-hidden="true" />
+                More prices ({hidden.length})
+              </summary>
+              <ProductOfferList offers={hidden} />
+            </details>
           )}
         </div>
         {officialProductPage && (
@@ -229,6 +244,7 @@ function CardSpecs({ product: p }: { product: Product }) {
 
 export function RelatedSetCard({ p, image }: { p: Product; image: CardImage }) {
   const { featured } = getCardPrices(p);
+  const amazon = amazonUkOffer(p.set);
   return (
     <article className="product-card related-set-card">
       <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
@@ -246,6 +262,11 @@ export function RelatedSetCard({ p, image }: { p: Product; image: CardImage }) {
           )}
         </div>
       </a>
+      {amazon.price && (
+        <div className="related-set-offer">
+          <AmazonPriceLink offer={{ ...amazon, price: amazon.price }} />
+        </div>
+      )}
     </article>
   );
 }
@@ -272,11 +293,22 @@ export function productOffers(p: Product, prices = productPrices(p)): PriceOffer
     announcedLaunch: r.announcedLaunch,
   }));
 }
-function ProductOfferList({ offers }: { offers: PriceOffer[] }) {
+function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
+  return (
+    <a className="price-offer" href={offer.href} target={offer.target} rel={offer.rel}>
+      <span>{offer.label}</span>
+      <strong>{formatPrice(offer.price.amount, offer.price.currency)}</strong>
+    </a>
+  );
+}
+
+function ProductOfferList({ offers }: { offers: CardOffer[] }) {
   if (!offers.length) return null;
   return (
     <div className="price-offers">
-      {offers.map((offer, index) => (
+      {offers.map((offer, index) => 'label' in offer ? (
+        <AmazonPriceLink key={offer.href} offer={offer} />
+      ) : (
         <SourceLink
           className="price-offer"
           key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}

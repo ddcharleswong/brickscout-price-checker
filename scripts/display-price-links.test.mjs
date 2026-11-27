@@ -14,7 +14,7 @@ const modules = new Map();
 // Load the actual catalogue and display selectors without starting Vinext.
 function load(relativePath, expose = '') {
   const filename = path.resolve(root, relativePath);
-  if (filename.endsWith('.json')) return require(filename);
+  if (filename.endsWith('.json') || filename.endsWith('.mjs')) return require(filename);
   if (modules.has(filename)) return modules.get(filename);
   const exports = {};
   modules.set(filename, exports);

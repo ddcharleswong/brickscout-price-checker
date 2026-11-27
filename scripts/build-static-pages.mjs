@@ -7,8 +7,7 @@ import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
-import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
+import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -22,20 +21,6 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entit
 const absolute = (path) => new URL(path, site).href;
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
 const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
-
-function amazonUkLink(set) {
-  const override = Object.hasOwn(amazonUkAsins, set) ? amazonUkAsins[set] : null;
-  const asin = typeof override === 'string'
-    ? /^(?:https:\/\/www\.amazon\.co\.uk\/dp\/)?([A-Z0-9]{10})(?=[?#]|$)/.exec(override)?.[1]
-    : null;
-  const url = new URL(asin ? `/dp/${asin}` : '/s', 'https://www.amazon.co.uk');
-  if (!asin) url.searchParams.set('k', `LEGO ${set}`);
-  url.searchParams.set('tag', 'zoebrick-21');
-  return {
-    href: url.href,
-    linkLabel: asin ? 'Buy on Amazon' : 'View on Amazon.co.uk',
-  };
-}
 
 function jsonLd(data) {
   const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
@@ -120,16 +105,15 @@ function pagination(path, page, total) {
 }
 
 function amazonUkRow(set, priceLabel) {
-  const { href, linkLabel } = amazonUkLink(set);
-  const price = amazonUkOwnerPrices[set];
+  const { href, label, linkLabel, price, rel, target } = amazonUkOffer(set);
   const details = price
     ? `<small>Retailer price · Checked ${observationDate(price.checkedDate)}</small>
 <small>Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.</small>`
     : '';
   return `<li class="static-amazon"><strong>${price ? priceLabel(price) : 'See price on Amazon'}</strong>
-Amazon UK
+${escape(label)}
 ${details}
-<div><a class="static-amazon-button" href="${escape(href)}" rel="sponsored nofollow noopener" target="_blank">${linkLabel}</a></div></li>`;
+<div><a class="static-amazon-button" href="${escape(href)}" rel="${rel}" target="${target}">${linkLabel}</a></div></li>`;
 }
 
 function priceSections(item, priceLabel, { markets, announcedRrpLabel, offerSourceLabel, offerDetailLines, isSellerPriceUrl }) {
