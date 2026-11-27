@@ -696,6 +696,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           </span>
           <a className="cookie-footer-link" href="/privacy/">Privacy</a>
           <a className="cookie-footer-link" href="/contact/">Contact</a>
+          <a className="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>
+          <span>As an Amazon Associate I earn from qualifying purchases.</span>
           <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
             Cookie settings
           </button>

@@ -7,17 +7,35 @@ import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
+const { assetVersion } = await loadCatalogueData('app/catalogue-config.ts');
 const site = getSiteUrl();
-const socialImage = '/og-zoebrick.png?v=20261125c';
+const socialImage = '/og-zoebrick.png' + assetVersion;
+const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 const absolute = (path) => new URL(path, site).href;
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
 const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
+
+function amazonUkLink(set) {
+  const override = Object.hasOwn(amazonUkAsins, set) ? amazonUkAsins[set] : null;
+  const asin = typeof override === 'string'
+    ? /^(?:https:\/\/www\.amazon\.co\.uk\/dp\/)?([A-Z0-9]{10})(?=[?#]|$)/.exec(override)?.[1]
+    : null;
+  const url = new URL(asin ? `/dp/${asin}` : '/s', 'https://www.amazon.co.uk');
+  if (!asin) url.searchParams.set('k', `LEGO ${set}`);
+  url.searchParams.set('tag', 'zoebrick-21');
+  return {
+    href: url.href,
+    sectionLabel: asin ? 'Amazon UK product' : 'Amazon UK search',
+    linkLabel: asin ? 'View this set on Amazon UK' : 'Search this set on Amazon UK',
+  };
+}
 
 function jsonLd(data) {
   const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
@@ -50,18 +68,18 @@ ${jsonLd({
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
-<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico?v=20261125c">
+<link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico${assetVersion}">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png?v=20261125c" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version}</div></footer>
+<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version} · ${amazonDisclosure}</div></footer>
 </body></html>
 `;
 }
 
-function imagePaths(product, outDir, assetVersion, localWebp) {
+function imagePaths(product, outDir, localWebp) {
   const jpg = '/product-images/' + product.set + '.jpg';
   const webp = localWebp(jpg);
   const localFallback = webp && existsSync(join(outDir, webp)) ? webp + assetVersion
@@ -149,7 +167,7 @@ ${marketplace ? '<p>Third-party asking prices, separate from retailer shelf pric
 <div class="static-history-table" role="region" aria-label="${heading}" tabindex="0"><table aria-label="${heading}"><thead><tr><th scope="col">${marketplace ? 'Seller' : 'Retailer'} · Market</th><th scope="col">Lowest recorded</th><th scope="col">Highest recorded</th><th scope="col">Current</th><th scope="col">Average</th><th scope="col"># checks</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
 }
 
-function trendSection(groups, priceLabel, assetVersion) {
+function trendSection(groups, priceLabel) {
   if (!groups.size) return '';
   const observations = [...groups.values()].flat(2).flatMap(({ points }) => points);
   const latest = observations.reduce((date, point) => point.checkedDate > date ? point.checkedDate : date, '');
@@ -204,7 +222,7 @@ function sourceSection(product, prices, isSourceUrl) {
 
 function setPage({
   RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-  path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
+  path, metadata, recordedRelease, recordedFact, isSourceUrl,
 }) {
   const { product, image, prices } = item;
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
@@ -227,6 +245,7 @@ function setPage({
     product.officialRrpChecked && `LEGO UK checked ${product.officialRrpChecked}`,
   ].filter(Boolean);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
+  const amazon = amazonUkLink(product.set);
   const offers = prices.map(({ amount, currency, sellerUrl }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
   }));
@@ -249,8 +268,12 @@ ${badges.length ? `<div class="detail-badges">${badges.map((badge) => `<span>${e
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
+<section aria-label="${amazon.sectionLabel}">
+<p><a href="${escape(amazon.href)}" rel="sponsored nofollow noopener" target="_blank">${amazon.linkLabel}</a></p>
+<p><small>${amazonDisclosure} ${link('/affiliate-disclosure/', 'Affiliate disclosure')}</small></p>
+</section>
 ${priceSections(item, priceLabel, offerDetails)}
-${trendSection(trends, priceLabel, assetVersion)}
+${trendSection(trends, priceLabel)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
   });
@@ -279,7 +302,7 @@ function redirectFiles(products, setRoute) {
   })).sort((a, b) => Number(a.set) - Number(b.set));
   if (new Set(mapping.map(({ path }) => path)).size !== mapping.length ||
       mapping.some(({ path }) => !/^\/[a-z0-9-]+\/\d+(?:-[a-z0-9-]+)?\/$/.test(path) ||
-        /^\/(?:category|categories|privacy|contact|changelog|set)\//.test(path))) {
+        /^\/(?:category|categories|privacy|contact|affiliate-disclosure|changelog|set)\//.test(path))) {
     throw new Error('Invalid, duplicate or reserved set path');
   }
   const rules = mapping.map(({ set, path }) => `  RewriteRule ^set/${set}/?$ ${path} [R=301,L]
@@ -309,10 +332,10 @@ export async function buildStaticPages(outDir = 'dist/client') {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { assetVersion }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }] =
+    { productPrices, cataloguePriceObservations }, { markets, announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'app/catalogue-config.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     markets: ['UK', 'HK', 'TW'].map((id) => markets.find((entry) => entry.id === id)),
@@ -338,7 +361,7 @@ export async function buildStaticPages(outDir = 'dist/client') {
   const items = products.map((product) => ({
     product,
     prices: productPrices(product),
-    image: imagePaths(product, outDir, assetVersion, localWebp),
+    image: imagePaths(product, outDir, localWebp),
   }));
   const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>
     [categorySlug(theme), {
@@ -393,7 +416,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-      path, metadata, recordedRelease, recordedFact, isSourceUrl, assetVersion,
+      path, metadata, recordedRelease, recordedFact, isSourceUrl,
     }));
     save(old, redirectPage(path), false);
   }
@@ -435,7 +458,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     css,
     body: `<div class="static-privacy">
 <h1>Privacy &amp; Cookies</h1>
-<p>ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.</p>
+<p>ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group.</p>
 <h2>What we collect and why</h2>
 <p>Google Analytics runs only after you accept analytics cookies. It collects information such as which pages you view and their URLs, your approximate location, your device and browser type, the site that referred you, and similar information about how you use ZoeBrick. We use this to understand how people use the site and improve it. We do not use this data for advertising.</p>
 <p>Analytics data is kept as configured in Google Analytics.</p>
@@ -462,6 +485,22 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 </div>`,
   }));
 
+  save('/affiliate-disclosure/', layout({
+    title: 'Affiliate disclosure',
+    description: 'How ZoeBrick uses Amazon UK Associates search links and where the recorded prices on set pages come from.',
+    path: '/affiliate-disclosure/',
+    crumbs: [['Home', '/'], ['Affiliate disclosure', '/affiliate-disclosure/']],
+    css,
+    body: `<div class="static-privacy">
+<h1>Affiliate disclosure</h1>
+<p>${amazonDisclosure}</p>
+<p>ZoeBrick may earn a commission when you follow an affiliate link and make a qualifying purchase on Amazon UK. This does not change the price you pay.</p>
+<p>Most affiliate links open Amazon UK search results. A set page links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map. Affiliate links do not guarantee a product listing or a price.</p>
+<p>Recorded prices come from the dated retailer and marketplace sources shown on each set page. Amazon does not supply these recorded prices.</p>
+<p>For questions, see the <a href="/contact/">Contact Us page</a> (hello@zoebrick.com).</p>
+</div>`,
+  }));
+
   save('/404.html', layout({
     title: 'Page not found',
     description: 'Return to the ZoeBrick catalogue or browse LEGO categories.',
@@ -477,7 +516,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - 4} category pages, ${items.length} set pages, a category directory, a privacy page, a contact page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - 5} category pages, ${items.length} set pages, a category directory, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
