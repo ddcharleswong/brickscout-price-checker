@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.13 — 2026-11-27
 
-- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex moved the Amazon UK link into the United Kingdom panel in Prices by market at Charles’s request. The card displays owner-supplied prices from his Amazon.co.uk screenshots for 31215 (£117.99), 31218 (£70.99) and 21034 (£26.00), excluding the unapplied 21034 voucher. These amounts are display-only and excluded from structured offers, price history and cheapest-price calculations. The Associates statement appears only in the set-page footer alongside the Affiliate disclosure link. The yellow buy button uses text only because the [UK Associates Trademark Guidelines](https://affiliate-program.amazon.co.uk/help/operating/policies/) require Amazon-supplied, unaltered marks. PR_URL_TBD
+- On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex moved the Amazon UK link into the United Kingdom panel in Prices by market at Charles’s request. The card displays owner-supplied prices from his Amazon.co.uk screenshots for 31215 (£117.99), 31218 (£70.99) and 21034 (£26.00), excluding the unapplied 21034 voucher. These amounts are display-only and excluded from structured offers, price history and cheapest-price calculations. The Associates statement appears only in the set-page footer alongside the Affiliate disclosure link. The yellow buy button uses text only because the [UK Associates Trademark Guidelines](https://affiliate-program.amazon.co.uk/help/operating/policies/) require Amazon-supplied, unaltered marks. [Pull request #38](https://github.com/ddcharleswong/brickscout-price-checker/pull/38).
 
 ## v2.4.12 — 2026-11-27
 
