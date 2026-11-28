@@ -10,7 +10,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 - Codex recorded LEGO UK Black Friday sale prices for 37 sets supplied by Charles from the sale page on 28 Nov 2026 (Europe/London). No other price changes for this batch.
 - On 28 Nov 2026 (Europe/London), Codex recorded 38 more LEGO UK Black Friday sale prices supplied by Charles and 91 brand-new asking prices from Charles's screenshots of the toysdotcom Carousell HK profile. The Carousell checks record seller asks and condition, with stock unconfirmed. Prior observations were preserved.
 - At Charles's request, Codex linked the two Carousell sellers’ price rows to their recorded listings or seller profiles from product cards and set pages, with links opening in a new tab.
-- At Charles's request, Codex made the ZoeBrick header logo a home link on every page that resets the catalogue to All sets on a plain click.
+- At Charles's request, Codex made the ZoeBrick header logo a home link on every page that resets the catalogue to All sets on a plain click. [Pull request #48](https://github.com/ddcharleswong/brickscout-price-checker/pull/48).
 
 ## v2.4.20 — 2026-11-28
 
