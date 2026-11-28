@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.17 — 2026-11-28
 
-- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex combined set price history into one GBP chart at Charles’s request so shoppers can compare the UK, Hong Kong and Taiwan on the same scale. Each market plots its lowest linked price per date, including official prices and marketplace asks. A linked data table shows the seller and native price for every plotted point. Owner-supplied Amazon UK prices stay outside history. PR_URL_TBD
+- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex combined set price history into one GBP chart at Charles’s request so shoppers can compare the UK, Hong Kong and Taiwan on the same scale. Each market plots its lowest linked price per date, including official prices and marketplace asks. A linked data table shows the seller and native price for every plotted point. Owner-supplied Amazon UK prices stay outside history. [Pull request #43](https://github.com/ddcharleswong/brickscout-price-checker/pull/43).
 
 ## v2.4.16 — 2026-11-27
 
