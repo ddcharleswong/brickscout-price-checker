@@ -129,6 +129,21 @@ the sitemap and Apache’s 404 page. Set `SITE_URL` to override the default
 `https://zoebrick.com` origin for canonicals and sitemap URLs. Keep the generated
 output out of Git.
 
+## Daily Rebrickable catalogue sync
+
+Run `node scripts/sync-rebrickable-catalogue.mjs` once a day to verify and fill
+metadata for tracked sets using Rebrickable’s public sets and themes CSVs. The
+command attempts each CDN download at most once per Europe/London calendar day,
+reuses that day’s files in the gitignored `data/rebrickable-cache/` directory,
+and can fall back to seed files in `/workspace/rebrickable/` when a download
+fails. Commit the updated overrides and dated report in `docs/`. Set catalogue
+data is credited to [Rebrickable](https://rebrickable.com/downloads) in the
+public footers.
+
+When names or themes change, regenerate the set URL map and Apache redirects
+with `node scripts/build-static-pages.mjs --write-url-map`, then refresh the
+[Hostinger fallback snapshots](scripts/hostinger-fallback/README.md).
+
 ## Disclaimer
 
 ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.
