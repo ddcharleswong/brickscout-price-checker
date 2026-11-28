@@ -19,6 +19,7 @@ export function formatOfferPrice(amount: number, currency: string) {
 
 const availabilityLabels: [RegExp, string][] = [
   [/^(?:in stock(?:\s*·.*)?|add to bag)$/i, 'In stock'],
+  [/^available now$/i, 'Available now'],
   [/^available(?: to order\b.*)?$/i, 'Available to order'],
   [/^pre-order(?:\s*:.*)?$/i, 'Pre-order'],
   [/^back\s?order(?:\s*:.*)?$/i, 'Backorder'],
@@ -31,6 +32,15 @@ export function publicOfferAvailability(availability?: string) {
   return recorded && availabilityLabels.find(([pattern]) => pattern.test(recorded))?.[1] || undefined;
 }
 
+export function officialUkSaleDiscount(record: PriceRecord) {
+  const { marketId, seller, sourceType, amount, listAmount } = record;
+  if (marketId === 'UK' && seller === 'LEGO UK' && sourceType === 'official-store' &&
+      listAmount !== undefined && listAmount > amount) {
+    return Math.round(100 * (listAmount - amount) / listAmount);
+  }
+  return undefined;
+}
+
 export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
   const lines = [
     publicOfferAvailability(offer.availability),
@@ -38,6 +48,10 @@ export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
     offer.announcedLaunch && `Launch ${offer.announcedLaunch}`,
   ].filter((line): line is string => Boolean(line));
   if (offer.sourceType === 'marketplace-ask') lines.push('Asking price · not a completed sale');
+  const discount = officialUkSaleDiscount(offer);
+  if (discount !== undefined && offer.listAmount !== undefined) {
+    lines.push(`Was ${formatPrice(offer.listAmount, offer.currency)} · ${discount}% off`);
+  }
   if (offer.sourceType !== 'official-rrp' && rrp?.currency === offer.currency) {
     const difference = rrp.amount - offer.amount;
     lines.push(difference === 0 ? 'Same as LEGO RRP' :

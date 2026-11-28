@@ -6,7 +6,6 @@ const targets = [
   '.category-directory',
   '.new-releases',
   '.catalogue-top',
-  '.data-summary',
   '.product-card',
   '.detail-panel',
   '.price-changelog article',

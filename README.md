@@ -138,7 +138,7 @@ reuses that day’s files in the gitignored `data/rebrickable-cache/` directory,
 and can fall back to seed files in `/workspace/rebrickable/` when a download
 fails. Commit the updated overrides and dated report in `docs/`. Set catalogue
 data is credited to [Rebrickable](https://rebrickable.com/downloads) in the
-public footers.
+public Affiliate disclosure page.
 
 When names or themes change, regenerate the set URL map and Apache redirects
 with `node scripts/build-static-pages.mjs --write-url-map`, then refresh the
