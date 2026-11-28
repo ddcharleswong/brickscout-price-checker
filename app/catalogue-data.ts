@@ -16503,9 +16503,20 @@ const collectibleMinifigureSetNumbers = new Set([
   '71052',
   '71053',
 ]);
-const englishOverrides = new Map(catalogueEnglish.overrides.map((row) => [row.set, row]));
+type EnglishOverride = (typeof catalogueEnglish.overrides)[number] & {
+  year?: string;
+  pieces?: number | null;
+};
 
-export const products: Product[] = [
+const englishOverrides = new Map<string, EnglishOverride>(
+  catalogueEnglish.overrides.map((row) => [row.set, row]),
+);
+
+export function needsReleaseYear(release?: string) {
+  return !release?.trim() || /^unverified$/i.test(release.trim());
+}
+
+export const trackedCatalogueProducts: Product[] = [
   ...catalogueProducts.map((p) => {
     const carousell = carousellProducts.find((item) => item.set === p.set);
     return carousell
@@ -16546,19 +16557,24 @@ export const products: Product[] = [
       : p,
   )
   .map(applyDatedPrices)
-  .filter((p) => p.theme !== 'Parts')
-  .map((p) => {
-    const override = englishOverrides.get(p.set);
-    if (!override) return p;
-    return {
-      ...p,
-      name: override.name,
-      theme: canonicalCategoryLabel(override.theme),
-      ...(override.flag && {
-        notes: [p.notes, `Catalogue theme needs review: ${override.flag}.`].filter(Boolean).join(' '),
-      }),
-    };
-  });
+  .filter((p) => p.theme !== 'Parts');
+
+export const products = trackedCatalogueProducts.map((p) => {
+  const override = englishOverrides.get(p.set);
+  if (!override) return p;
+  return {
+    ...p,
+    name: override.name,
+    theme: canonicalCategoryLabel(override.theme),
+    pieces: override.pieces === null || ((p.pieces === null || p.pieces === 0) && override.pieces !== undefined)
+      ? override.pieces
+      : p.pieces,
+    release: override.year && needsReleaseYear(p.release) ? override.year : p.release,
+    ...(override.flag && {
+      notes: [p.notes, `Catalogue theme needs review: ${override.flag}.`].filter(Boolean).join(' '),
+    }),
+  };
+});
 export const retiringProducts: Product[] = retirementCandidates.map((p) => ({
   set: p.set,
   name: p.name,

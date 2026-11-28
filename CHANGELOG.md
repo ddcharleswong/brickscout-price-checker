@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.18 — 2026-11-28
+
+- 馬拉糕 via Codex added a daily Rebrickable CSV sync to verify and fill names, themes, release years and piece counts for sets ZoeBrick already tracks. Charles requested a daily sync on 24 Nov 2026 and asked to check PR #32 again on 28 Nov 2026 (Europe/London). This replaces [conflicting PR #32](https://github.com/ddcharleswong/brickscout-price-checker/pull/32) after main reached v2.4.17. PR_URL_TBD
+
 ## v2.4.17 — 2026-11-28
 
 - On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex combined set price history into one GBP chart at Charles’s request so shoppers can compare the UK, Hong Kong and Taiwan on the same scale. Each market plots its lowest linked price per date, including official prices and marketplace asks. A linked data table shows the seller and native price for every plotted point. Owner-supplied Amazon UK prices stay outside history. [Pull request #43](https://github.com/ddcharleswong/brickscout-price-checker/pull/43).
