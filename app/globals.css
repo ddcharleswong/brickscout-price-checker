@@ -582,10 +582,6 @@ small, sub, sup { font-size: var(--text-small); }
   background: #f8fcfa;
 }
 .static-prices .gbp-equivalent { margin-bottom: 6px; }
-.static-history-currency { margin-block: 16px; }
-.static-history-currency h3 { margin-block: 0 8px; }
-.static-history-group + .static-history-group { margin-top: 12px; }
-.static-history-group h4 { margin: 0; font-size: 16px; }
 .static-history-group p { margin: 6px 0; }
 .static-history-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .static-history-controls button {
@@ -607,9 +603,9 @@ small, sub, sup { font-size: var(--text-small); }
 .static-history-table { max-width: 100%; overflow-x: auto; margin-top: 12px; }
 .static-history-table table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
 .static-history-table th, .static-history-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-.static-history-table thead, .static-history-table td, .static-history-table small { white-space: nowrap; }
+.static-history-table thead, .static-history-table td, .static-history-table caption { white-space: nowrap; }
 .static-history-table a { text-decoration: underline; }
-.static-history-table small { display: block; color: var(--muted); font-weight: 400; }
+.static-history-table caption { text-align: left; font-weight: 700; }
 .static-observations { overflow-wrap: anywhere; }
 .static-category-list { columns: 220px; }
 .static-category-list li { margin-bottom: 6px; }
@@ -749,7 +745,7 @@ small, sub, sup { font-size: var(--text-small); }
 .static-videos .product-videos-player { width: 100%; max-width: none; }
 .static-videos figcaption { margin-top: 10px; }
 .static-observations { margin-top: 14px; }
-.static-observations summary { cursor: pointer; font-weight: 750; }
+.static-history-group summary, .static-observations summary { cursor: pointer; font-weight: 750; }
 .static-observations li + li { margin-top: 6px; }
 
 

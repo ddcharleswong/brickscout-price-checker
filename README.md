@@ -51,7 +51,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
 - Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
-- Set pages show interactive price history in the original recorded currencies, with seller toggles and links to recorded checks.
+- Set pages show one interactive GBP price history chart with a series for each recorded market, native prices and links to recorded checks.
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
@@ -166,11 +166,13 @@ or check dates. Rows with missing or invalid dates stay in the source file and a
 
 Price history combines verified, dated, HTTPS-linked checks from the price file,
 catalogue offers and the LEGO UK official snapshot. Duplicate copies of the
-same dated amount count once per seller and market. Each currency has its own
-scale, and marketplace asks have separate charts and tables. The date ranges
-count back from the latest recorded check for the set. A single check plots as
-a marker and fills only the Current price column. The average uses all recorded
-checks in the row. The tables and Observations remain readable without JavaScript.
+same dated amount count once per seller and market. Each market plots its
+lowest linked recorded price per date in GBP, including official prices and
+marketplace asks. Retailers win ties with marketplace asks. Date ranges count
+back from the latest plotted date for the set, and a single check plots as a
+marker. The chart data table identifies the seller and original price for each
+point. The table and Observations remain readable without JavaScript.
+Owner-supplied Amazon UK prices stay out of history.
 
 ## Append-only price recrawl
 
