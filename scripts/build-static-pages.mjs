@@ -11,7 +11,7 @@ import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
-const { assetVersion } = await loadCatalogueData('app/catalogue-config.ts');
+const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
@@ -57,7 +57,7 @@ ${jsonLd({
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>
-<nav aria-label="Main navigation">${link('/#categories', 'Categories')}</nav></header>
+<nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 <footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version} · ${amazonDisclosure}</div></footer>
 </body></html>

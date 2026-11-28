@@ -44,7 +44,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 
 - Search by set number, product name, or theme
 - Browse LEGO categories and sets
-- Retirement directory separates a dated, selected sample of LEGO UK “Last Chance to Buy” listings from third-party retirement forecasts
+- Retirement Tracker tab lists upcoming and past Brickset exit dates for tracked sets
 - Home-page featured carousel for curated product picks, with Dragon Ball: Shenron & Goku first in the rotation
 - Switch between UK, Hong Kong, and Taiwan prices
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
@@ -67,7 +67,7 @@ The LEGO UK “New LEGO Sets and Toys” page listed 137 products when checked o
 
 Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Price-history charts use only dated observations; the November 2026 HK/TW store snapshot supplies history for matched products, while coverage still varies by product, market, and seller. Retailer asking prices are not sold-price evidence.
 
-The retirement directory contains a selected sample of entries observed on LEGO UK’s official “Last Chance to Buy” category on 7 October 2026. It does not reproduce the category’s full 329 products; category-page prices are not represented as separately rechecked current offers. Three additional entries from Brick Fanatics’ 3 August 2026 forecast remain in a separate, explicitly third-party section. The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
+The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
 
 ## Development
 
@@ -161,11 +161,11 @@ in Brickset exit-date order. If their LEGO UK last-available date precedes the
 snapshot date, their cards show “No longer sold by LEGO UK” and the sync counts
 them in `retiringSoonLeftUk`. Both sections show 24 cards at a time, with a
 Show more button to reveal the next 24. A failed request leaves the previous
-snapshot in place. The Retiring soon tab credits
+snapshot in place. The Retirement Tracker tab credits
 Brickset and uses the bundled snapshot. Hostinger never calls Brickset or needs
 the API key. When the snapshot changes, refresh the
 [Hostinger fallback snapshots](scripts/hostinger-fallback/README.md) so the
-homepage’s Retiring soon badge reflects the new count.
+homepage’s Retirement Tracker badge reflects the new count. Product card image badges use the same Brickset lists. Sets in the upcoming list show “Retiring soon”, sets only in the past list show “Retired”, and unlisted sets have no image badge.
 
 ## Disclaimer
 

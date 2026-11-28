@@ -13,6 +13,7 @@ import { getSiteUrl } from '../lib/site-url.mjs';
 import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
+import bricksetRetiring from '../data/retiring-soon.json' with { type: 'json' };
 const asOf = '2026-11-27';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
@@ -107,6 +108,14 @@ test('the active homepage nav tab uses darker, heavier text without a tab underl
   assert.ok(Number(active.match(/font-weight:\s*(\d+)/)[1]) > Number(base.match(/font-weight:\s*(\d+)/)[1]));
 });
 
+test('generated headers link to the Retirement Tracker tab on the homepage', () => {
+  for (const html of [document('/categories/'), setDocument('42228')]) {
+    const nav = html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav);
+    assert.match(nav, /<a href="\/#retirement-tracker">Retirement Tracker<\/a>/);
+  }
+});
+
 test('the static category directory lists exact links and counts, All sets first and then A–Z', () => {
   const html = document('/categories/');
   const entries = [...html.matchAll(/<li data-category-terms="([^"]+)"><a href="([^"]+)"><span>([^<]+)<\/span><b>(\d+)<\/b><\/a><\/li>/g)];
@@ -122,12 +131,22 @@ test('the static category directory lists exact links and counts, All sets first
   assert.ok(existsSync(join(outDir, 'category-search.js')));
 });
 
+test('the LEGO Art category appears in the directory and sitemap at the existing route', () => {
+  const path = '/category/art/';
+  assert.match(document('/categories/'), /<a href="\/category\/art\/"><span>LEGO Art<\/span><b>11<\/b><\/a>/);
+  const html = document(path);
+  assert.match(html, /<h1>LEGO Art<\/h1>/);
+  assert.deepEqual(listedSets(html).sort(),
+    ['31208', '31212', '31213', '31214', '31215', '31216', '31217', '31218', '31220', '31221', '40902']);
+  assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
+});
+
 function productCards(html) {
   return [...html.matchAll(/<article class="product-card">[\s\S]*?<\/article>/g)].map(([card]) => card);
 }
 
 function assertSharedCard(card) {
-  for (const name of ['product-media', 'product-art', 'quality', 'product-content', 'set-meta',
+  for (const name of ['product-media', 'product-art', 'product-content', 'set-meta',
     'card-title', 'price-block', 'card-actions']) {
     assert.match(card, new RegExp(`class="${name}(?: |")`), name);
   }
@@ -137,6 +156,7 @@ function assertSharedCard(card) {
   assert.equal(path, cardPaths(card)[0]);
   assert.equal(decode(label), `View ${productsBySet.get(setByPath.get(path)).name}`);
   assert.match(image, /<img\b|Image unavailable/);
+  assert.ok(image.replaceAll('<!-- -->', '').includes(`<span class="photo-set">#${setByPath.get(path)}</span>`));
   const prices = card.replaceAll('<!-- -->', '').split('class="price-block"')[1].split('class="card-actions"')[0];
   assert.doesNotMatch(prices.replace(/<[^>]+>/g, ' '), /Checked \d|check date not recorded|Coming Soon|Pre-order|Sold out|Add to Bag|Asking price|not a completed sale|(?:below|above) LEGO|Official price reference|Retailer price recorded|Condition:|Launch \d/i);
   for (const [, row] of prices.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
@@ -148,7 +168,10 @@ test('static category cards retain full offers and link their images to their de
   const cards = productCards(document(categoryHref('F1')));
   assert.ok(cards.length > 0);
   assert.ok(cards.some((card) => /class="price-benchmark">.*<strong>/.test(card)));
-  for (const card of cards) assertSharedCard(card);
+  for (const card of cards) {
+    assertSharedCard(card);
+    assert.doesNotMatch(card, /<small>(?:age|minifigs)<\/small>/);
+  }
 });
 
 test('related sets link the entire compact card to the set page and show only the featured price', () => {
@@ -166,6 +189,7 @@ test('related sets link the entire compact card to the set page and show only th
     assert.match(content, /<img\b/);
     assert.match(content, /class="card-title"/);
     assert.match(content, /class="specs"/);
+    assert.doesNotMatch(content, /<small>(?:age|minifigs)<\/small>/);
     const prices = productPrices(product);
     const expected = displayCheapest(product.set, prices, asOf)?.offer ??
       prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
@@ -520,7 +544,7 @@ test('the detail Amazon UK row displays only approved owner-supplied prices', ()
   assert.ok(godzilla.includes('href="https://www.amazon.co.uk/s?k=LEGO+21375&amp;tag=zoebrick-21"'));
 });
 
-test('static listing and related-set cards match the detail winner and Amazon UK row', () => {
+test('static listing and related-set cards show Brickset badges and match the detail price rows', () => {
   const detailOffers = new Map();
   for (const [set, price] of Object.entries(amazonUkOwnerPrices)) {
     const row = amazonRow(priceSection(setDocument(set)));
@@ -567,6 +591,9 @@ test('static listing and related-set cards match the detail winner and Amazon UK
   }
 
   const listed = new Set();
+  const upcoming = new Set(bricksetRetiring.retiringSoon.map(({ set }) => set));
+  const retired = new Set(bricksetRetiring.alreadyRetired.map(({ set }) => set));
+  const relatedBadgeStates = new Set();
   for (const file of readdirSync(outDir, { recursive: true }).filter((file) => file.endsWith('.html'))) {
     for (const [card] of readFileSync(join(outDir, file), 'utf8').matchAll(
       /<article class="product-card(?: related-set-card)?">[\s\S]*?<\/article>/g,
@@ -574,8 +601,13 @@ test('static listing and related-set cards match the detail winner and Amazon UK
       const set = setByPath.get(card.match(/class="(?:card-details-link|related-set-link)" href="([^"]+)"/)?.[1]);
       assert.ok(set, file);
       assert.doesNotMatch(card, /HobbyDigi HK price/, set);
+      const expectedBadge = upcoming.has(set) ? '<span class="quality retailer">Retiring soon</span>'
+        : retired.has(set) ? '<span class="quality retired">Retired</span>' : undefined;
+      const badges = [...card.matchAll(/<span class="quality(?: [^"]+)?"[^>]*>[\s\S]*?<\/span>/g)];
+      assert.deepEqual(badges.map(([badge]) => badge), expectedBadge ? [expectedBadge] : [], set);
       const related = card.includes('class="related-set-link"');
-      if (!related) listed.add(set);
+      if (related) relatedBadgeStates.add(expectedBadge);
+      else listed.add(set);
       const winner = winners.get(set);
       const benchmark = card.match(/class="(?:price-benchmark|related-set-price)"[^>]*>([\s\S]*?)<\/div>/)?.[1];
       if (winner) {
@@ -610,7 +642,8 @@ test('static listing and related-set cards match the detail winner and Amazon UK
       }
     }
   }
-  for (const set of [...detailOffers.keys(), '21375']) assert.ok(listed.has(set), set);
+  for (const set of [...detailOffers.keys(), '21375', '21323', '40893', '11390']) assert.ok(listed.has(set), set);
+  assert.equal(relatedBadgeStates.size, 3);
 });
 
 test('a retiring card shows the Brickset date and a separate LEGO UK note', async () => {
@@ -675,7 +708,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261128c';
+    const versionedImage = image + '?v=20261128d';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -767,10 +800,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128c" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128d" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261128c" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261128d" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -812,7 +845,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     t.skip('v2.4.17 snapshot refresh requires an environment that permits Vinext prerender');
     return;
   }
-  assert.deepEqual(versions[0], [version, '?v=20261128c']);
+  assert.deepEqual(versions[0], [version, '?v=20261128d']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -857,7 +890,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261128c" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261128d" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
