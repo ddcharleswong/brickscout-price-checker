@@ -6,7 +6,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 - On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex combined set price history into one GBP chart at Charles’s request so shoppers can compare the UK, Hong Kong and Taiwan on the same scale. Each market plots its lowest linked price per date, including official prices and marketplace asks. A linked data table shows the seller and native price for every plotted point. Owner-supplied Amazon UK prices stay outside history. [Pull request #43](https://github.com/ddcharleswong/brickscout-price-checker/pull/43).
 
-- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex fixed the v2.4.17 Hostinger build failure caused by committed homepage and `/changelog` fallback snapshots that referenced client IDs from a symlinked `node_modules`. The snapshots were regenerated from a clean install, and the refresh command now refuses a symlinked `node_modules`. [Pull request #TBD](PR_URL_TBD).
+- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex fixed the v2.4.17 Hostinger build failure caused by committed homepage and `/changelog` fallback snapshots that referenced client IDs from a symlinked `node_modules`. The snapshots were regenerated from a clean install, and the refresh command now refuses a symlinked `node_modules`. [Pull request #45](https://github.com/ddcharleswong/brickscout-price-checker/pull/45).
 
 ## v2.4.16 — 2026-11-27
 
