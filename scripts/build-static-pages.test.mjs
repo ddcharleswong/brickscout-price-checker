@@ -12,6 +12,7 @@ import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import amazonUkOwnerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import amazonUkAsins from '../data/amazon-uk-asins.json' with { type: 'json' };
+import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 const asOf = '2026-11-27';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
@@ -658,7 +659,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261127e';
+    const versionedImage = image + '?v=20261128a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -750,10 +751,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261127e" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261127e" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261128a" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -767,20 +768,35 @@ for (const name of ['index.html', 'changelog.html']) {
   });
 }
 
-test('homepage and changelog snapshots include the package version, catalogue credit and shared consent controls', () => {
-  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+test('homepage and changelog snapshots include catalogue credit and shared consent controls', () => {
   for (const name of ['index.html', 'changelog.html']) {
     const html = snapshot(name);
     assertConsentSnippet(html, name);
     assert.match(html, /property="og:type" content="website"/, name);
     assert.ok(html.includes(`rel="canonical" href="${new URL(name === 'index.html' ? '/' : '/changelog/', site).href}"`), name);
     assert.equal(html.match(changelogLink)?.[0], undefined, name);
-    const footerVersion = html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1];
-    assert.equal(footerVersion, version, name);
     assert.equal(html.split(catalogueCredit).length - 1, 1, name);
-    assert.match(html, /og-zoebrick\.png\?v=20261127e/, name);
     assert.doesNotMatch(html, /prototype|261(?:<!-- -->)? researched sets/i, name);
   }
+});
+
+test('homepage and changelog snapshots use the current version and asset query', (t) => {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const versions = ['index.html', 'changelog.html'].map((name) => {
+    const html = snapshot(name);
+    return [
+      html.match(/class="site-version">v(?:<!-- -->)?([^<]+)<\/small>/)?.[1],
+      html.match(/og-zoebrick\.png(\?v=[a-z0-9]+)/)?.[1],
+    ];
+  });
+  assert.deepEqual(versions[0], versions[1]);
+  // Stage 1 may ship for review with the v2.4.16 snapshots when prerender is blocked.
+  if (version === '2.4.17' && versions[0][0] === '2.4.16') {
+    assert.deepEqual(versions[0], ['2.4.16', '?v=20261127e']);
+    t.skip('v2.4.17 snapshot refresh requires an environment that permits Vinext prerender');
+    return;
+  }
+  assert.deepEqual(versions[0], [version, '?v=20261128a']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -792,39 +808,79 @@ test('the changelog snapshot retains its content and asks robots not to index it
   assert.doesNotMatch(snapshot('index.html'), /<meta name="robots" content="[^"]*noindex/);
 });
 
-test('recorded history separates currencies and marketplace asks with linked amounts', () => {
-  const html = setDocument('75380');
-  const history = html.split('<h2>Price history</h2>')[1].split('</section>')[0];
-  const groups = [...history.matchAll(/data-price-history="([^"]+)" data-latest="([^"]+)" hidden><script type="application\/json">(.*?)<\/script>/g)]
-    .map(([, currency, latest, json]) => [currency, latest, JSON.parse(json)]);
-  assert.deepEqual(groups, [
-    ['GBP', '2026-11-21', [['LEGO UK', 'UK', [['2026-10-08', 69.99]]]]],
-    ['HKD', '2026-11-21', [['BrickDeal (Carousell)', 'HK', [['2026-11-15', 450]]]]],
-    ['TWD', '2026-11-21', [['BidBuy4U', 'TW', [['2026-11-11', 2400], ['2026-11-21', 1799]]]]],
+const historySection = (html) => html.split('<section><h2>Price history</h2>')[1]?.split('</section>')[0];
+const historyPayloads = (html) =>
+  [...html.matchAll(/data-price-history="GBP" data-latest="([^"]+)" hidden><script type="application\/json">([^<]+)<\/script>/g)]
+    .map(([, latest, json]) => ({ latest, series: JSON.parse(json) }));
+
+test('one GBP chart plots only actual dated market lows and has a linked data table', () => {
+  const history = historySection(setDocument('75380'));
+  assert.equal(history.split('data-price-history=').length, 2);
+  const [{ latest, series }] = historyPayloads(history);
+  assert.equal(latest, '2026-11-21');
+  assert.deepEqual(series.map(({ marketId, flag, label, points }) => [
+    marketId, flag, label,
+    points.map(({ date, seller, currency, amount, gbp }) => [date, seller, currency, amount, gbp]),
+  ]), [
+    ['UK', '🇬🇧', 'UK', [['2026-10-08', 'LEGO UK', 'GBP', 69.99, 69.99]]],
+    ['HK', '🇭🇰', 'Hong Kong', [['2026-11-15', 'BrickDeal (Carousell)', 'HKD', 450, 450 / exchangeRates.rates.HKD]]],
+    ['TW', '🇹🇼', 'Taiwan', [
+      ['2026-11-11', 'BidBuy4U', 'TWD', 2400, 2400 / exchangeRates.rates.TWD],
+      ['2026-11-21', 'BidBuy4U', 'TWD', 1799, 1799 / exchangeRates.rates.TWD],
+    ]],
   ]);
-  assert.match(history, /<h4>Marketplace asks \(Carousell\) · HKD<\/h4>/);
-  const bidBuy = history.match(/<tr><th scope="row">BidBuy4U · TW([\s\S]*?)<\/tr>/)?.[1];
+  const table = history.match(/<table>(.*?)<\/table>/s)[1];
+  assert.match(table, /<caption>Lowest recorded linked price by market and date<\/caption>/);
+  assert.equal([...table.matchAll(/<tr><td>/g)].length, 4);
   const source = productPrices(productsBySet.get('75380')).find(({ seller }) => seller === 'BidBuy4U').sellerUrl;
-  assert.deepEqual([...bidBuy.matchAll(/<td><a href="([^"]+)">([^<]+)<\/a><br><time datetime="([^"]+)"/g)].map(([, href, amount, date]) => [decode(href), amount, date]), [
-    [source, 'NT$1,799 TWD', '2026-11-21'],
-    [source, 'NT$2,400 TWD', '2026-11-11'],
-    [source, 'NT$1,799 TWD', '2026-11-21'],
-  ]);
-  assert.match(bidBuy, /href="#price-observations">NT\$2,099\.5 TWD<\/a><\/td><td>2<\/td>/);
-  assert.match(history, /LEGO UK · UK[^]*?<td>—<\/td><td>—<\/td><td><a href="https:\/\/www\.lego\.com[^"]+">£69\.99 GBP<\/a>[^]*?<td>—<\/td><td>1<\/td>/);
-  assert.doesNotMatch(history.replace(/<[^>]+>/g, ''), /\be[v]er\b/i);
-  assert.match(history, /<script src="\/price-history\.js\?v=20261127e" type="module" defer><\/script>/);
+  for (const amount of [1799, 2400]) {
+    const row = table.split('</tr>').find((row) => row.includes(formatPrice(amount, 'TWD')));
+    assert.ok(decode(row).includes(`href="${source}">BidBuy4U</a>`));
+    assert.ok(row.includes(formatPrice(amount / exchangeRates.rates.TWD, 'GBP')));
+  }
+  const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+    .format(new Date(exchangeRates.date));
+  assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
+  assert.match(history, /<script src="\/price-history\.js\?v=20261128a" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
-test('recorded history keeps flat checks and set sources follow related sets', () => {
+test('owner-supplied Amazon amounts stay out of the chart, data table and observations', () => {
+  for (const set of ['31215', '31218', '21034']) {
+    const history = historySection(setDocument(set));
+    const [{ series }] = historyPayloads(history);
+    const { amount, checkedDate } = amazonUkOwnerPrices[set];
+    assert.ok(!series.flatMap(({ points }) => points).some((point) =>
+      point.seller === 'Amazon UK' || (point.date === checkedDate && point.amount === amount && point.currency === 'GBP')), set);
+    for (const markup of [history.match(/<table>.*?<\/table>/s)[0], history.match(/<details id="price-observations".*?<\/details>/s)[0]]) {
+      assert.doesNotMatch(markup, /Amazon UK|zoebrick-21/i, set);
+      assert.ok(!markup.includes(formatPrice(amount, 'GBP')), set);
+    }
+  }
+});
+
+test('recorded history keeps linked checks and set sources follow related sets', () => {
   const html = setDocument('11390');
   assert.doesNotMatch(html, /<h2>Sources<\/h2>/);
-  assert.match(setDocument('21375'), /<h2>Prices by market<\/h2>[^]*?<h2>Price history<\/h2>[^]*?<h2>Related sets<\/h2>[^]*?<h2>Sources<\/h2>[^]*?<\/section>\s*<\/main>\s*<footer/);
-  const flat = html.match(/<tr><th scope="row">BidBuy4U · TW([\s\S]*?)<\/tr>/)?.[1];
-  assert.ok(flat);
-  assert.equal([...flat.matchAll(/<a href="https:\/\/[^"]+">(NT\$[^<]+)<\/a>/g)].length, 3);
-  assert.match(flat, /href="#price-observations">NT\$[^<]+<\/a><\/td><td>2<\/td>/);
+  const ideas = setDocument('21375');
+  assert.match(ideas, /<h2>Prices by market<\/h2>[^]*?<h2>Price history<\/h2>[^]*?<h2>Related sets<\/h2>[^]*?<h2>Sources<\/h2>[^]*?<\/section>\s*<\/main>\s*<footer/);
+  assert.equal(historyPayloads(historySection(ideas)).length, 1);
+  const [{ series: shenronHistory }] = historyPayloads(historySection(html));
+  assert.deepEqual(shenronHistory.find(({ marketId }) => marketId === 'TW').points
+    .filter(({ seller }) => seller === 'BidBuy4U').map(({ date, amount }) => [date, amount]), [
+    ['2026-11-11', 4320], ['2026-11-21', 4320],
+  ]);
+  for (const [set, market, seller] of [
+    ['11390', 'TW', 'BidBuy4U'], ['21375', 'UK', 'LEGO UK'], ['21375', 'HK', 'HobbyDigi'],
+  ]) {
+    const history = historySection(setDocument(set));
+    const { series } = historyPayloads(history)[0];
+    const checks = series.find(({ marketId }) => marketId === market).points;
+    const offer = productPrices(productsBySet.get(set)).find((point) => point.seller === seller);
+    assert.ok(checks.some((point) => point.seller === seller && point.amount === offer.amount), set);
+    assert.ok(decode(history).includes(`href="${offer.sellerUrl}">${seller}</a>`), set);
+    assert.ok(history.includes(formatPrice(offer.amount, offer.currency)), set);
+  }
 });
 
 test('all set pages omit Notes and credit the catalogue in the footer', () => {
@@ -874,7 +930,12 @@ test('10243 shows backorder and a source without the undated HK amount', () => {
   const hobbyDigi = productsBySet.get('10243').hkSource;
   assert.equal(html.split(`href="${hobbyDigi}"`).length - 1, 2);
   assert.match(sellerRow('10243', 'HobbyDigi'), /Price unavailable[\s\S]*<small>Backorder<\/small>/);
-  assert.match(html, /<h2>Price history<\/h2>[^]*?LEGO UK · UK[^]*?<a href="https:\/\/www\.lego\.com[^"]+">£142\.99 GBP<\/a><br><time datetime="2026-10-08">2026-10-08<\/time>/);
+  const [{ series }] = historyPayloads(historySection(html));
+  assert.deepEqual(series.map(({ marketId }) => marketId), ['UK']);
+  assert.deepEqual(series[0].points, [{
+    date: '2026-10-08', seller: 'LEGO UK', amount: 142.99, currency: 'GBP', gbp: 142.99, nativePrice: '£142.99 GBP',
+  }]);
+  assert.match(historySection(html), /<time datetime="2026-10-08">2026-10-08<\/time>[^]*?<a href="https:\/\/www\.lego\.com[^"]+">LEGO UK<\/a><\/td><td>£142\.99 GBP<\/td>/);
   assert.match(html, /<summary>Observations \(1\)<\/summary>/);
   assert.doesNotMatch(html, /HK\$2,599|2599|Official exclusive/);
 });

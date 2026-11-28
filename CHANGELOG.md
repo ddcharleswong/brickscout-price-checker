@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.17 — 2026-11-28
+
+- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex combined set price history into one GBP chart at Charles’s request so shoppers can compare the UK, Hong Kong and Taiwan on the same scale. Each market plots its lowest linked price per date, including official prices and marketplace asks. A linked data table shows the seller and native price for every plotted point. Owner-supplied Amazon UK prices stay outside history. [Pull request #43](https://github.com/ddcharleswong/brickscout-price-checker/pull/43).
+
 ## v2.4.16 — 2026-11-27
 
 - On 27 Nov 2026 (Europe/London), 馬拉糕 via Codex cleaned up set details at Charles’s request. The H1 badges keep Announced, Coming soon, Upcoming, Pre-order, Recently released, Reported retiring · 2026, Officially retiring soon and Gift with purchase. They hide HobbyDigi HK price, Carousell listing, Marketplace snapshot, More verification needed, Available, Current, Price unavailable and Back order. LEGO UK’s availability and checked-date chips move to the official RRP row, and the HK/TW fact rows move to relevant retailer rows with short, normalised availability. Prices by market is one list with the shared Cheapest winner first and the remaining prices sorted by GBP equivalent, with stale Amazon and unpriced rows at the end. This replaces both the separate Best price now block and the market headings. The shared winner rules are unchanged. [Pull request #42](https://github.com/ddcharleswong/brickscout-price-checker/pull/42).

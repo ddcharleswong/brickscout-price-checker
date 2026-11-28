@@ -20,17 +20,20 @@ export function recordedPriceGroups(series, isSellerPriceUrl) {
   return currencies;
 }
 
-export function recordedStats(points) {
-  const first = points[0];
-  const current = points.at(-1);
-  if (points.length === 1) return { first, current };
-  let lowest = first;
-  let highest = first;
-  let total = 0;
-  for (const point of points) {
-    if (point.amount < lowest.amount) lowest = point;
-    if (point.amount > highest.amount) highest = point;
-    total += point.amount;
+export function marketPriceHistory(observations, marketIds, rates, amountInGbp) {
+  const markets = new Map(marketIds.map((marketId) => [marketId, new Map()]));
+  for (const point of observations) {
+    const days = markets.get(point.marketId);
+    const gbp = amountInGbp(point, rates);
+    if (!days || !Number.isFinite(gbp)) continue;
+    const previous = days.get(point.checkedDate);
+    if (!previous || gbp < previous.gbp ||
+      (gbp === previous.gbp && previous.marketplace && !point.marketplace)) {
+      days.set(point.checkedDate, { ...point, gbp });
+    }
   }
-  return { first, current, lowest, highest, average: total / points.length };
+  return [...markets].filter(([, days]) => days.size).map(([marketId, days]) => ({
+    marketId,
+    points: [...days.values()].sort((a, b) => a.time - b.time),
+  }));
 }

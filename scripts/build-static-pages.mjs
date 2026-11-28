@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { recordedPriceGroups, recordedStats } from './price-history.mjs';
+import { marketPriceHistory, recordedPriceGroups } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
@@ -197,41 +197,38 @@ function observationDate(date) {
   return `<time datetime="${escape(date)}">${escape(date)}</time>`;
 }
 
-function historyGroup(series, currency, latest, priceLabel, marketplace) {
-  const data = series.map(({ seller, marketId, points }) =>
-    [seller, marketId, points.map(({ checkedDate, amount }) => [checkedDate, amount])]);
-  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
-  const recordedAmount = (point) => point
-    ? `${link(point.sellerUrl, priceLabel(point))}<br>${observationDate(point.checkedDate)}`
-    : '—';
-  const rows = series.map(({ seller, marketId, points }) => {
-    const { first, current, lowest, highest, average } = recordedStats(points);
-    return `<tr><th scope="row">${escape(seller)} · ${escape(marketId)}<small>Recorded since ${observationDate(first.checkedDate)}</small></th><td>${recordedAmount(lowest)}</td><td>${recordedAmount(highest)}</td><td>${recordedAmount(current)}</td><td>${average === undefined ? '—' : link('#price-observations', priceLabel({ amount: average, currency }))}</td><td>${points.length}</td></tr>`;
-  });
-  const label = marketplace ? 'Marketplace asks (Carousell)' : 'Retailer prices';
-  const heading = `${label} · ${escape(currency)}`;
-  return `<div class="detail-panel static-history-group"><h4>${heading}</h4>
-${marketplace ? '<p>Third-party asking prices, separate from retailer shelf prices.</p>' : ''}
-<div data-price-history="${escape(currency)}" data-latest="${latest}" hidden><script type="application/json">${json}</script></div>
-<div class="static-history-table" role="region" aria-label="${heading}" tabindex="0"><table aria-label="${heading}"><thead><tr><th scope="col">${marketplace ? 'Seller' : 'Retailer'} · Market</th><th scope="col">Lowest recorded</th><th scope="col">Highest recorded</th><th scope="col">Current</th><th scope="col">Average</th><th scope="col"># checks</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
-}
-
-function trendSection(groups, priceLabel) {
+function trendSection(groups, priceLabel, formatPrice, amountInGbp) {
   if (!groups.size) return '';
   const observations = [...groups.values()].flat(2).flatMap(({ points }) => points);
-  const latest = observations.reduce((date, point) => point.checkedDate > date ? point.checkedDate : date, '');
-  const charts = [...groups.keys()].sort((a, b) => a.localeCompare(b)).map((currency) => {
-    const [retailers, marketplace] = groups.get(currency);
-    return `<div class="static-history-currency"><h3>${escape(currency)}</h3>
-${retailers.length ? historyGroup(retailers, currency, latest, priceLabel, false) : ''}
-${marketplace.length ? historyGroup(marketplace, currency, latest, priceLabel, true) : ''}</div>`;
-  });
+  const { date, rates, source } = exchangeRates;
+  const series = marketPriceHistory(observations, Object.keys(marketLabels), rates, amountInGbp);
+  const plotted = series.flatMap(({ points }) => points).sort((a, b) => b.time - a.time);
+  const payload = series.map(({ marketId, points }) => ({
+    marketId,
+    flag: marketLabels[marketId][0],
+    label: marketLabels[marketId][1],
+    points: points.map(({ checkedDate, seller, amount, currency, gbp }) => ({
+      date: checkedDate, seller, amount, currency, gbp,
+      nativePrice: formatPrice(amount, currency) + ' ' + currency,
+    })),
+  }));
+  const json = JSON.stringify(payload).replaceAll('<', '\\u003c');
+  const pointRows = plotted.map((point) =>
+    `<tr><td>${observationDate(point.checkedDate)}</td><td>${marketLabel(point.marketId)}</td><td>${link(point.sellerUrl, point.seller)}</td><td>${priceLabel(point)}</td><td>${priceLabel({ amount: point.gbp, currency: 'GBP' })}</td></tr>`);
+  const chart = plotted.length ? `<div class="detail-panel static-history-group">
+<p>Lowest recorded linked price per market on each date, including official prices and marketplace asks.</p>
+<div data-price-history="GBP" data-latest="${plotted[0].checkedDate}" hidden><script type="application/json">${json}</script></div>
+<p class="fx-note">Converted to GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))}. Equivalents are approximate.</p>
+<details><summary>Chart data</summary>
+<div class="static-history-table" role="region" aria-label="Plotted price observations" tabindex="0"><table><caption>Lowest recorded linked price by market and date</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">Market</th><th scope="col">Seller</th><th scope="col">Native price</th><th scope="col">GBP equivalent</th></tr></thead><tbody>${pointRows.join('')}</tbody></table></div></details>
+</div>` : '';
   const rows = observations.sort((a, b) => b.time - a.time).map((point) => {
     const { checkedDate, seller, marketId, sellerUrl, availability, condition } = point;
     const notes = [availability, condition].filter(Boolean).map((note) => ' · ' + escape(note)).join('');
     return `<li>${observationDate(checkedDate)} · ${link(sellerUrl, seller)} · ${escape(marketId)} · <strong>${priceLabel(point)}</strong>${notes}</li>`;
   });
-  return `<section><h2>Price history</h2>${charts.join('')}
+  return `<section><h2>Price history</h2>${chart}
 <details id="price-observations" class="detail-panel static-observations"><summary>Observations (${rows.length})</summary><ul>${rows.join('')}</ul></details>
 <script src="/price-history.js${assetVersion}" type="module" defer></script></section>`;
 }
@@ -311,7 +308,7 @@ ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : '
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${priceSections(item, priceLabel, offerDetails)}
-${trendSection(trends, priceLabel)}
+${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
   });
