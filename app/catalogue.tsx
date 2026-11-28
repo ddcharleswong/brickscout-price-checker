@@ -24,7 +24,7 @@ import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
-import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiring, retirementChecked } from './catalogue-config';
+import { assetVersion, catalogueUrl, jays2026, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
@@ -39,8 +39,8 @@ function loadCatalogue() {
       if (!response.ok) throw new Error('Catalogue request failed');
       const data: FullCatalogue = await response.json();
       if (!Array.isArray(data.products) || !data.products.length ||
-          !Array.isArray(data.officialRetiring) || !Array.isArray(data.marvelRetiring?.cards) ||
-          !Array.isArray(data.retiringProducts)) {
+          !Array.isArray(data.bricksetRetiring?.retiringSoon) ||
+          !Array.isArray(data.bricksetRetiring.alreadyRetired)) {
         throw new Error('Invalid catalogue response');
       }
       return data;
@@ -85,6 +85,17 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [watchLoaded, setWatchLoaded] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (window.location.hash === retirementTrackerHash) {
+      setPage('retiring');
+    }
+  }, []);
+  useEffect(() => {
+    if (page !== 'retiring') return;
+    const previousTitle = document.title;
+    document.title = `${retirementTrackerLabel} | ZoeBrick`;
+    return () => { document.title = previousTitle; };
+  }, [page]);
   useEffect(() => {
     let mounted = true;
     const readWatchlist = () => {
@@ -239,7 +250,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             className={page === 'retiring' ? 'active' : ''}
             onClick={() => setPage('retiring')}
           >
-            Retiring soon <em>{retiringCount}</em>
+            {retirementTrackerLabel} <em>{retiringCount}</em>
           </button>
           <button
             className={page === 'watchlist' ? 'active' : ''}
@@ -556,105 +567,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         </section>
       )}
       {page === 'retiring' && fullCatalogue && (
-        <section className="shell watchlist-page">
-          {fullCatalogue.bricksetRetiring?.retiringSoon && (
-            <BricksetRetirement data={fullCatalogue.bricksetRetiring} watch={watch} onWatch={toggleWatch} />
-          )}
-          <div className="page-heading">
-            <span className="cat-kicker">
-              OFFICIAL LEGO UK LISTING · CHECKED{' '}
-              {retirementChecked.toUpperCase()}
-            </span>
-            <h1>LEGO sets retiring soon</h1>
-            <p>
-              Every set in the Last Chance to Buy sample below was present in the
-              first four product pages checked on LEGO UK’s official “Last Chance to Buy” category, on{' '}
-              {retirementChecked}. This is a verified sample, not the full
-              listing of 329 products; LEGO’s product cards currently omit the
-              sets from pages 1–4 whose exact product details are shown here.
-            </p>
-            <div className="source-links">
-              <a
-                className="data-source-link"
-                href={legoRetiring}
-                target="_blank"
-                rel="noreferrer"
-              >
-                LEGO UK · Last Chance to Buy <ExternalLink size={14} />
-              </a>
-            </div>
-          </div>
-          <div className="retirement-notice">
-            <b>Official category membership verified.</b> These products were
-            listed by LEGO UK as “Retiring soon”. Availability and price may
-            change; check each live LEGO product page. Selected sets are shown
-            here, not all 329 category items.
-            <span className="retirement-source-note">
-              Source checked 7 Oct 2026 · GBP prices shown are from the category
-              snapshot, not separately rechecked as live offers.
-            </span>
-          </div>
-          <div className="product-grid">
-            {fullCatalogue.officialRetiring.map(({ card }) => (
-              <ProductCard
-                key={card.set}
-                p={card}
-                detailsProduct={products.find(({ set }) => set === card.set) ?? null}
-                watched={watch.includes(card.set)}
-                onWatch={() => toggleWatch(card.set)}
-              />
-            ))}
-          </div>
-          <section aria-labelledby="marvel-retiring-heading">
-            <div className="retirement-notice">
-              <h2 id="marvel-retiring-heading"><b>Marvel sets retiring soon</b></h2>
-              LEGO UK marked these {fullCatalogue.marvelRetiring.cards.length} sets
-              “Retiring soon” on their individual product pages when checked on{' '}
-              {fullCatalogue.marvelRetiring.checked}.
-              <span className="retirement-source-note">
-                LEGO UK also displayed “Retired product” alongside “Retiring soon”
-                for sets 76317, 76320 and 76327 on that date.
-              </span>
-            </div>
-            <div className="product-grid">
-              {fullCatalogue.marvelRetiring.cards.map((card) => (
-                <ProductCard
-                  key={card.set}
-                  p={card}
-                  officialProductPage
-                  detailsProduct={products.find(({ set }) => set === card.set) ?? null}
-                  watched={watch.includes(card.set)}
-                  onWatch={() => toggleWatch(card.set)}
-                />
-              ))}
-            </div>
-          </section>
-          <div className="retirement-notice">
-            <b>Third-party forecast · separate from LEGO confirmation.</b> These
-            three sets are reported by Brick Fanatics as expected to retire in
-            2026; they are not labelled officially retiring unless LEGO’s own
-            category confirms them.
-            <div className="product-grid" style={{ marginTop: 14 }}>
-              {fullCatalogue.retiringProducts.map((p) => (
-                <ProductCard
-                  key={p.set}
-                  p={p}
-                  detailsProduct={products.find(({ set }) => set === p.set) ?? null}
-                  watched={watch.includes(p.set)}
-                  onWatch={() => toggleWatch(p.set)}
-                />
-              ))}
-            </div>
-            <a
-              className="data-source-link"
-              href={brickFanaticsRetiring}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Brick Fanatics · 3 August 2026 forecast <ExternalLink size={14} />
-            </a>
-          </div>
-        </section>
+        <RetiringTab data={fullCatalogue.bricksetRetiring} watch={watch} onWatch={toggleWatch} />
       )}
       {page === 'watchlist' && (
         <section className="shell watchlist-page">
@@ -713,6 +626,22 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         </div>
       </footer>
     </main>
+  );
+}
+
+function RetiringTab(props: Parameters<typeof BricksetRetirement>[0]) {
+  const { data } = props;
+  return (
+    <section className="shell watchlist-page">
+      <div className="page-heading">
+        <h1>{retirementTrackerLabel}</h1>
+        <p>
+          Browse upcoming and past LEGO set retirements using Brickset exit dates
+          {data.fetchedAt && ` as of ${retirementDateFormat.format(new Date(data.fetchedAt))}`}.
+        </p>
+      </div>
+      <BricksetRetirement {...props} />
+    </section>
   );
 }
 

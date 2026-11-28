@@ -42,8 +42,8 @@ function load(relativePath, expose = '') {
   return exports;
 }
 
-const { default: Catalogue } = load('app/catalogue.tsx');
-const { ProductCard, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
+const { default: Catalogue, RetiringTab } = load('app/catalogue.tsx', '\nexport { RetiringTab };');
+const { ProductCard, RelatedSetCard, cardPriceSortValue, productOffers } = load('components/product-card.tsx');
 const { productPrices } = load('lib/catalogue-price-observations.ts');
 const data = load('app/catalogue-data.ts');
 const { applyDatedPrices, serializeProduct } = data;
@@ -150,59 +150,103 @@ test('catalogue cards use one set link with a label appropriate to the product',
       const markup = renderCard(p, props);
       assert.deepEqual([...markup.matchAll(/class="card-details-link" href="([^"]+)">([^<]+)<\/a>/g)]
         .map(([, href, text]) => [href, text]), [[setPath(p), label]]);
+      assert.ok(markup.includes(`<span class="photo-set">#${set}</span>`));
+      assert.doesNotMatch(markup, /class="quality(?: |")/);
       assert.doesNotMatch(markup, /<button[^>]*>(?:Details|Compare prices)/);
     }
   }
-  const { officialRetiring } = fullCatalogue();
-  assert.equal(officialRetiring.length, 22);
-  assert.ok(officialRetiring.every(({ card }) => card.checked === '7 Oct 2026'));
-  const { card: missing } = officialRetiring.find(({ card }) => card.set === '31378');
-  assert.ok(!products.some(({ set }) => set === missing.set));
-  assert.doesNotMatch(renderCard(missing, { ...watch, detailsProduct: null }), /Compare prices|>Details<|class="card-details-link"/);
-
-  const { card } = officialRetiring.find(({ card }) => products.some(({ set }) => set === card.set));
-  const detailsProduct = products.find(({ set }) => set === card.set);
-  assert.ok(renderCard(card, { ...watch, detailsProduct })
-    .includes(`href="${setPath(detailsProduct)}">Compare prices</a>`));
 });
 
-test('Marvel retirement cards use the dated LEGO UK product-page evidence and existing set routes', () => {
-  const { bricksetRetiring, marvelRetiring, officialRetiring } = fullCatalogue();
-  assert.equal(marvelRetiring.checked, '24 Nov 2026');
-  assert.deepEqual(marvelRetiring.cards.map(({ set }) => set), [
-    '76294', '76307', '76308', '76309', '76313', '76315', '76316', '76317',
-    '76320', '76321', '76322', '76323', '76324', '76325', '76326', '76327', '76329',
-  ]);
-  assert.equal(catalogueBootstrap().retiringCount, new Set([
-    ...bricksetRetiring.retiringSoon.map(({ product }) => product),
-    ...bricksetRetiring.alreadyRetired.map(({ product }) => product),
-    ...officialRetiring.map(({ card }) => card),
-    ...marvelRetiring.cards,
-    ...retiringProducts,
-  ].map(({ set }) => set)).size);
+test('Brickset retirement status uses exact set numbers and gives upcoming exits precedence', () => {
+  const { createRetirementStatusLookup } = load('lib/retirement-status.ts');
+  const status = createRetirementStatusLookup({
+    retiringSoon: [{ set: '21323', ukLastAvailable: '2026-07-07' }],
+    alreadyRetired: [{ set: '21323' }, { set: '40893' }],
+  });
+  assert.equal(status('21323'), 'Retiring soon');
+  assert.equal(status('40893'), 'Retired');
+  assert.equal(status('11390'), undefined);
+  assert.equal(status('21323-1'), undefined);
+});
 
-  for (const card of marvelRetiring.cards) {
-    const detailsProduct = products.find(({ set }) => set === card.set);
-    assert.ok(detailsProduct, card.set);
-    assert.equal(card.checked, marvelRetiring.checked);
-    assert.equal(card.status, 'Officially retiring soon');
-    assert.equal(new URL(card.source).origin, 'https://www.lego.com');
-    assert.ok(new URL(card.source).pathname.endsWith('-' + card.set));
-    assert.match(card.image, /^https:\/\/www\.lego\.com\/cdn\//);
-
-    const markup = renderToStaticMarkup(React.createElement(ProductCard, {
-      p: card, detailsProduct, officialProductPage: true, watched: false, onWatch() {},
-    }));
-    assert.ok(markup.includes(`href="${card.source}" target="_blank" rel="noreferrer">LEGO UK product page`));
-    assert.ok(markup.includes(`href="${setPath(detailsProduct)}">Compare prices`));
+test('listing and related cards show only the Brickset retirement badge for each set', () => {
+  for (const [set, expected] of [
+    ['21323', ['Retiring soon']],
+    ['40893', ['Retired']],
+    ['11390', []],
+  ]) {
+    const p = {
+      ...products.find((product) => product.set === set),
+      status: 'Officially retiring soon',
+      quality: 'Price verified',
+    };
+    for (const Card of [ProductCard, RelatedSetCard]) {
+      const markup = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
+      const badges = [...markup.matchAll(/<span class="quality [^"]+">([^<]+)<\/span>/g)];
+      assert.deepEqual(badges.map(([, label]) => label), expected, `${Card.name} ${set}`);
+      assert.ok(markup.includes(`<span class="photo-set">#${set}</span>`));
+    }
   }
-  const drones = marvelRetiring.cards.find(({ set }) => set === '76320');
-  assert.equal(drones.rrp, 17.99);
-  assert.equal(drones.officialRrpChecked, '24 Nov 2026');
-  assert.equal(drones.image, 'https://www.lego.com/cdn/cs/set/assets/blt432d46fc27e0198a/76320_Prod.png');
-  const quinjet = marvelRetiring.cards.find(({ set }) => set === '76325');
-  assert.equal(quinjet.rrp, 109.99);
-  assert.equal(quinjet.officialRrpChecked, '8 October 2026');
+});
+
+test('listing and related cards display only recorded pieces and release stats', () => {
+  const product = { ...products.find(({ set }) => set === '11390'), age: '18+', minifigs: 2 };
+  for (const Card of [ProductCard, RelatedSetCard]) {
+    for (const [pieces, release, expected] of [
+      [1234, '27 Nov 2026', '<span>1,234<small>pieces</small></span><span>27 Nov 2026<small>release</small></span>'],
+      [null, '2022', '<span>2022 release</span>'],
+      [42, 'Oct 2026', '<span>42<small>pieces</small></span><span>Oct 2026<small>release</small></span>'],
+      [42, 'Retiring soon', '<span>42<small>pieces</small></span>'],
+      [null, 'Ships by 5 Nov 2026', undefined],
+    ]) {
+      const p = { ...product, pieces, release, month: 'November 2026', status: 'Coming soon' };
+      const markup = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
+      assert.equal(markup.match(/<div class="specs">([\s\S]*?)<\/div>/)?.[1], expected);
+    }
+  }
+});
+
+test('the Retirement Tracker tab uses only Brickset sections and counts unique sets', () => {
+  const payload = fullCatalogue();
+  const { bricksetRetiring } = payload;
+  for (const key of ['officialRetiring', 'marvelRetiring', 'retiringProducts']) {
+    assert.ok(!Object.hasOwn(payload, key), key);
+  }
+  const { retiringSoon, alreadyRetired } = bricksetRetiring;
+  const sets = new Set([...retiringSoon, ...alreadyRetired].map(({ product }) => product.set));
+  const initial = catalogueBootstrap();
+  assert.equal(initial.retiringCount, sets.size);
+  assert.ok(!sets.has('31378'));
+  assert.ok(!sets.has('10326'));
+  const home = renderToStaticMarkup(React.createElement(Catalogue, { initial }));
+  assert.match(home, new RegExp(`Retirement Tracker <em>${sets.size}</em>`));
+
+  const watch = { watched: false, onWatch() {} };
+  const markup = renderToStaticMarkup(React.createElement(RetiringTab, {
+    data: bricksetRetiring, watch: [], onWatch: watch.onWatch,
+  }));
+  assert.match(markup, /Brickset exit dates as of \d{1,2} \w+ \d{4}/);
+  assert.match(markup, /<h1>Retirement Tracker<\/h1>/);
+  assert.doesNotMatch(markup, /Official category membership verified|Last Chance to Buy|Marvel sets retiring soon|Third-party forecast|Brick Fanatics/);
+
+  const priceBlock = (card) => card.split('<div class="price-block">')[1]?.split('<div class="card-actions">')[0];
+  for (const [label, group, dateLabel] of [
+    ['Retiring soon', retiringSoon, 'Retiring'],
+    ['Already retired', alreadyRetired, 'Retired'],
+  ]) {
+    assert.ok(markup.includes(`<b>${label} (${group.length})</b>`));
+    for (const { product } of group.slice(0, 24)) {
+      const card = markup.split('<article class="product-card">').find((article) =>
+        article.includes(`<b>#${product.set}</b>`));
+      assert.ok(card, product.set);
+      assert.ok(card.includes(`>${dateLabel}: `), product.set);
+      const catalogueCard = renderToStaticMarkup(React.createElement(ProductCard, {
+        p: products.find(({ set }) => set === product.set), ...watch,
+      }));
+      assert.ok(priceBlock(card), product.set);
+      assert.equal(priceBlock(card), priceBlock(catalogueCard), product.set);
+    }
+  }
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {

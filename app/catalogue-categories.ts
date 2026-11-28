@@ -63,7 +63,8 @@ export function catalogueThemes(products: readonly Pick<Product, 'theme'>[]) {
 }
 
 export function categoryLabel(theme: string) {
-  return theme === 'All themes' ? 'All sets' : theme;
+  if (theme === 'All themes') return 'All sets';
+  return categoryKey(theme) === 'art' ? 'LEGO Art' : theme;
 }
 
 const f1NameTerms = [

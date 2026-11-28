@@ -1,8 +1,9 @@
 import { useState, type ComponentProps, type CSSProperties } from 'react';
-import { ChevronDown, Heart, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Heart } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
 import { localWebp } from '@/lib/local-product-images';
-import { recordedFact, recordedRelease } from '@/lib/set-metadata';
+import { recordedRelease } from '@/lib/set-metadata';
+import { retirementStatus } from '@/lib/retirement-status';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
@@ -13,17 +14,6 @@ import type { PriceRecord } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice } from '@/lib/format-price';
 import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
-
-export const qualityClass = (q: string) =>
-  q.includes('Official')
-    ? 'official'
-    : q.includes('Cross')
-      ? 'cross'
-      : q.includes('Mock')
-        ? 'mock'
-        : q.includes('only')
-          ? 'retailer-only'
-          : 'retailer';
 
 export function imageSource(image?: string | null) {
   return image?.startsWith('/product-images/') && image.endsWith('.webp')
@@ -175,10 +165,7 @@ export function ProductCard({
             <ProductArt product={p} image={image} />
           </a>
         ) : <ProductArt product={p} image={image} />}
-        <span className={`quality ${qualityClass(p.quality)}`}>
-          <ShieldCheck size={11} />
-          {p.quality}
-        </span>
+        <RetirementBadge set={p.set} />
         {Boolean(p.discount) && <em>−{p.discount}%</em>}
       </div>
       <div className="product-content">
@@ -235,16 +222,24 @@ export function ProductCard({
     </article>
   );
 }
+function RetirementBadge({ set }: { set: string }) {
+  const status = retirementStatus(set);
+  if (!status) return null;
+  return <span className={`quality ${status === 'Retiring soon' ? 'retailer' : 'retired'}`}>{status}</span>;
+}
+
 function CardSpecs({ product: p }: { product: Product }) {
-  const specs = [
-    [p.pieces?.toLocaleString('en-GB'), 'pieces'],
-    [recordedFact(p.age), 'age'],
-    [recordedRelease(p.release), 'release'],
-  ].filter(([value]) => value);
-  if (!specs.length) return null;
+  const pieces = p.pieces?.toLocaleString('en-GB');
+  const release = recordedRelease(p.release);
+  if (!pieces && !release) return null;
   return (
     <div className="specs">
-      {specs.map(([value, label]) => <span key={label}>{value}<small>{label}</small></span>)}
+      {pieces && <span>{pieces}<small>pieces</small></span>}
+      {release && (
+        /^\d{4}$/.test(release)
+          ? <span>{release} release</span>
+          : <span>{release}<small>release</small></span>
+      )}
     </div>
   );
 }
@@ -257,6 +252,7 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
       <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
         <div className="product-media">
           <ProductArt product={p} image={image} />
+          <RetirementBadge set={p.set} />
         </div>
         <div className="product-content">
           <h3 className="card-title" id={`related-set-${p.set}`}>{p.name}</h3>

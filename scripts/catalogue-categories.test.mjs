@@ -4,7 +4,7 @@ import test from 'node:test';
 import { matchesCategoryQuery } from '../lib/category-search.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
-const [{ catalogueBootstrap, fullCatalogue }, { categoryKey, categoryLabel, categorySearchTerms, matchesCategory }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryKey, categoryLabel, categorySearchTerms, matchesCategory }] =
   await Promise.all([
     loadCatalogueData('app/catalogue-bootstrap.ts'),
     loadCatalogueData('app/catalogue-categories.ts'),
@@ -71,6 +71,23 @@ test('every category tile has a unique key and label, an accurate count and a ma
   for (const product of products) {
     assert.ok(keys.includes(categoryKey(product.theme)), product.theme);
   }
+});
+
+test('LEGO Art uses the Art theme, existing route and existing image', () => {
+  const { themes, categoryCounts, categoryImages } = catalogueBootstrap();
+  const { products } = fullCatalogue();
+  assert.ok(themes.includes('Art'));
+  for (const alias of ['art', 'lego art']) {
+    assert.equal(categoryKey(alias), 'art');
+    assert.equal(categoryLabel(alias), 'LEGO Art');
+    assert.equal(categoryHref(alias), '/category/art/');
+    assert.ok(matchesCategoryQuery(categorySearchTerms('Art'), alias));
+    assert.deepEqual(products.filter((product) => matchesCategory(product, alias)).map(({ set }) => set).sort(),
+      ['31208', '31212', '31213', '31214', '31215', '31216', '31217', '31218', '31220', '31221', '40902']);
+  }
+  assert.equal(categoryCounts.Art, 11);
+  assert.equal(categoryImages.Art.path, '/category-images/art.webp');
+  assert.equal(products.find(({ set }) => set === '31390').theme, 'Creator');
 });
 
 test('verified English names and themes reach the live catalogue', () => {

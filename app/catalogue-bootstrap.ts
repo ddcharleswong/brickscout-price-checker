@@ -1,13 +1,8 @@
-import {
-  legoOfficialRetiring, products, retiringProducts, serializeProduct,
-} from './catalogue-data';
-import { legoRetiring, retirementChecked } from './catalogue-config';
+import { products, serializeProduct } from './catalogue-data';
 import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-categories';
 import { taiwanProducts } from './taiwan-products';
-import { marvelRetiring, marvelRetirementChecked } from './marvel-retiring';
 import categoryImages from '@/data/category-images.json';
 import bricksetRetiringData from '@/data/retiring-soon.json';
-import type { Product } from './catalogue-types';
 
 function matchBricksetDates(dates: { set: string; exitDate: string; ukLastAvailable?: string | null }[]) {
   return dates.flatMap(({ set, exitDate, ukLastAvailable }) => {
@@ -50,7 +45,6 @@ export function catalogueBootstrap() {
     twVerified: products.filter((p) => p.twPrice != null).length,
     taiwanCount: taiwanProducts.length,
     retiringCount: new Set([
-      ...legoOfficialRetiring, ...marvelRetiring, ...retiringProducts,
       ...bricksetUpcoming.map(({ product }) => product),
       ...bricksetPast.map(({ product }) => product),
     ].map(({ set }) => set)).size,
@@ -74,59 +68,6 @@ export function fullCatalogue() {
       retiringSoon: serializeBricksetCards(bricksetUpcoming),
       alreadyRetired: serializeBricksetCards(bricksetPast),
     },
-    officialRetiring: legoOfficialRetiring.map((p) => {
-      const detail: Product = serializeProduct({
-        set: p.set,
-        name: p.name,
-        theme: p.theme,
-        pieces: p.pieces,
-        age: '—',
-        rrp: p.rrp,
-        price: null,
-        retailer: 'LEGO UK',
-        release: p.release,
-        month: 'Retiring soon',
-        status: 'Officially retiring soon',
-        quality: 'LEGO UK category verified',
-        source: p.officialSource,
-        checked: retirementChecked,
-        image: p.image,
-        notes: `Listed in LEGO UK Last Chance to Buy category on ${retirementChecked}. Source category: ${legoRetiring}`,
-        color: '#52657c',
-      });
-      return {
-        detail,
-        card: { ...detail, officialRrpSource: p.officialSource, officialRrpChecked: retirementChecked, official: false },
-      };
-    }),
-    marvelRetiring: {
-      checked: marvelRetirementChecked,
-      cards: marvelRetiring.map(({ set, name, officialSource, rrp, rrpChecked, image, specs }) => {
-        const product = products.find((p) => p.set === set);
-        const card = serializeProduct({
-          set,
-          name,
-          theme: 'Marvel',
-          pieces: specs?.pieces ?? product?.pieces ?? null,
-          age: specs?.age ?? product?.age ?? '—',
-          rrp,
-          price: null,
-          retailer: 'LEGO UK',
-          release: 'Retiring soon',
-          month: 'Retiring soon',
-          status: 'Officially retiring soon',
-          quality: 'Official LEGO UK product page',
-          source: officialSource,
-          checked: marvelRetirementChecked,
-          officialRrpSource: officialSource,
-          officialRrpChecked: rrpChecked,
-          color: product?.color ?? '#52657c',
-        });
-        // The catalogue image lookup may select a non-LEGO image for this set.
-        return { ...card, image };
-      }),
-    },
-    retiringProducts: retiringProducts.map(serializeProduct),
   };
 }
 
