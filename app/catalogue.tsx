@@ -28,6 +28,10 @@ import { assetVersion, catalogueUrl, jays2026, legoRetiring, brickFanaticsRetiri
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
+const retirementDateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
 function loadCatalogue() {
   catalogueRequest ??= (async () => {
     try {
@@ -553,6 +557,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       )}
       {page === 'retiring' && fullCatalogue && (
         <section className="shell watchlist-page">
+          {fullCatalogue.bricksetRetiring?.retiringSoon && (
+            <BricksetRetirement data={fullCatalogue.bricksetRetiring} watch={watch} onWatch={toggleWatch} />
+          )}
           <div className="page-heading">
             <span className="cat-kicker">
               OFFICIAL LEGO UK LISTING · CHECKED{' '}
@@ -707,6 +714,78 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       </footer>
     </main>
   );
+}
+
+const retiredPageSize = 24;
+const retirementMonthFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
+function BricksetRetirement({
+  data,
+  watch,
+  onWatch,
+}: {
+  data: FullCatalogue['bricksetRetiring'];
+  watch: string[];
+  onWatch: (set: string) => void;
+}) {
+  const [retiredLimit, setRetiredLimit] = useState(retiredPageSize);
+  const groups = [
+    {
+      id: 'brickset-retiring',
+      heading: '即將退市 · Retiring soon',
+      dateLabel: 'Retiring',
+      cards: data.retiringSoon,
+      empty: 'No tracked sets have a Brickset exit date in the upcoming window.',
+    },
+    {
+      id: 'brickset-retired',
+      heading: '已經退市 · Already retired',
+      dateLabel: 'Retired',
+      cards: data.alreadyRetired,
+      limit: retiredLimit,
+      empty: 'No tracked sets have a past Brickset exit date in this snapshot.',
+    },
+  ];
+  return groups.map(({ id, heading, dateLabel, cards, limit, empty }) => (
+    <section key={id} aria-labelledby={id + '-heading'}>
+      <div className="retirement-notice">
+        <h2 id={id + '-heading'}><b>{heading} ({cards.length})</b></h2>
+        <a className="data-source-link" href={data.sourceUrl} target="_blank" rel="noreferrer">
+          Retirement dates from Brickset <ExternalLink size={14} />
+        </a>
+        {data.fetchedAt && <> as of {retirementDateFormat.format(new Date(data.fetchedAt))}</>}
+        <span className="retirement-source-note">
+          {data.fetchedAt ? 'Exit dates are Brickset’s estimates and LEGO may change them.' : 'Brickset data has yet to be synced.'}
+        </span>
+        {data.fetchedAt && cards.length === 0 && <p>{empty}</p>}
+      </div>
+      {cards.length > 0 && (
+        <div id={id + '-cards'} className="product-grid">
+          {cards.slice(0, limit).map(({ product, exitDate }) => (
+            <ProductCard
+              key={product.set}
+              p={product}
+              retirementNote={`${dateLabel}: ${retirementMonthFormat.format(new Date(exitDate))} (Brickset)`}
+              watched={watch.includes(product.set)}
+              onWatch={() => onWatch(product.set)}
+            />
+          ))}
+        </div>
+      )}
+      {limit !== undefined && limit < cards.length && (
+        <button
+          className="clear retirement-show-more"
+          type="button"
+          aria-controls={id + '-cards'}
+          onClick={() => setRetiredLimit((current) => current + retiredPageSize)}
+        >
+          Show more
+        </button>
+      )}
+    </section>
+  ));
 }
 
 function FeaturedCarousel({

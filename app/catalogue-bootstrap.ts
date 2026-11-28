@@ -6,7 +6,22 @@ import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-cat
 import { taiwanProducts } from './taiwan-products';
 import { marvelRetiring, marvelRetirementChecked } from './marvel-retiring';
 import categoryImages from '@/data/category-images.json';
+import bricksetRetiringData from '@/data/retiring-soon.json';
 import type { Product } from './catalogue-types';
+
+function matchBricksetDates(dates: { set: string; exitDate: string }[]) {
+  return dates.flatMap(({ set, exitDate }) => {
+    const product = products.find((p) => p.set === set);
+    return product ? [{ product, exitDate }] : [];
+  });
+}
+
+const bricksetUpcoming = matchBricksetDates(bricksetRetiringData.retiringSoon);
+const bricksetPast = matchBricksetDates(bricksetRetiringData.alreadyRetired);
+
+function serializeBricksetCards(matches: typeof bricksetUpcoming) {
+  return matches.map(({ product, exitDate }) => ({ product: serializeProduct(product), exitDate }));
+}
 
 const themes = catalogueThemes(products);
 const categoryCounts = Object.fromEntries(
@@ -31,6 +46,8 @@ export function catalogueBootstrap() {
     taiwanCount: taiwanProducts.length,
     retiringCount: new Set([
       ...legoOfficialRetiring, ...marvelRetiring, ...retiringProducts,
+      ...bricksetUpcoming.map(({ product }) => product),
+      ...bricksetPast.map(({ product }) => product),
     ].map(({ set }) => set)).size,
     ukPriceCount: products.filter((p) => p.price != null).length,
     novemberProducts: products.filter((p) => p.month === 'November 2026').map(serializeProduct),
@@ -46,6 +63,12 @@ export type CatalogueBootstrap = ReturnType<typeof catalogueBootstrap>;
 export function fullCatalogue() {
   return {
     products: products.map(serializeProduct),
+    bricksetRetiring: {
+      sourceUrl: bricksetRetiringData.sourceUrl,
+      fetchedAt: bricksetRetiringData.fetchedAt as string | null,
+      retiringSoon: serializeBricksetCards(bricksetUpcoming),
+      alreadyRetired: serializeBricksetCards(bricksetPast),
+    },
     officialRetiring: legoOfficialRetiring.map((p) => {
       const detail: Product = serializeProduct({
         set: p.set,
