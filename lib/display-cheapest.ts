@@ -17,12 +17,19 @@ export const displayBuildDate = typeof __ZOEBRICK_BUILD_DATE__ === 'string'
   ? __ZOEBRICK_BUILD_DATE__
   : londonDate();
 
-export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate) {
-  const amazon = amazonUkOffer(set);
+export function freshAmazonPrice(amazon: ReturnType<typeof amazonUkOffer>, asOf = displayBuildDate) {
   const price = amazon.price;
   const age = price ? (Date.parse(asOf) - Date.parse(price.checkedDate)) / 86_400_000 : NaN;
-  const amazonRecord: PriceRecord | undefined = price && price.currency === 'GBP' &&
+  return price && price.currency === 'GBP' &&
     Number.isFinite(price.amount) && price.amount > 0 && age >= 0 && age <= 14
+    ? price
+    : undefined;
+}
+
+export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate) {
+  const amazon = amazonUkOffer(set);
+  const price = freshAmazonPrice(amazon, asOf);
+  const amazonRecord: PriceRecord | undefined = price
     ? { ...price, setNumber: set, marketId: 'UK', seller: 'Amazon UK', sellerUrl: amazon.href,
         source: amazon.href, sourceType: 'retailer-ask' }
     : undefined;
