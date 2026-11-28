@@ -15,6 +15,12 @@ const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await lo
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
+const { SiteFooter } = await loadCatalogueData('components/site-footer.tsx');
+const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
+  version: packageInfo.version,
+  staticPage: true,
+}));
+const homeLogo = `<a class="cat-brand" href="/" aria-label="ZoeBrick home"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>`;
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -56,10 +62,10 @@ ${jsonLd({
 <link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico${assetVersion}">
 ${seo}</head><body>
 <div>${analyticsSnippet}</div>
-<header class="catalogue-header static-header"><a class="cat-brand" href="/"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>
+<header class="catalogue-header static-header">${homeLogo}
 <nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
-<footer class="static-footer"><div class="shell">${link('/#categories', 'Categories')} · <a class="cookie-footer-link" href="/privacy/">Privacy</a> · <a class="cookie-footer-link" href="/contact/">Contact</a> · <a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a> · <button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button> · <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a> · v${packageInfo.version} · ${amazonDisclosure}</div></footer>
+${staticFooter}
 </body></html>
 `;
 }
@@ -128,7 +134,7 @@ function priceRowAttributes(winning, amazon = false) {
 }
 
 function priceSections(item, priceLabel, details) {
-  const { announcedRrpLabel, offerSourceLabel, offerDetailLines, publicOfferAvailability, isSellerPriceUrl,
+  const { announcedRrpLabel, offerSourceLabel, offerDetailLines, publicOfferAvailability, isSellerPriceUrl, carousellSellerProfile,
     displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
@@ -148,14 +154,15 @@ function priceSections(item, priceLabel, details) {
       : '';
     const amount = priceLabel(price);
     const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
+    const carousell = carousellSellerProfile(price.seller);
     const priceLink = href
-      ? `<a class="static-price-link" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${amount}<span aria-hidden="true">↗</span></a>`
+      ? `<a class="static-price-link" href="${href}" target="_blank" rel="${carousell ? 'nofollow noopener' : 'nofollow noopener noreferrer'}">${amount}<span aria-hidden="true">↗</span></a>`
       : amount;
     const recordedAvailability = catalogueOffers.find(({ market, source, seller }) =>
       market === price.marketId && source === price.sellerUrl && seller === price.seller)?.availability;
     const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability }, rrp);
     if (winning && price.sourceType === 'marketplace-ask') publicDetails.push('Stock is unverified.');
-    const seller = href ? `<a href="${href}" rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
+    const seller = href ? `<a href="${href}"${carousell ? ' target="_blank"' : ''} rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
     return { winning, gbp, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
@@ -314,13 +321,14 @@ ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
   });
 }
 
-function redirectPage(path) {
+function redirectPage(path, css) {
   const canonical = escape(absolute(path));
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Set page moved | ZoeBrick</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Set page moved | ZoeBrick</title>
+<link rel="stylesheet" href="${escape(css)}">
 <link rel="canonical" href="${canonical}"><meta http-equiv="refresh" content="0; url=${canonical}">
 <script>location.replace(${JSON.stringify(path)} + location.search + location.hash)</script>
-</head><body><p>This set page has moved. ${link(path, 'Go to the set page')}</p></body></html>
+</head><body><header class="catalogue-header static-header">${homeLogo}</header><p>This set page has moved. ${link(path, 'Go to the set page')}</p></body></html>
 `;
 }
 
@@ -367,7 +375,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }] =
+    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts',
@@ -378,6 +386,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     offerDetailLines,
     publicOfferAvailability,
     isSellerPriceUrl,
+    carousellSellerProfile,
     displayCheapest,
     freshAmazonPrice,
     amountInGbp,
@@ -432,7 +441,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
         title,
         description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
         path: route, crumbs, css,
-        body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'} · prices from recorded observations</p></div>
+        body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'}</p></div>
 ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2', offerDetails.asOf)}${pagination(path, page, total)}`,
       }));
     }
@@ -458,7 +467,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
       path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl,
     }));
-    save(old, redirectPage(path), false);
+    save(old, redirectPage(path, css), false);
   }
 
   const allSets = themes[0];
@@ -536,6 +545,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <p>${amazonDisclosure}</p>
 <p>ZoeBrick may earn a commission when you follow an affiliate link and make a qualifying purchase on Amazon UK. This does not change the price you pay.</p>
 <p>Most affiliate links open Amazon UK search results. A set page links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map. Affiliate links do not guarantee a product listing or a price.</p>
+<p>Data sources: Set names, themes and piece counts come from the <a href="https://rebrickable.com/downloads">Rebrickable catalogue</a> (rebrickable.com).</p>
 <p>Recorded prices come from the dated retailer and marketplace sources shown on each set page. Amazon does not supply these recorded prices.</p>
 <p>For questions, see the <a href="/contact/">Contact Us page</a> (hello@zoebrick.com).</p>
 </div>`,

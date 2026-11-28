@@ -1,6 +1,5 @@
 import { products, serializeProduct } from './catalogue-data';
 import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-categories';
-import { taiwanProducts } from './taiwan-products';
 import categoryImages from '@/data/category-images.json';
 import bricksetRetiringData from '@/data/retiring-soon.json';
 
@@ -41,14 +40,10 @@ export function catalogueBootstrap() {
     categoryCounts,
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
-    hkVerified: products.filter((p) => p.hkPrice != null || p.offers?.some((o) => o.country === 'HK')).length,
-    twVerified: products.filter((p) => p.twPrice != null).length,
-    taiwanCount: taiwanProducts.length,
     retiringCount: new Set([
       ...bricksetUpcoming.map(({ product }) => product),
       ...bricksetPast.map(({ product }) => product),
     ].map(({ set }) => set)).size,
-    ukPriceCount: products.filter((p) => p.price != null).length,
     novemberProducts: products.filter((p) => p.month === 'November 2026').map(serializeProduct),
     featuredProducts: ['11390', '10307', '21323', '21375', '67006'].flatMap((set) => {
       const product = products.find((p) => p.set === set);

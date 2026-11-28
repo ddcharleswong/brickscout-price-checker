@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import {
   Bell,
-  Check,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -15,6 +14,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardPriceSortValue } from '@/components/product-card';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
@@ -24,7 +25,7 @@ import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
-import { assetVersion, catalogueUrl, jays2026, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
+import { assetVersion, catalogueUrl, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
@@ -61,8 +62,8 @@ function catalogueFilter(query: string, theme: string) {
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, popularCategories, hkVerified, twVerified, taiwanCount,
-    ukPriceCount, retiringCount, novemberProducts, featuredProducts, categoryImages,
+    total, themes, categoryCounts, popularCategories, retiringCount,
+    novemberProducts, featuredProducts, categoryImages,
   } = initial;
   const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -81,6 +82,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [sort, setSort] = useState('Newest release');
   const [showAll, setShowAll] = useState(false);
   const [filters, setFilters] = useState(false);
+  const [filterReset, setFilterReset] = useState(0);
   const [watch, setWatch] = useState<string[]>([]);
   const [watchLoaded, setWatchLoaded] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
@@ -138,11 +140,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     );
     return () => { active = false; };
   }, [isCatalogueRequested, fullCatalogue, loadAttempt]);
-  const [toast, setToast] = useState('');
-  const notify = (x: string) => {
-    setToast(x);
-    setTimeout(() => setToast(''), 2200);
-  };
   const visible = useMemo(() => {
     let list = products.filter(catalogueFilter(query, theme));
     if (sort === 'Lowest current price') {
@@ -199,6 +196,25 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     ).catch(() => undefined);
     return () => a.abort();
   }, [theme]);
+  const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    setPage('catalogue');
+    setQuery('');
+    setCategoryQuery('');
+    setTheme('All themes');
+    setSort('Newest release');
+    setShowAll(false);
+    setFilters(false);
+    setFilterReset((previous) => previous + 1);
+    setAlertsOpen(false);
+    setMenuOpen(false);
+    if (window.location.hash || window.location.search) {
+      window.history.replaceState(window.history.state, '', '/');
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
   const toggleWatch = (set: string) =>
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
@@ -223,18 +239,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   return (
     <main className="catalogue-app">
       <header className="catalogue-header">
-        <button
-          className="cat-brand"
-          onClick={() => setPage('catalogue')}
-          aria-label="ZoeBrick home"
-        >
-          <img
-            src={'/zoebrick-logo.png' + assetVersion}
-            alt="ZoeBrick"
-            width={144}
-            height={43}
-          />
-        </button>
+        <SiteHomeLink onClick={goHome} />
         <nav id="header-nav" className={menuOpen ? 'menu-open' : ''}>
           <button
             className={page === 'catalogue' ? 'active' : ''}
@@ -274,18 +279,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           </div>
         )}
       </header>
-      <div className="price-check-note">
-        Prices may change after check dates. HK: retail and Carousell asking prices.{' '}
-        <button
-          onClick={() =>
-            notify(
-              'Prices are matched by exact LEGO set number. Hong Kong listing prices are asking prices, not completed sales, and are separate from official RRP.',
-            )
-          }
-        >
-          How we verify data
-        </button>
-      </div>
       {page === 'catalogue' && !catalogueFiltering && (
         <FeaturedCarousel
           products={featuredProducts}
@@ -301,18 +294,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         <>
           <section className="catalogue-hero">
             <div className="shell">
-              <span className="cat-kicker">
-                <Sparkles size={14} /> MARKET INTELLIGENCE
-              </span>
-              <h1>
-                Compare LEGO set prices,
-                <br />
-                <em>with the evidence attached.</em>
-              </h1>
-              <p>
-                Compare prices across {total} tracked LEGO sets. Asking prices,
-                official RRPs and sold evidence stay separate.
-              </p>
+              <h1>Compare LEGO set prices</h1>
+              <p>Find prices from sellers in the UK, Hong Kong and Taiwan.</p>
               <form onSubmit={(e) => e.preventDefault()}>
                 <Search size={20} />
                 <input
@@ -323,27 +306,12 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 />
                 <kbd>⌘ K</kbd>
               </form>
-              <div className="catalogue-stats">
-                <span>
-                  <strong>{total}</strong> products tracked
-                </span>
-                <span>
-                  <strong>{ukPriceCount}</strong> UK price records
-                </span>
-                <span>
-                  <strong>{hkVerified}</strong> HK price-covered sets
-                </span>
-                <span>
-                  <strong>{twVerified}</strong> verified TW prices
-                </span>
-              </div>
             </div>
           </section>
           {!catalogueFiltering && (
             <section className="category-directory shell" id="categories">
               <div className="category-heading">
                 <div>
-                  <span className="cat-kicker">SHOP BY LEGO SERIES</span>
                   <h2>Browse categories</h2>
                 </div>
               </div>
@@ -379,10 +347,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 <div>
                   <span className="cat-kicker">NOVEMBER 2026</span>
                   <h2 id="new-releases-heading">New releases</h2>
-                  <p>
-                    Confirmed on LEGO UK; release status and source links shown on
-                    each set.
-                  </p>
                 </div>
               </div>
               <div className="product-grid">
@@ -404,7 +368,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           <section className="catalogue-shell shell" id="catalogue">
             <div className="catalogue-top">
               <div>
-                <span className="cat-kicker">CATALOGUE</span>
                 <h2>All LEGO sets</h2>
                 <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`}</p>
               </div>
@@ -432,7 +395,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </div>
             </div>
             <div className="catalogue-body">
-              <aside className={filters ? 'open' : ''}>
+              <aside key={filterReset} className={filters ? 'open' : ''}>
                 <button
                   className="close-filters"
                   onClick={() => setFilters(false)}
@@ -517,48 +480,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </div>
             </div>
           </section>
-          <section className="data-summary shell">
-            <div>
-              <span className="cat-kicker">DATA UPDATE SUMMARY</span>
-              <h2>What this catalogue contains</h2>
-              <p>
-                Upcoming release intelligence comes from Jay&apos;s Brick Blog.
-                Hong Kong records include prices from HobbyDigi and Kidsland
-                LEGO Certified Store, along with BrickDeal asking prices on
-                Carousell. Taiwan categories, prices and product photography
-                come from BidBuy4U.
-              </p>
-              <div className="source-links">
-                <a
-                  className="data-source-link"
-                  href={jays2026}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  2026 release source <ExternalLink size={14} />
-                </a>
-                <a
-                  className="data-source-link"
-                  href="https://www.bidbuy4u.com.tw/pages/sets-category"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Taiwan category directory <ExternalLink size={14} />
-                </a>
-              </div>
-            </div>
-            <div className="summary-grid">
-              <Summary n={String(total)} label="Products tracked" />
-              <Summary n={String(ukPriceCount)} label="UK price records" />
-              <Summary n={String(hkVerified)} label="HK price records" />
-              <Summary n={String(twVerified)} label="Verified TW prices" />
-              <Summary
-                n={String(taiwanCount)}
-                label="Taiwan set records"
-              />
-              <Summary n={String(themes.length - 2)} label="LEGO categories" />
-            </div>
-          </section>
         </>
       )}
       {page === 'retiring' && !fullCatalogue && (
@@ -595,36 +516,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           )}
         </section>
       )}
-      {toast && (
-        <div className="toast">
-          <Check size={16} />
-          {toast}
-        </div>
-      )}
-      <footer>
-        <div className="shell">
-          <b>ZoeBrick</b>
-          <span>
-            Independent price comparison · Not affiliated with the LEGO Group
-            or any retailer.
-          </span>
-          <span>
-            Release: Jay&apos;s Brick Blog · HK: Kidsland LEGO Certified Store
-            (checked 14 Nov 2026), HobbyDigi, and BrickDeal (Carousell)
-            · TW: LCSTW LEGO Authorized Store (checked 14 Nov 2026) and BidBuy4U
-            boxed catalogue; older records retain their own dates
-          </span>
-          <a className="cookie-footer-link" href="/privacy/">Privacy</a>
-          <a className="cookie-footer-link" href="/contact/">Contact</a>
-          <a className="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>
-          <span>As an Amazon Associate I earn from qualifying purchases.</span>
-          <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
-            Cookie settings
-          </button>
-          <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a>
-          <small className="site-version">v{version}</small>
-        </div>
-      </footer>
+      <SiteFooter version={version} />
     </main>
   );
 }
@@ -765,11 +657,6 @@ function FeaturedCarousel({
               {p.theme} · SET #{p.set}
             </p>
             <h2>{p.name}</h2>
-            <p className="featured-subtitle">
-              {p.set === '11390'
-                ? 'LEGO Icons Dragon Ball: Shenron & Goku — official LEGO UK store price, £129.99, 1,764 pieces.'
-                : `${p.theme} spotlight — browse this week’s selected LEGO sets and compare source-backed prices.`}
-            </p>
             <div className="featured-price">
               <span>LEGO UK official price</span>
               <strong>
@@ -849,22 +736,6 @@ function FilterChecks({ title, labels }: { title: string; labels: string[] }) {
         </label>
       ))}
     </fieldset>
-  );
-}
-function Summary({
-  n,
-  label,
-  warn,
-}: {
-  n: string;
-  label: string;
-  warn?: boolean;
-}) {
-  return (
-    <div className={warn ? 'warn' : ''}>
-      <strong>{n}</strong>
-      <span>{label}</span>
-    </div>
   );
 }
 function LoadingState() {

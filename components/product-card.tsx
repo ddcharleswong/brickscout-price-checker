@@ -2,7 +2,6 @@ import { useState, type ComponentProps, type CSSProperties } from 'react';
 import { ChevronDown, Heart } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
 import { localWebp } from '@/lib/local-product-images';
-import { recordedRelease } from '@/lib/set-metadata';
 import { retirementStatus } from '@/lib/retirement-status';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
@@ -11,8 +10,8 @@ import { sortOffersByPrice } from '@/lib/cheapest-offer';
 import { displayBuildDate, displayCheapest } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
-import { formatOfferPrice, formatPrice } from '@/lib/format-price';
-import { isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
+import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/format-price';
+import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
 export function imageSource(image?: string | null) {
@@ -94,7 +93,8 @@ function computeCardPrices(p: Product, asOf: string) {
   const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
   const featured = cheapest?.offer ?? announcedRrp;
   const offers = productOffers(p, deduplicatePrices(prices, featured));
-  return { offers, cheapest, featured };
+  const officialUkSale = prices.find((row) => officialUkSaleDiscount(row) !== undefined);
+  return { offers, cheapest, featured, officialUkSale };
 }
 
 export function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
@@ -142,12 +142,11 @@ function listingOffers(offers: PriceOffer[], amazon: AmazonCardOffer | undefined
 export function ProductCard({
   p,
   heading: Heading = 'h3',
-  officialProductPage = false,
   asOf,
   retirementNote,
   noLongerSoldByLegoUk,
   ...actions
-}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; officialProductPage?: boolean; retirementNote?: string; noLongerSoldByLegoUk?: boolean } & CardActions) {
+}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean } & CardActions) {
   const { offers, featured, cheapest } = getCardPrices(p, asOf);
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
@@ -155,8 +154,7 @@ export function ProductCard({
   const amazon = amazonUkOffer(p.set);
   const amazonPrice = !cheapest?.amazon && amazon.price && { ...amazon, price: amazon.price };
   const { visible, hidden } = listingOffers(gift ? [] : offers, amazonPrice || undefined, featured ? 2 : 3);
-  const image = 'image' in actions ? actions.image
-    : officialProductPage ? { primary: imageSource(p.image) } : undefined;
+  const image = 'image' in actions ? actions.image : undefined;
   return (
     <article className="product-card">
       <div className="product-media">
@@ -180,7 +178,7 @@ export function ProductCard({
         <div className="price-block">
           {featured ? (
             <div className="price-benchmark">
-              <SourceLink href={featured.sellerUrl} target="_blank" rel={cheapest?.amazon?.rel ?? 'noreferrer'}>
+              <SourceLink href={featured.sellerUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
                 <strong>{formatPrice(featured.amount, featured.currency)}</strong>
                 <small>{featured.marketId} · {featured.seller}</small>
               </SourceLink>
@@ -199,9 +197,6 @@ export function ProductCard({
             </details>
           )}
         </div>
-        {officialProductPage && (
-          <a className="data-source-link" href={p.source} target="_blank" rel="noreferrer">LEGO UK product page</a>
-        )}
         <div className="card-actions">
           {detailsPath && (
             <a className="card-details-link" href={detailsPath}>
@@ -230,23 +225,18 @@ function RetirementBadge({ set }: { set: string }) {
 
 function CardSpecs({ product: p }: { product: Product }) {
   const pieces = p.pieces?.toLocaleString('en-GB');
-  const release = recordedRelease(p.release);
-  if (!pieces && !release) return null;
+  if (!pieces) return null;
   return (
     <div className="specs">
-      {pieces && <span>{pieces}<small>pieces</small></span>}
-      {release && (
-        /^\d{4}$/.test(release)
-          ? <span>{release} release</span>
-          : <span>{release}<small>release</small></span>
-      )}
+      <span>{pieces}<small>pieces</small></span>
     </div>
   );
 }
 
 export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImage; asOf?: string }) {
-  const { featured, cheapest } = getCardPrices(p, asOf);
+  const { featured, cheapest, officialUkSale } = getCardPrices(p, asOf);
   const amazon = amazonUkOffer(p.set);
+  const carousellFeatured = featured && carousellSellerProfile(featured.seller);
   return (
     <article className="product-card related-set-card">
       <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
@@ -257,7 +247,7 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
         <div className="product-content">
           <h3 className="card-title" id={`related-set-${p.set}`}>{p.name}</h3>
           <CardSpecs product={p} />
-          {featured && (
+          {featured && !carousellFeatured && (
             <div className="related-set-price">
               <strong>{formatPrice(featured.amount, featured.currency)}</strong>
               <small>{featured.marketId} · {featured.seller}</small>
@@ -265,6 +255,20 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
           )}
         </div>
       </a>
+      {featured && carousellFeatured && (
+        <SourceLink className="related-set-price" href={featured.sellerUrl} target="_blank" rel="nofollow noopener">
+          <strong>{formatPrice(featured.amount, featured.currency)}</strong>
+          <small>{featured.marketId} · {featured.seller}</small>
+        </SourceLink>
+      )}
+      {officialUkSale && officialUkSale !== featured && (
+        <div className="related-set-offer">
+          <SourceLink className="price-offer" href={officialUkSale.sellerUrl} target="_blank" rel="noreferrer">
+            <span>UK · LEGO UK</span>
+            <strong>{formatPrice(officialUkSale.amount, officialUkSale.currency)}</strong>
+          </SourceLink>
+        </div>
+      )}
       {amazon.price && (
         <div className="related-set-offer">
           {cheapest?.amazon ? (
@@ -319,7 +323,7 @@ function ProductOfferList({ offers }: { offers: CardOffer[] }) {
           key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}
           href={offer.url}
           target="_blank"
-          rel="noreferrer"
+          rel={carousellSellerProfile(offer.retailer) ? 'nofollow noopener' : 'noreferrer'}
         >
           <span>{offer.country} · {offer.retailer}</span>
           <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHomeLink } from '@/components/site-home-link';
 import { version } from '@/package.json';
 
 const panelStyle = {
@@ -641,20 +643,11 @@ export default function ChangelogPage() {
 
   return (
     <>
+      <header className="catalogue-header">
+        <SiteHomeLink />
+      </header>
       {content}
-      <footer>
-        <div className="shell">
-          <a className="cookie-footer-link" href="/privacy/">Privacy</a>
-          <a className="cookie-footer-link" href="/contact/">Contact</a>
-          <a className="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>
-          <span>As an Amazon Associate I earn from qualifying purchases.</span>
-          <button className="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">
-            Cookie settings
-          </button>
-          <a href="https://rebrickable.com/downloads">Set catalogue data from Rebrickable</a>
-          <small className="site-version">v{version}</small>
-        </div>
-      </footer>
+      <SiteFooter version={version} />
     </>
   );
 }

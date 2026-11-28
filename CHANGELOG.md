@@ -1,6 +1,16 @@
 # Changelog
 
-The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
+The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
+
+## v2.4.21 — 2026-11-28
+
+- On 28 Nov 2026 (Europe/London), Codex fixed the React and static footer layouts at Charles's request because the crowded non-wrapping flex row squeezed the brand and links. The simplified footer keeps the brand, four controls and one disclosure: “Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases.” Codex moved the Rebrickable credit to the Affiliate disclosure page and removed release dates and years from product card stats.
+- At Charles's request, Codex removed the homepage data summary, methodology copy, and redundant labels to make search, browsing and product listings easier to find. Static category listings keep their set counts and grids.
+- Codex recorded Charles's 28 Nov 2026 LEGO UK check at 19:21 Europe/London for set 40875. The current offer was £43.99, down 20% from the £54.99 RRP, and available at the time of the check. The £54.99 history was preserved.
+- Codex recorded LEGO UK Black Friday sale prices for 37 sets supplied by Charles from the sale page on 28 Nov 2026 (Europe/London). No other price changes for this batch.
+- On 28 Nov 2026 (Europe/London), Codex recorded 38 more LEGO UK Black Friday sale prices supplied by Charles and 91 brand-new asking prices from Charles's screenshots of the toysdotcom Carousell HK profile. The Carousell checks record seller asks and condition, with stock unconfirmed. Prior observations were preserved.
+- At Charles's request, Codex linked the two Carousell sellers’ price rows to their recorded listings or seller profiles from product cards and set pages, with links opening in a new tab.
+- At Charles's request, Codex made the ZoeBrick header logo a home link on every page that resets the catalogue to All sets on a plain click.
 
 ## v2.4.20 — 2026-11-28
 

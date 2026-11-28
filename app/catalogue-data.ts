@@ -7,6 +7,7 @@ import manifest from '@/data/product-image-manifest.json';
 import localSources from '@/data/product-image-local-sources.json';
 import { createProductImageLookup } from '@/lib/product-image-manifest.mjs';
 import { latestLinkedPricesForSet, pricesForSet } from '@/lib/price-data';
+import { officialUkSaleDiscount } from '@/lib/format-price';
 import { officialUkPricesForSet } from '@/lib/official-trend-prices';
 import { isSellerPriceUrl } from '@/lib/source-url';
 import type { Product } from './catalogue-types';
@@ -1029,7 +1030,7 @@ const baseProducts: Product[] = [
     retailer: 'LEGO UK',
     release: '1 Oct 2026',
     month: 'October 2026',
-    status: 'Coming soon',
+    status: 'Available now',
     quality: 'Official verified',
     source: lego + 'up-scaled-mrs-claus-minifigure-40875',
     official: true,
@@ -16627,6 +16628,8 @@ export function applyDatedPrices(p: Product): Product {
       next.hkSource = row.sellerUrl;
       next.hkAvailability = row.availability ?? p.hkAvailability;
     }
+    const saleDiscount = officialUkSaleDiscount(row);
+    if (saleDiscount !== undefined) next.discount = saleDiscount;
     if (
       row.marketId === 'UK' &&
       row.seller === p.retailer &&
@@ -16635,6 +16638,7 @@ export function applyDatedPrices(p: Product): Product {
       next.price = reference;
       next.source = row.sellerUrl;
       next.checked = row.checkedDate;
+      if (saleDiscount !== undefined) next.priceChecked = row.checkedDate;
     }
     if (row.marketId === 'UK' && row.sourceType === 'official-rrp') {
       next.rrp = reference;

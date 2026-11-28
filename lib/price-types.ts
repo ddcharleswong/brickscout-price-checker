@@ -1,6 +1,6 @@
 import { verifiedObservationDate } from './observation-date.mjs';
 import marketData from '@/data/markets.json';
-import { isSellerPriceUrl } from './source-url';
+import { carousellSellerPriceUrl, isSellerPriceUrl } from './source-url';
 export type Market = { id: string; name: string; currency: string };
 export const announcedRrpLabel = 'Official RRP (announced)';
 export type PriceRecord = {
@@ -51,6 +51,8 @@ export function selectLatestPrices(records: PriceRecord[]): PriceRecord[] {
 
 export function latestLinkedPrices(records: PriceRecord[]): PriceRecord[] {
   const linked = records.flatMap((record) => {
+    const carousellUrl = carousellSellerPriceUrl(record.seller, record.sellerUrl, record.source);
+    if (carousellUrl && carousellUrl !== record.sellerUrl) return [{ ...record, sellerUrl: carousellUrl }];
     if (isSellerPriceUrl(record.sellerUrl)) return [record];
     return isSellerPriceUrl(record.source) ? [{ ...record, sellerUrl: record.source }] : [];
   });

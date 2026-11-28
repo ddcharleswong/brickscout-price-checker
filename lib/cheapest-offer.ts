@@ -6,7 +6,7 @@ const marketOrder = ['UK', 'HK', 'TW'];
 
 function isCurrentRetail(offer: PriceRecord): boolean {
   return offer.sourceType !== 'marketplace-ask' &&
-    /^(?:in stock|available)(?:[.;]|$)/i.test(offer.availability?.trim() ?? '');
+    /^(?:in stock|available(?: now)?)(?:[.;]|$)/i.test(offer.availability?.trim() ?? '');
 }
 
 export function amountInGbp(offer: PriceRecord, rates: Rates) {

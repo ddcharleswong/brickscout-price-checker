@@ -189,13 +189,13 @@ test('listing and related cards show only the Brickset retirement badge for each
   }
 });
 
-test('listing and related cards display only recorded pieces and release stats', () => {
+test('listing and related cards display only recorded pieces', () => {
   const product = { ...products.find(({ set }) => set === '11390'), age: '18+', minifigs: 2 };
   for (const Card of [ProductCard, RelatedSetCard]) {
     for (const [pieces, release, expected] of [
-      [1234, '27 Nov 2026', '<span>1,234<small>pieces</small></span><span>27 Nov 2026<small>release</small></span>'],
-      [null, '2022', '<span>2022 release</span>'],
-      [42, 'Oct 2026', '<span>42<small>pieces</small></span><span>Oct 2026<small>release</small></span>'],
+      [1234, '27 Nov 2026', '<span>1,234<small>pieces</small></span>'],
+      [null, '2022', undefined],
+      [42, 'Oct 2026', '<span>42<small>pieces</small></span>'],
       [42, 'Retiring soon', '<span>42<small>pieces</small></span>'],
       [null, 'Ships by 5 Nov 2026', undefined],
     ]) {
@@ -256,7 +256,7 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);
-    if (set === '11386') assert.equal(p.checked, '2026-11-21');
+    assert.equal(p.checked, '2026-11-28');
     assert.equal(offer.checked, '2026-11-21');
   }
   const search = applyDatedPrices({ set: '10214' });
@@ -477,6 +477,15 @@ test('the rendered homepage has the navigation controls and featured picks in or
   assert.doesNotMatch(header, /country-toggle|<button\b[^>]*>\s*(?:UK|HK|TW)\s*<\/button>/);
   assert.match(header, /aria-label="Watchlist alerts"/);
   assert.match(header, /aria-label="Toggle navigation"/);
+  assert.match(header, /Retirement Tracker/);
+  assert.match(header, /Watchlist/);
+  assert.match(markup, /<h1>Compare LEGO set prices<\/h1><p>Find prices from sellers in the UK, Hong Kong and Taiwan\.<\/p>/);
+  assert.match(markup, /aria-label="Search catalogue"/);
+  assert.match(markup, /<h2>Browse categories<\/h2>/);
+  assert.match(markup, /<h2 id="new-releases-heading">New releases<\/h2>/);
+  assert.match(markup, /<h2>All LEGO sets<\/h2>/);
+  assert.match(markup, /aria-label="Sort products"/);
+  assert.doesNotMatch(markup, /MARKET INTELLIGENCE|with the evidence attached|catalogue-stats|DATA UPDATE SUMMARY|What this catalogue contains|Taiwan category directory|2026 release source|How we verify data|Asking prices,|Confirmed on LEGO UK|data-source-link|featured-subtitle|SHOP BY LEGO SERIES|>CATALOGUE</);
   const dots = markup.match(/<div class="featured-dots"[^>]*>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(dots);
   assert.deepEqual([...dots.matchAll(/aria-label="Show Lego (\d+) /g)].map(([, set]) => set),
@@ -666,4 +675,67 @@ test('the undated 10214 HobbyDigi row is retained but excluded from current offe
   assert.deepEqual(hobbyDigiDates(productPrices({ ...product, observations: [...records, invalid, flagged] })), expected);
   const trend = trendChartForSet([...records, invalid, flagged], '10214', testRates);
   assert.deepEqual(hobbyDigiDates(trend.points), expected);
+});
+
+test('the React homepage and changelog use a ZoeBrick home logo link', () => {
+  const { default: Changelog } = load('app/changelog/page.tsx');
+  const { version } = require('../package.json');
+  for (const page of [
+    React.createElement(Catalogue, { initial: catalogueBootstrap(), version }),
+    React.createElement(Changelog),
+  ]) {
+    const markup = renderToStaticMarkup(page);
+    assert.match(markup, /<header\b[^>]*><a class="cat-brand" href="\/" aria-label="ZoeBrick home"><img src="\/zoebrick-logo\.png\?v=[a-z0-9]+"[^>]*alt="ZoeBrick"[^>]*\/><\/a>/);
+  }
+});
+
+test('homepage and changelog render the simplified footer with the cookie settings control', () => {
+  const { default: Changelog } = load('app/changelog/page.tsx');
+  const { version } = require('../package.json');
+  const pages = [
+    React.createElement(Catalogue, { initial: catalogueBootstrap(), version }),
+    React.createElement(Changelog),
+  ];
+  for (const page of pages) {
+    const footer = renderToStaticMarkup(page).match(/<footer\b[^]*?<\/footer>/)?.[0];
+    assert.equal(footer, [
+      `<footer data-site-version="${version}"><div class="shell footer-layout">`,
+      '<b class="footer-brand">ZoeBrick</b><div class="footer-links">',
+      '<a class="cookie-footer-link" href="/privacy/">Privacy</a>',
+      '<a class="cookie-footer-link" href="/contact/">Contact</a>',
+      '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',
+      '<button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button>',
+      '</div><p class="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases.</p></div></footer>',
+    ].join(''));
+  }
+});
+
+test('Carousell card and related price links use the recorded listing or approved profile', () => {
+  const base = products.find(({ set }) => set === '10371');
+  const brickDeal = 'BrickDeal (Carousell)';
+  const toysdotcom = 'toysdotcom (Carousell)';
+  const profile = 'https://www.carousell.com.hk/u/brickdeal_ins145_ins146/';
+  const toysProfile = 'https://www.carousell.com.hk/u/toysdotcom/';
+  const listing = productPrices(base).find(({ seller }) => seller === brickDeal).sellerUrl;
+  for (const [seller, sellerUrl, source, expected] of [
+    [brickDeal, listing, profile, listing],
+    [brickDeal, '', listing, listing],
+    [brickDeal, 'not a link', 'Price from screenshot', profile],
+    [brickDeal, '', toysProfile, profile],
+    [toysdotcom, toysProfile, toysProfile, toysProfile],
+  ]) {
+    const p = {
+      ...base, set: 'carousell-link-fixture', rrp: null, price: null, offers: [],
+      observations: [{
+        setNumber: 'carousell-link-fixture', seller, sellerUrl, source, marketId: 'HK', currency: 'HKD',
+        checkedDate: '2026-11-28', sourceType: 'marketplace-ask', amount: 120,
+      }],
+    };
+    for (const Card of [ProductCard, RelatedSetCard]) {
+      const markup = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
+      assert.ok(markup.match(/<a\b[^>]*>[^]*?<\/a>/g)?.some((link) =>
+        link.includes(`href="${expected}"`) && link.includes('target="_blank" rel="nofollow noopener"') &&
+        link.includes(`<small>HK · ${seller}</small>`)), seller);
+    }
+  }
 });
