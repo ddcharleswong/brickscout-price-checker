@@ -2,6 +2,10 @@
 
 The site version comes from `package.json` and appears in the footer. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.19 — 2026-11-28
+
+- On 28 Nov 2026 (Europe/London), Codex added credited Retiring soon and Already retired sections to the existing Retiring soon tab after Charles asked to see upcoming and past Brickset exit dates. The 28 Nov 2026 box-only re-sync made seven Brickset API calls. The data in `data/retiring-soon.json` now holds 436 upcoming retirements and 662 already-retired sets. The upcoming total includes 126 sets that already left LEGO UK before their Brickset exit date. These sets are sorted with the other upcoming sets and their cards show “No longer sold by LEGO UK”. Both sections start with 24 cards and reveal 24 more at a time. The Hostinger fallback snapshots were regenerated. The API key stays out of the repository and build, and the Hostinger build never calls Brickset. Codex made the site English-only by replacing remaining Chinese in listing-condition notes, pre-order dates and the price changelog page with English wording, with no price changes. [Pull request #46](https://github.com/ddcharleswong/brickscout-price-checker/pull/46).
+
 ## v2.4.18 — 2026-11-28
 
 - 馬拉糕 via Codex added a daily Rebrickable CSV sync to verify and fill names, themes, release years and piece counts for sets ZoeBrick already tracks. Charles requested a daily sync on 24 Nov 2026 and asked to check PR #32 again on 28 Nov 2026 (Europe/London). This replaces [conflicting PR #32](https://github.com/ddcharleswong/brickscout-price-checker/pull/32) after main reached v2.4.17. [Pull request #44](https://github.com/ddcharleswong/brickscout-price-checker/pull/44).

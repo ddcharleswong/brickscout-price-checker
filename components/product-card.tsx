@@ -154,8 +154,10 @@ export function ProductCard({
   heading: Heading = 'h3',
   officialProductPage = false,
   asOf,
+  retirementNote,
+  noLongerSoldByLegoUk,
   ...actions
-}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; officialProductPage?: boolean } & CardActions) {
+}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; officialProductPage?: boolean; retirementNote?: string; noLongerSoldByLegoUk?: boolean } & CardActions) {
   const { offers, featured, cheapest } = getCardPrices(p, asOf);
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
@@ -185,6 +187,8 @@ export function ProductCard({
           <b>#{p.set}</b>
         </div>
         <Heading className="card-title">{p.name}</Heading>
+        {retirementNote && <p className="retirement-source-note">{retirementNote}</p>}
+        {noLongerSoldByLegoUk && <p className="retirement-source-note">No longer sold by LEGO UK</p>}
         <CardSpecs product={p} />
         <div className="price-block">
           {featured ? (

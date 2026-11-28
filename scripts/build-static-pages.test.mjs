@@ -613,6 +613,22 @@ test('static listing and related-set cards match the detail winner and Amazon UK
   for (const set of [...detailOffers.keys(), '21375']) assert.ok(listed.has(set), set);
 });
 
+test('a retiring card shows the Brickset date and a separate LEGO UK note', async () => {
+  const { ProductCard } = await loadCatalogueData('components/product-card.tsx');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const props = {
+    p: productsBySet.get('21323'),
+    retirementNote: 'Retiring: Dec 2026 (Brickset)',
+  };
+  const card = renderToStaticMarkup(createElement(ProductCard, {
+    ...props,
+    noLongerSoldByLegoUk: true,
+  }));
+  assert.match(card, />Retiring: Dec 2026 \(Brickset\)<\/p><p[^>]*>No longer sold by LEGO UK<\/p>/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ProductCard, props)), /No longer sold by LEGO UK/);
+});
+
 test('Amazon can win on day 14 and stays visible on day 15', async () => {
   const set = '21034';
   const product = productsBySet.get(set);
@@ -659,7 +675,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261128b';
+    const versionedImage = image + '?v=20261128c';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -751,10 +767,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128c" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261128b" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261128c" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -796,7 +812,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     t.skip('v2.4.17 snapshot refresh requires an environment that permits Vinext prerender');
     return;
   }
-  assert.deepEqual(versions[0], [version, '?v=20261128b']);
+  assert.deepEqual(versions[0], [version, '?v=20261128c']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -841,7 +857,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261128b" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261128c" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1055,7 +1071,8 @@ test('public availability normalises recorded stock and omits internal notes', a
   for (const [recorded, label] of [
     ['In stock · online', 'In stock'], ['Add to Bag', 'In stock'],
     ['Available', 'Available to order'], ['Available to order online', 'Available to order'],
-    ['Pre-order: 2027年2月 1-28日', 'Pre-order'], ['Back order', 'Backorder'],
+    ['Pre-order: 1-28 Feb 2027', 'Pre-order'], ['Pre-order: 1-8 Dec 2026', 'Pre-order'],
+    ['Back order', 'Backorder'],
     ['Backorder : 1-2 weeks', 'Backorder'], ['Coming Soon', 'Coming soon'],
     ['Sold out (store listing)', 'Sold out'], ['Sold out on the exact product page', 'Sold out'],
   ]) assert.equal(publicOfferAvailability(recorded), label);

@@ -103,6 +103,23 @@ const textContent = (html) =>
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
+
+function englishAvailability(html) {
+  const availability = textContent(html);
+  const preorder = availability.match(
+    /^(Pre-order:)\s*(\d{4})年\s*(1[0-2]|[1-9])月\s*(\d{1,2}-\d{1,2})日$/i,
+  );
+  if (preorder) {
+    const [, prefix, year, month, days] = preorder;
+    const monthName = new Intl.DateTimeFormat('en-GB', {
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(Date.UTC(Number(year), Number(month) - 1, 1));
+    return `${prefix} ${days} ${monthName} ${year}`;
+  }
+  return /\p{Script=Han}/u.test(availability) ? undefined : availability;
+}
+
 const attribute = (tag, name) =>
   tag.match(new RegExp(`\\b${name}=["']([^"']*)["']`, 'i'))?.[1];
 const one = (values) => {
@@ -229,13 +246,14 @@ export function parseObservation(html, target) {
       const amount = one(prices.finalPrice);
       if (!(amount > 0)) return null;
       const listAmount = one(prices.oldPrice);
-      const availability = block.match(
+      const availabilityHtml = block.match(
         /<div\b[^>]*class=["'][^"']*\binventory_status\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
       )?.[1];
+      const availability = availabilityHtml && englishAvailability(availabilityHtml);
       matches.push({
         amount,
         ...(listAmount > amount ? { listAmount } : {}),
-        ...(availability ? { availability: textContent(availability) } : {}),
+        ...(availability ? { availability } : {}),
         source: 'HobbyDigi exact-set search-result title and HK$ finalPrice',
         sourceType: 'retailer-ask',
       });

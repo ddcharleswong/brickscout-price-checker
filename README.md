@@ -144,6 +144,29 @@ When names or themes change, regenerate the set URL map and Apache redirects
 with `node scripts/build-static-pages.mjs --write-url-map`, then refresh the
 [Hostinger fallback snapshots](scripts/hostinger-fallback/README.md).
 
+## Brickset retirement dates
+
+On the box, export `BRICKSET_API_KEY` into your shell from the private credential
+store, then run `node scripts/sync-brickset-retiring.mjs`. Add `--dry-run` to
+preview the request count and date window without sending requests or writing the
+snapshot. The sync queries [Brickset API v3](https://brickset.com/article/52664/api-version-3-documentation)
+for numeric set numbers ZoeBrick already tracks. It sends up to 250 sets per
+request, with 1.5 seconds between requests and a maximum of 15 calls per run
+against Brickset’s 100-call daily limit.
+
+Review and commit the generated `data/retiring-soon.json`. It contains Brickset’s
+estimated exit dates from today through the next 12 months (Europe/London) and
+past exit dates for tracked sets. Sets in the upcoming window stay in Retiring soon
+in Brickset exit-date order. If their LEGO UK last-available date precedes the
+snapshot date, their cards show “No longer sold by LEGO UK” and the sync counts
+them in `retiringSoonLeftUk`. Both sections show 24 cards at a time, with a
+Show more button to reveal the next 24. A failed request leaves the previous
+snapshot in place. The Retiring soon tab credits
+Brickset and uses the bundled snapshot. Hostinger never calls Brickset or needs
+the API key. When the snapshot changes, refresh the
+[Hostinger fallback snapshots](scripts/hostinger-fallback/README.md) so the
+homepage’s Retiring soon badge reflects the new count.
+
 ## Disclaimer
 
 ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.

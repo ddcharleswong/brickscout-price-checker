@@ -167,13 +167,19 @@ test('catalogue cards use one set link with a label appropriate to the product',
 });
 
 test('Marvel retirement cards use the dated LEGO UK product-page evidence and existing set routes', () => {
-  const { marvelRetiring } = fullCatalogue();
+  const { bricksetRetiring, marvelRetiring, officialRetiring } = fullCatalogue();
   assert.equal(marvelRetiring.checked, '24 Nov 2026');
   assert.deepEqual(marvelRetiring.cards.map(({ set }) => set), [
     '76294', '76307', '76308', '76309', '76313', '76315', '76316', '76317',
     '76320', '76321', '76322', '76323', '76324', '76325', '76326', '76327', '76329',
   ]);
-  assert.equal(catalogueBootstrap().retiringCount, 41);
+  assert.equal(catalogueBootstrap().retiringCount, new Set([
+    ...bricksetRetiring.retiringSoon.map(({ product }) => product),
+    ...bricksetRetiring.alreadyRetired.map(({ product }) => product),
+    ...officialRetiring.map(({ card }) => card),
+    ...marvelRetiring.cards,
+    ...retiringProducts,
+  ].map(({ set }) => set)).size);
 
   for (const card of marvelRetiring.cards) {
     const detailsProduct = products.find(({ set }) => set === card.set);
