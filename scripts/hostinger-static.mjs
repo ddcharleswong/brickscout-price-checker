@@ -1,11 +1,13 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { defaultSite, getSiteUrl } from '../lib/site-url.mjs';
+import { assertRealNodeModules } from './hostinger-node-modules-guard.mjs';
 
 // Refresh explicitly after a successful local prerender whenever app/data changes:
 // node scripts/hostinger-static.mjs --refresh
 // Hostinger blocks localhost prerender; ordinary builds only read this snapshot.
 const refresh = process.argv.includes('--refresh');
+if (refresh) assertRealNodeModules(process.cwd());
 const stagingSite = 'https://yellow-fox-979107.hostingersite.com';
 const site = getSiteUrl();
 const storedOrigins = [defaultSite, stagingSite].map((origin) => origin.replaceAll('.', '\\.')).join('|');
