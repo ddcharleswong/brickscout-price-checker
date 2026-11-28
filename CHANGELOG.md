@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.18 — 2026-11-28
 
-- 馬拉糕 via Codex added a daily Rebrickable CSV sync to verify and fill names, themes, release years and piece counts for sets ZoeBrick already tracks. Charles requested a daily sync on 24 Nov 2026 and asked to check PR #32 again on 28 Nov 2026 (Europe/London). This replaces [conflicting PR #32](https://github.com/ddcharleswong/brickscout-price-checker/pull/32) after main reached v2.4.17. PR_URL_TBD
+- 馬拉糕 via Codex added a daily Rebrickable CSV sync to verify and fill names, themes, release years and piece counts for sets ZoeBrick already tracks. Charles requested a daily sync on 24 Nov 2026 and asked to check PR #32 again on 28 Nov 2026 (Europe/London). This replaces [conflicting PR #32](https://github.com/ddcharleswong/brickscout-price-checker/pull/32) after main reached v2.4.17. [Pull request #44](https://github.com/ddcharleswong/brickscout-price-checker/pull/44).
 
 ## v2.4.17 — 2026-11-28
 
