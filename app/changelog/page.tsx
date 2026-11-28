@@ -217,7 +217,7 @@ export default function ChangelogPage() {
           </li>
           <li>
             <a href="https://www.carousell.com.hk/p/1356775708/">71836</a> —
-            HK$580 (listing title notes box damage: 爆盒)
+            HK$580 (listing title notes box damage)
           </li>
           <li>
             <a href="https://www.carousell.com.hk/p/1459928264/">11386</a> —
@@ -342,8 +342,8 @@ export default function ChangelogPage() {
           <li>Set 21065 — HK$5,800</li>
         </ul>
         <p style={bodyStyle}>
-          Listing titles note box damage for 71836 and 77982 (爆盒), and 71854
-          (殘盒). One LEGO poster without a set number was excluded. The profile
+          Listing titles note box damage for 71836 and 77982, and a damaged box for
+          71854. One LEGO poster without a set number was excluded. The profile
           shows “View more”; this is a partial snapshot, not a complete account
           audit. Set 40897 was added to the catalogue from LEGO&apos;s official
           product page.

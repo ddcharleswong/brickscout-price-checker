@@ -4,7 +4,7 @@ The site version comes from `package.json` and appears in the footer. Bump it an
 
 ## v2.4.19 — 2026-11-28
 
-- On 28 Nov 2026 (Europe/London), 馬拉糕 via Codex added credited Retiring soon and Already retired sections to the existing Retiring soon tab after Charles asked to see upcoming and past Brickset exit dates. The 28 Nov 2026 box-only sync made seven Brickset API calls and populated `data/retiring-soon.json` with 310 upcoming retirements and 662 already-retired sets. It excluded 126 sets that had left LEGO UK before their upcoming Brickset exit dates. The Hostinger fallback snapshots were regenerated. The API key stays out of the repository and build, and the Hostinger build never calls Brickset.
+- On 28 Nov 2026 (Europe/London), Codex added credited Retiring soon and Already retired sections to the existing Retiring soon tab after Charles asked to see upcoming and past Brickset exit dates. The 28 Nov 2026 box-only re-sync made seven Brickset API calls. The data in `data/retiring-soon.json` now holds 436 upcoming retirements and 662 already-retired sets. The upcoming total includes 126 sets that already left LEGO UK before their Brickset exit date. These sets are sorted with the other upcoming sets and their cards show “No longer sold by LEGO UK”. Both sections start with 24 cards and reveal 24 more at a time. The Hostinger fallback snapshots were regenerated. The API key stays out of the repository and build, and the Hostinger build never calls Brickset. Codex made the site English-only by replacing remaining Chinese in listing-condition notes, pre-order dates and the price changelog page with English wording, with no price changes. [Pull request #46](https://github.com/ddcharleswong/brickscout-price-checker/pull/46).
 
 ## v2.4.18 — 2026-11-28
 

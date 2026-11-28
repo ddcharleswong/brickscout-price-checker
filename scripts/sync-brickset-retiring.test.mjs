@@ -30,7 +30,7 @@ test('splits exact catalogue sets at London today and sorts each list by exit da
     { ...row('601', '2026-07-11'), numberVariant: 2 },
     row('500', '2026-12-01', '2026-07-10'),
     row('501', '2026-07-11', '2026-07-10'),
-    row('401', '2027-07-12'),
+    row('401', '2027-07-12', '2026-07-10'),
     row('403', '2020-01-01'),
     row('402', '2026-07-10', '2026-07-01'),
     row('400', '2026-07-10'),
@@ -60,16 +60,18 @@ test('splits exact catalogue sets at London today and sorts each list by exit da
   assert.equal(snapshot.windowFrom, '2026-07-11');
   assert.equal(snapshot.windowTo, '2027-07-11');
   assert.equal(snapshot.requestCount, 1);
-  assert.equal(snapshot.retiringSoonCount, 3);
+  assert.equal(snapshot.retiringSoonCount, 5);
   assert.equal(snapshot.alreadyRetiredCount, 3);
-  assert.equal(snapshot.excludedLeftUkEarly, 2);
-  assert.deepEqual(snapshot.retiringSoon.map(({ set }) => set), ['200', '201', '300']);
+  assert.equal(snapshot.retiringSoonLeftUk, 2);
+  assert.deepEqual(snapshot.retiringSoon.map(({ set }) => set), ['200', '201', '501', '500', '300']);
   assert.deepEqual(snapshot.alreadyRetired.map(({ set }) => set), ['400', '402', '403']);
   assert.deepEqual(snapshot.retiringSoon[0], {
     set: '200', name: 'Fixture', theme: 'City', exitDate: '2026-07-11',
     ukLastAvailable: null, bricksetUrl: 'https://brickset.com/sets/200-1',
   });
   assert.equal(snapshot.retiringSoon[1].ukLastAvailable, '2026-07-11');
+  assert.deepEqual(snapshot.retiringSoon.filter(({ ukLastAvailable }) =>
+    ukLastAvailable && ukLastAvailable < snapshot.fetchedAt).map(({ set }) => set), ['501', '500']);
   assert.equal(snapshot.alreadyRetired[1].ukLastAvailable, '2026-07-01');
   const json = await readFile(output, 'utf8');
   assert.equal(json, JSON.stringify(snapshot, null, 2) + '\n');

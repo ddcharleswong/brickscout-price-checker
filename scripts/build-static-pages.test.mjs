@@ -613,6 +613,22 @@ test('static listing and related-set cards match the detail winner and Amazon UK
   for (const set of [...detailOffers.keys(), '21375']) assert.ok(listed.has(set), set);
 });
 
+test('a retiring card shows the Brickset date and a separate LEGO UK note', async () => {
+  const { ProductCard } = await loadCatalogueData('components/product-card.tsx');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const props = {
+    p: productsBySet.get('21323'),
+    retirementNote: 'Retiring: Dec 2026 (Brickset)',
+  };
+  const card = renderToStaticMarkup(createElement(ProductCard, {
+    ...props,
+    noLongerSoldByLegoUk: true,
+  }));
+  assert.match(card, />Retiring: Dec 2026 \(Brickset\)<\/p><p[^>]*>No longer sold by LEGO UK<\/p>/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ProductCard, props)), /No longer sold by LEGO UK/);
+});
+
 test('Amazon can win on day 14 and stays visible on day 15', async () => {
   const set = '21034';
   const product = productsBySet.get(set);
@@ -1055,7 +1071,8 @@ test('public availability normalises recorded stock and omits internal notes', a
   for (const [recorded, label] of [
     ['In stock · online', 'In stock'], ['Add to Bag', 'In stock'],
     ['Available', 'Available to order'], ['Available to order online', 'Available to order'],
-    ['Pre-order: 2027年2月 1-28日', 'Pre-order'], ['Back order', 'Backorder'],
+    ['Pre-order: 1-28 Feb 2027', 'Pre-order'], ['Pre-order: 1-8 Dec 2026', 'Pre-order'],
+    ['Back order', 'Backorder'],
     ['Backorder : 1-2 weeks', 'Backorder'], ['Coming Soon', 'Coming soon'],
     ['Sold out (store listing)', 'Sold out'], ['Sold out on the exact product page', 'Sold out'],
   ]) assert.equal(publicOfferAvailability(recorded), label);

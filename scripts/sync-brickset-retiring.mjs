@@ -80,7 +80,6 @@ export async function syncBricksetRetiring({
   if (!apiKey?.trim()) throw new Error('BRICKSET_API_KEY is required');
 
   let requestCount = 0;
-  const leftUkEarly = new Set();
   const sets = new Map();
   for (let offset = 0; offset < numbers.length; offset += chunkSize) {
     if (requestCount) await wait(1500);
@@ -92,15 +91,7 @@ export async function syncBricksetRetiring({
       if (!requested.has(set) || (row.numberVariant != null && row.numberVariant !== 1)) continue;
       const exitDate = isoDay(row.exitDate);
       if (!exitDate || exitDate > windowTo) continue;
-      const ukDate = row.LEGOCom?.UK?.dateLastAvailable;
-      const ukLastAvailable = isoDay(ukDate);
-      if (exitDate >= windowFrom && ukDate != null) {
-        if (!ukLastAvailable) continue;
-        if (ukLastAvailable < windowFrom) {
-          leftUkEarly.add(set);
-          continue;
-        }
-      }
+      const ukLastAvailable = isoDay(row.LEGOCom?.UK?.dateLastAvailable);
       const { name, theme, bricksetURL: bricksetUrl } = row;
       if (![name, theme, bricksetUrl].every((field) => typeof field === 'string' && field.trim())) continue;
       if (!bricksetUrl.startsWith('https://brickset.com/')) continue;
@@ -111,7 +102,6 @@ export async function syncBricksetRetiring({
   const retiringSoon = [];
   const alreadyRetired = [];
   for (const row of sets.values()) {
-    if (leftUkEarly.has(row.set)) continue;
     if (row.exitDate >= windowFrom) retiringSoon.push(row);
     else alreadyRetired.push(row);
   }
@@ -127,7 +117,8 @@ export async function syncBricksetRetiring({
     requestCount,
     retiringSoonCount: retiringSoon.length,
     alreadyRetiredCount: alreadyRetired.length,
-    excludedLeftUkEarly: leftUkEarly.size,
+    retiringSoonLeftUk: retiringSoon.filter(({ ukLastAvailable }) =>
+      ukLastAvailable && ukLastAvailable < windowFrom).length,
     retiringSoon,
     alreadyRetired,
   };

@@ -161,6 +161,17 @@ test('HobbyDigi uses one exact title in the results, never another product price
     null,
   );
 });
+test('HobbyDigi records pre-order dates in English', () => {
+  for (const [source, expected] of [
+    ['Pre-order: 2027年2月 1-28日', 'Pre-order: 1-28 Feb 2027'],
+    ['Pre-order: 2026年12月 1-8日', 'Pre-order: 1-8 Dec 2026'],
+  ]) {
+    const page = hkPage(hkItem('10214').replace('Backorder : 1-2 weeks', source));
+    const row = parseObservation(page, hkTarget);
+    assert.equal(row.availability, expected);
+    assert.equal(row.amount, 2099);
+  }
+});
 test('challenge detection does not confuse ordinary reCAPTCHA libraries with an interstitial', () => {
   assert.equal(isChallenge('<title>Just a moment...</title>'), true);
   assert.equal(

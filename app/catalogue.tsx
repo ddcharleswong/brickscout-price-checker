@@ -716,7 +716,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   );
 }
 
-const retiredPageSize = 24;
+const retirementPageSize = 24;
 const retirementMonthFormat = new Intl.DateTimeFormat('en-GB', {
   month: 'short', year: 'numeric', timeZone: 'UTC',
 });
@@ -730,25 +730,30 @@ function BricksetRetirement({
   watch: string[];
   onWatch: (set: string) => void;
 }) {
-  const [retiredLimit, setRetiredLimit] = useState(retiredPageSize);
+  const [upcomingLimit, setUpcomingLimit] = useState(retirementPageSize);
+  const [retiredLimit, setRetiredLimit] = useState(retirementPageSize);
   const groups = [
     {
       id: 'brickset-retiring',
-      heading: '即將退市 · Retiring soon',
+      heading: 'Retiring soon',
       dateLabel: 'Retiring',
       cards: data.retiringSoon,
+      limit: upcomingLimit,
+      setLimit: setUpcomingLimit,
+      showUkAvailability: true,
       empty: 'No tracked sets have a Brickset exit date in the upcoming window.',
     },
     {
       id: 'brickset-retired',
-      heading: '已經退市 · Already retired',
+      heading: 'Already retired',
       dateLabel: 'Retired',
       cards: data.alreadyRetired,
       limit: retiredLimit,
+      setLimit: setRetiredLimit,
       empty: 'No tracked sets have a past Brickset exit date in this snapshot.',
     },
   ];
-  return groups.map(({ id, heading, dateLabel, cards, limit, empty }) => (
+  return groups.map(({ id, heading, dateLabel, cards, limit, setLimit, showUkAvailability, empty }) => (
     <section key={id} aria-labelledby={id + '-heading'}>
       <div className="retirement-notice">
         <h2 id={id + '-heading'}><b>{heading} ({cards.length})</b></h2>
@@ -763,23 +768,24 @@ function BricksetRetirement({
       </div>
       {cards.length > 0 && (
         <div id={id + '-cards'} className="product-grid">
-          {cards.slice(0, limit).map(({ product, exitDate }) => (
+          {cards.slice(0, limit).map(({ product, exitDate, noLongerSoldByLegoUk }) => (
             <ProductCard
               key={product.set}
               p={product}
               retirementNote={`${dateLabel}: ${retirementMonthFormat.format(new Date(exitDate))} (Brickset)`}
+              noLongerSoldByLegoUk={showUkAvailability && noLongerSoldByLegoUk}
               watched={watch.includes(product.set)}
               onWatch={() => onWatch(product.set)}
             />
           ))}
         </div>
       )}
-      {limit !== undefined && limit < cards.length && (
+      {limit < cards.length && (
         <button
           className="clear retirement-show-more"
           type="button"
           aria-controls={id + '-cards'}
-          onClick={() => setRetiredLimit((current) => current + retiredPageSize)}
+          onClick={() => setLimit((current) => current + retirementPageSize)}
         >
           Show more
         </button>

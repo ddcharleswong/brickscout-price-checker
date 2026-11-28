@@ -9,10 +9,10 @@ import categoryImages from '@/data/category-images.json';
 import bricksetRetiringData from '@/data/retiring-soon.json';
 import type { Product } from './catalogue-types';
 
-function matchBricksetDates(dates: { set: string; exitDate: string }[]) {
-  return dates.flatMap(({ set, exitDate }) => {
+function matchBricksetDates(dates: { set: string; exitDate: string; ukLastAvailable?: string | null }[]) {
+  return dates.flatMap(({ set, exitDate, ukLastAvailable }) => {
     const product = products.find((p) => p.set === set);
-    return product ? [{ product, exitDate }] : [];
+    return product ? [{ product, exitDate, ukLastAvailable }] : [];
   });
 }
 
@@ -20,7 +20,12 @@ const bricksetUpcoming = matchBricksetDates(bricksetRetiringData.retiringSoon);
 const bricksetPast = matchBricksetDates(bricksetRetiringData.alreadyRetired);
 
 function serializeBricksetCards(matches: typeof bricksetUpcoming) {
-  return matches.map(({ product, exitDate }) => ({ product: serializeProduct(product), exitDate }));
+  return matches.map(({ product, exitDate, ukLastAvailable }) => ({
+    product: serializeProduct(product),
+    exitDate,
+    noLongerSoldByLegoUk: Boolean(ukLastAvailable && bricksetRetiringData.fetchedAt &&
+      ukLastAvailable < bricksetRetiringData.fetchedAt),
+  }));
 }
 
 const themes = catalogueThemes(products);

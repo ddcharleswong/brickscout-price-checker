@@ -156,9 +156,12 @@ against Brickset’s 100-call daily limit.
 
 Review and commit the generated `data/retiring-soon.json`. It contains Brickset’s
 estimated exit dates from today through the next 12 months (Europe/London) and
-past exit dates for tracked sets. `excludedLeftUkEarly` counts sets in the upcoming
-window whose LEGO UK last-available date is already past. Those sets are omitted
-from both lists. A failed request leaves the previous snapshot in place. The Retiring soon tab credits
+past exit dates for tracked sets. Sets in the upcoming window stay in Retiring soon
+in Brickset exit-date order. If their LEGO UK last-available date precedes the
+snapshot date, their cards show “No longer sold by LEGO UK” and the sync counts
+them in `retiringSoonLeftUk`. Both sections show 24 cards at a time, with a
+Show more button to reveal the next 24. A failed request leaves the previous
+snapshot in place. The Retiring soon tab credits
 Brickset and uses the bundled snapshot. Hostinger never calls Brickset or needs
 the API key. When the snapshot changes, refresh the
 [Hostinger fallback snapshots](scripts/hostinger-fallback/README.md) so the
