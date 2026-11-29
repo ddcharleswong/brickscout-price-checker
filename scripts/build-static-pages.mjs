@@ -316,8 +316,9 @@ function setPage({
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const offers = prices.map(({ amount, currency, sellerUrl, availability }) => ({
+  const offers = prices.map(({ amount, currency, seller, sellerUrl, availability }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+    seller: seller ? { '@type': 'Organization', name: seller } : undefined,
     availability: schemaAvailability[publicOfferAvailability(availability)],
   }));
   return layout({

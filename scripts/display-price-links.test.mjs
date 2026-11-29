@@ -492,6 +492,18 @@ test('the rendered homepage has the navigation controls and featured picks in or
     ['11390', '10307', '21323', '21375', '67006']);
 });
 
+test('the Eiffel Tower product card links its recorded LEGO UK RRP', () => {
+  const p = products.find(({ set }) => set === '10307');
+  assert.ok(p);
+  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+  const source = 'https://www.lego.com/en-gb/product/eiffel-tower-10307';
+  const priceLink = markup.match(/<a\b[^>]*href="https:\/\/www\.lego\.com\/en-gb\/product\/eiffel-tower-10307"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(priceLink?.includes(source));
+  assert.match(priceLink, /£554\.99/);
+  assert.match(priceLink, /LEGO UK/);
+  assert.match(markup, /<img\b[^>]*loading="lazy"/);
+});
+
 test('a different seller at the winning amount stays in the list', () => {
   const original = products.find(({ set }) => set === '10371');
   const offers = productOffers(original);
