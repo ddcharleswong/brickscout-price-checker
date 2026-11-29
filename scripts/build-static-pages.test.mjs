@@ -91,6 +91,27 @@ test('home snapshot links the popular category tiles in order and links to the f
   }
 });
 
+test('home snapshot prioritizes the first featured image and category tile without webfonts', () => {
+  const home = snapshot('index.html');
+  const featured = home.match(/<div class="featured-slide featured-image"[^>]*>[\s\S]*?<img\b[^>]*>/)?.[0];
+  assert.ok(featured);
+  assert.match(featured, /alt="Lego 11390 /);
+  assert.match(featured, /loading="eager"/);
+  assert.match(featured, /fetchpriority="high"/i);
+  assert.doesNotMatch(featured, /loading="lazy"/);
+
+  const tiles = home.match(/id="home-category-results">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(tiles);
+  const [first, ...rest] = tiles.match(/<img\b[^>]*>/g);
+  assert.match(first, /loading="eager"/);
+  assert.match(first, /fetchpriority="high"/i);
+  for (const tile of rest) {
+    assert.match(tile, /loading="lazy"/);
+    assert.doesNotMatch(tile, /fetchpriority="high"/i);
+  }
+  assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com|geist/i);
+});
+
 test('the active homepage nav tab uses darker, heavier text without a tab underline', () => {
   const home = snapshot('index.html');
   const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
@@ -348,7 +369,7 @@ test('Eiffel Tower has a canonical set page, LEGO UK price history, and a featur
   assert.equal(product.name, 'Lego 10307 Eiffel Tower');
   assert.equal(product.theme, 'Icons');
   assert.equal(product.pieces, 10001);
-  assert.equal(product.age, '—');
+  assert.equal(product.age, '18+');
 
   const path = '/icons/10307-eiffel-tower/';
   const source = 'https://www.lego.com/en-gb/product/eiffel-tower-10307';
@@ -366,9 +387,10 @@ test('Eiffel Tower has a canonical set page, LEGO UK price history, and a featur
   assert.match(html, /<h1>Lego 10307 Eiffel Tower<\/h1>/);
   assert.match(html, /<dt>Pieces<\/dt><dd>10,001<\/dd>/);
   assert.match(html, /<dt>Release<\/dt><dd>2022<\/dd>/);
-  assert.doesNotMatch(html, /<dt>Age<\/dt>/);
-  assert.match(html, /£554\.99/);
-  assert.ok(html.includes(`href="${source}"`));
+  assert.match(html, /<dt>Age<\/dt><dd>18\+<\/dd>/);
+  const legoRow = sellerRow(product.set, 'LEGO UK');
+  assert.match(legoRow, /£554\.99 GBP/);
+  assert.ok(legoRow.includes(`href="${source}"`));
   assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
 });
 
@@ -792,7 +814,8 @@ test('40875 shows the LEGO UK sale on cards and its detail page while retaining 
   assert.match(detail, /<dt>Age<\/dt><dd>10\+<\/dd>/);
   const structured = productJsonLd(detail);
   assert.deepEqual(structured.offers.filter(({ url }) => url === source),
-    [{ '@type': 'Offer', price: 43.99, priceCurrency: 'GBP', url: source, availability: 'https://schema.org/InStock' }]);
+    [{ '@type': 'Offer', price: 43.99, priceCurrency: 'GBP', url: source, seller: { '@type': 'Organization', name: 'LEGO UK' },
+      availability: 'https://schema.org/InStock' }]);
   const history = JSON.parse(detail.match(/data-price-history="GBP"[^>]*><script type="application\/json">([^<]+)<\/script>/)[1]);
   assert.deepEqual(history.find(({ marketId }) => marketId === 'UK').points.map(({ date, amount }) => [date, amount]),
     [['2026-10-08', 54.99], [checkedDate, 43.99]]);
@@ -917,8 +940,9 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
     assert.ok(structured.description.startsWith(`LEGO ${set} `));
     const offers = productPrices(product);
     assert.deepEqual((structured.offers ?? []).map(({ availability, ...offer }) => offer),
-      offers.map(({ amount, currency, sellerUrl }) => ({
+      offers.map(({ amount, currency, seller, sellerUrl }) => ({
         '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+        ...(seller && { seller: { '@type': 'Organization', name: seller } }),
       })));
     const section = priceSection(html);
     assert.deepEqual(

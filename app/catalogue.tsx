@@ -223,14 +223,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const categoryTiles = isCategorySearch
     ? themes.filter((category) => matchesCategoryQuery(categorySearchTerms(category), categoryQuery))
     : popularCategories;
-  const categoryTile = (category: string) => {
+  const categoryTile = (category: string, index: number) => {
+    const prioritize = !isCategorySearch && index === 0;
     const image = categoryImages[category];
     return (
       <a key={category} href={categoryHref(category)}>
         {/* Thumbnails are already resized and encoded as static WebP assets. */}
         {/* oxlint-disable-next-line next/no-img-element */}
         <img src={image.path + assetVersion} alt={image.name}
-          width={image.width} height={image.height} loading="lazy" />
+          width={image.width} height={image.height}
+          loading={prioritize ? "eager" : "lazy"} fetchPriority={prioritize ? "high" : undefined} />
         <span>{categoryLabel(category)}</span>
         <b>{categoryCounts[category]}</b>
       </a>
@@ -715,7 +717,11 @@ function FeaturedCarousel({
           aria-label={`View ${p.name}`}
         >
           <div className="featured-slide featured-image" key={p.set}>
-            <ProductArt product={p} />
+            <ProductArt
+              product={p}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : undefined}
+            />
           </div>
           <span className="featured-art-label">
             FEATURED SET <b>#{p.set}</b>

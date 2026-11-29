@@ -22,7 +22,14 @@ export function imageSource(image?: string | null) {
 
 type CardImage = { primary?: string; fallback?: string };
 
-export function ProductArt({ product, image }: { product: Product; image?: CardImage }) {
+export function ProductArt({
+  product, image, loading = 'lazy', fetchPriority,
+}: {
+  product: Product;
+  image?: CardImage;
+  loading?: ComponentProps<'img'>['loading'];
+  fetchPriority?: ComponentProps<'img'>['fetchPriority'];
+}) {
   const jpg = `/product-images/${product.set}.jpg`;
   const fallbackImage = imageSource(localWebp(jpg)) ?? jpg;
   const primaryImage = image ? image.primary : imageSource(product.image) ?? fallbackImage;
@@ -55,7 +62,8 @@ export function ProductArt({ product, image }: { product: Product; image?: CardI
           style={image?.fallback ? { backgroundImage: `url("${image.fallback}")` } : undefined}
           width={400}
           height={400}
-          loading="lazy"
+          loading={loading}
+          fetchPriority={fetchPriority}
           ref={image ? undefined : (element) => {
             if (element?.complete && element.naturalWidth === 0) handleImageError();
           }}
