@@ -71,9 +71,21 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-29">29 November 2026</time></p>
+        <h2>LEGO UK Black Friday sale runs through Cyber Monday</h2>
+        <p style={bodyStyle}>Existing LEGO UK Black Friday sale observations now show an end date of 30 November inclusive, while stocks last. They show as past deals from 1 December. <a href="https://www.lego.com/en-gb/black-friday-deals">Official LEGO UK Black Friday terms</a></p>
+        <ul style={bodyStyle}>
+          <li>10294 Titanic £501.49 (RRP £589.99), 21330 Home Alone £233.99 (RRP £259.99), 10356 Star Trek U.S.S. Enterprise NCC-1701-D £279.99 (RRP £349.99), and 21369 The X-Files £143.99 (RRP £179.99).</li>
+          <li>40875 Up-Scaled Mrs. Claus Minifigure, 40806 Gingerbread AT-AT Walker, and 40820 Up-Scaled Santa Minifigure were each £43.99 (RRP £54.99).</li>
+          <li>40865 Buddy the Elf £27.99 (RRP £34.99) and 40743 Christmas Table Decoration £27.99 (RRP £39.99).</li>
+        </ul>
+        <p style={bodyStyle}>Other Christmas sets checked, including Holiday House and Christmas Stocking, had no official sale price listed.</p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-11-29">29 November 2026</time></p>
         <h2>UK Black Friday deals and upcoming set watch</h2>
         <ul style={bodyStyle}>
-          <li>LEGO UK wave three added 40868 Up-Scaled Red Minifigure at £59.49 and 76419 Hogwarts Castle and Grounds at £127.49. The sale ended on 29 November. <a href="https://www.brickfanatics.com/lego-black-friday-wave-three-pokemon-minifigure">Brick Fanatics</a></li>
+          <li>LEGO UK wave three added 40868 Up-Scaled Red Minifigure at £59.49 and 76419 Hogwarts Castle and Grounds at £127.49. LEGO UK sale terms ran through 30 November. <a href="https://www.brickfanatics.com/lego-black-friday-wave-three-pokemon-minifigure">Brick Fanatics</a></li>
           <li>The existing 28 November observation for 10352 Krusty Burger remains £143.99. The Brick Fan reported a 20–30% UK/EU discount range on 29 November for 10352 and 75192 Millennium Falcon. The report gave no exact price for 75192. <a href="https://www.thebrickfan.com/last-day-for-lego-black-friday-2026-deals-more-4x-sets-added/">The Brick Fan</a></li>
           <li>Disney Store UK prices with EXTRA20 applied were £35.99 for 75405, £95.99 for 75389, £35.99 for 75406, £35.99 for 75402 and £56.99 for 75416. The free It’s a Small World Holiday pin could be added in the basket on spends of £60 or more. <a href="https://www.brickfanatics.com/disney-store-extra-20-off-free-gift-black-friday">Brick Fanatics</a></li>
           <li>Amazon UK’s first reported discount on 11379 Bookshop: Book Nook was £108. The Disney Store and Amazon reports gave no end date. ZoeBrick displays these observations as current through 30 November and as past deals from 1 December. <a href="https://www.brickfanatics.com/lego-bookshop-book-nook-finally-discounted-amazon">Brick Fanatics</a></li>

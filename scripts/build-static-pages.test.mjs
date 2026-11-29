@@ -605,7 +605,7 @@ test('observations from both owner-supplied Black Friday batches have valid pric
     assert.deepEqual([row.currency, row.marketId, row.seller, row.sourceType, row.checkedDate],
       ['GBP', 'UK', 'LEGO UK', 'official-store', '2026-11-28'], set);
     assert.ok(!Object.hasOwn(row, 'availability'), set);
-    assert.equal(row.offerEnds, '2026-11-29', set);
+    assert.equal(row.offerEnds, '2026-11-30', set);
     const url = legoUkOfficialPrices[set]?.url ?? legoUkNewStoreListings[set]?.url ??
       'https://www.lego.com/en-gb/categories/sales-and-deals?page=6';
     assert.match(row.sellerUrl, /^https:\/\/www\.lego\.com\/en-gb\//, set);
@@ -914,7 +914,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261129b';
+    const versionedImage = image + '?v=20261129c';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -1072,10 +1072,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261129b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261129c" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261129b" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261129c" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1110,7 +1110,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261129b']);
+  assert.deepEqual(versions[0], [version, '?v=20261129c']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1172,7 +1172,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261129b" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261129c" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1427,6 +1427,17 @@ test('generated category cards display only piece counts in their stats rows', (
 const waveThree = 'https://www.brickfanatics.com/lego-black-friday-wave-three-pokemon-minifigure';
 const disneyReport = 'https://www.brickfanatics.com/disney-store-extra-20-off-free-gift-black-friday';
 const amazonReport = 'https://www.brickfanatics.com/lego-bookshop-book-nook-finally-discounted-amazon';
+const confirmedOfficialDeals = [
+  ['10294', 501.49, 589.99],
+  ['21330', 233.99, 259.99],
+  ['10356', 279.99, 349.99],
+  ['21369', 143.99, 179.99],
+  ['40875', 43.99, 54.99],
+  ['40806', 43.99, 54.99],
+  ['40820', 43.99, 54.99],
+  ['40865', 27.99, 34.99],
+  ['40743', 27.99, 39.99],
+];
 const weekendDeals = [
   ['40868', 59.49, 69.99, 'LEGO UK', waveThree],
   ['76419', 127.49, 149.99, 'LEGO UK', waveThree],
@@ -1437,6 +1448,11 @@ const weekendDeals = [
   ['75402', 35.99, 59.99, 'Disney Store', disneyReport],
   ['75416', 56.99, 94.99, 'Disney Store', disneyReport],
   ['11379', 108, 119.99, 'Amazon UK', amazonReport],
+  ...confirmedOfficialDeals.map(([set, sale, rrp]) =>
+    [set, sale, rrp, 'LEGO UK', set === '40743'
+      ? 'https://www.lego.com/en-gb/product/christmas-table-decoration-40743'
+      : observations.find((row) => row.setNumber === set && row.seller === 'LEGO UK' &&
+        row.sourceType === 'official-store' && row.checkedDate === '2026-11-28' && row.amount === sale).source]),
 ];
 
 test('Black Friday observations expire on London dates across cards, detail rows and structured offers', async () => {
@@ -1453,8 +1469,9 @@ test('Black Friday observations expire on London dates across cards, detail rows
         const prices = productPrices(product);
         const offer = prices.find((row) => row.source === source && row.amount === amount && row.offerEnds);
         const displayOnly = seller !== 'LEGO UK';
-        const end = displayOnly ? '2026-11-30' : '2026-11-29';
-        const checked = set === '10352' ? '2026-11-28' : '2026-11-29';
+        const end = '2026-11-30';
+        const checked = set === '10352' || confirmedOfficialDeals.some(([number]) => number === set)
+          ? '2026-11-28' : '2026-11-29';
         const current = date <= end;
         assert.deepEqual(
           [offer.seller, offer.marketId, offer.currency, offer.listAmount, offer.checkedDate, offer.offerEnds, Boolean(offer.offerEndIsDisplayOnly)],
@@ -1463,7 +1480,7 @@ test('Black Friday observations expire on London dates across cards, detail rows
         if (displayOnly) assert.equal(offer.sellerUrl, undefined, set);
         const assertDeal = (html) => {
           for (const value of [seller, formatPrice(amount, 'GBP'), formatPrice(listAmount, 'GBP'),
-            `datetime="${checked}"`, `href="${source}"`, displayOnly ? 'Display window through 30 Nov 2026' : 'Sale ends 29 Nov 2026']) {
+            `datetime="${checked}"`, `href="${source}"`, displayOnly ? 'Display window through 30 Nov 2026' : 'Sale ends 30 Nov 2026']) {
             assert.ok(html.replaceAll('dateTime=', 'datetime=').includes(value), `${set} on ${date} missing ${value}`);
           }
           assert.equal(html.includes('Past deal'), !current, set);
@@ -1500,6 +1517,8 @@ test('Black Friday observations expire on London dates across cards, detail rows
   }
   assert.ok(!productPrices(productsBySet.get('75192')).some((row) =>
     row.marketId === 'UK' && row.sourceType === 'official-store' && row.amount < 734.99));
+  assert.ok(!productPrices(productsBySet.get('40958')).some((row) =>
+    row.seller === 'LEGO UK' && row.sourceType === 'official-store' && row.amount < 29.99));
 });
 
 test('unconfirmed upcoming sets have searchable cards and sourced watch pages without prices', () => {
