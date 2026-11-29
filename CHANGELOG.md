@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.23 — 2026-11-29
 
-- Codex for Charles via 馬拉糕 prioritized the first featured and category images and removed unused Geist webfonts to speed up the homepage. Product structured data now includes recorded seller names. The existing Eiffel Tower entry gained the official 18+ age rating, and its recorded £554.99 LEGO UK RRP was verified on the card and set page. Charles approved the changes on 29 Nov 2026 (Europe/London). PR_URL_TBD.
+- Codex for Charles via 馬拉糕 prioritized the first featured and category images and removed unused Geist webfonts to speed up the homepage. Product structured data now includes recorded seller names. The existing Eiffel Tower entry gained the official 18+ age rating, and its recorded £554.99 LEGO UK RRP was verified on the card and set page. Charles approved the changes on 29 Nov 2026 (Europe/London). [Pull request #50](https://github.com/ddcharleswong/brickscout-price-checker/pull/50).
 
 ## v2.4.22 — 2026-11-29
 
