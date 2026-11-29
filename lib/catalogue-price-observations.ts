@@ -84,5 +84,23 @@ function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
 }
 
 export function productPrices(product: CatalogueProduct) {
-  return latestLinkedPrices(productPriceRecords(product));
+  const records = productPriceRecords(product);
+  const prices = latestLinkedPrices(records);
+  const timedDates = new Map<string, string>();
+  const sellerKey = (row: PriceRecord) => JSON.stringify([row.marketId, row.seller.trim().toLowerCase()]);
+  for (const row of prices) {
+    if (!row.offerEnds) continue;
+    const key = sellerKey(row);
+    if (row.checkedDate > (timedDates.get(key) ?? '')) timedDates.set(key, row.checkedDate);
+  }
+  if (!timedDates.size) return prices;
+  // A timed promotion supersedes earlier prices from the same seller. Retain
+  // its separate official benchmark and any newer observations.
+  const display = prices.filter((row) => row.offerEnds || row.sourceType === 'official-rrp' ||
+    row.checkedDate > (timedDates.get(sellerKey(row)) ?? ''));
+  for (const rrp of latestLinkedPrices(records.filter((row) => row.sourceType === 'official-rrp'))) {
+    if (timedDates.has(sellerKey(rrp)) && !display.some((row) =>
+      row.sourceType === 'official-rrp' && sellerKey(row) === sellerKey(rrp))) display.push(rrp);
+  }
+  return display;
 }

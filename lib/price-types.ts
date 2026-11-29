@@ -1,13 +1,15 @@
 import { verifiedObservationDate } from './observation-date.mjs';
 import marketData from '@/data/markets.json';
-import { carousellSellerPriceUrl, isSellerPriceUrl } from './source-url';
+import { carousellSellerPriceUrl, isSellerPriceUrl, isSourceUrl } from './source-url';
 export type Market = { id: string; name: string; currency: string };
 export const announcedRrpLabel = 'Official RRP (announced)';
 export type PriceRecord = {
   setNumber: string;
   marketId: string;
   seller: string;
-  sellerUrl: string;
+  sellerUrl?: string;
+  offerEnds?: string;
+  offerEndIsDisplayOnly?: boolean;
   amount: number;
   currency: string;
   checkedDate: string;
@@ -40,7 +42,7 @@ export function selectLatestPrices(records: PriceRecord[]): PriceRecord[] {
     const checkedDate = verifiedObservationDate(record);
     if (!checkedDate || markets.find((m) => m.id === record.marketId)?.currency !== record.currency)
       continue;
-    const key = JSON.stringify([record.marketId, record.seller.trim().toLowerCase()]);
+    const key = JSON.stringify([record.marketId, record.seller.trim().toLowerCase(), record.offerEnds ?? null]);
     const previous = latest.get(key);
     if (!previous || checkedDate >= previous.checkedDate) {
       latest.set(key, checkedDate === record.checkedDate ? record : { ...record, checkedDate });
@@ -54,6 +56,7 @@ export function latestLinkedPrices(records: PriceRecord[]): PriceRecord[] {
     const carousellUrl = carousellSellerPriceUrl(record.seller, record.sellerUrl, record.source);
     if (carousellUrl && carousellUrl !== record.sellerUrl) return [{ ...record, sellerUrl: carousellUrl }];
     if (isSellerPriceUrl(record.sellerUrl)) return [record];
+    if (record.offerEnds && isSourceUrl(record.source)) return [record];
     return isSellerPriceUrl(record.source) ? [{ ...record, sellerUrl: record.source }] : [];
   });
   return selectLatestPrices(linked);

@@ -1,4 +1,4 @@
-import { verifiedObservationDate } from './observation-date.mjs';
+import { observationDate, verifiedObservationDate } from './observation-date.mjs';
 import priceData from '@/data/prices.json';
 import { markets, selectLatestPrices, latestLinkedPrices, type PriceRecord } from './price-types';
 export { markets, announcedRrpLabel, type Market, type PriceRecord } from './price-types';
@@ -23,7 +23,9 @@ for (const record of records) {
     !record.seller ||
     !record.source ||
     !Number.isFinite(record.amount) ||
-    record.amount < 0
+    record.amount < 0 ||
+    (record.offerEnds !== undefined && (observationDate(record.offerEnds) !== record.offerEnds ||
+      record.offerEnds < record.checkedDate))
   ) {
     throw new Error(
       `Invalid price: ${record.setNumber}/${record.marketId}/${record.seller}`,

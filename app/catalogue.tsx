@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
-import { ProductCard, ProductArt, cardPriceSortValue } from '@/components/product-card';
+import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { Product } from './catalogue-types';
@@ -146,7 +146,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       list.sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
     if (sort === 'Highest discount')
-      list = [...list].sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0));
+      list = [...list].sort((a, b) => cardDiscount(b) - cardDiscount(a));
     if (sort === 'Most pieces')
       list = [...list].sort((a, b) => (b.pieces ?? 0) - (a.pieces ?? 0));
     if (sort === 'Highest data confidence')

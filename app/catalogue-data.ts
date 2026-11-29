@@ -16614,6 +16614,7 @@ export function applyDatedPrices(p: Product): Product {
   }
   let latestCheck = '';
   for (const row of latestLinkedPricesForSet(p.set)) {
+    if (!row.sellerUrl || row.offerEnds) continue;
     const reference = row.amount;
     if (row.checkedDate > latestCheck) latestCheck = row.checkedDate;
     if (row.marketId === 'TW' && row.seller === 'BidBuy4U') {

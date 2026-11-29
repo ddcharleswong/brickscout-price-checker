@@ -54,7 +54,7 @@ const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts')
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 
-test('every displayed offer and official RRP has a recorded seller HTTPS link', () => {
+test('every displayed price has a recorded HTTPS seller or time-limited article source', () => {
   const ids = new Set(products.map((p) => p.set));
   const observations = require('../data/prices.json');
   for (const row of observations) {
@@ -63,7 +63,7 @@ test('every displayed offer and official RRP has a recorded seller HTTPS link', 
   }
   for (const p of [...products, ...retiringProducts]) {
     for (const row of productPrices(p)) {
-      assert.ok(isSellerPriceUrl(row.sellerUrl), `${p.set} ${row.seller}: ${row.sellerUrl}`);
+      assert.ok(isSellerPriceUrl(row.sellerUrl) || (row.offerEndIsDisplayOnly && isSourceUrl(row.source)), `${p.set} ${row.seller}: ${row.sellerUrl}`);
     }
     for (const offer of productOffers(p)) {
       assert.ok(isSellerPriceUrl(offer.url), `${p.set} ${offer.retailer}: ${offer.url}`);
@@ -398,7 +398,9 @@ test('product card shows the three cheapest prices and keeps the rest in a close
 test('all cards show their recorded linked LEGO UK official price', () => {
   let eligible = 0;
   for (const p of [...products, ...retiringProducts]) {
-    const official = productPrices(p).find(
+    const prices = productPrices(p);
+    if (prices.some((row) => row.offerEnds && row.seller === 'LEGO UK')) continue;
+    const official = prices.find(
       (row) => row.marketId === 'UK' && row.sourceType === 'official-rrp',
     );
     if (!official) continue;

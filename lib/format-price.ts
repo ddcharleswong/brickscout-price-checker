@@ -1,3 +1,4 @@
+import { displayBuildDate, isCurrentOffer } from './display-date';
 import type { PriceRecord } from './price-types';
 
 export function formatPrice(amount: number, currency: string): string {
@@ -41,7 +42,11 @@ export function officialUkSaleDiscount(record: PriceRecord) {
   return undefined;
 }
 
-export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
+const offerEndDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
+export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord, asOf = displayBuildDate) {
   const lines = [
     publicOfferAvailability(offer.availability),
     offer.condition && `Condition: ${offer.condition}`,
@@ -51,6 +56,17 @@ export function offerDetailLines(offer: PriceRecord, rrp?: PriceRecord) {
   const discount = officialUkSaleDiscount(offer);
   if (discount !== undefined && offer.listAmount !== undefined) {
     lines.push(`Was ${formatPrice(offer.listAmount, offer.currency)} · ${discount}% off`);
+  }
+  if (offer.offerEnds) {
+    const end = offerEndDate.format(new Date(offer.offerEnds));
+    if (!isCurrentOffer(offer, asOf)) lines.unshift(offer.checkedDate > asOf ? 'Later observation' : 'Past deal');
+    if (discount === undefined && offer.listAmount !== undefined) {
+      lines.push(`RRP ${formatPrice(offer.listAmount, offer.currency)}`);
+    }
+    lines.push(offer.offerEndIsDisplayOnly
+      ? `Display window through ${end}. Retailer end date unpublished.`
+      : `Sale ends ${end}`);
+    if (offer.note) lines.push(offer.note);
   }
   if (offer.sourceType !== 'official-rrp' && rrp?.currency === offer.currency) {
     const difference = rrp.amount - offer.amount;

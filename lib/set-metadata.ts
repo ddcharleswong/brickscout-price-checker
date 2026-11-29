@@ -32,6 +32,10 @@ export function setMetadata(
   const name = setName(product);
   const identity = `LEGO ${product.set}${name ? ' ' + name : ''}`;
   const title = shorten(identity, 60 - ' | ZoeBrick'.length);
+  if (product.status === 'Unconfirmed') {
+    return { title: shorten(`${identity} (Unconfirmed)`, 60 - ' | ZoeBrick'.length),
+      description: `Unconfirmed watch entry for ${identity}. Reported ${product.checked}.` };
+  }
   const release = recordedRelease(product.release);
   const pieces = product.pieces && `${product.pieces.toLocaleString('en-GB')} pieces`;
   const facts = [product.theme, pieces, release].filter(Boolean).join(' · ');

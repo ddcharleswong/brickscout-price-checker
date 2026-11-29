@@ -1,5 +1,6 @@
 const publicStatuses = new Set([
   'Announced',
+  'Unconfirmed',
   'Coming soon',
   'Upcoming',
   'Pre-order',
