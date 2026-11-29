@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.22 — 2026-11-29
 
-- Codex for Charles via 馬拉糕 added factual Product descriptions, Offer availability based on recorded labels, a short lowest-recorded-price summary on set pages, and a site brief at `/llms.txt`. Charles approved this GEO / AI-search pass so AI crawlers and shoppers can read the catalogue facts, availability and recorded prices more easily. PR_URL_TBD
+- Codex for Charles via 馬拉糕 added factual Product descriptions, Offer availability based on recorded labels, a short lowest-recorded-price summary on set pages, and a site brief at `/llms.txt`. Charles approved this GEO / AI-search pass so AI crawlers and shoppers can read the catalogue facts, availability and recorded prices more easily. [Pull request #49](https://github.com/ddcharleswong/brickscout-price-checker/pull/49).
 
 ## v2.4.21 — 2026-11-28
 
