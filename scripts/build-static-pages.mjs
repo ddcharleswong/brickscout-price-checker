@@ -8,6 +8,7 @@ import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
+import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -118,6 +119,13 @@ function amazonButton({ href, linkLabel, rel, target }) {
 
 const marketLabels = { UK: ['🇬🇧', 'UK'], HK: ['🇭🇰', 'Hong Kong'], TW: ['🇹🇼', 'Taiwan'] };
 const shortDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const schemaAvailability = {
+  'In stock': 'https://schema.org/InStock',
+  'Available now': 'https://schema.org/InStock',
+  'Sold out': 'https://schema.org/OutOfStock',
+  'Pre-order': 'https://schema.org/PreOrder',
+  Backorder: 'https://schema.org/BackOrder',
+};
 
 function marketLabel(market) {
   const [flag, label] = marketLabels[market] ?? ['', market];
@@ -275,14 +283,30 @@ function sourceSection(product, prices, isSourceUrl) {
 
 function setPage({
   RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-  path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl,
+  path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
 }) {
   const { product, image, prices } = item;
+  const { formatPrice, publicOfferAvailability, sortOffersByPrice } = offerDetails;
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
   const gift = product.status === 'Gift with purchase';
+  const theme = recordedFact(product.theme);
+  const pieces = product.pieces?.toLocaleString('en-GB');
+  const name = recordedFact(setName(product));
+  const identity = ['LEGO', product.set, name].filter(Boolean).join(' ');
+  const description = [
+    `${identity}.`,
+    theme && `The theme is ${theme}.`,
+    pieces && `Piece count is ${pieces}.`,
+  ].filter(Boolean).join(' ');
+  const lowest = sortOffersByPrice(prices, exchangeRates.rates)[0];
+  const checkedDate = lowest && verifiedObservationDate(lowest);
+  const priceKind = lowest?.sourceType === 'official-rrp' ? 'list price' : 'price';
+  const summary = lowest
+    ? `The lowest recorded ${priceKind} for ${escape(identity)} is ${escape(formatPrice(lowest.amount, lowest.currency))} at ${escape(lowest.seller)}${checkedDate ? ` (checked ${checkedTime(checkedDate)})` : ''}.`
+    : `No recorded price is currently available for ${escape(identity)}.`;
   const facts = [
-    ['Theme', recordedFact(product.theme)],
-    ['Pieces', product.pieces?.toLocaleString('en-GB')],
+    ['Theme', theme],
+    ['Pieces', pieces],
     ['Age', recordedFact(product.age)],
     ['Release', recordedRelease(product.release)],
     ['Minifigures', product.minifigs],
@@ -292,8 +316,9 @@ function setPage({
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const offers = prices.map(({ amount, currency, sellerUrl }) => ({
+  const offers = prices.map(({ amount, currency, sellerUrl, availability }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+    availability: schemaAvailability[publicOfferAvailability(availability)],
   }));
   return layout({
     ...metadata,
@@ -303,11 +328,13 @@ function setPage({
     css,
     product: {
       '@type': 'Product', name: product.name, sku: product.set, mpn: product.set, url: absolute(path),
+      description,
       brand: { '@type': 'Brand', name: 'LEGO' },
       ...(image.primary && { image: absolute(image.primary) }),
       ...(offers.length && { offers }),
     },
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
+<p class="static-muted">${summary}</p>
 ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : ''}
 <dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
@@ -375,7 +402,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }] =
+    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, sortOffersByPrice }, { publicSetStatus }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts',
@@ -390,6 +417,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     displayCheapest,
     freshAmazonPrice,
     amountInGbp,
+    sortOffersByPrice,
     formatPrice,
     asOf: asOf ?? displayBuildDate,
   };
@@ -465,7 +493,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     const metadata = setMetadata(product, item.prices, exchangeRates.rates);
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-      path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl,
+      path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
     }));
     save(old, redirectPage(path, css), false);
   }
@@ -476,6 +504,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     ...themes.slice(1).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB')),
   ];
   copyFileSync(new URL('../public/price-history.js', import.meta.url), join(outDir, 'price-history.js'));
+  copyFileSync(new URL('../public/llms.txt', import.meta.url), join(outDir, 'llms.txt'));
   copyFileSync(new URL('../lib/category-search.mjs', import.meta.url), join(outDir, 'category-search.js'));
   save('/categories/', layout({
     title: 'All categories',

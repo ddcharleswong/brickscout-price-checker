@@ -1,0 +1,21 @@
+# ZoeBrick
+
+> ZoeBrick is an independent LEGO price comparison site for the UK, Hong Kong and Taiwan.
+
+## Pages
+
+- [Homepage and catalogue](https://zoebrick.com/)
+- [Category directory](https://zoebrick.com/categories/): Browse category pages by LEGO theme and follow links to individual set pages.
+- [Sitemap](https://zoebrick.com/sitemap.xml): Find individual set pages and other catalogue pages.
+- [Retirement Tracker](https://zoebrick.com/#retirement-tracker)
+- [Privacy](https://zoebrick.com/privacy/)
+- [Contact](https://zoebrick.com/contact/)
+- [Affiliate disclosure](https://zoebrick.com/affiliate-disclosure/)
+
+## Catalogue and prices
+
+Set names, themes and piece counts come from the Rebrickable catalogue. A daily Rebrickable sync verifies and fills names, themes, release years and piece counts for sets ZoeBrick already tracks.
+
+Recorded prices come from dated retailer and marketplace sources shown on each set page. Amazon does not supply the recorded catalogue prices used in Product structured data. Marketplace asking prices, including Carousell listings, represent seller asks rather than completed sales. Stock may be unverified.
+
+A displayed check date identifies when the source record was checked. Prices are historical observations rather than a live feed. ZoeBrick does not run an automatic weekly retailer-price refresh or automatic new-release discovery.

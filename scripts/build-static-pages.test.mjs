@@ -52,6 +52,10 @@ const decode = (value) => value.replace(/&(amp|quot|lt|gt|#39|#x27);/g, (_, enti
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
   .map(([, json]) => JSON.parse(json));
 
+function productJsonLd(html) {
+  return jsonLd(html).find((entry) => entry['@type'] === 'Product');
+}
+
 async function buildFixture(dir, date) {
   const css = join(dir, '_next/static/css');
   mkdirSync(css, { recursive: true });
@@ -407,8 +411,9 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
     );
   });
   const generatedRoutes = ['/privacy/', '/contact/', '/affiliate-disclosure/', '/categories/', ...categoryRoutes, ...products.map(setPath)];
-  const urls = [...readFileSync(join(outDir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map(([, url]) => url);
+  const sitemap = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, /<lastmod>/);
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
   assert.equal(urls.length, 1665);
   assert.ok(urls.every((url) => !/^\/changelog\/?$/.test(new URL(url).pathname)));
@@ -785,9 +790,9 @@ test('40875 shows the LEGO UK sale on cards and its detail page while retaining 
   assert.match(legoRow, /<small>Available now<\/small><small>Was £54\.99 · 20% off<\/small>/);
   assert.match(detail, /<dt>Pieces<\/dt><dd>904<\/dd>/);
   assert.match(detail, /<dt>Age<\/dt><dd>10\+<\/dd>/);
-  const structured = jsonLd(detail).find((entry) => entry['@type'] === 'Product');
+  const structured = productJsonLd(detail);
   assert.deepEqual(structured.offers.filter(({ url }) => url === source),
-    [{ '@type': 'Offer', price: 43.99, priceCurrency: 'GBP', url: source }]);
+    [{ '@type': 'Offer', price: 43.99, priceCurrency: 'GBP', url: source, availability: 'https://schema.org/InStock' }]);
   const history = JSON.parse(detail.match(/data-price-history="GBP"[^>]*><script type="application\/json">([^<]+)<\/script>/)[1]);
   assert.deepEqual(history.find(({ marketId }) => marketId === 'UK').points.map(({ date, amount }) => [date, amount]),
     [['2026-10-08', 54.99], [checkedDate, 43.99]]);
@@ -879,7 +884,7 @@ test('every catalogue image is local and recovered photos reach set pages and so
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261128e';
+    const versionedImage = image + '?v=20261129a';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -893,23 +898,88 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
     const product = products.find((entry) => entry.set === set);
     const html = setDocument(set);
     const [breadcrumbs, structured] = jsonLd(html);
+    assert.equal(breadcrumbs['@type'], 'BreadcrumbList');
+    assert.equal(breadcrumbs['@context'], 'https://schema.org');
+    for (const [index, crumb] of breadcrumbs.itemListElement.entries()) {
+      assert.equal(crumb['@type'], 'ListItem');
+      assert.equal(crumb.position, index + 1);
+      assert.ok(crumb.name);
+      assert.equal(new URL(crumb.item).origin, new URL(site).origin);
+    }
     assert.equal(breadcrumbs.itemListElement[1].item, new URL(categoryHref(product.theme), site).href);
     assert.equal(structured['@type'], 'Product');
+    assert.equal(structured['@context'], 'https://schema.org');
     assert.equal(structured.sku, set);
     assert.equal(structured.url, new URL(setPath(product), site).href);
     assert.equal(breadcrumbs.itemListElement.at(-1).item, structured.url);
     assert.equal(structured.mpn, set);
     assert.equal(structured.name, product.name);
+    assert.ok(structured.description.startsWith(`LEGO ${set} `));
     const offers = productPrices(product);
-    assert.deepEqual(structured.offers ?? [], offers.map(({ amount, currency, sellerUrl }) => ({
-      '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
-    })));
+    assert.deepEqual((structured.offers ?? []).map(({ availability, ...offer }) => offer),
+      offers.map(({ amount, currency, sellerUrl }) => ({
+        '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+      })));
     const section = priceSection(html);
     assert.deepEqual(
       [...section.matchAll(/Checked <time datetime="([^"]+)"/g)].map(([, date]) => date).sort(compareText),
       offers.map(({ checkedDate }) => checkedDate).sort(compareText),
     );
   }
+});
+
+test('Product descriptions use catalogue facts and offer availability reflects recorded labels', () => {
+  const mrsClaus = productJsonLd(setDocument('40875'));
+  assert.equal(mrsClaus.description,
+    'LEGO 40875 Up-Scaled Mrs. Claus Minifigure. The theme is Seasonal. Piece count is 904.');
+  assert.deepEqual(mrsClaus.offers.map(({ availability }) => availability),
+    ['https://schema.org/InStock', undefined, undefined, undefined]);
+
+  const towerBridge = productJsonLd(setDocument('21067'));
+  assert.deepEqual(towerBridge.offers.map(({ availability }) => availability), [
+    undefined, undefined, 'https://schema.org/InStock', undefined, 'https://schema.org/InStock',
+    undefined, 'https://schema.org/OutOfStock', 'https://schema.org/OutOfStock', undefined,
+  ]);
+  for (const [set, recordedLabel, expected] of [
+    ['11390', /^Pre-order:/, 'https://schema.org/PreOrder'],
+    ['10214', /^Backorder /, 'https://schema.org/BackOrder'],
+    ['21375', /^Available to order/, undefined],
+    ['21034', /^User-supplied Carousell profile-text snapshot/, undefined],
+  ]) {
+    const prices = productPrices(productsBySet.get(set));
+    const index = prices.findIndex(({ availability }) => recordedLabel.test(availability ?? ''));
+    assert.notEqual(index, -1, set);
+    const offer = productJsonLd(setDocument(set)).offers[index];
+    assert.equal(offer.url, prices[index].sellerUrl);
+    assert.equal(offer.availability, expected);
+  }
+});
+
+test('set pages show one answer-first summary based on linked prices and their check dates', () => {
+  for (const [set, sentence] of [
+    ['40875', 'The lowest recorded price for LEGO 40875 Up-Scaled Mrs. Claus Minifigure is HK$440 at BrickDeal (Carousell) (checked <time datetime="2026-11-15">15 Nov 2026</time>).'],
+    ['21034', 'The lowest recorded price for LEGO 21034 London is HK$280 at BrickDeal (Carousell) (checked <time datetime="2026-11-15">15 Nov 2026</time>).'],
+    ['10197', 'No recorded price is currently available for LEGO 10197 Fire Brigade.'],
+  ]) {
+    const html = setDocument(set);
+    const summary = `<p class="static-muted">${sentence}</p>`;
+    assert.equal(html.split(summary).length - 1, 1, set);
+    assert.ok(html.includes(`</h1>\n${summary}`), set);
+  }
+  assert.equal(displayCheapest('21034', productPrices(productsBySet.get('21034')), asOf).offer.seller, 'Amazon UK');
+  assert.ok(!observations.some(({ setNumber }) => setNumber === '10197'));
+  assert.deepEqual(productPrices(productsBySet.get('10197')), []);
+  assert.ok(!Object.hasOwn(productJsonLd(setDocument('10197')), 'offers'));
+});
+
+test('the static build emits an English site brief at /llms.txt', () => {
+  const brief = readFileSync(join(outDir, 'llms.txt'), 'utf8');
+  assert.match(brief, /^# ZoeBrick\n/);
+  assert.match(brief, /ZoeBrick is an independent LEGO price comparison site for the UK, Hong Kong and Taiwan/);
+  assert.match(brief, /https:\/\/zoebrick\.com\/sitemap\.xml/);
+  assert.match(brief, /A daily Rebrickable sync/);
+  assert.match(brief, /does not run an automatic weekly retailer-price refresh/);
+  assert.doesNotMatch(brief, /[^\x20-\x7e\n]|\b(?:Charles|Wong)\b|daily[^.\n]*(?:prices?|price refresh)|prices?[^.\n]*daily/i);
 });
 
 test('static set price rows keep their recorded offer details', () => {
@@ -971,10 +1041,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261128e" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261129a" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261128e" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261129a" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1009,7 +1079,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261128e']);
+  assert.deepEqual(versions[0], [version, '?v=20261129a']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1070,7 +1140,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261128e" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261129a" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 

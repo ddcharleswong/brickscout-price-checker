@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.22 — 2026-11-29
+
+- Codex for Charles via 馬拉糕 added factual Product descriptions, Offer availability based on recorded labels, a short lowest-recorded-price summary on set pages, and a site brief at `/llms.txt`. Charles approved this GEO / AI-search pass so AI crawlers and shoppers can read the catalogue facts, availability and recorded prices more easily. PR_URL_TBD
+
 ## v2.4.21 — 2026-11-28
 
 - On 28 Nov 2026 (Europe/London), Codex fixed the React and static footer layouts at Charles's request because the crowded non-wrapping flex row squeezed the brand and links. The simplified footer keeps the brand, four controls and one disclosure: “Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases.” Codex moved the Rebrickable credit to the Affiliate disclosure page and removed release dates and years from product card stats.
