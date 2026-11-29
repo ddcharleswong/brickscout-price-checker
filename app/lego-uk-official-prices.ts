@@ -1652,6 +1652,10 @@ export const legoUkOfficialPrices: Record<
     rrp: 18.99,
     url: 'https://www.lego.com/en-gb/product/luke-skywalkers-lightsaber-40730',
   },
+  '40743': {
+    rrp: 39.99,
+    url: 'https://www.lego.com/en-gb/product/christmas-table-decoration-40743',
+  },
   '40747': {
     rrp: 12.99,
     url: 'https://www.lego.com/en-gb/product/daffodils-40747',
