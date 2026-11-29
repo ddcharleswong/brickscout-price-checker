@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.24 — 2026-11-29
 
-- Recorded sourced UK Black Friday deals with London-date expiry on cards and set pages so expired deals remain visible without winning current prices. Added the gift-with-purchase update, two unconfirmed watch entries, and the public price changelog. Codex for Charles via 馬拉糕, approved by Charles on 29 Nov 2026 (Europe/London). PR_URL_TBD
+- Recorded sourced UK Black Friday deals with London-date expiry on cards and set pages so expired deals remain visible without winning current prices. Added the gift-with-purchase update, two unconfirmed watch entries, and the public price changelog. Codex for Charles via 馬拉糕, approved by Charles on 29 Nov 2026 (Europe/London). [Pull request #51](https://github.com/ddcharleswong/brickscout-price-checker/pull/51).
 
 ## v2.4.23 — 2026-11-29
 
