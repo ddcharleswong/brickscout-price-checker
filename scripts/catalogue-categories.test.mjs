@@ -51,7 +51,7 @@ test('every category tile has a unique key and label, an accurate count and a ma
   for (const label of ['BrickHeadz', 'DUPLO', "Gabby's Dollhouse"]) assert.ok(labels.includes(label));
   assert.equal(categoryCounts['All themes'], products.length);
   assert.ok(categoryCounts.F1 > 0);
-  assert.equal(new Set(Object.values(categoryImages).map(({ path }) => path)).size, themes.length);
+  assert.equal(new Set(Object.values(categoryImages).map(({ path }) => path)).size, Object.keys(categoryImages).length);
 
   for (const theme of themes) {
     const results = products.filter((product) => matchesCategory(product, theme));
@@ -59,7 +59,10 @@ test('every category tile has a unique key and label, an accurate count and a ma
     assert.equal(results.length, sets.size, theme);
     assert.equal(categoryCounts[theme], sets.size, theme);
     const image = categoryImages[theme];
-    assert.ok(image, theme);
+    if (!image) {
+      assert.ok(results.every((product) => product.status === 'Unconfirmed' && product.image === null), theme);
+      continue;
+    }
     if (image.set === null) {
       assert.match(image.name, /no local set photo/);
       assert.ok(results.every(({ set }) => !existsSync(`public/product-images/${set}.jpg`)), theme);
@@ -95,7 +98,7 @@ test('verified English names and themes reach the live catalogue', () => {
   const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
   const bySet = new Map(products.map((product) => [product.set, product]));
 
-  assert.equal(products.length, 1588);
+  assert.equal(products.length, 1590);
   for (const { name, theme } of products) {
     assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     assert.notEqual(categoryKey(theme), 'f1');

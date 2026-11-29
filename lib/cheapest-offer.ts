@@ -1,5 +1,6 @@
 import type { PriceRecord } from './price-data';
-import { isSellerPriceUrl } from './source-url';
+import { displayBuildDate, isCurrentOffer } from './display-date';
+import { isSourceUrl, isSellerPriceUrl } from './source-url';
 
 type Rates = Readonly<Record<string, number | undefined>>;
 const marketOrder = ['UK', 'HK', 'TW'];
@@ -42,8 +43,9 @@ export function sortOffersByPrice(offers: readonly PriceRecord[], rates: Rates) 
 // Within 1% of the minimum GBP amount, prefer confirmed current retail over
 // sold-out and marketplace asks. Then compare amounts, UK/HK/TW market order,
 // and finally preserve the caller's seller order for identical ties.
-export function cheapestOffer(offers: readonly PriceRecord[], rates: Rates) {
-  const linked = offers.filter((offer) => isSellerPriceUrl(offer.sellerUrl) &&
+export function cheapestOffer(offers: readonly PriceRecord[], rates: Rates, asOf = displayBuildDate) {
+  const linked = offers.filter((offer) => isCurrentOffer(offer, asOf) &&
+    (isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source))) &&
     !(offer.sourceType === 'official-rrp' && offer.announcedLaunch));
   const retail = linked.filter((offer) => offer.sourceType !== 'official-rrp');
   const ranked = (retail.length ? retail : linked).flatMap((offer) => {

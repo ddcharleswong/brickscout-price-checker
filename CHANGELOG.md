@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.24 — 2026-11-29
+
+- Recorded sourced UK Black Friday deals with London-date expiry on cards and set pages so expired deals remain visible without winning current prices. Added the gift-with-purchase update, two unconfirmed watch entries, and the public price changelog. Codex for Charles via 馬拉糕, approved by Charles on 29 Nov 2026 (Europe/London). PR_URL_TBD
+
 ## v2.4.23 — 2026-11-29
 
 - Codex for Charles via 馬拉糕 prioritized the first featured and category images and removed unused Geist webfonts to speed up the homepage. Product structured data now includes recorded seller names. The existing Eiffel Tower entry gained the official 18+ age rating, and its recorded £554.99 LEGO UK RRP was verified on the card and set page. Charles approved the changes on 29 Nov 2026 (Europe/London). [Pull request #50](https://github.com/ddcharleswong/brickscout-price-checker/pull/50).

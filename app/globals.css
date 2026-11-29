@@ -776,6 +776,7 @@ small, sub, sup { font-size: var(--text-small); }
 .related-set-link:is(:hover, :focus-visible) .card-title { text-decoration: underline; }
 .related-set-link:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .related-set-offer { padding: 0 12px 12px; }
+.timed-deal-detail { display: block; }
 .related-set-card .product-art .photo-set { display: none; }
 .related-set-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .related-set-card > .related-set-price { padding: 0 12px 12px; color: inherit; }

@@ -72,6 +72,7 @@ ${staticFooter}
 }
 
 function imagePaths(product, outDir, localWebp) {
+  if (product.status === 'Unconfirmed') return {};
   const jpg = '/product-images/' + product.set + '.jpg';
   const webp = localWebp(jpg);
   const localFallback = webp && existsSync(join(outDir, webp)) ? webp + assetVersion
@@ -143,7 +144,7 @@ function priceRowAttributes(winning, amazon = false) {
 
 function priceSections(item, priceLabel, details) {
   const { announcedRrpLabel, offerSourceLabel, offerDetailLines, publicOfferAvailability, isSellerPriceUrl, carousellSellerProfile,
-    displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, asOf } = details;
+    displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, isCurrentOffer, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
   const amazon = amazonUkOffer(product.set);
@@ -168,14 +169,15 @@ function priceSections(item, priceLabel, details) {
       : amount;
     const recordedAvailability = catalogueOffers.find(({ market, source, seller }) =>
       market === price.marketId && source === price.sellerUrl && seller === price.seller)?.availability;
-    const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability }, rrp);
+    const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability }, rrp, asOf);
     if (winning && price.sourceType === 'marketplace-ask') publicDetails.push('Stock is unverified.');
     const seller = href ? `<a href="${href}"${carousell ? ' target="_blank"' : ''} rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
-    return { winning, gbp, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
+    return { winning, gbp: isCurrentOffer(price, asOf) ? gbp : undefined, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 <small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${price.checkedDate ? ' · Checked ' + checkedTime(price.checkedDate) : ''}</small>
+${price.offerEnds ? '<small>' + link(price.source, 'Source') + '</small>' : ''}
 ${publicDetails.map((line) => `<small>${escape(line)}</small>`).join('')}</li>` };
   });
   const amazonWins = Boolean(winner?.amazon);
@@ -264,9 +266,10 @@ function productVideos(videos, poster, isSourceUrl) {
 }
 
 function sourceSection(product, prices, isSourceUrl) {
-  const destinations = new Set(prices.map(({ sellerUrl }) => new URL(sellerUrl).href));
+  const destinations = new Set(prices.map(({ sellerUrl }) => sellerUrl).filter(isSourceUrl).map((url) => new URL(url).href));
   const sources = [
-    [product.announcementSource, 'Announcement'],
+    [product.announcementSource, product.status === 'Unconfirmed' ? 'Unconfirmed report' : 'Announcement'],
+    [product.promotionUpdateSource, '29 November promotion update'],
     [product.officialRrpSource, 'Official UK price source'],
     [product.hkSource, 'Hong Kong source'],
     [product.twSource, 'Taiwan source'],
@@ -286,7 +289,9 @@ function setPage({
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
 }) {
   const { product, image, prices } = item;
-  const { formatPrice, publicOfferAvailability, sortOffersByPrice } = offerDetails;
+  const { formatPrice, publicOfferAvailability, sortOffersByPrice, isCurrentOffer, asOf } = offerDetails;
+  const currentPrices = prices.filter((price) => isCurrentOffer(price, asOf));
+  const unconfirmed = product.status === 'Unconfirmed';
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
   const gift = product.status === 'Gift with purchase';
   const theme = recordedFact(product.theme);
@@ -298,7 +303,7 @@ function setPage({
     theme && `The theme is ${theme}.`,
     pieces && `Piece count is ${pieces}.`,
   ].filter(Boolean).join(' ');
-  const lowest = sortOffersByPrice(prices, exchangeRates.rates)[0];
+  const lowest = sortOffersByPrice(currentPrices, exchangeRates.rates)[0];
   const checkedDate = lowest && verifiedObservationDate(lowest);
   const priceKind = lowest?.sourceType === 'official-rrp' ? 'list price' : 'price';
   const summary = lowest
@@ -311,12 +316,12 @@ function setPage({
     ['Release', recordedRelease(product.release)],
     ['Minifigures', product.minifigs],
     ['Official exclusive', product.exclusive === true ? 'Yes' : undefined],
-    ['Last checked', gift ? product.checked : undefined],
+    ['Last checked', gift || unconfirmed ? product.checked : undefined],
   ];
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const offers = prices.map(({ amount, currency, seller, sellerUrl, availability }) => ({
+  const offers = currentPrices.map(({ amount, currency, seller, sellerUrl, availability }) => ({
     '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
     seller: seller ? { '@type': 'Organization', name: seller } : undefined,
     availability: schemaAvailability[publicOfferAvailability(availability)],
@@ -327,7 +332,7 @@ function setPage({
     image: image.primary?.startsWith('/') ? image.primary : socialImage,
     crumbs: [['Home', '/'], [category.label, category.path], [product.name, path]],
     css,
-    product: {
+    product: unconfirmed ? undefined : {
       '@type': 'Product', name: product.name, sku: product.set, mpn: product.set, url: absolute(path),
       description,
       brand: { '@type': 'Brand', name: 'LEGO' },
@@ -335,14 +340,14 @@ function setPage({
       ...(offers.length && { offers }),
     },
     body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
-<p class="static-muted">${summary}</p>
+${unconfirmed ? '' : `<p class="static-muted">${summary}</p>`}
 ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : ''}
 <dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
-${priceSections(item, priceLabel, offerDetails)}
+${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections(item, priceLabel, offerDetails)}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
@@ -403,15 +408,16 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, sortOffersByPrice }, { publicSetStatus }] =
+    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, sortOffersByPrice }, { publicSetStatus }, { isCurrentOffer }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     announcedRrpLabel,
     offerSourceLabel,
     offerDetailLines,
+    isCurrentOffer,
     publicOfferAvailability,
     isSellerPriceUrl,
     carousellSellerProfile,
@@ -491,7 +497,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       trendChartForSet(history, product.set, {})?.series ?? [], isSellerPriceUrl,
     );
     const { path, old } = routesBySet.get(product.set);
-    const metadata = setMetadata(product, item.prices, exchangeRates.rates);
+    const metadata = setMetadata(product, item.prices.filter((price) => isCurrentOffer(price, offerDetails.asOf)), exchangeRates.rates);
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
       path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,

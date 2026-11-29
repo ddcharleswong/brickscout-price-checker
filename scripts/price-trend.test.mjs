@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { build } from 'esbuild';
-import { formatPrice } from '../lib/format-price.ts';
 import { trendChartForSet } from '../lib/price-trend.ts';
 
 const require = createRequire(import.meta.url);
@@ -13,6 +12,7 @@ const {
   stdin: {
     contents: `
       export { officialUkPricesForSet } from './lib/official-trend-prices';
+      export { formatPrice } from './lib/format-price';
     `,
     resolveDir: new URL('../', import.meta.url).pathname,
   },
@@ -24,7 +24,7 @@ const {
 });
 const chartModule = { exports: {} };
 new Function('require', 'module', bundle.text)(require, chartModule);
-const { officialUkPricesForSet } = chartModule.exports;
+const { officialUkPricesForSet, formatPrice } = chartModule.exports;
 
 const rows = JSON.parse(
   await readFile(new URL('../data/prices.json', import.meta.url)),

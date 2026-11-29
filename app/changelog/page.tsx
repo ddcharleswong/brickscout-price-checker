@@ -70,6 +70,19 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-11-29">29 November 2026</time></p>
+        <h2>UK Black Friday deals and upcoming set watch</h2>
+        <ul style={bodyStyle}>
+          <li>LEGO UK wave three added 40868 Up-Scaled Red Minifigure at £59.49 and 76419 Hogwarts Castle and Grounds at £127.49. The sale ended on 29 November. <a href="https://www.brickfanatics.com/lego-black-friday-wave-three-pokemon-minifigure">Brick Fanatics</a></li>
+          <li>The existing 28 November observation for 10352 Krusty Burger remains £143.99. The Brick Fan reported a 20–30% UK/EU discount range on 29 November for 10352 and 75192 Millennium Falcon. The report gave no exact price for 75192. <a href="https://www.thebrickfan.com/last-day-for-lego-black-friday-2026-deals-more-4x-sets-added/">The Brick Fan</a></li>
+          <li>Disney Store UK prices with EXTRA20 applied were £35.99 for 75405, £95.99 for 75389, £35.99 for 75406, £35.99 for 75402 and £56.99 for 75416. The free It’s a Small World Holiday pin could be added in the basket on spends of £60 or more. <a href="https://www.brickfanatics.com/disney-store-extra-20-off-free-gift-black-friday">Brick Fanatics</a></li>
+          <li>Amazon UK’s first reported discount on 11379 Bookshop: Book Nook was £108. The Disney Store and Amazon reports gave no end date. ZoeBrick displays these observations as current through 30 November and as past deals from 1 December. <a href="https://www.brickfanatics.com/lego-bookshop-book-nook-finally-discounted-amazon">Brick Fanatics</a></li>
+          <li>The Brick Fan reported that the 40918 Winter Snow Globe ($170 qualifying purchase) and 40914 Retro Jukebox ($250) were still available through 29 November while supplies lasted and stacked at $250. The existing Brickset UK thresholds are £155 and £225. <a href="https://www.thebrickfan.com/last-day-for-lego-black-friday-2026-deals-more-4x-sets-added/">The Brick Fan</a></li>
+          <li>Added two Unconfirmed watch entries from posts dated 29 November, <a href="https://x.com/lgmbricks/status/2126995218314498510">75480 Duel on Bespin</a> and <a href="https://x.com/lgmbricks/status/2126992223929512173">72365 Frieza’s Spaceship</a>. Neither has a comparable UK price.</li>
+        </ul>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-21">21 November 2026</time></p>
         <h2 style={{ color: 'var(--ink)', fontSize: 27, margin: '0 0 12px' }}>
           BidBuy4U Taiwan price refresh

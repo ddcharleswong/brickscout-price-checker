@@ -2,8 +2,8 @@ import type { PriceRecord } from './price-data';
 
 import { verifiedObservationDate } from './observation-date.mjs';
 
-function httpsUrl(value: string) {
-  return /^https:\/\//i.test(value) && URL.canParse(value);
+function httpsUrl(value?: string) {
+  return !!value && /^https:\/\//i.test(value) && URL.canParse(value);
 }
 
 export function trendChartForSet(
@@ -31,7 +31,7 @@ export function trendChartForSet(
       const availability = row.availability?.trim() ?? '';
 
       const sellerUrl =
-        official && !httpsUrl(row.sellerUrl) ? row.source : row.sellerUrl;
+        (official || row.offerEnds) && !httpsUrl(row.sellerUrl) ? row.source : row.sellerUrl;
       if (official && !httpsUrl(sellerUrl)) return [];
       const point = {
         ...row,
