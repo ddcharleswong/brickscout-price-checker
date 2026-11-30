@@ -14,7 +14,7 @@ Owner-supplied Amazon UK prices can win the shared comparison used by the featur
 
 1. Bump `package.json` and both the lockfile root version and `packages[""]` version. Add a top entry to `CHANGELOG.md` with what changed, why, who made the change, the date in Europe/London, and the PR URL. Use `PR_URL_TBD` until a PR exists.
 2. Bump the public asset `?v=` query in `app/catalogue-config.ts` (`assetVersion`) and all hardcoded references in tests and layouts.
-3. When the homepage or changelog UI or the asset version changes, refresh the [Hostinger fallback snapshots](../scripts/hostinger-fallback/README.md). With a real `node_modules` directory, run `npx --no-install vinext build`, verify that both routes prerendered, then run `node scripts/hostinger-static.mjs --refresh`. Include all four gzip files in the release commit.
+3. When the homepage or changelog UI or the asset version changes, refresh the [Hostinger fallback snapshots](../scripts/hostinger-fallback/README.md). With a real `node_modules` directory, run `npm run build`, verify that both routes rendered, then run `node scripts/hostinger-static.mjs --refresh`. Include all four gzip files in the release commit.
 
 ## Verify affected sets
 

@@ -3,9 +3,9 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { defaultSite, getSiteUrl } from '../lib/site-url.mjs';
 import { assertRealNodeModules } from './hostinger-node-modules-guard.mjs';
 
-// Refresh explicitly after a successful local prerender whenever app/data changes:
+// Refresh explicitly from a verified build:
 // node scripts/hostinger-static.mjs --refresh
-// Hostinger blocks localhost prerender; ordinary builds only read this snapshot.
+// The standalone preparation command can restore missing route output.
 const refresh = process.argv.includes('--refresh');
 if (refresh) assertRealNodeModules(process.cwd());
 const stagingSite = 'https://yellow-fox-979107.hostingersite.com';

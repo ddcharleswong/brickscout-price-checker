@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.26 — 2026-11-30
+
+- On 30 Nov 2026 (Europe/London), Charles chose to include expired sales in the lowest-recorded set summary and metadata and to render the homepage from the same London build date as set pages so Hostinger rebuilds show the right featured prices. 馬拉糕 via Codex. PR_URL_TBD.
+
 ## v2.4.25 — 2026-11-29
 
 - Corrected the end date on 78 existing LEGO UK Black Friday sale observations to Cyber Monday, 30 November, under the [official LEGO UK Black Friday terms](https://www.lego.com/en-gb/black-friday-deals). The inclusive `offerEnds` comparison keeps the sales current at the 30 November 00:30 London rebuild and marks them past at the 1 December 00:30 rebuild. Confirmed the recorded sale prices for Titanic (10294), Home Alone (21330), Star Trek U.S.S. Enterprise NCC-1701-D (10356), The X-Files (21369), and Christmas sets 40875, 40806, 40820, 40865 and 40743. Linked 40743 to its official product page and recorded its £39.99 official RRP. Full-price holiday sets 11387, 40874, 40862, 40958, 40812, 40866, 75456, 40809, 41843 and 10370 had no official sale price to record. Updated the public price changelog and refreshed the fallback assets. Codex for Charles via 馬拉糕. Charles approved the expiry correction on 29 Nov 2026 (Europe/London). [Pull request #52](https://github.com/ddcharleswong/brickscout-price-checker/pull/52).
