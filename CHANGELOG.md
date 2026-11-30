@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.26 — 2026-11-30
 
-- On 30 Nov 2026 (Europe/London), Charles chose to include expired sales in the lowest-recorded set summary and metadata and to render the homepage from the same London build date as set pages so Hostinger rebuilds show the right featured prices. 馬拉糕 via Codex. PR_URL_TBD.
+- On 30 Nov 2026 (Europe/London), Charles chose to include expired sales in the lowest-recorded set summary and metadata and to render the homepage from the same London build date as set pages so Hostinger rebuilds show the right featured prices. 馬拉糕 via Codex. [Pull request #53](https://github.com/ddcharleswong/brickscout-price-checker/pull/53).
 
 ## v2.4.25 — 2026-11-29
 
