@@ -1,13 +1,13 @@
 {
   "name": "sites-project",
-  "version": "2.4.25",
+  "version": "2.4.26",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "vinext dev",
-    "build": "node scripts/update-exchange-rates.mjs && ZOEBRICK_USE_STATIC_SNAPSHOTS=1 vinext build && node scripts/hostinger-static.mjs && node scripts/hostinger-retarget.mjs && node scripts/build-static-pages.mjs && node scripts/hostinger-fallback-check.mjs",
+    "build": "export ZOEBRICK_BUILD_DATE=${ZOEBRICK_BUILD_DATE:-$(TZ=Europe/London date +%F)} && node scripts/update-exchange-rates.mjs && ZOEBRICK_USE_STATIC_SNAPSHOTS=1 vinext build && node scripts/render-hostinger-pages.mjs && node scripts/hostinger-static.mjs && node scripts/hostinger-retarget.mjs && node scripts/build-static-pages.mjs && node scripts/hostinger-fallback-check.mjs",
     "start": "wrangler dev --config dist/server/wrangler.json",
     "lint": "oxlint",
     "format": "oxfmt"

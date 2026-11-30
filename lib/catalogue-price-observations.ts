@@ -1,5 +1,6 @@
 import type { Product as CatalogueProduct } from '../app/catalogue-types';
-import { latestLinkedPrices, type PriceRecord } from './price-types';
+import { verifiedObservationDate } from './observation-date.mjs';
+import { latestLinkedPrices, linkedPriceObservations, markets, type PriceRecord } from './price-types';
 import { isSellerPriceUrl } from './source-url';
 type Offer = {
   retailer: string;
@@ -81,6 +82,12 @@ function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
       checked: p.priceChecked ?? p.checked,
     });
   return [...cataloguePriceObservations(p, offers), ...(p.observations ?? [])];
+}
+
+export function historicalProductPrices(product: CatalogueProduct) {
+  return linkedPriceObservations([...productPriceRecords(product), ...(product.officialHistory ?? [])])
+    .filter((row) => verifiedObservationDate(row) && Number.isFinite(row.amount) && row.amount > 0 &&
+      markets.some(({ id, currency }) => id === row.marketId && currency === row.currency));
 }
 
 export function productPrices(product: CatalogueProduct) {

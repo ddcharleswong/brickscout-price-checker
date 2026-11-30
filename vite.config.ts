@@ -47,7 +47,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import('@cloudflare/vite-plugin');
 
   return {
-    define: { __ZOEBRICK_BUILD_DATE__: JSON.stringify(londonDate()) },
+    define: { __ZOEBRICK_BUILD_DATE__: JSON.stringify(process.env.ZOEBRICK_BUILD_DATE ?? londonDate()) },
     css: { postcss: { plugins: [tailwindcss()] } },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }

@@ -97,13 +97,12 @@ Hostinger is connected to the `main` branch of this repository and automatically
 - Build command: `npm run build`
 - Output directory: `dist/client`
 
-The deployment build bundles Vinext assets without starting its prerender listener.
-It restores the committed home and price changelog snapshots, retargets their
-hashed assets, and serves the changelog from `dist/client/changelog/index.html`.
-Refresh the snapshots in a clean checkout with a real `node_modules` directory
-created by `npm ci`. A symlinked `node_modules` changes client-reference IDs.
-The build verifies that the snapshot client-reference IDs appear in the built JavaScript chunks.
-See [refreshing the Hostinger snapshots](scripts/hostinger-fallback/README.md).
+The deployment build bundles Vinext and renders the homepage and price changelog
+HTML and RSC directly in Node. The homepage and static set pages share one
+Europe/London build date. The build serves the changelog from
+`dist/client/changelog/index.html` and checks that the rendered client references
+are present in the built JavaScript chunks.
+See [snapshot refresh and date verification](scripts/hostinger-fallback/README.md).
 
 ## Static catalogue pages
 

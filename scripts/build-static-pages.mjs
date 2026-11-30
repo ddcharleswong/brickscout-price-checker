@@ -289,7 +289,7 @@ function setPage({
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
 }) {
   const { product, image, prices } = item;
-  const { formatPrice, publicOfferAvailability, sortOffersByPrice, isCurrentOffer, asOf } = offerDetails;
+  const { formatPrice, publicOfferAvailability, isCurrentOffer, asOf } = offerDetails;
   const currentPrices = prices.filter((price) => isCurrentOffer(price, asOf));
   const unconfirmed = product.status === 'Unconfirmed';
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
@@ -303,7 +303,7 @@ function setPage({
     theme && `The theme is ${theme}.`,
     pieces && `Piece count is ${pieces}.`,
   ].filter(Boolean).join(' ');
-  const lowest = sortOffersByPrice(currentPrices, exchangeRates.rates)[0];
+  const { lowest } = metadata;
   const checkedDate = lowest && verifiedObservationDate(lowest);
   const priceKind = lowest?.sourceType === 'official-rrp' ? 'list price' : 'price';
   const summary = lowest
@@ -408,7 +408,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, sortOffersByPrice }, { publicSetStatus }, { isCurrentOffer }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }, { isCurrentOffer }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts',
@@ -424,7 +424,6 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     displayCheapest,
     freshAmazonPrice,
     amountInGbp,
-    sortOffersByPrice,
     formatPrice,
     asOf: asOf ?? displayBuildDate,
   };
@@ -497,7 +496,12 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       trendChartForSet(history, product.set, {})?.series ?? [], isSellerPriceUrl,
     );
     const { path, old } = routesBySet.get(product.set);
-    const metadata = setMetadata(product, item.prices.filter((price) => isCurrentOffer(price, offerDetails.asOf)), exchangeRates.rates);
+    const metadata = setMetadata(
+      product,
+      item.prices.filter((price) => isCurrentOffer(price, offerDetails.asOf)),
+      exchangeRates.rates,
+      historicalProductPrices(product),
+    );
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
       path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
@@ -607,5 +611,5 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--write-url-map')) await writeUrlMap();
-  else await buildStaticPages();
+  else await buildStaticPages('dist/client', { asOf: process.env.ZOEBRICK_BUILD_DATE });
 }

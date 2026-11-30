@@ -51,13 +51,16 @@ export function selectLatestPrices(records: PriceRecord[]): PriceRecord[] {
   return [...latest.values()];
 }
 
-export function latestLinkedPrices(records: PriceRecord[]): PriceRecord[] {
-  const linked = records.flatMap((record) => {
+export function linkedPriceObservations(records: PriceRecord[]): PriceRecord[] {
+  return records.flatMap((record) => {
     const carousellUrl = carousellSellerPriceUrl(record.seller, record.sellerUrl, record.source);
     if (carousellUrl && carousellUrl !== record.sellerUrl) return [{ ...record, sellerUrl: carousellUrl }];
     if (isSellerPriceUrl(record.sellerUrl)) return [record];
     if (record.offerEnds && isSourceUrl(record.source)) return [record];
     return isSellerPriceUrl(record.source) ? [{ ...record, sellerUrl: record.source }] : [];
   });
-  return selectLatestPrices(linked);
+}
+
+export function latestLinkedPrices(records: PriceRecord[]): PriceRecord[] {
+  return selectLatestPrices(linkedPriceObservations(records));
 }
