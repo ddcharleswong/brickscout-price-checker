@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.32 — 2026-12-02
+
+- Updated the README because it still said the homepage Retirement Tracker nav badge reflected the snapshot count after the badge was removed in v2.4.30 (PR #57). The README now explains the combined unique-set count below the tracker heading, why the static fallback needs a refresh when the retirement snapshot changes, and how product card image badges still work. Codex via 馬拉糕. [Pull request #59](https://github.com/ddcharleswong/brickscout-price-checker/pull/59).
+- Bumped `package.json` and the lockfile root to 2.4.32 as required for every pull request. Asset `?v=` stays at `20261202f` because no public assets changed. Codex via 馬拉糕. [Pull request #59](https://github.com/ddcharleswong/brickscout-price-checker/pull/59).
+
 ## v2.4.31 — 2026-12-02
 
 - Hide expired sales from current prices and simplify price rows while preserving every recorded observation. Charles requested this on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. [Pull request #58](https://github.com/ddcharleswong/brickscout-price-checker/pull/58).
