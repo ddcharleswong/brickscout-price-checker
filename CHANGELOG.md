@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.29 — 2026-12-02
 
-- Added London-date Christmas decoration and a featured homepage shelf, plus a year-round Seasonal directory and Christmas collection connected to the existing Seasonal category. The collection makes past and present holiday builds easier to find using existing catalogue records and prices. 馬拉糕 via Codex CLI (OpenAI). PR_URL_TBD.
+- Added London-date Christmas decoration and a featured homepage shelf, plus a year-round Seasonal directory and Christmas collection connected to the existing Seasonal category. The collection makes past and present holiday builds easier to find using existing catalogue records and prices. 馬拉糕 via Codex CLI (OpenAI). https://github.com/ddcharleswong/brickscout-price-checker/pull/56.
 
 ## v2.4.28 — 2026-12-02
 
