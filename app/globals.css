@@ -751,6 +751,10 @@ small, sub, sup { font-size: var(--text-small); }
 .static-videos figure { margin: 0; min-width: 0; }
 .static-videos .product-videos-player { width: 100%; max-width: none; }
 .static-videos figcaption { margin-top: 10px; }
+.static-figure-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; }
+.static-figure-gallery figure { margin: 0; min-width: 0; text-align: center; }
+.static-figure-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.static-figure-gallery figcaption { margin-top: 10px; font-weight: 750; }
 .static-observations { margin-top: 14px; }
 .static-history-group summary, .static-observations summary { cursor: pointer; font-weight: 750; }
 .static-observations li + li { margin-top: 6px; }

@@ -11,6 +11,7 @@ import { isCurrentOffer } from '@/lib/display-date';
 import { displayBuildDate, displayCheapest } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
+import { announcedRrpLabel } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice, offerDetailLines, officialUkSaleDiscount } from '@/lib/format-price';
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
@@ -198,6 +199,7 @@ export function ProductCard({
               <SourceLink href={featured.sellerUrl ?? featured.source} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
                 <strong>{formatPrice(featured.amount, featured.currency)}</strong>
                 <small>{featured.marketId} · {featured.seller}</small>
+                {featured.announcedLaunch && <small>{announcedRrpLabel}</small>}
               </SourceLink>
             </div>
           ) : !gift && !visible.length ? (
@@ -255,6 +257,7 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
   const { featured, cheapest, deals, officialUkSale } = getCardPrices(p, asOf);
   const amazon = amazonUkOffer(p.set);
   const carousellFeatured = featured && carousellSellerProfile(featured.seller);
+  const separatePriceLink = carousellFeatured || featured?.announcedLaunch;
   return (
     <article className="product-card related-set-card">
       <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
@@ -266,7 +269,7 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
           <h3 className="card-title" id={`related-set-${p.set}`}>{p.name}</h3>
           <CardSpecs product={p} />
           {p.status === 'Unconfirmed' && <p>Unconfirmed</p>}
-          {featured && !carousellFeatured && (
+          {featured && !separatePriceLink && (
             <div className="related-set-price">
               <strong>{formatPrice(featured.amount, featured.currency)}</strong>
               <small>{featured.marketId} · {featured.seller}</small>
@@ -274,10 +277,11 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
           )}
         </div>
       </a>
-      {featured && carousellFeatured && (
-        <SourceLink className="related-set-price" href={featured.sellerUrl ?? featured.source} target="_blank" rel="nofollow noopener">
+      {featured && separatePriceLink && (
+        <SourceLink className="related-set-price" href={featured.sellerUrl ?? featured.source} target="_blank" rel={carousellFeatured ? 'nofollow noopener' : 'noreferrer'}>
           <strong>{formatPrice(featured.amount, featured.currency)}</strong>
           <small>{featured.marketId} · {featured.seller}</small>
+          {featured.announcedLaunch && <small>{announcedRrpLabel}</small>}
         </SourceLink>
       )}
       {officialUkSale && !officialUkSale.offerEnds && officialUkSale !== featured && (

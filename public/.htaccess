@@ -1042,6 +1042,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^set/71051/?$ /collectibleminifigures/71051-series-28-random-box/ [R=301,L]
   RewriteRule ^set/71052/?$ /collectibleminifigures/71052-series-29-random-box/ [R=301,L]
   RewriteRule ^set/71053/?$ /collectibleminifigures/71053-shrek-series/ [R=301,L]
+  RewriteRule ^set/71054/?$ /collectibleminifigures/71054-minifigures-series-30/ [R=301,L]
   RewriteRule ^set/71395/?$ /supermario/71395-super-mario-64-question-mark-block/ [R=301,L]
   RewriteRule ^set/71411/?$ /supermario/71411-the-mighty-bowser/ [R=301,L]
   RewriteRule ^set/71426/?$ /supermario/71426-piranha-plant/ [R=301,L]

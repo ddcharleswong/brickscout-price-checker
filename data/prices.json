@@ -50267,5 +50267,17 @@
     "note": "Brick Fanatics reported the first Amazon UK discount.",
     "offerEnds": "2026-11-30",
     "offerEndIsDisplayOnly": true
+  },
+  {
+    "setNumber": "71054",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://brickset.com/sets/71054-0",
+    "amount": 3.49,
+    "currency": "GBP",
+    "checkedDate": "2026-12-02",
+    "source": "Brickset LEGO Minifigures Series 30 random pack (71054-0)",
+    "sourceType": "official-rrp",
+    "announcedLaunch": "1 January 2027"
   }
 ]
