@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.27 — 2026-12-02
 
-- Added the announced LEGO Minifigures Series 30 random pack (71054) so readers can find its release date and Brickset-sourced £3.49 UK RRP on catalogue cards and the set page. Added official press renders for all 12 figures with their Brickset reveal names, plus the group render for the catalogue card and set page. Updated the public price changelog and refreshed the Hostinger fallback. 馬拉糕 via Codex. PR_URL_TBD.
+- Added the announced LEGO Minifigures Series 30 random pack (71054) so readers can find its release date and Brickset-sourced £3.49 UK RRP on catalogue cards and the set page. Added official press renders for all 12 figures with their Brickset reveal names, plus the group render for the catalogue card and set page. Updated the public price changelog and refreshed the Hostinger fallback. 馬拉糕 via Codex. [Pull request #54](https://github.com/ddcharleswong/brickscout-price-checker/pull/54).
 
 ## v2.4.26 — 2026-11-30
 
