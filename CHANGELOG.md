@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.30 — 2026-12-02
 
-- Added lightweight page-wide Christmas snow within the existing London date window, matched the Christmas title to other homepage section headings and framed the entire shelf with a festive border, moved Seasonal ahead of Watchlist, and gave published seasonal collections square tiles so they are easier to find and browse. Removed the Retirement Tracker nav badge because 1098 counted both Brickset lists (436 retiring soon and 662 already retired, with every set matched and no overlap). The tracker heading now explains the combined unique-set count beside the section totals, with 24 cards per section initially. 馬拉糕 via Codex CLI (OpenAI). PR_URL_TBD.
+- Added lightweight page-wide Christmas snow within the existing London date window, matched the Christmas title to other homepage section headings and framed the entire shelf with a festive border, moved Seasonal ahead of Watchlist, and gave published seasonal collections square tiles so they are easier to find and browse. Removed the Retirement Tracker nav badge because 1098 counted both Brickset lists (436 retiring soon and 662 already retired, with every set matched and no overlap). The tracker heading now explains the combined unique-set count beside the section totals, with 24 cards per section initially. 馬拉糕 via Codex CLI (OpenAI). https://github.com/ddcharleswong/brickscout-price-checker/pull/57.
 
 ## v2.4.29 — 2026-12-02
 
