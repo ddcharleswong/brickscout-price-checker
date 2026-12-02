@@ -58,6 +58,7 @@ export type Product = {
   officialHistory?: PriceRecord[];
   image?: string | null;
   announcementSource?: string;
+  priorReportSource?: string;
   promotionUpdateSource?: string;
   videos?: ProductVideo[];
   checked?: string;

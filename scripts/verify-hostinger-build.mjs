@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import packageInfo from '../package.json' with { type: 'json' };
 
 const date = process.env.ZOEBRICK_BUILD_DATE;
-assert.ok(['2026-11-30', '2026-12-01'].includes(date), 'Set ZOEBRICK_BUILD_DATE to the date of the completed build.');
-const past = date === '2026-12-01';
+assert.ok(['2026-11-30', '2026-12-01', '2026-12-02'].includes(date), 'Set ZOEBRICK_BUILD_DATE to the date of the completed build.');
+const past = date >= '2026-12-01';
 const shipped = (file) => readFileSync(`dist/client/${file}`, 'utf8');
 const home = shipped('index.html');
 const cards = (html) => [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article);
@@ -22,7 +22,7 @@ const descriptions = (html) => html.match(/<meta name="description" content="([^
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261202b/);
+  assert.match(home, /og-zoebrick\.png\?v=20261202c/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);

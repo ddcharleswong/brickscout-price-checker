@@ -270,6 +270,7 @@ function sourceSection(product, prices, isSourceUrl) {
   const destinations = new Set(prices.map(({ sellerUrl }) => sellerUrl).filter(isSourceUrl).map((url) => new URL(url).href));
   const sources = [
     [product.announcementSource, product.status === 'Unconfirmed' ? 'Unconfirmed report' : 'Announcement'],
+    [product.priorReportSource, 'Earlier report'],
     [product.promotionUpdateSource, '29 November promotion update'],
     [product.officialRrpSource, 'Official UK price source'],
     [product.hkSource, 'Hong Kong source'],

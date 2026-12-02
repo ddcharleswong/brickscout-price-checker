@@ -578,8 +578,8 @@ test('Costco member price flows through linked catalogue and cards', () => {
 test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
   for (const [set, amount, launch, checked = '2026-11-21', suffix = '1'] of [
     ['21375', 349.99, '27 November 2026'],
-    ['40976', 26.99, '1 January 2027'],
-    ['71888', 249.99, '1 January 2027'],
+    ['40976', 26.99, '2027-01-01', '2026-12-02'],
+    ['71888', 249.99, '2027-01-01', '2026-12-02'],
     ['11227', 17.99, 'January 2027'],
     ['71054', 3.49, '1 January 2027', '2026-12-02', '0'],
   ]) {
@@ -608,7 +608,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202b"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202c"/);
       assert.match(card, /href="https:\/\/brickset\.com\/sets\/71054-0"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

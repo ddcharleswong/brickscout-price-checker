@@ -1,3 +1,5 @@
+import { displayBuildDate } from '@/lib/display-date';
+import { upcomingReleaseGroups } from '@/lib/monthly-releases.mjs';
 import { products, serializeProduct } from './catalogue-data';
 import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-categories';
 import categoryImages from '@/data/category-images.json';
@@ -32,7 +34,10 @@ const popularCategories = ['All themes', ...themes.filter((theme) => theme !== '
     categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB'))
   .slice(0, 6)];
 
-export function catalogueBootstrap() {
+export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
+  const newReleaseMonths = upcomingReleaseGroups(products.filter(({ status }) => status !== 'Unconfirmed'), asOf.slice(0, 7)).map((group) => ({
+    ...group, products: group.products.map(serializeProduct),
+  }));
   return {
     products: products.slice(0, 60).map(serializeProduct),
     total: products.length,
@@ -44,7 +49,7 @@ export function catalogueBootstrap() {
       ...bricksetUpcoming.map(({ product }) => product),
       ...bricksetPast.map(({ product }) => product),
     ].map(({ set }) => set)).size,
-    novemberProducts: products.filter((p) => p.month === 'November 2026').map(serializeProduct),
+    newReleaseMonths,
     featuredProducts: ['11390', '10307', '21323', '21375', '67006'].flatMap((set) => {
       const product = products.find((p) => p.set === set);
       return product ? [serializeProduct(product)] : [];

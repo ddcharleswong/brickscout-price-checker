@@ -1,3 +1,5 @@
+import bricksetMonthly from '@/data/brickset-monthly-releases.json';
+import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs';
 import { localWebp } from '@/lib/local-product-images';
 import { jays2026, legoRetiring, retirementChecked } from './catalogue-config';
 import { existsSync } from 'node:fs';
@@ -16518,6 +16520,66 @@ export function needsReleaseYear(release?: string) {
   return !release?.trim() || /^unverified$/i.test(release.trim());
 }
 
+type BricksetRelease = {
+  set: string;
+  name: string;
+  theme: string;
+  launchDate: string;
+  bricksetUrl: string;
+  pieces: number | null;
+  minAge: number | null;
+  maxAge: number | null;
+  image: string | null;
+};
+
+const monthlyReleases = new Map(
+  (bricksetMonthly.releases as BricksetRelease[]).map((row) => [row.set, row]),
+);
+
+function bricksetReleaseFields(row: BricksetRelease) {
+  const date = new Date(row.launchDate);
+  return {
+    release: new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    }).format(date),
+    month: releaseMonthHeading(row.launchDate.slice(0, 7)),
+  };
+}
+
+function withBricksetRelease(product: Product): Product {
+  const row = monthlyReleases.get(product.set);
+  if (!row) return product;
+  if (product.status === 'Unconfirmed') return {
+    ...product,
+    ...bricksetProduct(row),
+    notes: product.notes,
+    announcementSource: row.bricksetUrl,
+    priorReportSource: product.announcementSource || product.source,
+  };
+  if (recordedRelease({ release: product.release, month: '' })?.day) return product;
+  return { ...product, ...bricksetReleaseFields(row), announcementSource: product.announcementSource || row.bricksetUrl };
+}
+
+function bricksetProduct(row: BricksetRelease): Product {
+  return {
+    set: row.set,
+    name: `Lego ${row.set} ${row.name}`,
+    theme: canonicalCategoryLabel(row.theme),
+    pieces: row.pieces,
+    age: row.minAge && row.maxAge ? `${row.minAge}–${row.maxAge}`
+      : row.minAge ? `${row.minAge}+` : row.maxAge ? `Up to ${row.maxAge}` : '—',
+    price: null,
+    rrp: null,
+    retailer: 'LEGO UK',
+    ...bricksetReleaseFields(row),
+    status: '',
+    quality: 'Brickset catalogue',
+    source: row.bricksetUrl,
+    image: row.image,
+    color: '#52657c',
+  };
+}
+
 export const trackedCatalogueProducts: Product[] = [
   ...catalogueProducts.map((p) => {
     const carousell = carousellProducts.find((item) => item.set === p.set);
@@ -16534,6 +16596,11 @@ export const trackedCatalogueProducts: Product[] = [
     (p) => !catalogueProducts.some((existing) => existing.set === p.set),
   ),
 ]
+  .map(withBricksetRelease)
+  .concat([...monthlyReleases.values()].filter(({ set }) =>
+    !catalogueProducts.some((product) => product.set === set) &&
+    !carousellProducts.some((product) => product.set === set),
+  ).map(bricksetProduct))
   .map((p) => {
     const officialPrice = legoUkOfficialPrices[p.set];
     const storeListing = legoUkNewStoreListings[p.set];
