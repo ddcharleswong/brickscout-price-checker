@@ -18,7 +18,7 @@ const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await lo
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
-const [{ SiteFooter }, { SeasonalDecoration }] = await Promise.all([
+const [{ SiteFooter }, { ChristmasPageSnow, SeasonalDecoration }] = await Promise.all([
   loadCatalogueData('components/site-footer.tsx'),
   loadCatalogueData('components/seasonal-decoration.tsx'),
 ]);
@@ -522,20 +522,27 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
     css,
     body: `<h1>Seasonal collections</h1>
 <p>${link(seasonalCategoryPath, 'All seasonal sets')}</p>
-<ul class="category-chips">${seasonal.map(({ collection, path, items }) =>
-    `<li><a href="${escape(path)}"><span>${escape(collection.title)}</span><b>${items.length}</b></a></li>`,
+<ul class="seasonal-tiles">${seasonal.map(({ collection, path, items }) =>
+    `<li><a class="seasonal-tile" href="${escape(path)}" data-collection="${escape(collection.id)}">
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${collection.id === 'christmas'
+    ? '<path fill="#28594a" d="M32 12 17 31h7L11 47h18v8h6v-8h18L40 31h7Z"/><path fill="#bc934d" d="m32 3 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z"/><circle fill="#a04c50" cx="32" cy="37" r="3"/>'
+    : '<path fill="currentColor" d="M32 5 38 26 59 32 38 38 32 59 26 38 5 32 26 26Z"/>'}</svg>
+<strong>${escape(collection.title)}</strong><span>${items.length} ${items.length === 1 ? 'set' : 'sets'}</span></a></li>`,
   ).join('')}</ul>`,
   }));
 
   for (const { collection, path, items: collectionItems } of seasonal) {
-    const { title, description, window, id, accents } = collection;
-    const active = inSeason(window, offerDetails.asOf);
-    const decoration = renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents }));
+    const { title, description = `Browse the ${collection.title} collection in the ZoeBrick catalogue.`, window, id, accents } = collection;
+    const active = window && inSeason(window, offerDetails.asOf);
+    const decoration = window && accents
+      ? renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents })) : '';
+    const snow = id === 'christmas' && window
+      ? renderToStaticMarkup(createElement(ChristmasPageSnow, { active })) : '';
     save(path, layout({
       title, description, path, css,
       crumbs: [['Home', '/'], ['All seasonal sets', seasonalCategoryPath], [title, path]],
-      head: `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>`,
-      body: `<div class="static-category-intro seasonal-archive-intro">
+      head: window ? `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>` : '',
+      body: `${snow}<div class="static-category-intro seasonal-archive-intro">
 ${decoration}
 <div class="seasonal-archive-copy">
 <h1>${escape(title)}</h1>

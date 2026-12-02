@@ -58,10 +58,6 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
     categoryCounts,
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
-    retiringCount: new Set([
-      ...bricksetUpcoming.map(({ product }) => product),
-      ...bricksetPast.map(({ product }) => product),
-    ].map(({ set }) => set)).size,
     newReleaseMonths,
     seasonal: seasonalCollections.flatMap((collection) => {
       if (!collection.enabled || !collection.homepage || !collection.window) return [];
@@ -93,6 +89,9 @@ export function fullCatalogue() {
   return {
     products: products.map(serializeProduct),
     bricksetRetiring: {
+      uniqueSetCount: new Set(
+        [...bricksetUpcoming, ...bricksetPast].map(({ product }) => product.set),
+      ).size,
       sourceUrl: bricksetRetiringData.sourceUrl,
       fetchedAt: bricksetRetiringData.fetchedAt as string | null,
       retiringSoon: serializeBricksetCards(bricksetUpcoming),

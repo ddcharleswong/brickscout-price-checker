@@ -14,7 +14,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { SeasonalDecoration } from '@/components/seasonal-decoration';
+import { ChristmasPageSnow, SeasonalDecoration } from '@/components/seasonal-decoration';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
@@ -67,7 +67,7 @@ function catalogueFilter(query: string, theme: string) {
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, popularCategories, retiringCount,
+    total, themes, categoryCounts, popularCategories,
     newReleaseMonths, featuredProducts, categoryImages, seasonal,
   } = initial;
   const [releaseMonth, setReleaseMonth] = useState<string>();
@@ -259,6 +259,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   };
   return (
     <main className="catalogue-app">
+      {seasonal.filter(({ id }) => id === 'christmas').map(({ id, active }) => (
+        <ChristmasPageSnow key={id} active={active} />
+      ))}
       <header className="catalogue-header">
         <SiteHomeLink onClick={goHome} />
         <nav id="header-nav" className={menuOpen ? 'menu-open' : ''}>
@@ -276,16 +279,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             className={page === 'retiring' ? 'active' : ''}
             onClick={() => setPage('retiring')}
           >
-            {retirementTrackerLabel} <em>{retiringCount}</em>
+            {retirementTrackerLabel}
           </button>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/seasonal/">Seasonal</a>
           <button
             className={page === 'watchlist' ? 'active' : ''}
             onClick={() => setPage('watchlist')}
           >
             Watchlist <em>{watch.length}</em>
           </button>
-          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
-          <a href="/seasonal/">Seasonal</a>
         </nav>
         <div className="cat-actions">
           <button className="icon" aria-label="Watchlist alerts" aria-expanded={alertsOpen} aria-controls="watchlist-alerts" onClick={() => setAlertsOpen((open) => !open)}>
@@ -338,15 +341,12 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             <section key={id} className="seasonal-feature shell" aria-labelledby={id + '-feature-heading'}
               data-seasonal-surface={id} data-seasonal-default={active ? 'on' : 'off'}
               style={seasonalAccentStyle(accents) as React.CSSProperties}>
-              <div className="seasonal-heading">
+              <div className="category-heading">
                 <div>
-                  <h2 id={id + '-feature-heading'}>
-                    <Sparkles className="seasonal-heading-icon" size={24} aria-hidden="true" />
-                    {copy.title}
-                  </h2>
+                  <h2 id={id + '-feature-heading'}>{copy.title}</h2>
                   <p>{copy.description}</p>
+                  <a href={path}>See all {count} {title} sets <span aria-hidden="true">→</span></a>
                 </div>
-                <a href={path}>See all {count} {title} sets <span aria-hidden="true">→</span></a>
               </div>
               <div className="product-grid">
                 {products.map((p) => (
@@ -584,6 +584,7 @@ function RetiringTab(props: Parameters<typeof BricksetRetirement>[0]) {
     <section className="shell watchlist-page">
       <div className="page-heading">
         <h1>{retirementTrackerLabel}</h1>
+        <p>{data.uniqueSetCount.toLocaleString('en-GB')} unique sets across upcoming and past retirements</p>
         <p>
           Browse upcoming and past LEGO set retirements using Brickset exit dates
           {data.fetchedAt && ` as of ${retirementDateFormat.format(new Date(data.fetchedAt))}`}.
