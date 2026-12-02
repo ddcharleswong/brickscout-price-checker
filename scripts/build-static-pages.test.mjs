@@ -18,6 +18,7 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import bricksetMonthly from '../data/brickset-monthly-releases.json' with { type: 'json' };
 import bricksetRetiring from '../data/retiring-soon.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
+const removedPriceDetails = /Retailer asking price|Marketplace asking price|Stock is unverified\.|Condition: |<small>(?:In stock|Available now|Available to order|Pre-order|Backorder|Coming soon|Sold out|Launch [^<]+)<\/small>|Checked |% off/i;
 const asOf = '2026-11-29';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
@@ -199,7 +200,7 @@ function assertSharedCard(card) {
   assert.doesNotMatch(prices.replace(/<[^>]+>/g, ' '), /Checked \d|check date not recorded|Coming Soon|Pre-order|Sold out|Add to Bag|Asking price|not a completed sale|(?:below|above) LEGO|Official price reference|Retailer price recorded|Condition:|Launch \d/i);
   for (const [, row] of prices.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
     if (row === 'Source') continue;
-    assert.match(row, /^(?:<strong>[^<]+<\/strong><small>[^<]+<\/small>(?:<small>Official RRP(?: \(announced\))?<\/small>)?|<span>[^<]+<\/span><strong>[^<]+<\/strong>(?:<small>Official RRP(?: \(announced\))?<\/small>)?)$/);
+    assert.match(row, /^(?:<strong>[^<]+<\/strong><small>[^<]+<\/small>(?:<small>Official (?:RRP(?: \(announced\))?|store)<\/small>)?(?:<span class="cheapest-badge">Cheapest<\/span>)?|<span>[^<]+<\/span><strong>[^<]+<\/strong>(?:<small>Official (?:RRP(?: \(announced\))?|store)<\/small>)?)$/);
   }
 }
 
@@ -211,6 +212,38 @@ test('static category cards retain full offers and link their images to their de
     assertSharedCard(card);
     assert.doesNotMatch(card, /<small>(?:age|minifigs)<\/small>/);
   }
+});
+
+function assertScaledPrices(markup, listClass, set) {
+  assert.doesNotMatch(markup, /price-sort-heading|Cheapest first|Sorted: cheapest|cheapest to most expensive/i, set);
+  assert.match(markup, /class="price-scale"><span>LOW<\/span>[^]*?<span>HIGH<\/span>/, set);
+  assert.doesNotMatch(markup, /price-rank|ranked-prices|<span[^>]*>\d+<\/span>/, set);
+  const list = markup.match(new RegExp(`<ol class="${listClass} scaled-prices" role="list">([\\s\\S]*?)</ol>`))?.[1];
+  assert.ok(list, set);
+  const rows = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.ok(rows.length > 1, set);
+  assert.match(rows[0][0], /--price-step:0%/, set);
+  for (const [, row] of rows) assert.doesNotMatch(row, removedPriceDetails, set);
+  return rows.map(([row]) => row);
+}
+
+test('Christmas card price boxes stretch and their prices follow ascending GBP order', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(css, /\.product-card :is\(\.price-block, \.price-benchmark, \.price-benchmark > a, \.price-offers, \.price-offer, \.more-prices\)\s*\{\s*width: 100%;/);
+  assert.match(css, /\.product-card :is\(\.price-block, \.price-offers\)\s*\{[^}]*justify-content: stretch/);
+  const cards = productCards(document('/seasonal/christmas/'));
+  for (const set of ['41843', '40809', '40875']) {
+    const card = cards.find((markup) => markup.includes(`#${set}</b>`));
+    const block = card?.match(/class="price-block">([^]*?)<div class="card-actions">/)?.[1];
+    assert.match(block, /class="price-benchmark"><a[^>]+>[^]*?class="cheapest-badge">Cheapest<\/span><\/a>/, set);
+    assertScaledPrices(block, 'price-offers', set);
+    const amounts = [...block.matchAll(/<strong>(£|HK\$|NT\$)([\d,.]+)<\/strong>/g)]
+      .map(([, symbol, price]) => Number(price.replaceAll(',', '')) /
+        exchangeRates.rates[{ '£': 'GBP', 'HK$': 'HKD', 'NT$': 'TWD' }[symbol]]);
+    assert.ok(amounts.length > 1, set);
+    assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b), set);
+  }
+  assert.doesNotMatch(priceSection(setDocument('71054')), /price-sort-heading|price-scale|--price-step|price-rank/);
 });
 
 test('related sets link to the set page and show only the featured price', () => {
@@ -229,9 +262,9 @@ test('related sets link to the set page and show only the featured price', () =>
     assert.match(content, /class="specs"/);
     assert.doesNotMatch(content, /<small>(?:age|minifigs)<\/small>/);
     const prices = productPrices(product);
-    const expected = displayCheapest(product.set, prices, asOf)?.offer ??
+    const expected = displayCheapest(product.set, prices, asOf, 0)?.offer ??
       prices.find((price) => price.sourceType === 'official-rrp' && price.announcedLaunch);
-    const amounts = [...card.matchAll(/<(?:div|a)\b[^>]*class="related-set-price"[^>]*><strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)]
+    const amounts = [...card.matchAll(/<(?:div|a)\b[^>]*class="price-benchmark"[^>]*><a[^>]*><strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)]
       .map(([, amount, shop]) => [decode(amount), decode(shop)]);
     assert.deepEqual(amounts, expected
       ? [[formatPrice(expected.amount, expected.currency), `${expected.marketId} · ${expected.seller}`]]
@@ -280,8 +313,30 @@ test('home snapshot describes general LEGO price comparison', () => {
   assert.match(home, /<title>ZoeBrick — LEGO Price Comparison<\/title>/);
   assert.match(home, /<nav id="header-nav"[^>]*><button[^>]*>All sets<\/button>/);
   assert.match(home, /<h2>All LEGO sets<\/h2>/);
-  assert.match(jsonLd(home)[0].description, /^Compare prices for LEGO sets on ZoeBrick/);
+  const description = 'Compare LEGO set prices across countries and retailers. Find the cheapest seller, track price history and see which sets are retiring soon.';
+  assert.equal(home.match(/<meta name="description" content="([^"]+)"/)?.[1], description);
+  assert.equal(home.match(/<meta property="og:description" content="([^"]+)"/)?.[1], description);
+  assert.equal(home.match(/<meta name="twitter:description" content="([^"]+)"/)?.[1], description);
+  assert.equal(jsonLd(home).find((entry) => entry['@type'] === 'WebSite')?.description, description);
   assert.doesNotMatch(home, /New LEGO Product Intelligence|>New products<|261 researched sets/);
+});
+
+test('home snapshot identifies ZoeBrick and points to the homepage', () => {
+  const home = snapshot('index.html');
+  const structuredData = jsonLd(home);
+  const website = structuredData.find((entry) => entry['@type'] === 'WebSite');
+  assert.equal(website?.['@context'], 'https://schema.org');
+  assert.equal(website.name, 'ZoeBrick');
+  assert.equal(website.url, site.href);
+  assert.deepEqual(structuredData.find((entry) => entry['@type'] === 'Organization'), {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'ZoeBrick',
+    url: site.href,
+    logo: new URL('/zoebrick-logo.png', site).href,
+  });
+  assert.equal(home.match(/<meta property="og:site_name" content="([^"]+)"/)?.[1], 'ZoeBrick');
+  assert.equal(home.match(/<link rel="canonical" href="([^"]+)"/)?.[1], site.href);
 });
 
 test('category pages contain exactly the expected sets across 48-card pages, including F1', () => {
@@ -515,7 +570,7 @@ test('the affiliate disclosure explains commissions, search and product links, a
   assert.doesNotMatch(main, /<(?:form|img)\b/);
 });
 
-const amazonRow = (html) => html.match(/<li class="static-amazon(?: cheapest-in-market)?">([\s\S]*?)<\/li>/)?.[1];
+const amazonRow = (html) => html.match(/<li\b(?=[^>]* class="static-amazon(?: cheapest-in-market)?")[^>]*>([\s\S]*?)<\/li>/)?.[1];
 
 const priceSection = (html) => html.split('<h2>Prices by market</h2>')[1].split('</section>')[0];
 const priceRows = (html) => [...priceSection(html).matchAll(/<li(?: [^>]*)?>[\s\S]*?<\/li>/g)]
@@ -580,7 +635,7 @@ test('71054 has a static set page and sitemap entry with a linked UK announced R
   assert.match(row, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*>£3\.49 GBP/);
   assert.match(row, /> UK<\/span> · <a href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*>LEGO UK<\/a>/);
   assert.match(row, /Official RRP \(announced\)<\/small>/);
-  assert.match(row, /Launch 1 January 2027/);
+  assert.doesNotMatch(row, removedPriceDetails);
   assert.doesNotMatch(priceSection(html), /Cheapest|HK\$\d[^<]*HKD|NT\$\d[^<]*TWD/);
 });
 
@@ -588,7 +643,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   const html = setDocument('71054');
   const gallery = html.match(/<section><h2>All 12 minifigures<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(gallery);
-  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261202f" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
+  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261202h" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
   assert.equal((gallery.match(/<img\b/g) ?? []).length, 12);
   assert.deepEqual(figures.map(([, , , , name]) => name), [
     'Game Show Host', 'Bear Costume Fan', 'Gondolier', 'Spa Customer', 'Florist', 'Cyber Samurai',
@@ -601,7 +656,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   for (const [, image] of figures) assert.ok(existsSync(join(outDir, image)), image);
   assert.match(gallery, /Official press renders published with these figure names in the <a href="https:\/\/brickset\.com\/article\/136765\/lego-collectable-minifigures-series-30-revealed!">Brickset reveal<\/a> on <time datetime="2026-12-02">2 December 2026<\/time>/);
   assert.doesNotMatch(html, /instagram\.com|images\.brickset\.com|\b9[\s-]+(?:pieces|minifigures|figures?)\b/i);
-  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261202f" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
+  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261202h" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
 });
 
 test('sets use approved Amazon affiliate links and show the footer disclosure', () => {
@@ -793,6 +848,8 @@ test('static listing and related-set cards show Brickset badges and match the de
     detailOffers.set(set, { amount, label, href });
   }
 
+  const cardWinners = new Map(products.map((product) =>
+    [product.set, displayCheapest(product.set, productPrices(product), asOf, 0)]));
   const winners = new Map(products.map((product) => {
     const { set } = product;
     const expected = displayCheapest(set, productPrices(product), asOf);
@@ -801,10 +858,21 @@ test('static listing and related-set cards show Brickset badges and match the de
     const section = priceSection(html);
     assert.doesNotMatch(html, /Best price now|static-market-grid/, set);
     assert.doesNotMatch(section, /<h3\b/, set);
-    assert.equal((section.match(/<ul\b/g) ?? []).length, 1, set);
+    const lists = [...section.matchAll(/<(ol|ul)\b[^>]*>([\s\S]*?)<\/\1>/g)];
+    if (section.includes('class="price-scale"')) {
+      assertScaledPrices(section, 'static-prices', set);
+      assert.deepEqual(lists.map(([, tag]) => tag), lists.length === 1 ? ['ol'] : ['ol', 'ul'], set);
+      for (const [, row] of (lists[1]?.[2] ?? '').matchAll(/<strong>([^<]+)<\/strong>/g)) {
+        assert.match(row, /^(?:See price on Amazon|Price unavailable)$/, set);
+      }
+    } else {
+      assert.deepEqual(lists.map(([, tag]) => tag), ['ul'], set);
+      assert.doesNotMatch(section, /price-scale|--price-step|price-rank/, set);
+    }
     assert.equal((section.match(/class="fx-note"/g) ?? []).length, 1, set);
-    assert.match(section, /<\/ul>\s*<p class="fx-note">Compared in GBP using Frankfurter v2/, set);
+    assert.match(section, /<\/(?:ol|ul)>\s*(?:<\/div>\s*)?<p class="fx-note">Compared in GBP using Frankfurter v2/, set);
     const rows = priceRows(html);
+    for (const row of rows) assert.doesNotMatch(row, removedPriceDetails, set);
     const sale = blackFridaySales.get(set);
     if (sale) {
       const row = rows.find((markup) => markup.includes('>LEGO UK</a>') && markup.includes('<small>Official store</small>'));
@@ -817,7 +885,7 @@ test('static listing and related-set cards show Brickset badges and match the de
       const row = rows.find((markup) => markup.includes(`>${toysdotcomSeller}</a>`));
       assert.ok(row?.includes(`${formatPrice(ask.amount, 'HKD')} HKD`), set);
       assert.ok(row.includes(`href="${toysdotcomProfile}"`), set);
-      assert.match(row, /Condition: Brand new[\s\S]*Marketplace asking price · not a completed sale/, set);
+      assert.doesNotMatch(row, removedPriceDetails, set);
     }
     const frames = rows.filter((row) => row.includes('cheapest-in-market'));
     assert.equal(frames.length, expected ? 1 : 0, set);
@@ -861,10 +929,11 @@ test('static listing and related-set cards show Brickset badges and match the de
       const related = card.includes('class="related-set-link"');
       if (related) relatedBadgeStates.add(expectedBadge);
       else listed.add(set);
-      const winner = winners.get(set);
+      const winner = cardWinners.get(set);
       const benchmark = card.match(/<(div|a)\b[^>]*class="(?:price-benchmark|related-set-price)"[^>]*>([\s\S]*?)<\/\1>/)?.[2];
       if (winner) {
         const { offer } = winner;
+        assert.match(benchmark, /class="cheapest-badge">Cheapest<\/span>/, set);
         assert.deepEqual(benchmark?.match(/<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/)?.slice(1).map(decode),
           [formatPrice(offer.amount, offer.currency), offer.marketId + ' · ' + offer.seller], set);
       }
@@ -914,7 +983,7 @@ test('static listing and related-set cards show Brickset badges and match the de
       } else if (set === '31215') {
         const lego = '<span>UK · LEGO UK</span><strong>£169.99</strong>';
         assert.ok(card.indexOf(lego) > card.indexOf(row), set);
-        assert.ok(card.split('<details class="more-prices">')[0].includes(lego), set);
+
       }
     }
   }
@@ -956,7 +1025,7 @@ test('40875 shows the LEGO UK sale on cards and its detail page while retaining 
   const legoRow = priceRows(detail).find((row) => row.includes('<small>Official store</small>'));
   assert.ok(legoRow.includes(`href="${source}"`));
   assert.match(legoRow, /£43\.99 GBP/);
-  assert.match(legoRow, /<small>Available now<\/small>/);
+  assert.doesNotMatch(legoRow, removedPriceDetails);
   assert.match(detail, /<dt>Pieces<\/dt><dd>904<\/dd>/);
   assert.match(detail, /<dt>Age<\/dt><dd>10\+<\/dd>/);
   const structured = productJsonLd(detail);
@@ -967,19 +1036,21 @@ test('40875 shows the LEGO UK sale on cards and its detail page while retaining 
   assert.deepEqual(history.find(({ marketId }) => marketId === 'UK').points.map(({ date, amount }) => [date, amount]),
     [['2026-10-08', 54.99], [checkedDate, 43.99]]);
 
-  const saleLink = `<span>UK · LEGO UK</span><strong>£43.99</strong></a>`;
+  const saleLink = `<span>UK · LEGO UK</span><strong>£43.99</strong><small>Official store</small></a>`;
   const assertSaleLink = (html) => {
     const links = html?.match(/<a\b[^>]*>[\s\S]*?<\/a>/g);
     assert.ok(links?.some((link) => link.includes(`href="${source}"`) && link.endsWith(saleLink)));
   };
   const card = productCards(document('/category/seasonal/')).find((html) => cardPaths(html).includes(setPath(product)));
   assertSaleLink(card);
+  assert.doesNotMatch(card, removedPriceDetails);
   assert.match(card, /<em>−20%<\/em>/);
 
   const relatedLink = `class="related-set-link" href="${setPath(product)}"`;
   const related = setDocument('10254').match(/<article class="product-card related-set-card">[^]*?<\/article>/g)
     ?.find((html) => html.includes(relatedLink));
   assertSaleLink(related);
+  assert.doesNotMatch(related, removedPriceDetails);
 
   const [{ ProductCard, RelatedSetCard, cardDiscount, cardPriceSortValue }, { createElement }, { renderToStaticMarkup }] = await Promise.all([
     loadCatalogueData('components/product-card.tsx'), import('react'), import('react-dom/server'),
@@ -1026,6 +1097,7 @@ test('Amazon can win on day 14 and stays visible on day 15', async () => {
   assert.equal(cardPriceSortValue(product, freshDate), 26);
   assert.equal(cardPriceSortValue(product, staleDate), stale.amountGbp);
   const card = renderToStaticMarkup(createElement(ProductCard, { p: product, asOf: staleDate }));
+  assert.doesNotMatch(card, /Lowest to highest/);
   assert.match(card.split('<details class="more-prices">')[0], /<span>UK · Amazon UK<\/span><strong>£26\.00<\/strong>/);
   assert.match(card, /class="price-benchmark">.*<small>HK · BrickDeal \(Carousell\)<\/small>/);
   const staleDir = mkdtempSync(join(tmpdir(), 'zoebrick-stale-pages-'));
@@ -1063,6 +1135,11 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
   const monthlyImages = new Map(bricksetMonthly.releases.map(({ set, image }) => [set, image]));
   for (const { set, image, status } of products) {
     if (status === 'Unconfirmed') continue;
+    if (set === '41706') {
+      assert.equal(image, null);
+      assert.match(setDocument(set), /Image unavailable/);
+      continue;
+    }
     if (monthlyImages.has(set) && image === monthlyImages.get(set)) {
       if (image) {
         assert.equal(new URL(image).origin, 'https://images.brickset.com', set);
@@ -1079,7 +1156,7 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261202f';
+    const versionedImage = image + '?v=20261202h';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -1175,23 +1252,21 @@ test('the static build emits an English site brief at /llms.txt', () => {
   assert.doesNotMatch(brief, /[^\x20-\x7e\n]|\b(?:Charles|Wong)\b|daily[^.\n]*(?:prices?|price refresh)|prices?[^.\n]*daily/i);
 });
 
-test('static set price rows keep their recorded offer details', () => {
+test('static set price rows show seller, price and official price labels', () => {
   const fixtures = [
-    ['10371', 'LEGO UK', ['Official RRP', 'Coming soon']],
-    ['10371', 'BrickDeal (Carousell)', ['Marketplace asking price', 'Marketplace asking price · not a completed sale', 'Condition: Brand new']],
-    ['21067', 'LEGO Authorized Store Taiwan (LCSTW)', ['Official store', '<small>Sold out</small>']],
-    ['77239', 'Smyths Toys', ['Retailer asking price']],
-    ['21375', 'LEGO UK', ['Official RRP', 'Launch 27 November 2026']],
+    ['10371', 'LEGO UK', 'Official RRP'],
+    ['10371', 'BrickDeal (Carousell)'],
+    ['21067', 'LEGO Authorized Store Taiwan (LCSTW)', 'Official store'],
+    ['77239', 'Smyths Toys'],
+    ['21375', 'LEGO UK', 'Official RRP (announced)'],
   ];
-  for (const [set, seller, details] of fixtures) {
-    const price = productPrices(products.find((entry) => entry.set === set)).find((offer) => offer.seller === seller);
+  for (const [set, seller, officialLabel] of fixtures) {
+    const price = productPrices(productsBySet.get(set)).find((offer) => offer.seller === seller);
     assert.ok(price, seller);
     const row = sellerRow(set, seller);
-    assert.ok(row, seller);
-    assert.doesNotMatch(row, /Checked |(?:below|above) LEGO/);
-    assert.doesNotMatch(row, /In-store shelf label only|Sold out on the exact product page/);
-    for (const detail of details) assert.ok(row.includes(detail), `${seller} · ${detail}`);
-    if (price.condition) assert.ok(row.includes(`Condition: ${price.condition}`));
+    assert.ok(row?.includes(`${formatPrice(price.amount, price.currency)} ${price.currency}`), seller);
+    if (officialLabel) assert.ok(row.includes(`<small>${officialLabel}</small>`), seller);
+    assert.doesNotMatch(row, removedPriceDetails, seller);
   }
   const gift = setDocument('40888');
   assert.match(gift, /Gift with purchase/);
@@ -1239,10 +1314,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261202f" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261202h" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261202f" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261202h" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1277,7 +1352,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261202f']);
+  assert.deepEqual(versions[0], [version, '?v=20261202h']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1304,7 +1379,7 @@ test('toysdotcom is recorded in price history and is plotted when it is the HK d
     assert.equal(amount === Math.min(...hkPrices.map((row) => row.amount)), cheapestHk, set);
     const history = historySection(setDocument(set));
     const source = `<a href="${toysdotcomProfile}">${toysdotcomSeller}</a>`;
-    assert.ok(history.includes(`2026-11-28</time> · ${source} · HK · <strong>${formatPrice(amount, 'HKD')} HKD</strong> · Brand new`), set);
+    assert.ok(history.includes(`2026-11-28</time> · ${source} · HK · <strong>${formatPrice(amount, 'HKD')} HKD</strong></li>`), set);
     const [{ series }] = historyPayloads(history);
     const point = series.find(({ marketId }) => marketId === 'HK').points.find(({ date }) => date === '2026-11-28');
     assert.deepEqual([point.seller, point.amount, point.currency], [toysdotcomSeller, amount, 'HKD'], set);
@@ -1339,7 +1414,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261202f" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261202h" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1396,9 +1471,10 @@ test('11390 details show recorded facts, videos, linked prices and dated observa
   assert.match(html, /<dt>Minifigures<\/dt><dd>1<\/dd>/);
   assert.match(html, /<dt>Official exclusive<\/dt><dd>Yes<\/dd>/);
   assert.match(html, /class="detail-badges"><span>Coming soon<\/span><\/div>/);
-  assert.match(sellerRow('11390', 'LEGO UK'), /Official RRP<\/small>\s*<small>Coming soon<\/small>/);
-  assert.match(sellerRow('11390', 'HobbyDigi'), /<small>Pre-order<\/small>/);
-  assert.match(sellerRow('11390', 'BidBuy4U'), /<small>Sold out<\/small>/);
+  assert.match(sellerRow('11390', 'LEGO UK'), /Official RRP<\/small>/);
+  for (const seller of ['LEGO UK', 'HobbyDigi', 'BidBuy4U']) {
+    assert.doesNotMatch(sellerRow('11390', seller), removedPriceDetails, seller);
+  }
   assert.match(html, /<video controls preload="metadata" poster="[^"]+"/);
   assert.ok(html.includes(product.videos[0].mediaUrl));
   assert.ok(html.includes(`href="${product.videos[0].sourcePageUrl}">LEGO source</a>`));
@@ -1419,11 +1495,13 @@ test('11390 details show recorded facts, videos, linked prices and dated observa
   }
 });
 
-test('10243 shows backorder and a source without the undated HK amount', () => {
+test('10243 shows a HobbyDigi source without an undated price or availability', () => {
   const html = setDocument('10243');
   const hobbyDigi = productsBySet.get('10243').hkSource;
   assert.equal(html.split(`href="${hobbyDigi}"`).length - 1, 2);
-  assert.match(sellerRow('10243', 'HobbyDigi'), /Price unavailable[\s\S]*<small>Backorder<\/small>/);
+  const row = sellerRow('10243', 'HobbyDigi');
+  assert.match(row, /Price unavailable[\s\S]*>HobbyDigi<\/a>/);
+  assert.doesNotMatch(row, removedPriceDetails);
   const [{ series }] = historyPayloads(historySection(html));
   assert.deepEqual(series.map(({ marketId }) => marketId), ['UK']);
   assert.deepEqual(series[0].points, [{
@@ -1446,7 +1524,8 @@ test('40888 preserves gift facts and links without dated prices, and 21375 keeps
 
   const godzilla = setDocument('21375');
   const prices = godzilla.split('<h2>Prices by market</h2>')[1].split('</section>')[0];
-  assert.match(prices, /£349\.99 GBP[\s\S]*?Official RRP \(announced\)[\s\S]*?Launch 27 November 2026/);
+  assert.match(prices, /£349\.99 GBP[\s\S]*?Official RRP \(announced\)/);
+  assert.doesNotMatch(prices, removedPriceDetails);
   assert.match(prices, /HK\$2,949 HKD[\s\S]*?>HobbyDigi<\/a>/);
   for (const [market, amount, href] of [
     ['UK', '£349.99 GBP', 'https://www.lego.com/en-gb/'],
@@ -1631,6 +1710,18 @@ test('Black Friday observations expire on London dates across cards, detail rows
     for (const date of ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02']) {
       const dir = date === asOf ? outDir : join(futureDir, date);
       if (dir !== outDir) await buildFixture(dir, date);
+      if (date === '2026-12-02') {
+        const christmas = readFileSync(join(dir, 'seasonal/christmas/index.html'), 'utf8');
+        const card = productCards(christmas).find((markup) => markup.includes('#40875</b>'));
+        const visibleRows = assertScaledPrices(card, 'price-offers', '40875');
+        assert.match(visibleRows[0], /class="cheapest-badge">Cheapest<\/span>/);
+        assert.doesNotMatch(visibleRows.at(-1), /--price-step:100%/);
+        const disclosure = card.match(/<details class="more-prices"><summary>[^]*?More prices \(1\)<\/summary>([^]*?)<\/details>/);
+        assert.ok(disclosure);
+        assert.match(card, /class="price-scale-layout"><div class="price-scale">[^]*?<span>HIGH<\/span><\/div><div class="price-scale-content">[^]*?<details class="more-prices">/);
+        assert.match(disclosure[1], /--price-step:100%[^]*?£54\.99[^]*?Official RRP/);
+        assert.doesNotMatch(disclosure[1], /<span>HIGH<\/span>/);
+      }
       for (const [set, amount, listAmount, seller, source] of weekendDeals) {
         const product = productsBySet.get(set);
         const prices = productPrices(product);
@@ -1686,8 +1777,7 @@ test('Black Friday observations expire on London dates across cards, detail rows
         assert.match(ukRows[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
         for (const Card of [ProductCard, RelatedSetCard]) {
           const markup = renderToStaticMarkup(createElement(Card, { p: bookshop, image: {}, asOf: date }));
-          const visible = markup.split('<details class="more-prices">')[0];
-          assert.match(visible, /UK · LEGO UK<\/span><strong>£119\.99<\/strong><small>Official RRP<\/small>/);
+          assert.match(markup, /UK · LEGO UK<\/span><strong>£119\.99<\/strong><small>Official RRP<\/small>/);
           assert.doesNotMatch(markup, /£108\.00|Amazon UK/);
         }
       }
@@ -1703,7 +1793,7 @@ test('Black Friday observations expire on London dates across cards, detail rows
           const card = renderToStaticMarkup(createElement(ProductCard, { p: product, image: {}, asOf: date }));
           assert.ok(!card.includes(`<strong>${formatPrice(amount, currency)}</strong>`), `${setNumber} on ${date}`);
           if (setNumber === '40875') {
-            assert.match(card.split('<details class="more-prices">')[0],
+            assert.match(card,
               /LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
             assert.ok(priceRows(html).some((row) => row.includes('£54.99 GBP') && row.includes('Official RRP')));
             assert.match(html.split('id="price-observations"')[1].split('</details>')[0],
@@ -1775,20 +1865,53 @@ test('seasonal archive uses existing set links, cards, prices and sitemap conven
   const tiles = index.match(/<ul class="seasonal-tiles">([\s\S]*?)<\/ul>/)[1];
   assert.deepEqual([...tiles.matchAll(/<a class="seasonal-tile" href="([^"]+)"/g)].map(([, href]) => href), [path]);
   assert.match(tiles, /<svg width="64" height="64"[^>]*aria-hidden="true">/);
-  assert.match(tiles, /<strong>Christmas<\/strong><span>47 sets<\/span>/);
+  assert.match(tiles, /<strong>Christmas<\/strong><span>120 sets<\/span>/);
   assert.doesNotMatch(index, /class="category-chips"/);
   assert.match(document('/category/seasonal/'), /href="\/seasonal\/christmas\/">Christmas collection/);
   assert.match(html, /href="\/category\/seasonal\/">All seasonal sets/);
+  assert.match(html, /<p class="static-muted">120 sets<\/p>/);
   assert.match(html, /data-seasonal-default="off"/); // The fixture is built in November.
   assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
   assert.equal(existsSync(pageFile('/seasonal/easter/')), false);
   assert.deepEqual(cardPaths(html), collectionProducts(products, seasonalCollections[0]).map(setPath));
   const amounts = (markup) => [...decode(markup).matchAll(/(HK\$|NT\$|£)\s*([\d,]+(?:\.\d+)?)/g)]
     .map(([, symbol, amount]) => symbol + Number(amount.replaceAll(',', '')));
+  const withoutRrp = new Set(['4524', '4124', '2250', '1076', '1298']);
+  const resaleUrl = 'https://www.buymybricks.com/products/lego-friends-advent-calendar-2016-41131-retired-sealed';
   for (const [card] of html.matchAll(/<article class="product-card">[\s\S]*?<\/article>/g)) {
     const [url] = cardPaths(card);
     const detail = decode(document(url).split('<h2>Related sets</h2>')[0]);
-    assert.equal(productJsonLd(detail).sku, setByPath.get(url));
+    const set = setByPath.get(url);
+    assert.equal(productJsonLd(detail).sku, set);
+    if (withoutRrp.has(set)) {
+      assert.match(card, /<strong>Price unavailable<\/strong>/);
+      assert.match(priceSection(detail), /No dated prices recorded/);
+    }
+    if (set === '41131') {
+      assert.match(card, /UK · BuyMyBricks[\s\S]*?£45\.99/);
+      for (const markup of [card, priceSection(detail)]) {
+        assert.ok(markup.includes(resaleUrl));
+        assert.ok(markup.includes('https://www.lego.com/en-gb/'));
+        assert.match(markup, /£19\.99[\s\S]*?Official RRP/);
+        assert.doesNotMatch(markup, /2026-12-02|Checked |% off/);
+      }
+      const rrpRow = sellerRow(set, 'LEGO UK');
+      const resaleRow = sellerRow(set, 'BuyMyBricks');
+      assert.match(rrpRow, /£19\.99 GBP[\s\S]*?Cheapest[\s\S]*?Official RRP/);
+      assert.match(resaleRow, /£45\.99 GBP/);
+      assert.doesNotMatch(resaleRow, /Cheapest/);
+      assert.match(card, /class="price-benchmark">[^]*?£19\.99[^]*?Cheapest/);
+      const cardRows = assertScaledPrices(card, 'price-offers', set);
+      assert.match(cardRows[0], /£19\.99[^]*?Official RRP[^]*?Cheapest/);
+      const detailRows = assertScaledPrices(priceSection(detail), 'static-prices', set);
+      assert.equal(detailRows[0], rrpRow);
+      assert.equal(detailRows[1], resaleRow);
+      assert.doesNotMatch(card, removedPriceDetails);
+    }
+    if (set === '41706') {
+      assert.doesNotMatch(card, /<img\b/);
+      assert.doesNotMatch(detail, /<img\b[^>]*41706/);
+    }
     const detailAmounts = new Set(amounts(priceSection(detail)));
     for (const amount of amounts(card)) assert.ok(detailAmounts.has(amount), `${url} ${amount}`);
   }
@@ -1809,6 +1932,6 @@ test('the homepage and Christmas archive share date-gated decorative markup', ()
   assert.match(archive, /class="seasonal-decoration"[^>]*data-seasonal-default="off"/);
   const panel = home.match(/<section class="seasonal-feature shell"[^>]*data-seasonal-surface="christmas"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(panel);
-  assert.match(panel, /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all /);
+  assert.match(panel.replaceAll('<!-- -->', ''), /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all 120 Christmas sets <span aria-hidden="true">→<\/span><\/a>/);
   assert.equal(productCards(panel).length, 6);
 });

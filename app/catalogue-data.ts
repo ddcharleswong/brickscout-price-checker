@@ -14,6 +14,7 @@ import { officialUkPricesForSet } from '@/lib/official-trend-prices';
 import { isSellerPriceUrl } from '@/lib/source-url';
 import type { Product } from './catalogue-types';
 import { legoUkCatalogueProducts } from './lego-uk-catalogue-products';
+import { adventCalendarProducts } from './advent-calendar-products';
 import { announcedSets } from './announced-sets-2026-11';
 import { rebrickableCatalogueProducts } from './rebrickable-catalogue-products';
 import { taiwanProducts } from './taiwan-products';
@@ -16487,6 +16488,7 @@ const catalogueProducts: Product[] = [
   ...announcedSets,
   ...legoUkCatalogueProducts,
   ...rebrickableCatalogueProducts,
+  ...adventCalendarProducts,
 ];
 const collectibleMinifigureSetNumbers = new Set([
   '71021',

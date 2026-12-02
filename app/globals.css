@@ -721,6 +721,81 @@ small, sub, sup { font-size: var(--text-small); }
 .product-card .card-actions button,
 .product-card .card-details-link { border-radius: var(--radius-pill); }
 .card-details-link { display: grid; place-items: center; text-decoration: none; }
+.product-card :is(.price-block, .price-benchmark, .price-benchmark > a, .price-offers, .price-offer, .more-prices) {
+  width: 100%;
+  min-width: 0;
+}
+.product-card :is(.price-block, .price-offers) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+}
+.product-card .price-benchmark > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+.product-card .price-benchmark small { grid-column: 1 / -1; }
+.product-card .price-benchmark .cheapest-badge { grid-column: 2; grid-row: 1; }
+.price-scale-layout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px;
+}
+.price-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-block: 5px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.price-scale-arrow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  color: var(--muted);
+}
+.price-scale-arrow::before {
+  content: '';
+  flex: 1;
+  width: 2px;
+  background: currentColor;
+}
+.price-scale-arrow::after {
+  content: '';
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+.price-scale-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.scaled-prices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.scaled-prices > li { min-width: 0; }
+.static-page .static-prices.scaled-prices > li {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inset);
+  background: var(--card);
+}
+.static-page .static-prices.scaled-prices > .cheapest-in-market {
+  border-color: #91bbaa;
+  background: #f8fcfa;
+}
+.static-prices.scaled-prices { display: grid; gap: 5px; }
+.scaled-prices > li > :is(.price-benchmark, .price-offer),
+.static-page .static-prices.scaled-prices > li {
+  border-inline-start: 5px solid color-mix(in srgb, var(--green), var(--yellow) var(--price-step));
+}
+.static-page .price-scale-layout + .static-prices { margin-top: 8px; }
 .product-card .price-benchmark strong { font-size: 20px; font-weight: 800; }
 .product-card .price-offer > strong { font-size: var(--text-small); font-weight: 750; }
 .product-card .price-offer > span { color: var(--muted); font-size: var(--text-small); font-weight: 500; }
@@ -779,12 +854,8 @@ small, sub, sup { font-size: var(--text-small); }
 }
 .related-set-link:is(:hover, :focus-visible) .card-title { text-decoration: underline; }
 .related-set-link:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.related-set-offer { padding: 0 12px 12px; }
-.timed-deal-detail { display: block; }
+.related-set-card > .price-block { padding: 0 12px 12px; }
 .related-set-card .product-art .photo-set { display: none; }
-.related-set-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.related-set-card > .related-set-price { padding: 0 12px 12px; color: inherit; }
-.related-set-price small { color: var(--muted); font-size: var(--text-small); }
 
 .catalogue-app #header-nav > a {
   display: flex;

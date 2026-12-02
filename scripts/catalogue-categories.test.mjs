@@ -98,7 +98,7 @@ test('verified English names and themes reach the live catalogue', () => {
   const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
   const bySet = new Map(products.map((product) => [product.set, product]));
 
-  assert.equal(products.length, 1635);
+  assert.equal(products.length, 1708);
   for (const { name, theme } of products) {
     assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     assert.notEqual(categoryKey(theme), 'f1');
@@ -109,6 +109,7 @@ test('verified English names and themes reach the live catalogue', () => {
 
   assert.equal(categoryCounts['Other LEGO Sets'], 7);
   assert.equal(categoryCounts.VIDIYO, 3);
+  assert.equal(categoryCounts.Seasonal, 152);
   assert.deepEqual(products.filter((product) => product.theme === 'VIDIYO').map(({ set }) => set).sort(),
     ['43103', '43104', '43106']);
   assert.equal(categoryImages.VIDIYO.set, null);

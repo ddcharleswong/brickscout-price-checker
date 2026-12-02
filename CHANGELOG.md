@@ -2,6 +2,16 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.33 — 2026-12-02
+
+- Added a LOW to HIGH scale and green-to-amber left borders to comparable prices on product cards, related sets and set details. Removed the sort banner and rank numbers. Charles chose Design E on 2 December 2026 because the scale already makes the cheapest-to-most-expensive order clear. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Updated the homepage and social descriptions to describe worldwide price comparison, and added homepage Organization JSON-LD alongside the updated WebSite JSON-LD to identify ZoeBrick. Charles requested this on 2 December 2026. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Made card price boxes full width, added a Cheapest label and ordered card prices by their GBP equivalents. Charles asked for a clearer cheapest-to-most-expensive cue on 2 December 2026. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Simplified displayed price rows to seller and price, retaining official price labels. Included current official RRPs in the Cheapest comparison so set 41131 highlights LEGO UK’s £19.99 RRP. Charles requested both fixes before merge. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Added 73 older LEGO Advent Calendars from 1998–2025 after Charles asked on 2 December 2026 to include all Advent Calendars in the Christmas collection. The collection now has 120 sets, including 82 calendars. Published set pages and URL redirects with 72 locally converted Rebrickable images. Set 41706 has no verified image. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Added Brickset-recorded UK RRPs for 68 calendars. Five use the existing unavailable-price display. Added one in-stock £45.99 resale offer from BuyMyBricks for sealed retired set 41131. Research by OpenRouter 研究生 from Brickset set pages and verification by 馬拉糕 against Brickset and Rebrickable. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Excluded 5007710 because it is an activity book, COMCON015 because it has a non-numeric Comic-Con exclusive ID and only a US RRP, and 5702011900045 and 5702011900076 because their barcode-style IDs could not be verified and Brickset supplies no theme, RRP or image. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+
 ## v2.4.32 — 2026-12-02
 
 - Updated the README because it still said the homepage Retirement Tracker nav badge reflected the snapshot count after the badge was removed in v2.4.30 (PR #57). The README now explains the combined unique-set count below the tracker heading, why the static fallback needs a refresh when the retirement snapshot changes, and how product card image badges still work. Codex via 馬拉糕. [Pull request #59](https://github.com/ddcharleswong/brickscout-price-checker/pull/59).
