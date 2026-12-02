@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
+import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
@@ -284,6 +285,13 @@ function sourceSection(product, prices, isSourceUrl) {
   return sources.length ? `<section><h2>Sources</h2><ul>${sources.join('')}</ul></section>` : '';
 }
 
+function series30Gallery(revealUrl) {
+  const figures = series30Figures.map(({ name, image, width, height }) =>
+    `<figure class="detail-panel"><img src="${escape(image + assetVersion)}" width="${width}" height="${height}" alt="${escape(name)}" loading="lazy"><figcaption>${escape(name)}</figcaption></figure>`);
+  return `<section><h2>All 12 minifigures</h2><div class="static-figure-gallery">${figures.join('')}</div>
+<p>Official press renders published with these figure names in the ${link(revealUrl, 'Brickset reveal')} on <time datetime="2026-12-02">2 December 2026</time>.</p></section>`;
+}
+
 function setPage({
   RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
@@ -306,8 +314,12 @@ function setPage({
   const { lowest } = metadata;
   const checkedDate = lowest && verifiedObservationDate(lowest);
   const priceKind = lowest?.sourceType === 'official-rrp' ? 'list price' : 'price';
+  const lowestAmount = lowest && formatPrice(lowest.amount, lowest.currency);
+  const summaryPrice = lowest?.announcedLaunch && isSourceUrl(lowest.sellerUrl)
+    ? link(lowest.sellerUrl, lowestAmount)
+    : escape(lowestAmount ?? '');
   const summary = lowest
-    ? `The lowest recorded ${priceKind} for ${escape(identity)} is ${escape(formatPrice(lowest.amount, lowest.currency))} at ${escape(lowest.seller)}${checkedDate ? ` (checked ${checkedTime(checkedDate)})` : ''}.`
+    ? `The lowest recorded ${priceKind} for ${escape(identity)} is ${summaryPrice} at ${escape(lowest.seller)}${checkedDate ? ` (checked ${checkedTime(checkedDate)})` : ''}.`
     : `No recorded price is currently available for ${escape(identity)}.`;
   const facts = [
     ['Theme', theme],
@@ -347,7 +359,9 @@ ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : '
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
+${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}
 ${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections(item, priceLabel, offerDetails)}
+${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,

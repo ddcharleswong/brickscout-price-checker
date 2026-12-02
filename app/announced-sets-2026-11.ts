@@ -35,6 +35,23 @@ const friezaReport = 'https://x.com/lgmbricks/status/2126992223929512173';
 
 export const announcedSets = [
   {
+    ...announcementDefaults,
+    set: '71054',
+    name: 'Lego 71054 Minifigures Series 30',
+    // Group press render from https://images.brickset.com/news/136765_71054_WEB_SEC01_NOBG_VZy2C8QFtBdY.jpg
+    image: '/product-images/71054-series-30.webp',
+    theme: 'Collectible Minifigures',
+    pieces: null,
+    age: '5+',
+    checked: '2026-12-02',
+    release: '1 January 2027',
+    month: 'January 2027',
+    status: 'Announced',
+    source: 'https://brickset.com/sets/71054-0',
+    announcementSource: 'https://brickset.com/article/136765/lego-collectable-minifigures-series-30-revealed!',
+    notes: 'Each blind box contains one of 12 collectible minifigures. Brickset reports announced prices of $4.99 USD and €3.99 EUR per box and lists the random pack as ages 5+. As of 2 December 2026, the LEGO shop page was unpublished. Character names vary across reveal reports and await confirmation on LEGO.com.',
+  },
+  {
     ...unconfirmedWatch,
     set: '75480',
     name: 'Lego 75480 Duel on Bespin',

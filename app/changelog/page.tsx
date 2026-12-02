@@ -70,6 +70,22 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
+        <h2>LEGO Minifigures Series 30 announced</h2>
+        <p style={bodyStyle}>
+          Set 71054 launches on 1 January 2027. Each blind box contains one of 12 collectible minifigures.
+          The Official RRP (announced) is £3.49 in the UK, $4.99 in the US and €3.99 in euro markets per box.
+          We checked the prices on 2 December 2026, when the LEGO shop page was still unpublished.{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/71054-0">Brickset random-pack listing</a>
+          {' · '}
+          <a style={sourceLinkStyle} href="https://brickset.com/article/136765/lego-collectable-minifigures-series-30-revealed!">Brickset reveal</a>
+        </p>
+        <p style={bodyStyle}>
+          The set page now shows all 12 minifigures using official press renders and the figure names published by Brickset.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-11-29">29 November 2026</time></p>
         <h2>LEGO UK Black Friday sale runs through Cyber Monday</h2>
         <p style={bodyStyle}>Existing LEGO UK Black Friday sale observations now show an end date of 30 November inclusive, while stocks last. They show as past deals from 1 December. <a href="https://www.lego.com/en-gb/black-friday-deals">Official LEGO UK Black Friday terms</a></p>

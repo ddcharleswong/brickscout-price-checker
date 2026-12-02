@@ -576,11 +576,12 @@ test('Costco member price flows through linked catalogue and cards', () => {
 });
 
 test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
-  for (const [set, amount, launch] of [
+  for (const [set, amount, launch, checked = '2026-11-21', suffix = '1'] of [
     ['21375', 349.99, '27 November 2026'],
     ['40976', 26.99, '1 January 2027'],
     ['71888', 249.99, '1 January 2027'],
     ['11227', 17.99, 'January 2027'],
+    ['71054', 3.49, '1 January 2027', '2026-12-02', '0'],
   ]) {
     const matches = products.filter((p) => p.set === set);
     assert.equal(matches.length, 1, set);
@@ -588,15 +589,29 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     const prices = productPrices(p);
     const official = prices.find((row) => row.sourceType === 'official-rrp');
     assert.equal(official.amount, amount);
-    assert.equal(official.checkedDate, '2026-11-21');
+    assert.equal(official.currency, 'GBP');
+    assert.equal(official.marketId, 'UK');
+    assert.equal(official.seller, 'LEGO UK');
+    assert.equal(official.checkedDate, checked);
     assert.equal(official.announcedLaunch, launch);
-    assert.equal(official.sellerUrl, `https://brickset.com/sets/${set}-1`);
+    assert.equal(official.sellerUrl, `https://brickset.com/sets/${set}-${suffix}`);
     const winner = cheapestOffer(prices, testRates)?.offer;
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
     assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
-    assert.doesNotMatch(card, /Official RRP \(announced\)|Launch |Checked 2026-11-21/);
+    assert.doesNotMatch(card, /Launch |Checked 2026-11-21/);
+    assert.equal(card.includes('Official RRP (announced)'), set !== '21375');
+    if (set === '71054') {
+      assert.deepEqual(prices, [official]);
+      assert.equal(p.theme, 'Collectible Minifigures');
+      assert.equal(p.status, 'Announced');
+      assert.equal(p.pieces, null);
+      assert.equal(p.image, '/product-images/71054-series-30.webp');
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202b"/);
+      assert.match(card, /href="https:\/\/brickset\.com\/sets\/71054-0"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
+      assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
+    }
   }
 });
 
