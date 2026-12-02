@@ -4,8 +4,8 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.32 — 2026-12-02
 
-- Updated the README because it still said the homepage Retirement Tracker nav badge reflected the snapshot count after the badge was removed in v2.4.30 (PR #57). The README now explains the combined unique-set count below the tracker heading, why the static fallback needs a refresh when the retirement snapshot changes, and how product card image badges still work. Codex via 馬拉糕. PR_URL_TBD.
-- Bumped `package.json` and the lockfile root to 2.4.32 as required for every pull request. Asset `?v=` stays at `20261202f` because no public assets changed. Codex via 馬拉糕. PR_URL_TBD.
+- Updated the README because it still said the homepage Retirement Tracker nav badge reflected the snapshot count after the badge was removed in v2.4.30 (PR #57). The README now explains the combined unique-set count below the tracker heading, why the static fallback needs a refresh when the retirement snapshot changes, and how product card image badges still work. Codex via 馬拉糕. [Pull request #59](https://github.com/ddcharleswong/brickscout-price-checker/pull/59).
+- Bumped `package.json` and the lockfile root to 2.4.32 as required for every pull request. Asset `?v=` stays at `20261202f` because no public assets changed. Codex via 馬拉糕. [Pull request #59](https://github.com/ddcharleswong/brickscout-price-checker/pull/59).
 
 ## v2.4.31 — 2026-12-02
 
