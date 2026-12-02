@@ -4,9 +4,9 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.33 — 2026-12-02
 
-- Added 73 older LEGO Advent Calendars from 1998–2025 after Charles asked on 2 December 2026 to include all Advent Calendars in the Christmas collection. The collection now has 120 sets, including 82 calendars. Published set pages and URL redirects with 72 locally converted Rebrickable images. Set 41706 has no verified image. Codex via 馬拉糕. PR_URL_TBD
-- Added Brickset-recorded UK RRPs for 68 calendars. Five use the existing unavailable-price display. Added one in-stock £45.99 resale offer from BuyMyBricks for sealed retired set 41131. Research by OpenRouter 研究生 from Brickset set pages and verification by 馬拉糕 against Brickset and Rebrickable. Codex via 馬拉糕. PR_URL_TBD
-- Excluded 5007710 because it is an activity book, COMCON015 because it has a non-numeric Comic-Con exclusive ID and only a US RRP, and 5702011900045 and 5702011900076 because their barcode-style IDs could not be verified and Brickset supplies no theme, RRP or image. Codex via 馬拉糕. PR_URL_TBD
+- Added 73 older LEGO Advent Calendars from 1998–2025 after Charles asked on 2 December 2026 to include all Advent Calendars in the Christmas collection. The collection now has 120 sets, including 82 calendars. Published set pages and URL redirects with 72 locally converted Rebrickable images. Set 41706 has no verified image. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Added Brickset-recorded UK RRPs for 68 calendars. Five use the existing unavailable-price display. Added one in-stock £45.99 resale offer from BuyMyBricks for sealed retired set 41131. Research by OpenRouter 研究生 from Brickset set pages and verification by 馬拉糕 against Brickset and Rebrickable. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
+- Excluded 5007710 because it is an activity book, COMCON015 because it has a non-numeric Comic-Con exclusive ID and only a US RRP, and 5702011900045 and 5702011900076 because their barcode-style IDs could not be verified and Brickset supplies no theme, RRP or image. Codex via 馬拉糕. [Pull request #60](https://github.com/ddcharleswong/brickscout-price-checker/pull/60).
 
 ## v2.4.32 — 2026-12-02
 
