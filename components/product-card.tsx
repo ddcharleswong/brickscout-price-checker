@@ -6,13 +6,13 @@ import { retirementStatus } from '@/lib/retirement-status';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
-import { sortOffersByPrice } from '@/lib/cheapest-offer';
+import { comparableOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
-import { displayBuildDate, displayCheapest } from '@/lib/display-cheapest';
+import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
-import { announcedRrpLabel } from '@/lib/price-types';
-import { formatOfferPrice, formatPrice, offerDetailLines, officialUkSaleDiscount } from '@/lib/format-price';
+import { announcedRrpLabel, offerSourceLabel } from '@/lib/price-types';
+import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/format-price';
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
@@ -100,18 +100,34 @@ function getCardPrices(p: Product, asOf = displayBuildDate) {
 function computeCardPrices(p: Product, asOf: string) {
   const recorded = productPrices(p);
   const prices = currentPriceRows(recorded, asOf);
-  const cheapest = displayCheapest(p.set, prices, asOf);
-  const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch);
+  const cheapest = displayCheapest(p.set, prices, asOf, 0);
+  const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch &&
+    isSellerPriceUrl(row.sellerUrl));
   const featured = cheapest?.offer ?? announcedRrp;
-  const deals = prices.filter((row) => row.offerEnds);
   const officialUkSale = prices.find((row) => officialUkSaleDiscount(row) !== undefined);
   const ukRrpFallback = !officialUkSale && recorded.some((row) => row.marketId === 'UK' &&
     row.checkedDate <= asOf && !isCurrentOffer(row, asOf))
     ? prices.find((row) => row.sourceType === 'official-rrp' && row.marketId === 'UK' && row.seller === 'LEGO UK')
     : undefined;
-  const offers = productOffers(p, deduplicatePrices(prices.filter((row) => !row.offerEnds && row !== ukRrpFallback), featured));
+  const amazon = amazonUkOffer(p.set);
+  const amazonPrice = amazon.price && !cheapest?.amazon
+    ? { ...amazon, price: amazon.price }
+    : undefined;
+  const offers = deduplicatePrices(prices, featured).flatMap((row) => {
+    const url = row.sellerUrl ?? (row.offerEnds ? row.source : undefined);
+    if (!isSellerPriceUrl(url) && !(row.offerEnds && isSourceUrl(url))) return [];
+    return [{
+      offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds) },
+      gbp: comparableOfferGbp(row, exchangeRates.rates, asOf),
+      related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale),
+    }];
+  });
+  const rows: CardPriceRow[] = [...offers];
+  if (amazonPrice) rows.push({ offer: amazonPrice, gbp: freshAmazonPrice(amazon, asOf)?.amount, related: true });
+  rows.sort((a, b) => (a.gbp ?? Infinity) - (b.gbp ?? Infinity));
   const discount = (officialUkSale && officialUkSaleDiscount(officialUkSale)) ?? p.discount ?? 0;
-  return { offers, cheapest, featured, deals, officialUkSale, ukRrpFallback, discount };
+  return { rows, cheapest, featured, discount };
+
 }
 
 export function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
@@ -122,7 +138,8 @@ export function deduplicatePrices(prices: PriceRecord[], winner?: PriceRecord) {
     if (row === winner || (listing && listing === winningListing)) continue;
     const key = listing
       ? JSON.stringify(['Carousell', listing])
-      : JSON.stringify([row.seller, row.marketId, row.sellerUrl]);
+      : JSON.stringify([row.seller, row.marketId, row.sellerUrl, row.offerEnds ?? null,
+        row.sourceType === 'official-rrp' ? row.sourceType : null]);
     const previous = uniquePrices.get(key);
     if (!previous || row.checkedDate >= previous.checkedDate) {
       uniquePrices.set(key, row);
@@ -144,20 +161,55 @@ type CardActions =
   | { watched: boolean; onWatch: () => void; detailsProduct?: Product | null };
 
 type AmazonCardOffer = ReturnType<typeof amazonUkOffer> & { price: { amount: number; currency: string } };
-type CardOffer = PriceOffer | AmazonCardOffer;
+type CardOffer = (PriceOffer & { timed?: boolean }) | AmazonCardOffer;
 
-function listingOffers(offers: PriceOffer[], amazon: AmazonCardOffer | undefined, visibleCount: number) {
-  if (!amazon) return { visible: offers.slice(0, visibleCount), hidden: offers.slice(visibleCount) };
+type CardPriceRow = { offer: CardOffer; gbp?: number; related: boolean };
 
-  const firstUk = offers.findIndex((offer) => offer.country === 'UK');
-  const other = offers.filter((offer) => offer.country !== 'UK');
-  const uk: CardOffer[] = [...offers.filter((offer) => offer.country === 'UK'), amazon];
-  const amount = (offer: CardOffer) => 'label' in offer ? offer.price.amount : offer.price;
-  uk.sort((a, b) => amount(a) - amount(b));
-  const groupStart = firstUk === -1 ? Math.min(visibleCount, other.length) : firstUk;
-  const display = [...other.slice(0, groupStart), ...uk, ...other.slice(groupStart)];
-  const defaultCount = Math.max(visibleCount + 1, groupStart + uk.length);
-  return { visible: display.slice(0, defaultCount), hidden: display.slice(defaultCount) };
+function CardPrices({ prices, related = false, gift = false }: {
+  prices: ReturnType<typeof computeCardPrices>;
+  related?: boolean;
+  gift?: boolean;
+}) {
+  const { featured, cheapest } = prices;
+  const rows = prices.rows.filter(({ offer, related: showOnRelated }) =>
+    (related ? showOnRelated : !gift || 'label' in offer));
+  if (related && !featured && !rows.length) return null;
+  const amazonIndex = rows.findIndex(({ offer }) => 'label' in offer);
+  // Keep the Amazon amount visible and keep every price before it in sequence.
+  const visibleCount = related ? rows.length : Math.max(featured ? 2 : 3, amazonIndex + 1);
+  const hidden = rows.slice(visibleCount);
+  const showSort = cheapest && rows.length > 0 && rows.every(({ gbp }) => gbp !== undefined);
+  const featuredUrl = featured?.sellerUrl ?? (featured?.offerEnds ? featured.source : undefined);
+  return (
+    <div className="price-block">
+      {featured ? (
+        <div className="price-benchmark">
+          <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
+            <strong>{formatPrice(featured.amount, featured.currency)}</strong>
+            <small>{featured.marketId} · {featured.seller}</small>
+            {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
+            {cheapest && <span className="cheapest-badge">Cheapest</span>}
+          </SourceLink>
+        </div>
+      ) : !gift && !rows.length ? <strong>Price unavailable</strong> : null}
+      {showSort && <p className="price-sort-hint">Lowest to highest</p>}
+      <ProductOfferList offers={rows.slice(0, visibleCount).map(({ offer }) => offer)} />
+      {hidden.length > 0 && (
+        <details className="more-prices">
+          <summary>
+            <ChevronDown size={16} aria-hidden="true" />
+            More prices ({hidden.length})
+          </summary>
+          <ProductOfferList offers={hidden.map(({ offer }) => offer)} />
+        </details>
+      )}
+    </div>
+  );
+}
+
+function officialPriceLabel({ sourceType, announcedLaunch }: Pick<PriceRecord, 'sourceType' | 'announcedLaunch'>) {
+  if (sourceType === 'official-rrp') return announcedLaunch ? announcedRrpLabel : 'Official RRP';
+  if (sourceType === 'official-store') return offerSourceLabel(sourceType);
 }
 
 export function ProductCard({
@@ -168,14 +220,12 @@ export function ProductCard({
   noLongerSoldByLegoUk,
   ...actions
 }: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean } & CardActions) {
-  const { offers, featured, cheapest, deals, ukRrpFallback, discount } = getCardPrices(p, asOf);
+  const prices = getCardPrices(p, asOf);
+  const { discount } = prices;
   const unconfirmed = p.status === 'Unconfirmed';
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
   const detailsPath = detailsProduct && setPath(detailsProduct);
-  const amazon = amazonUkOffer(p.set);
-  const amazonPrice = !cheapest?.amazon && amazon.price && { ...amazon, price: amazon.price };
-  const { visible, hidden } = listingOffers(gift ? [] : offers, amazonPrice || undefined, featured ? 2 : 3);
   const image = 'image' in actions ? actions.image : undefined;
   return (
     <article className="product-card">
@@ -198,31 +248,7 @@ export function ProductCard({
         {noLongerSoldByLegoUk && <p className="retirement-source-note">No longer sold by LEGO UK</p>}
         <CardSpecs product={p} />
         {unconfirmed && <p>Unconfirmed · <SourceLink href={p.source}>Reported {p.checked}</SourceLink></p>}
-        {!unconfirmed && <div className="price-block">
-          {featured ? (
-            <div className="price-benchmark">
-              <SourceLink href={featured.sellerUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
-                <strong>{formatPrice(featured.amount, featured.currency)}</strong>
-                <small>{featured.marketId} · {featured.seller}</small>
-                {featured.sourceType === 'official-rrp' && <small>{featured.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</small>}
-              </SourceLink>
-            </div>
-          ) : !gift && !visible.length && !ukRrpFallback ? (
-            <strong>Price unavailable</strong>
-          ) : null}
-          {deals.map((deal) => <CardDeal key={deal.source + deal.checkedDate} deal={deal} featured={deal === featured} />)}
-          {!gift && ukRrpFallback && ukRrpFallback !== featured && <OfficialRrpOffer offer={ukRrpFallback} />}
-          <ProductOfferList offers={visible} />
-          {hidden.length > 0 && (
-            <details className="more-prices">
-              <summary>
-                <ChevronDown size={16} aria-hidden="true" />
-                More prices ({hidden.length})
-              </summary>
-              <ProductOfferList offers={hidden} />
-            </details>
-          )}
-        </div>}
+        {!unconfirmed && <CardPrices prices={prices} gift={gift} />}
         <div className="card-actions">
           {detailsPath && (
             <a className="card-details-link" href={detailsPath}>
@@ -260,9 +286,6 @@ function CardSpecs({ product: p }: { product: Product }) {
 }
 
 export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImage; asOf?: string }) {
-  const { featured, cheapest, deals, officialUkSale, ukRrpFallback } = getCardPrices(p, asOf);
-  const amazon = amazonUkOffer(p.set);
-  const carousellFeatured = featured && carousellSellerProfile(featured.seller);
   return (
     <article className="product-card related-set-card">
       <a className="related-set-link" href={setPath(p)} aria-labelledby={`related-set-${p.set}`}>
@@ -276,53 +299,8 @@ export function RelatedSetCard({ p, image, asOf }: { p: Product; image: CardImag
           {p.status === 'Unconfirmed' && <p>Unconfirmed</p>}
         </div>
       </a>
-      {featured && (
-        <SourceLink className="related-set-price" href={featured.sellerUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellFeatured ? 'nofollow noopener' : 'noreferrer')}>
-          <strong>{formatPrice(featured.amount, featured.currency)}</strong>
-          <small>{featured.marketId} · {featured.seller}</small>
-          {featured.sourceType === 'official-rrp' && <small>{featured.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</small>}
-        </SourceLink>
-      )}
-      {officialUkSale && !officialUkSale.offerEnds && officialUkSale !== featured && (
-        <div className="related-set-offer">
-          <SourceLink className="price-offer" href={officialUkSale.sellerUrl} target="_blank" rel="noreferrer">
-            <span>UK · LEGO UK</span>
-            <strong>{formatPrice(officialUkSale.amount, officialUkSale.currency)}</strong>
-          </SourceLink>
-        </div>
-      )}
-      {deals.map((deal) => <CardDeal key={deal.source + deal.checkedDate} deal={deal} featured={deal === featured} />)}
-      {ukRrpFallback && ukRrpFallback !== featured && <OfficialRrpOffer offer={ukRrpFallback} />}
-      {amazon.price && !cheapest?.amazon && (
-        <div className="related-set-offer">
-          <AmazonPriceLink offer={{ ...amazon, price: amazon.price }} />
-        </div>
-      )}
+      {p.status !== 'Unconfirmed' && <CardPrices prices={getCardPrices(p, asOf)} related />}
     </article>
-  );
-}
-
-function OfficialRrpOffer({ offer }: { offer: PriceRecord }) {
-  return (
-    <SourceLink className="price-offer" href={offer.sellerUrl} target="_blank" rel="noreferrer">
-      <span>{offer.marketId} · {offer.seller}</span>
-      <strong>{formatPrice(offer.amount, offer.currency)}</strong>
-      <small>{offer.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</small>
-    </SourceLink>
-  );
-}
-
-function CardDeal({ deal, featured }: { deal: PriceRecord; featured: boolean }) {
-  return (
-    <div className="related-set-offer timed-deal">
-      {!featured && (
-        <SourceLink className="price-offer" href={deal.sellerUrl} target="_blank" rel="noreferrer">
-          <span>{deal.marketId} · {deal.seller}</span>
-          <strong>{formatPrice(deal.amount, deal.currency)}</strong>
-        </SourceLink>
-      )}
-      {offerDetailLines(deal).map((line) => <small className="timed-deal-detail" key={line}>{line}</small>)}
-    </div>
   );
 }
 
@@ -335,7 +313,11 @@ export function productOffers(p: Product, prices = currentPriceRows(productPrice
         ['UK', 'HK', 'TW'].indexOf(a.marketId) -
           ['UK', 'HK', 'TW'].indexOf(b.marketId) || a.amount - b.amount,
     );
-  return sortOffersByPrice(displayPrices, exchangeRates.rates).map((r) => ({
+  return sortOffersByPrice(displayPrices, exchangeRates.rates).map(toPriceOffer);
+}
+
+function toPriceOffer(r: PriceRecord): PriceOffer {
+  return {
     retailer: r.seller,
     country: r.marketId as PriceOffer['country'],
     currency: r.currency as PriceOffer['currency'],
@@ -346,7 +328,7 @@ export function productOffers(p: Product, prices = currentPriceRows(productPrice
     condition: r.condition,
     sourceType: r.sourceType,
     announcedLaunch: r.announcedLaunch,
-  }));
+  };
 }
 function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
   return (
@@ -372,8 +354,8 @@ function ProductOfferList({ offers }: { offers: CardOffer[] }) {
           rel={carousellSellerProfile(offer.retailer) ? 'nofollow noopener' : 'noreferrer'}
         >
           <span>{offer.country} · {offer.retailer}</span>
-          <strong>{formatOfferPrice(offer.price, offer.currency)}</strong>
-          {offer.sourceType === 'official-rrp' && <small>{offer.announcedLaunch ? announcedRrpLabel : 'Official RRP'}</small>}
+          <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
+          {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
         </SourceLink>
       ))}
     </div>

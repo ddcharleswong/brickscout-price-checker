@@ -38,23 +38,28 @@ export function sortOffersByPrice(offers: readonly PriceRecord[], rates: Rates) 
     .map(({ offer }) => offer);
 }
 
-// Use the linked display rows only. An official RRP is a reference and can win
-// only if there is no linked non-RRP offer. Skip currencies without a rate.
+export function comparableOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
+  if (!isCurrentOffer(offer, asOf) ||
+      !(isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source))) ||
+      (offer.sourceType === 'official-rrp' && offer.announcedLaunch)) return undefined;
+  return amountInGbp(offer, rates);
+}
+
+// Compare current linked prices, including current official RRPs. Skip
+// announced-launch RRPs and currencies without a rate.
 // Within 1% of the minimum GBP amount, prefer confirmed current retail over
 // sold-out and marketplace asks. Then compare amounts, UK/HK/TW market order,
 // and finally preserve the caller's seller order for identical ties.
-export function cheapestOffer(offers: readonly PriceRecord[], rates: Rates, asOf = displayBuildDate) {
-  const linked = offers.filter((offer) => isCurrentOffer(offer, asOf) &&
-    (isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source))) &&
-    !(offer.sourceType === 'official-rrp' && offer.announcedLaunch));
-  const retail = linked.filter((offer) => offer.sourceType !== 'official-rrp');
-  const ranked = (retail.length ? retail : linked).flatMap((offer) => {
-    const amountGbp = amountInGbp(offer, rates);
+export function cheapestOffer(
+  offers: readonly PriceRecord[], rates: Rates, asOf = displayBuildDate, retailTolerance = 0.01,
+) {
+  const ranked = offers.flatMap((offer) => {
+    const amountGbp = comparableOfferGbp(offer, rates, asOf);
     return amountGbp === undefined ? [] : [{ offer, amountGbp }];
   });
   const minimum = Math.min(...ranked.map(({ amountGbp }) => amountGbp));
   return ranked
-    .filter(({ amountGbp }) => amountGbp <= minimum * 1.01)
+    .filter(({ amountGbp }) => amountGbp <= minimum * (1 + retailTolerance))
     .sort((a, b) =>
       compareCurrentRetail(a.offer, b.offer) ||
       a.amountGbp - b.amountGbp ||

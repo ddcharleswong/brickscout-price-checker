@@ -60,7 +60,7 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     const uk = priceRows(bookshop).filter((row) => row.includes('> UK</span>'));
     assert.equal(uk.length, 1);
     assert.match(uk[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
-    assert.match(bookshopCard.replaceAll('<!-- -->', '').split('<details class="more-prices">')[0], /UK · LEGO UK<\/span><strong>£119\.99<\/strong>/);
+    assert.match(bookshopCard.replaceAll('<!-- -->', ''), /UK · LEGO UK<\/span><strong>£119\.99<\/strong>/);
   }
   const titanic = priceRows(detail('10294')).find((row) => row.includes('£501.49') && row.includes('LEGO UK'));
   assert.equal(Boolean(titanic), !past);

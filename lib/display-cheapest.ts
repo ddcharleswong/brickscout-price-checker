@@ -15,13 +15,13 @@ export function freshAmazonPrice(amazon: ReturnType<typeof amazonUkOffer>, asOf 
     : undefined;
 }
 
-export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate) {
+export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate, retailTolerance?: number) {
   const amazon = amazonUkOffer(set);
   const price = freshAmazonPrice(amazon, asOf);
   const amazonRecord: PriceRecord | undefined = price
     ? { ...price, setNumber: set, marketId: 'UK', seller: 'Amazon UK', sellerUrl: amazon.href,
         source: amazon.href, sourceType: 'retailer-ask' }
     : undefined;
-  const winner = cheapestOffer(amazonRecord ? [...prices, amazonRecord] : prices, exchangeRates.rates, asOf);
+  const winner = cheapestOffer(amazonRecord ? [...prices, amazonRecord] : prices, exchangeRates.rates, asOf, retailTolerance);
   return winner && { ...winner, amazon: winner.offer === amazonRecord ? amazon : undefined };
 }

@@ -40,12 +40,3 @@ export function officialUkSaleDiscount(record: PriceRecord) {
   }
   return undefined;
 }
-
-export function offerDetailLines(offer: Pick<PriceRecord, 'availability' | 'condition' | 'announcedLaunch' | 'sourceType'>) {
-  return [
-    publicOfferAvailability(offer.availability),
-    offer.condition && `Condition: ${offer.condition}`,
-    offer.announcedLaunch && `Launch ${offer.announcedLaunch}`,
-    offer.sourceType === 'marketplace-ask' && 'Marketplace asking price · not a completed sale',
-  ].filter((line): line is string => Boolean(line));
-}

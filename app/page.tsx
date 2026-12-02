@@ -5,7 +5,7 @@ import { catalogueBootstrap } from './catalogue-bootstrap';
 import { pageMetadata, siteName, siteUrl } from '@/lib/site-metadata';
 
 const description =
-  'Compare prices for LEGO sets on ZoeBrick with verified UK sources, Hong Kong price coverage and gaps, and market context.';
+  'Compare LEGO set prices across countries and retailers. Find the cheapest seller, track price history and see which sets are retiring soon.';
 
 export const metadata = pageMetadata(
   '/',
@@ -14,18 +14,33 @@ export const metadata = pageMetadata(
 );
 
 export default function Home() {
-  const jsonLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: siteName,
-    description,
-    url: siteUrl.href,
-  }).replaceAll('<', '\\u003c');
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: siteName,
+      description,
+      url: siteUrl.href,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: siteName,
+      url: siteUrl.href,
+      logo: new URL('/zoebrick-logo.png', siteUrl).href,
+    },
+  ];
 
   const initial = catalogueBootstrap();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {structuredData.map((entry) => (
+        <script
+          key={entry['@type']}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry).replaceAll('<', '\\u003c') }}
+        />
+      ))}
       {initial.seasonal.length > 0 && (
         <>
           <style>{seasonalGateCss(initial.seasonal)}</style>

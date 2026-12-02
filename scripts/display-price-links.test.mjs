@@ -328,14 +328,19 @@ test('ties use current retail, then UK/HK/TW market order, then seller order', (
   assert.equal(cheapestOffer([tw, hk, { ...uk, availability: 'Sold out' }], testRates).offer, hk);
 });
 
-test('unlinked prices and missing rates are skipped and RRP is reference-only', () => {
+test('unlinked prices, missing rates and announced RRPs are skipped', () => {
   const hk = offer('HK', 'HKD', 1);
   const uk = offer('UK', 'GBP', 90);
-  const rrp = offer('UK', 'GBP', 40, { sourceType: 'official-rrp' });
+  const announced = offer('UK', 'GBP', 40, { sourceType: 'official-rrp', announcedLaunch: '27 November 2026' });
   const unlinked = { ...uk, amount: 1, sellerUrl: 'http://example.com/' };
-  assert.equal(cheapestOffer([rrp, unlinked, hk, uk], { GBP: 1 }).offer, uk);
-  assert.equal(cheapestOffer([rrp, hk], { GBP: 1 }), undefined);
-  assert.equal(cheapestOffer([unlinked, rrp], testRates).offer, rrp);
+  assert.equal(cheapestOffer([announced, unlinked, hk, uk], { GBP: 1 }).offer, uk);
+  assert.equal(cheapestOffer([announced, unlinked, hk], { GBP: 1 }), undefined);
+});
+
+test('a current UK official RRP of £19.99 beats a linked £45.99 retailer ask', () => {
+  const rrp = offer('UK', 'GBP', 19.99, { sourceType: 'official-rrp', availability: undefined });
+  const resale = offer('UK', 'GBP', 45.99);
+  assert.deepEqual(cheapestOffer([resale, rrp], testRates), { offer: rrp, amountGbp: 19.99 });
 });
 
 test('current retail wins within 1% of the minimum and cheaper asks or sold-out offers can win', () => {
@@ -344,6 +349,7 @@ test('current retail wins within 1% of the minimum and cheaper asks or sold-out 
   const ask = offer('HK', 'HKD', 800, { sourceType: 'marketplace-ask' });
   for (const recorded of [soldOut, ask]) {
     assert.equal(cheapestOffer([recorded, uk], testRates).offer, uk);
+    assert.equal(cheapestOffer([recorded, uk], testRates, undefined, 0).offer, recorded);
     assert.equal(cheapestOffer([recorded, { ...uk, amount: 81 }], testRates).offer, recorded);
   }
 });
@@ -391,6 +397,8 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   const listed = priceBlock.slice(listStart);
   assert.match(prominent, /<strong>HK\$120<\/strong><small>HK · BrickDeal \(Carousell\)<\/small>/);
   assert.doesNotMatch(prominent, /£/);
+  assert.match(prominent, /class="cheapest-badge">Cheapest<\/span>/);
+  assert.match(prominent, /class="price-sort-hint">Lowest to highest<\/p>/);
   assert.doesNotMatch(priceBlock, /about\s*£|converted/i);
   const { rates } = load('data/exchange-rates.json');
   const { offer: winner, amountGbp } = cheapestOffer(productPrices(p), rates);
@@ -402,7 +410,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   const disclosure = listed.match(/<details class="more-prices"><summary>[\s\S]*?More prices \(3\)<\/summary>([\s\S]*?)<\/details>/);
   assert.ok(disclosure);
   const offerRows = (html) => [...html.matchAll(
-    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official RRP<\/small>)?<\/a>/g,
+    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official (?:RRP|store)<\/small>)?<\/a>/g,
   )].map(([, seller, amount]) => [seller, amount]);
   assert.deepEqual(offerRows(listed.replace(disclosure[0], '')), remaining10371Offers.slice(0, 2));
   assert.deepEqual(offerRows(disclosure[1]), remaining10371Offers.slice(2));
@@ -433,11 +441,10 @@ test('40875 shows the UK sale through its end date and then its linked RRP', () 
   for (const Card of [ProductCard, RelatedSetCard]) {
     for (const asOf of ['2026-11-30', '2026-12-01', '2026-12-02']) {
       const card = renderToStaticMarkup(React.createElement(Card, { p, image: {}, asOf }));
-      const visible = card.split('<details class="more-prices">')[0];
       if (asOf === '2026-11-30') {
-        assert.match(visible, /UK · LEGO UK<\/span><strong>£43\.99<\/strong>/);
+        assert.match(card, /UK · LEGO UK<\/span><strong>£43\.99<\/strong>/);
       } else {
-        assert.match(visible, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
+        assert.match(card, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
         assert.doesNotMatch(card, /£43\.99/);
       }
       assert.doesNotMatch(card, /Checked |Was £|% off|Sale ends|Past deal|Later observation/);
@@ -460,6 +467,8 @@ test('a sole linked official price is prominent once and unlinked RRP is omitted
   const render = (product) => renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
   const linked = render(p);
   assert.match(linked, /<strong>£17\.99<\/strong><small>UK · LEGO UK<\/small>/);
+  assert.match(linked, /class="cheapest-badge">Cheapest/);
+  assert.doesNotMatch(linked, /Lowest to highest/);
   assert.doesNotMatch(linked, /Coming Soon|checked \d|class="price-offer"|card-status|More prices/i);
   for (const officialRrpSource of [undefined, p.officialRrpSource.replace('https:', 'http:')]) {
     const unlinked = render({ ...p, officialRrpSource });
