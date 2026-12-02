@@ -387,7 +387,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   const disclosure = listed.match(/<details class="more-prices"><summary>[\s\S]*?More prices \(3\)<\/summary>([\s\S]*?)<\/details>/);
   assert.ok(disclosure);
   const offerRows = (html) => [...html.matchAll(
-    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g,
+    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official RRP<\/small>)?<\/a>/g,
   )].map(([, seller, amount]) => [seller, amount]);
   assert.deepEqual(offerRows(listed.replace(disclosure[0], '')), remaining10371Offers.slice(0, 2));
   assert.deepEqual(offerRows(disclosure[1]), remaining10371Offers.slice(2));
@@ -411,6 +411,23 @@ test('all cards show their recorded linked LEGO UK official price', () => {
     assert.equal(priceBlock.split(link).length - 1, 1, p.set);
   }
   assert.ok(eligible > 0);
+});
+
+test('40875 shows the UK sale through its end date and then its linked RRP', () => {
+  const p = products.find(({ set }) => set === '40875');
+  for (const Card of [ProductCard, RelatedSetCard]) {
+    for (const asOf of ['2026-11-30', '2026-12-01', '2026-12-02']) {
+      const card = renderToStaticMarkup(React.createElement(Card, { p, image: {}, asOf }));
+      const visible = card.split('<details class="more-prices">')[0];
+      if (asOf === '2026-11-30') {
+        assert.match(visible, /UK · LEGO UK<\/span><strong>£43\.99<\/strong>/);
+      } else {
+        assert.match(visible, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
+        assert.doesNotMatch(card, /£43\.99/);
+      }
+      assert.doesNotMatch(card, /Checked |Was £|% off|Sale ends|Past deal|Later observation/);
+    }
+  }
 });
 
 test('a sole linked official price is prominent once and unlinked RRP is omitted', () => {
@@ -576,12 +593,12 @@ test('Costco member price flows through linked catalogue and cards', () => {
 });
 
 test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
-  for (const [set, amount, launch, checked = '2026-11-21', suffix = '1'] of [
+  for (const [set, amount, launch, checked = '2026-11-21'] of [
     ['21375', 349.99, '27 November 2026'],
     ['40976', 26.99, '2027-01-01', '2026-12-02'],
     ['71888', 249.99, '2027-01-01', '2026-12-02'],
     ['11227', 17.99, 'January 2027'],
-    ['71054', 3.49, '1 January 2027', '2026-12-02', '0'],
+    ['71054', 3.49, '1 January 2027', '2026-12-02'],
   ]) {
     const matches = products.filter((p) => p.set === set);
     assert.equal(matches.length, 1, set);
@@ -594,22 +611,22 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     assert.equal(official.seller, 'LEGO UK');
     assert.equal(official.checkedDate, checked);
     assert.equal(official.announcedLaunch, launch);
-    assert.equal(official.sellerUrl, `https://brickset.com/sets/${set}-${suffix}`);
+    assert.equal(official.sellerUrl, 'https://www.lego.com/en-gb/');
     const winner = cheapestOffer(prices, testRates)?.offer;
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
     assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
     assert.doesNotMatch(card, /Launch |Checked 2026-11-21/);
-    assert.equal(card.includes('Official RRP (announced)'), set !== '21375');
+    assert.ok(card.includes('Official RRP (announced)'), set);
     if (set === '71054') {
       assert.deepEqual(prices, [official]);
       assert.equal(p.theme, 'Collectible Minifigures');
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202d"/);
-      assert.match(card, /href="https:\/\/brickset\.com\/sets\/71054-0"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202f"/);
+      assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
   }
