@@ -215,18 +215,23 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
   const { retiringSoon, alreadyRetired } = bricksetRetiring;
   const sets = new Set([...retiringSoon, ...alreadyRetired].map(({ product }) => product.set));
   const initial = catalogueBootstrap();
-  assert.equal(initial.retiringCount, sets.size);
+  assert.equal(bricksetRetiring.uniqueSetCount, sets.size);
   assert.ok(!sets.has('31378'));
   assert.ok(!sets.has('10326'));
   const home = renderToStaticMarkup(React.createElement(Catalogue, { initial }));
-  assert.match(home, new RegExp(`Retirement Tracker <em>${sets.size}</em>`));
+  const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.match(nav, />All sets<\/button>.*>Retirement Tracker<\/button><a href="\/seasonal\/">Seasonal<\/a>.*>Watchlist <em>/);
 
   const watch = { watched: false, onWatch() {} };
   const markup = renderToStaticMarkup(React.createElement(RetiringTab, {
     data: bricksetRetiring, watch: [], onWatch: watch.onWatch,
   }));
   assert.match(markup, /Brickset exit dates as of \d{1,2} \w+ \d{4}/);
-  assert.match(markup, /<h1>Retirement Tracker<\/h1>/);
+  assert.ok(markup.includes(`<h1>Retirement Tracker</h1><p>${sets.size.toLocaleString('en-GB')} unique sets across upcoming and past retirements</p>`));
+  assert.equal([...markup.matchAll(/<article class="product-card">/g)].length,
+    Math.min(24, retiringSoon.length) + Math.min(24, alreadyRetired.length));
+  assert.match(markup, /aria-controls="brickset-retiring-cards">Show more/);
+  assert.match(markup, /aria-controls="brickset-retired-cards">Show more/);
   assert.doesNotMatch(markup, /Official category membership verified|Last Chance to Buy|Marvel sets retiring soon|Third-party forecast|Brick Fanatics/);
 
   const priceBlock = (card) => card.split('<div class="price-block">')[1]?.split('<div class="card-actions">')[0];
@@ -246,6 +251,16 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
       assert.ok(priceBlock(card), product.set);
       assert.equal(priceBlock(card), priceBlock(catalogueCard), product.set);
     }
+  }
+});
+
+test('page snow uses the Christmas build-date gate', () => {
+  for (const [date, state] of [
+    ['2026-11-30', 'off'], ['2026-12-01', 'on'],
+    ['2027-01-06', 'on'], ['2027-01-07', 'off'],
+  ]) {
+    const home = renderToStaticMarkup(React.createElement(Catalogue, { initial: catalogueBootstrap(date) }));
+    assert.ok(home.includes(`class="christmas-page-snow" aria-hidden="true" data-seasonal-surface="christmas" data-seasonal-default="${state}"`), date);
   }
 });
 
@@ -608,7 +623,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202d"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202e"/);
       assert.match(card, /href="https:\/\/brickset\.com\/sets\/71054-0"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

@@ -35,3 +35,21 @@ export function SeasonalDecoration({ id, active, accents }: DecorationProps) {
     </div>
   );
 }
+
+const pageFlakes = Array.from({ length: 24 }, (_, index) => index);
+
+export function ChristmasPageSnow({ active }: { active: boolean }) {
+  return (
+    <div className="christmas-page-snow" aria-hidden="true" data-seasonal-surface="christmas"
+      data-seasonal-default={active ? 'on' : 'off'}>
+      {pageFlakes.map((index) => (
+        <span key={index} style={{
+          left: (index * 37 % 97 + 1) + '%',
+          width: 4 + index * 7 % 5,
+          animationDuration: (14 + index * 3 % 11) + 's',
+          animationDelay: -(index * 11 % 25) + 's',
+        }} />
+      ))}
+    </div>
+  );
+}
