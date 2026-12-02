@@ -182,9 +182,16 @@ them in `retiringSoonLeftUk`. Both sections show 24 cards at a time, with a
 Show more button to reveal the next 24. A failed request leaves the previous
 snapshot in place. The Retirement Tracker tab credits
 Brickset and uses the bundled snapshot. Hostinger never calls Brickset or needs
-the API key. When the snapshot changes, refresh the
+the API key. The paragraph below the Retirement Tracker heading shows the
+combined unique-set count across both Brickset lists, formatted using `en-GB`.
+The current snapshot reads “1,098 unique sets across upcoming and past
+retirements”. When the retirement snapshot changes, refresh the
 [Hostinger fallback snapshots](scripts/hostinger-fallback/README.md) so the
-homepage’s Retirement Tracker badge reflects the new count. Product card image badges use the same Brickset lists. Sets in the upcoming list show “Retiring soon”, sets only in the past list show “Retired”, and unlisted sets have no image badge.
+count below the heading stays current on the static fallback.
+
+Product card image badges use the same Brickset lists. Sets in the upcoming
+list show “Retiring soon”, sets only in the past list show “Retired”, and
+unlisted sets have no image badge.
 
 ## Disclaimer
 
