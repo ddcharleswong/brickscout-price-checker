@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type CSSProperties } from 'react';
+import { useState, type ComponentProps, type CSSProperties, type ReactElement } from 'react';
 import { ChevronDown, Heart } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
 import { localWebp } from '@/lib/local-product-images';
@@ -180,27 +180,37 @@ function CardPrices({ prices, related = false, gift = false }: {
   const hidden = rows.slice(visibleCount);
   const showSort = cheapest && rows.length > 0 && rows.every(({ gbp }) => gbp !== undefined);
   const featuredUrl = featured?.sellerUrl ?? (featured?.offerEnds ? featured.source : undefined);
+  const benchmark = featured && (
+    <div className="price-benchmark">
+      <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
+        <strong>{formatPrice(featured.amount, featured.currency)}</strong>
+        <small>{featured.marketId} · {featured.seller}</small>
+        {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
+        {cheapest && <span className="cheapest-badge">Cheapest</span>}
+      </SourceLink>
+    </div>
+  );
+  const visibleOffers = rows.slice(0, visibleCount).map(({ offer }) => offer);
   return (
     <div className="price-block">
-      {featured ? (
-        <div className="price-benchmark">
-          <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
-            <strong>{formatPrice(featured.amount, featured.currency)}</strong>
-            <small>{featured.marketId} · {featured.seller}</small>
-            {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
-            {cheapest && <span className="cheapest-badge">Cheapest</span>}
-          </SourceLink>
-        </div>
-      ) : !gift && !rows.length ? <strong>Price unavailable</strong> : null}
-      {showSort && <p className="price-sort-hint">Lowest to highest</p>}
-      <ProductOfferList offers={rows.slice(0, visibleCount).map(({ offer }) => offer)} />
+      {showSort ? (
+        <>
+          <p className="price-sort-heading">Cheapest first <span aria-hidden="true">↓</span></p>
+          <ProductOfferList offers={visibleOffers} start={1} benchmark={benchmark} />
+        </>
+      ) : (
+        <>
+          {benchmark || (!gift && !rows.length && <strong>Price unavailable</strong>)}
+          <ProductOfferList offers={visibleOffers} />
+        </>
+      )}
       {hidden.length > 0 && (
         <details className="more-prices">
           <summary>
             <ChevronDown size={16} aria-hidden="true" />
             More prices ({hidden.length})
           </summary>
-          <ProductOfferList offers={hidden.map(({ offer }) => offer)} />
+          <ProductOfferList offers={hidden.map(({ offer }) => offer)} start={showSort ? visibleCount + 2 : undefined} />
         </details>
       )}
     </div>
@@ -339,26 +349,39 @@ function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
   );
 }
 
-function ProductOfferList({ offers }: { offers: CardOffer[] }) {
+function ProductOfferList({ offers, start, benchmark }: {
+  offers: CardOffer[];
+  start?: number;
+  benchmark?: ReactElement | null;
+}) {
   if (!offers.length) return null;
+  const links = offers.map((offer, index) => 'label' in offer ? (
+    <AmazonPriceLink key={offer.href} offer={offer} />
+  ) : (
+    <SourceLink
+      className="price-offer"
+      key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}
+      href={offer.url}
+      target="_blank"
+      rel={carousellSellerProfile(offer.retailer) ? 'nofollow noopener' : 'noreferrer'}
+    >
+      <span>{offer.country} · {offer.retailer}</span>
+      <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
+      {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
+    </SourceLink>
+  ));
+  if (start === undefined) return <div className="price-offers">{links}</div>;
+
+  const rows = benchmark ? [benchmark, ...links] : links;
   return (
-    <div className="price-offers">
-      {offers.map((offer, index) => 'label' in offer ? (
-        <AmazonPriceLink key={offer.href} offer={offer} />
-      ) : (
-        <SourceLink
-          className="price-offer"
-          key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}
-          href={offer.url}
-          target="_blank"
-          rel={carousellSellerProfile(offer.retailer) ? 'nofollow noopener' : 'noreferrer'}
-        >
-          <span>{offer.country} · {offer.retailer}</span>
-          <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
-          {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
-        </SourceLink>
+    <ol className="price-offers ranked-prices" role="list" start={start === 1 ? undefined : start}>
+      {rows.map((row, index) => (
+        <li key={row.key ?? 'benchmark'}>
+          <span className="price-rank" aria-hidden="true">{start + index}</span>
+          {row}
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 export function SourceLink({ href, children, ...props }: ComponentProps<'a'>) {

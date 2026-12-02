@@ -200,10 +200,17 @@ ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
   const priced = rows.filter((row) => row.priced);
   const showSort = priced.length > 1 && priced.every(({ comparable }, index) =>
     comparable !== undefined && (index === 0 || comparable >= priced[index - 1].comparable));
+  const plainList = (entries) => `<ul class="detail-panel static-prices">${entries.map(({ html }) => html).join('')}</ul>`;
+  const unpriced = showSort ? rows.filter((row) => !row.priced) : [];
+  const priceList = showSort
+    ? `<p class="price-sort-heading">Cheapest first <span aria-hidden="true">↓</span></p>
+<ol class="detail-panel static-prices ranked-prices" role="list">${priced.map(({ html }, index) =>
+    html.replace(/<\/li>$/, `<span class="price-rank" aria-hidden="true">${index + 1}</span></li>`)).join('')}</ol>
+${unpriced.length ? plainList(unpriced) : ''}`
+    : plainList(rows);
   const { date, rates, source } = exchangeRates;
   return `<section><h2>Prices by market</h2>${prices.length ? '' : '<p>No dated prices recorded</p>'}
-${showSort ? '<p class="price-sort-hint">Lowest to highest</p>' : ''}
-<ul class="detail-panel static-prices">${rows.map(({ html }) => html).join('')}</ul>
+${priceList}
 <p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p></section>`;
 }
 

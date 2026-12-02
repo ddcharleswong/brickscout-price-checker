@@ -736,8 +736,69 @@ small, sub, sup { font-size: var(--text-small); }
 }
 .product-card .price-benchmark small { grid-column: 1 / -1; }
 .product-card .price-benchmark .cheapest-badge { grid-column: 2; grid-row: 1; }
-.price-sort-hint { margin: 0; color: var(--muted); font-size: var(--text-small); }
-.static-page .price-sort-hint { margin-bottom: 6px; }
+.price-sort-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid #b7d9cb;
+  border-radius: var(--radius-inset);
+  background: #e8f5ee;
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.price-sort-heading > span { font-size: 18px; line-height: 1; }
+.static-page .price-sort-heading { margin-bottom: 6px; }
+.ranked-prices {
+  --rank-inset: 0px;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 30px;
+}
+.static-page .static-prices.ranked-prices {
+  --rank-inset: 12px;
+  padding-inline-start: calc(var(--rank-inset) + 30px);
+}
+.ranked-prices::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--rank-inset) + 10px);
+  inset-inline-start: calc(var(--rank-inset) + 10px);
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--green), var(--yellow));
+}
+.ranked-prices[start]::before { background: var(--yellow); }
+.ranked-prices > li { position: relative; min-width: 0; }
+.price-rank {
+  position: absolute;
+  inset-inline-start: -30px;
+  inset-block-start: 9px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid #dce1e5;
+  border-radius: 50%;
+  background: #eff1f3;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 800;
+  line-height: 1;
+}
+.ranked-prices:not([start]) > li:first-child > .price-rank {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+.static-page .ranked-prices + .static-prices { margin-top: 8px; }
 .product-card .price-benchmark strong { font-size: 20px; font-weight: 800; }
 .product-card .price-offer > strong { font-size: var(--text-small); font-weight: 750; }
 .product-card .price-offer > span { color: var(--muted); font-size: var(--text-small); font-weight: 500; }

@@ -214,6 +214,20 @@ test('static category cards retain full offers and link their images to their de
   }
 });
 
+function assertRankedPrices(markup, listClass, set) {
+  assert.match(markup, /class="price-sort-heading">Cheapest first <span aria-hidden="true">↓<\/span>/, set);
+  assert.doesNotMatch(markup, /Lowest to highest/, set);
+  const list = markup.match(new RegExp(`<ol class="${listClass} ranked-prices"[^>]*>([\\s\\S]*?)</ol>`))?.[1];
+  assert.ok(list, set);
+  const rows = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.ok(rows.length > 1, set);
+  rows.forEach(([, row], index) => {
+    assert.ok(row.includes(`<span class="price-rank" aria-hidden="true">${index + 1}</span>`), set);
+    assert.doesNotMatch(row, removedPriceDetails, set);
+  });
+  assert.doesNotMatch(markup, /<ul[^>]*>[\s\S]*?class="price-rank"/, set);
+}
+
 test('Christmas card price boxes stretch and their prices follow ascending GBP order', () => {
   const css = readFileSync('app/globals.css', 'utf8');
   assert.match(css, /\.product-card :is\(\.price-block, \.price-benchmark, \.price-benchmark > a, \.price-offers, \.price-offer, \.more-prices\)\s*\{\s*width: 100%;/);
@@ -223,14 +237,14 @@ test('Christmas card price boxes stretch and their prices follow ascending GBP o
     const card = cards.find((markup) => markup.includes(`#${set}</b>`));
     const block = card?.match(/class="price-block">([^]*?)<div class="card-actions">/)?.[1];
     assert.match(block, /class="price-benchmark"><a[^>]+>[^]*?class="cheapest-badge">Cheapest<\/span><\/a>/, set);
-    assert.match(block, /class="price-sort-hint">Lowest to highest<\/p>[\s]*<div class="price-offers">/, set);
+    assertRankedPrices(block, 'price-offers', set);
     const amounts = [...block.matchAll(/<strong>(£|HK\$|NT\$)([\d,.]+)<\/strong>/g)]
       .map(([, symbol, price]) => Number(price.replaceAll(',', '')) /
         exchangeRates.rates[{ '£': 'GBP', 'HK$': 'HKD', 'NT$': 'TWD' }[symbol]]);
     assert.ok(amounts.length > 1, set);
     assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b), set);
   }
-  assert.doesNotMatch(priceSection(setDocument('71054')), /Lowest to highest/);
+  assert.doesNotMatch(priceSection(setDocument('71054')), /Cheapest first|Lowest to highest|price-rank|ranked-prices/);
 });
 
 test('related sets link to the set page and show only the featured price', () => {
@@ -845,9 +859,19 @@ test('static listing and related-set cards show Brickset badges and match the de
     const section = priceSection(html);
     assert.doesNotMatch(html, /Best price now|static-market-grid/, set);
     assert.doesNotMatch(section, /<h3\b/, set);
-    assert.equal((section.match(/<ul\b/g) ?? []).length, 1, set);
+    const lists = [...section.matchAll(/<(ol|ul)\b[^>]*>([\s\S]*?)<\/\1>/g)];
+    if (section.includes('Cheapest first')) {
+      assertRankedPrices(section, 'detail-panel static-prices', set);
+      assert.deepEqual(lists.map(([, tag]) => tag), lists.length === 1 ? ['ol'] : ['ol', 'ul'], set);
+      for (const [, row] of (lists[1]?.[2] ?? '').matchAll(/<strong>([^<]+)<\/strong>/g)) {
+        assert.match(row, /^(?:See price on Amazon|Price unavailable)$/, set);
+      }
+    } else {
+      assert.deepEqual(lists.map(([, tag]) => tag), ['ul'], set);
+      assert.doesNotMatch(section, /ranked-prices|price-rank/, set);
+    }
     assert.equal((section.match(/class="fx-note"/g) ?? []).length, 1, set);
-    assert.match(section, /<\/ul>\s*<p class="fx-note">Compared in GBP using Frankfurter v2/, set);
+    assert.match(section, /<\/(?:ol|ul)>\s*<p class="fx-note">Compared in GBP using Frankfurter v2/, set);
     const rows = priceRows(html);
     for (const row of rows) assert.doesNotMatch(row, removedPriceDetails, set);
     const sale = blackFridaySales.get(set);
@@ -1866,7 +1890,10 @@ test('seasonal archive uses existing set links, cards, prices and sitemap conven
       assert.match(resaleRow, /£45\.99 GBP/);
       assert.doesNotMatch(resaleRow, /Cheapest/);
       assert.match(card, /class="price-benchmark">[^]*?£19\.99[^]*?Cheapest/);
-      assert.match(priceSection(detail), /class="price-sort-hint">Lowest to highest/);
+      assertRankedPrices(card, 'price-offers', set);
+      assertRankedPrices(priceSection(detail), 'detail-panel static-prices', set);
+      assert.match(rrpRow, /class="price-rank" aria-hidden="true">1</);
+      assert.match(resaleRow, /class="price-rank" aria-hidden="true">2</);
       assert.doesNotMatch(card, removedPriceDetails);
     }
     if (set === '41706') {
