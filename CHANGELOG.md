@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.29 — 2026-12-02
+
+- Added London-date Christmas decoration and a featured homepage shelf, plus a year-round Seasonal directory and Christmas collection connected to the existing Seasonal category. The collection makes past and present holiday builds easier to find using existing catalogue records and prices. 馬拉糕 via Codex CLI (OpenAI). PR_URL_TBD.
+
 ## v2.4.28 — 2026-12-02
 
 - Made homepage New releases follow the London calendar and fall forward to the next recorded month. The Brickset sync verified one December 2026 launch, [Mini Poinsettias (40903)](https://brickset.com/sets/40903-1), on 2 December with no UK RRP supplied. Prefetched 47 January releases and appended 45 UK RRPs for the rollover. The homepage shows 24 releases at a time, and the public price changelog lists the new RRP coverage. 馬拉糕 via Codex. [Pull request #55](https://github.com/ddcharleswong/brickscout-price-checker/pull/55).

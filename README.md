@@ -128,6 +128,26 @@ the sitemap and Apache’s 404 page. Set `SITE_URL` to override the default
 `https://zoebrick.com` origin for canonicals and sitemap URLs. Keep the generated
 output out of Git.
 
+### Seasonal collections
+
+The [Seasonal category](/category/seasonal/) still lists every catalogue set in that
+category. [Seasonal collections](/seasonal/) groups them by holiday using the
+rules in `lib/seasonal.mjs`. Christmas can also match named builds and Advent
+calendars in other themes. Exact set-number overrides record the reasoning for
+crossovers and ambiguous titles. Spring Wreath, Bird's Nest, Spring Animal
+Playground, Bugs Bunny, the general celebration builds and Festival Calendar
+remain unclassified because their catalogue names do not establish a single
+holiday.
+
+The Christmas collection is available year-round. Its decorative accents
+and the featured homepage section follow 1 December through 6 January inclusive
+in Europe/London. The build supplies an initial date and the browser checks the
+London clock before painting, then rechecks while the page is open. Use
+`ZOEBRICK_BUILD_DATE` to verify the prerendered date with JavaScript disabled,
+or freeze the browser clock to preview a different date with JavaScript enabled.
+Other holiday rules are used for classification only until enabled with public
+copy, a seasonal window and accent colours.
+
 ## Daily Rebrickable catalogue sync
 
 Run `node scripts/sync-rebrickable-catalogue.mjs` once a day to verify and fill

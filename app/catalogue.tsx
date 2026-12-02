@@ -17,6 +17,7 @@ import {
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
+import { seasonalAccentStyle } from '@/lib/seasonal.mjs';
 import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
@@ -66,7 +67,7 @@ function catalogueFilter(query: string, theme: string) {
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, retiringCount,
-    newReleaseMonths, featuredProducts, categoryImages,
+    newReleaseMonths, featuredProducts, categoryImages, seasonal,
   } = initial;
   const [releaseMonth, setReleaseMonth] = useState<string>();
   const [releasePage, setReleasePage] = useState({ month: '', limit: newReleasePageSize });
@@ -282,6 +283,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           >
             Watchlist <em>{watch.length}</em>
           </button>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/seasonal/">Seasonal</a>
         </nav>
         <div className="cat-actions">
           <button className="icon" aria-label="Watchlist alerts" aria-expanded={alertsOpen} aria-controls="watchlist-alerts" onClick={() => setAlertsOpen((open) => !open)}>
@@ -312,6 +315,11 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       {page === 'catalogue' && (
         <>
           <section className="catalogue-hero">
+            {seasonal.map(({ id, active, accents }) => (
+              <span key={id} className="seasonal-lights" aria-hidden="true"
+                data-seasonal-surface={id} data-seasonal-default={active ? 'on' : 'off'}
+                style={seasonalAccentStyle(accents) as React.CSSProperties} />
+            ))}
             <div className="shell">
               <h1>Compare LEGO set prices</h1>
               <p>Find prices from sellers in the UK, Hong Kong and Taiwan.</p>
@@ -327,6 +335,24 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </form>
             </div>
           </section>
+          {!catalogueFiltering && seasonal.map(({ id, title, active, accents, copy, path, count, products }) => (
+            <section key={id} className="seasonal-feature shell" aria-labelledby={id + '-feature-heading'}
+              data-seasonal-surface={id} data-seasonal-default={active ? 'on' : 'off'}
+              style={seasonalAccentStyle(accents) as React.CSSProperties}>
+              <div className="seasonal-heading">
+                <div>
+                  <h2 id={id + '-feature-heading'}>{copy.title}</h2>
+                  <p>{copy.description}</p>
+                </div>
+                <a href={path}>See all {count} {title} sets <span aria-hidden="true">→</span></a>
+              </div>
+              <div className="product-grid">
+                {products.map((p) => (
+                  <ProductCard key={p.set} p={p} watched={watch.includes(p.set)} onWatch={() => toggleWatch(p.set)} />
+                ))}
+              </div>
+            </section>
+          ))}
           {!catalogueFiltering && (
             <section className="category-directory shell" id="categories">
               <div className="category-heading">

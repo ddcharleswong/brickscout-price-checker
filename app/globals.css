@@ -785,3 +785,77 @@ small, sub, sup { font-size: var(--text-small); }
 .related-set-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .related-set-card > .related-set-price { padding: 0 12px 12px; color: inherit; }
 .related-set-price small { color: var(--muted); font-size: var(--text-small); }
+
+.catalogue-app #header-nav > a {
+  display: flex;
+  align-items: center;
+  padding-inline: 13px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.catalogue-app #header-nav > a:hover,
+.catalogue-app #header-nav > a:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.seasonal-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 9px 5px, var(--season-red) 2px, transparent 3px) 0 0 / 72px 16px,
+    radial-gradient(circle at 33px 10px, var(--season-gold) 2px, transparent 3px) 0 0 / 72px 16px,
+    radial-gradient(circle at 57px 5px, var(--season-green) 2px, transparent 3px) 0 0 / 72px 16px;
+  opacity: .75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seasonal-lights { animation: seasonal-twinkle 4s ease-in-out 3 alternate; }
+}
+
+@keyframes seasonal-twinkle {
+  to { opacity: .42; }
+}
+
+.seasonal-feature { margin-block: 28px; }
+
+.seasonal-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 20px;
+  margin-bottom: 18px;
+  border: 1px solid #d8e4dd;
+  border-inline-start: 4px solid var(--season-green);
+  border-radius: var(--radius-panel);
+  background: #eef5ef;
+  color: #203c33;
+}
+
+.seasonal-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.035em; }
+.seasonal-heading p { margin: 7px 0 0; line-height: 1.45; }
+.seasonal-heading a { color: var(--season-green); font-weight: 800; text-underline-offset: 4px; }
+.seasonal-feature .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seasonal-archive-intro { position: relative; padding-top: 18px; }
+.seasonal-category-links { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
+
+@media (max-width: 760px) {
+  .catalogue-app #header-nav > a { flex: none; padding-inline: 8px; }
+  .catalogue-app #header-nav > button { padding-inline: 8px; }
+  .catalogue-header.static-header nav { white-space: normal; }
+}
+
+@media (max-width: 900px) {
+  .seasonal-feature .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .seasonal-feature .product-grid { grid-template-columns: minmax(0, 1fr); }
+}
