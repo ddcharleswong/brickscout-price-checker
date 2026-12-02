@@ -178,7 +178,11 @@ function CardPrices({ prices, related = false, gift = false }: {
   // Keep the Amazon amount visible and keep every price before it in sequence.
   const visibleCount = related ? rows.length : Math.max(featured ? 2 : 3, amazonIndex + 1);
   const hidden = rows.slice(visibleCount);
-  const showSort = cheapest && rows.length > 0 && rows.every(({ gbp }) => gbp !== undefined);
+  const showSort = cheapest && rows.length > 0 && rows.every(({ gbp }, index) => {
+    const previous = index === 0 ? cheapest.amountGbp : rows[index - 1].gbp;
+    return gbp !== undefined && previous !== undefined && gbp >= previous;
+  });
+  const lastPriceIndex = showSort ? rows.length : undefined;
   const featuredUrl = featured?.sellerUrl ?? (featured?.offerEnds ? featured.source : undefined);
   const benchmark = featured && (
     <div className="price-benchmark">
@@ -191,27 +195,35 @@ function CardPrices({ prices, related = false, gift = false }: {
     </div>
   );
   const visibleOffers = rows.slice(0, visibleCount).map(({ offer }) => offer);
+  const morePrices = hidden.length > 0 && (
+    <details className="more-prices">
+      <summary>
+        <ChevronDown size={16} aria-hidden="true" />
+        More prices ({hidden.length})
+      </summary>
+      <ProductOfferList offers={hidden.map(({ offer }) => offer)} start={visibleCount + 1} lastPriceIndex={lastPriceIndex} />
+    </details>
+  );
   return (
     <div className="price-block">
       {showSort ? (
-        <>
-          <p className="price-sort-heading">Cheapest first <span aria-hidden="true">↓</span></p>
-          <ProductOfferList offers={visibleOffers} start={1} benchmark={benchmark} />
-        </>
+        <div className="price-scale-layout">
+          <div className="price-scale">
+            <span>LOW</span>
+            <span className="price-scale-arrow" aria-hidden="true" />
+            <span>HIGH</span>
+          </div>
+          <div className="price-scale-content">
+            <ProductOfferList offers={visibleOffers} lastPriceIndex={lastPriceIndex} benchmark={benchmark} />
+            {morePrices}
+          </div>
+        </div>
       ) : (
         <>
           {benchmark || (!gift && !rows.length && <strong>Price unavailable</strong>)}
           <ProductOfferList offers={visibleOffers} />
+          {morePrices}
         </>
-      )}
-      {hidden.length > 0 && (
-        <details className="more-prices">
-          <summary>
-            <ChevronDown size={16} aria-hidden="true" />
-            More prices ({hidden.length})
-          </summary>
-          <ProductOfferList offers={hidden.map(({ offer }) => offer)} start={showSort ? visibleCount + 2 : undefined} />
-        </details>
       )}
     </div>
   );
@@ -349,9 +361,10 @@ function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
   );
 }
 
-function ProductOfferList({ offers, start, benchmark }: {
+function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
   offers: CardOffer[];
   start?: number;
+  lastPriceIndex?: number;
   benchmark?: ReactElement | null;
 }) {
   if (!offers.length) return null;
@@ -370,14 +383,13 @@ function ProductOfferList({ offers, start, benchmark }: {
       {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
     </SourceLink>
   ));
-  if (start === undefined) return <div className="price-offers">{links}</div>;
+  if (lastPriceIndex === undefined) return <div className="price-offers">{links}</div>;
 
   const rows = benchmark ? [benchmark, ...links] : links;
   return (
-    <ol className="price-offers ranked-prices" role="list" start={start === 1 ? undefined : start}>
+    <ol className="price-offers scaled-prices" role="list" start={start ? start + 1 : undefined}>
       {rows.map((row, index) => (
-        <li key={row.key ?? 'benchmark'}>
-          <span className="price-rank" aria-hidden="true">{start + index}</span>
+        <li key={row.key ?? 'benchmark'} style={{ '--price-step': `${100 * (start + index) / lastPriceIndex}%` } as CSSProperties}>
           {row}
         </li>
       ))}

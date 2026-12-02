@@ -203,9 +203,11 @@ ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
   const plainList = (entries) => `<ul class="detail-panel static-prices">${entries.map(({ html }) => html).join('')}</ul>`;
   const unpriced = showSort ? rows.filter((row) => !row.priced) : [];
   const priceList = showSort
-    ? `<p class="price-sort-heading">Cheapest first <span aria-hidden="true">↓</span></p>
-<ol class="detail-panel static-prices ranked-prices" role="list">${priced.map(({ html }, index) =>
-    html.replace(/<\/li>$/, `<span class="price-rank" aria-hidden="true">${index + 1}</span></li>`)).join('')}</ol>
+    ? `<div class="price-scale-layout">
+<div class="price-scale"><span>LOW</span><span class="price-scale-arrow" aria-hidden="true"></span><span>HIGH</span></div>
+<ol class="static-prices scaled-prices" role="list">${priced.map(({ html }, index) =>
+    html.replace('<li', `<li style="--price-step:${100 * index / (priced.length - 1)}%"`)).join('')}</ol>
+</div>
 ${unpriced.length ? plainList(unpriced) : ''}`
     : plainList(rows);
   const { date, rates, source } = exchangeRates;

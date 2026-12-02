@@ -391,10 +391,11 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   const p = products.find(({ set }) => set === '10371');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
-  assert.match(priceBlock, /class="price-sort-heading">Cheapest first <span aria-hidden="true">↓<\/span>/);
-  assert.doesNotMatch(priceBlock, /Lowest to highest/);
-  assert.match(priceBlock, /<ol class="price-offers ranked-prices"[^>]*><li><span class="price-rank" aria-hidden="true">1<\/span><div class="price-benchmark">/);
-  const listStart = priceBlock.indexOf('<li><span class="price-rank" aria-hidden="true">2</span>');
+  assert.doesNotMatch(priceBlock, /price-sort-heading|Cheapest first|Sorted: cheapest|cheapest to most expensive/i);
+  assert.match(priceBlock, /class="price-scale"><span>LOW<\/span>[^]*?<span>HIGH<\/span>/);
+  assert.doesNotMatch(priceBlock, /price-rank|ranked-prices|<span[^>]*>\d+<\/span>/);
+  assert.match(priceBlock, /<ol class="price-offers scaled-prices" role="list"><li style="--price-step:0%"><div class="price-benchmark">/);
+  const listStart = priceBlock.indexOf('<li style="--price-step:20%">');
   assert.ok(listStart > 0);
   const prominent = priceBlock.slice(0, listStart);
   const listed = priceBlock.slice(listStart);
@@ -411,9 +412,9 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.doesNotMatch(listed, /BrickDeal \(Carousell\)/);
   const disclosure = listed.match(/<details class="more-prices"><summary>[\s\S]*?More prices \(3\)<\/summary>([\s\S]*?)<\/details>/);
   assert.ok(disclosure);
-  assert.match(disclosure[1], /<ol class="price-offers ranked-prices" role="list" start="4">/);
-  assert.deepEqual([...priceBlock.matchAll(/class="price-rank" aria-hidden="true">(\d+)</g)].map(([, rank]) => Number(rank)),
-    [1, 2, 3, 4, 5, 6]);
+  assert.match(disclosure[1], /<ol class="price-offers scaled-prices" role="list" start="4">/);
+  assert.deepEqual([...priceBlock.matchAll(/--price-step:(\d+)%/g)].map(([, step]) => Number(step)),
+    [0, 20, 40, 60, 80, 100]);
   const offerRows = (html) => [...html.matchAll(
     /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official (?:RRP|store)<\/small>)?<\/a>/g,
   )].map(([, seller, amount]) => [seller, amount]);
@@ -423,11 +424,11 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.doesNotMatch(markup, /card-status|checked \d|Coming Soon|Asking price|below LEGO|above LEGO|Official price reference|Retailer price recorded/i);
 });
 
-test('a card with only an announced RRP has no sort strip or rank', () => {
+test('a card with only an announced RRP has no sort banner, scale or border step', () => {
   const p = products.find(({ set }) => set === '71054');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
   assert.match(markup, /Official RRP \(announced\)/);
-  assert.doesNotMatch(markup, /Cheapest first|Lowest to highest|price-rank|ranked-prices/);
+  assert.doesNotMatch(markup, /price-sort-heading|price-scale|--price-step|price-rank/);
 });
 
 test('all cards show their recorded linked LEGO UK official price', () => {
@@ -458,6 +459,12 @@ test('40875 shows the UK sale through its end date and then its linked RRP', () 
       } else {
         assert.match(card, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
         assert.doesNotMatch(card, /£43\.99/);
+      }
+      if (Card === RelatedSetCard) {
+        assert.doesNotMatch(card, /price-sort-heading|Cheapest first|Sorted: cheapest|cheapest to most expensive/i);
+        assert.match(card, /class="price-scale"><span>LOW<\/span>[^]*?<span>HIGH<\/span>/);
+        assert.match(card, /<ol class="price-offers scaled-prices" role="list"><li style="--price-step:0%">[^]*?class="cheapest-badge">Cheapest<\/span>/);
+        assert.doesNotMatch(card, /price-rank|<span[^>]*>\d+<\/span>/);
       }
       assert.doesNotMatch(card, /Checked |Was £|% off|Sale ends|Past deal|Later observation/);
     }
@@ -661,7 +668,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202g"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261202h"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
