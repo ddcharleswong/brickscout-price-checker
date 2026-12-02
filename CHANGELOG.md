@@ -4,8 +4,8 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.31 — 2026-12-02
 
-- Hide expired sales from current prices and simplify price rows while preserving every recorded observation. Charles requested this on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. PR_URL_TBD.
-- Keep 11379’s ended Amazon UK discount in history and show the LEGO UK RRP as its current UK price. Expire sales without an end date after 30 days and direct seller-labelled price links to retailer domains across cards, set pages and price history. Charles requested these follow-ups on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. PR_URL_TBD.
+- Hide expired sales from current prices and simplify price rows while preserving every recorded observation. Charles requested this on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. [Pull request #58](https://github.com/ddcharleswong/brickscout-price-checker/pull/58).
+- Keep 11379’s ended Amazon UK discount in history and show the LEGO UK RRP as its current UK price. Expire sales without an end date after 30 days and direct seller-labelled price links to retailer domains across cards, set pages and price history. Charles requested these follow-ups on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. [Pull request #58](https://github.com/ddcharleswong/brickscout-price-checker/pull/58).
 
 ## v2.4.29 — 2026-12-02
 
