@@ -17,6 +17,7 @@ import {
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
+import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { Product } from './catalogue-types';
@@ -26,6 +27,8 @@ import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
 import { assetVersion, catalogueUrl, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
+
+const newReleasePageSize = 24;
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
@@ -63,8 +66,22 @@ function catalogueFilter(query: string, theme: string) {
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, retiringCount,
-    novemberProducts, featuredProducts, categoryImages,
+    newReleaseMonths, featuredProducts, categoryImages,
   } = initial;
+  const [releaseMonth, setReleaseMonth] = useState<string>();
+  const [releasePage, setReleasePage] = useState({ month: '', limit: newReleasePageSize });
+  useEffect(() => {
+    const update = () => setReleaseMonth(londonCalendarDate().slice(0, 7));
+    update();
+    const timer = window.setInterval(update, 60_000);
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+  const newReleases = newReleaseMonths.find(({ month }) => !releaseMonth || month >= releaseMonth);
+  const releaseLimit = newReleases?.month === releasePage.month ? releasePage.limit : newReleasePageSize;
   const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -343,16 +360,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <a className="all-categories-link" href="/categories/">All categories ({themes.length})</a>
             </section>
           )}
-          {!catalogueFiltering && novemberProducts.length > 0 && (
+          {!catalogueFiltering && newReleases && (
             <section className="new-releases shell" aria-labelledby="new-releases-heading">
               <div className="category-heading">
                 <div>
-                  <span className="cat-kicker">NOVEMBER 2026</span>
+                  <span className="cat-kicker">{newReleases.heading.toUpperCase()}</span>
                   <h2 id="new-releases-heading">New releases</h2>
                 </div>
               </div>
-              <div className="product-grid">
-                {novemberProducts.map((p) => (
+              <div id="new-release-cards" className="product-grid">
+                {newReleases.products.slice(0, releaseLimit).map((p) => (
                   <ProductCard
                     key={p.set}
                     p={p}
@@ -361,6 +378,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   />
                 ))}
               </div>
+              {releaseLimit < newReleases.products.length && (
+                <button
+                  className="clear new-releases-show-more"
+                  type="button"
+                  aria-controls="new-release-cards"
+                  onClick={() => setReleasePage({ month: newReleases.month, limit: releaseLimit + newReleasePageSize })}
+                >
+                  Show more
+                </button>
+              )}
               <a className="view-catalogue-link" href="#catalogue">
                 View catalogue ↓
               </a>

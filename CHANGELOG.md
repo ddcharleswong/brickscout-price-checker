@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.28 — 2026-12-02
+
+- Made homepage New releases follow the London calendar and fall forward to the next recorded month. The Brickset sync verified one December 2026 launch, [Mini Poinsettias (40903)](https://brickset.com/sets/40903-1), on 2 December with no UK RRP supplied. Prefetched 47 January releases and appended 45 UK RRPs for the rollover. The homepage shows 24 releases at a time, and the public price changelog lists the new RRP coverage. 馬拉糕 via Codex. PR_URL_TBD.
+
 ## v2.4.27 — 2026-12-02
 
 - Added the announced LEGO Minifigures Series 30 random pack (71054) so readers can find its release date and Brickset-sourced £3.49 UK RRP on catalogue cards and the set page. Added official press renders for all 12 figures with their Brickset reveal names, plus the group render for the catalogue card and set page. Updated the public price changelog and refreshed the Hostinger fallback. 馬拉糕 via Codex. [Pull request #54](https://github.com/ddcharleswong/brickscout-price-checker/pull/54).

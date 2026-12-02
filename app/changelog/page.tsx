@@ -71,6 +71,19 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
+        <h2>UK list prices for 45 January LEGO releases</h2>
+        <p style={bodyStyle}>
+          Brickset recorded these UK RRPs for sets launching on 1 January 2027, including{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/40976-1">Prosperity Lion (40976), £26.99</a>,{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/67006-1">The Marvel Skyline (67006), £89.99</a>,{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/71888-1">Ivo’s Ninja Dojo (71888), £249.99</a>, and{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/75480-1">Duel on Bespin (75480), £69.99</a>.
+          Each verified RRP is shown on its catalogue card and set page.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
         <h2>LEGO Minifigures Series 30 announced</h2>
         <p style={bodyStyle}>
           Set 71054 launches on 1 January 2027. Each blind box contains one of 12 collectible minifigures.

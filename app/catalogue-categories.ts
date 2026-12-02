@@ -14,7 +14,9 @@ const categoryAliases: Record<string, string> = {
   speedchampionf1: 'f1',
   ideasandcuusoo: 'ideas',
   superheroesdc: 'dc',
+  dccomicssuperheroes: 'dc',
   superheroesmarvel: 'marvel',
+  marvelsuperheroes: 'marvel',
   sonicthehedgehog: 'sonic',
 };
 

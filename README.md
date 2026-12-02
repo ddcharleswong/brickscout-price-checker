@@ -65,7 +65,7 @@ LEGO UK product pages were checked on 8 October 2026 by exact set number. The of
 
 The LEGO UK “New LEGO Sets and Toys” page listed 137 products when checked on 8 October 2026. Its exact product IDs, listed GBP prices, product-page URLs, and store availability are recorded in `app/lego-uk-new-store-snapshot.ts`. Ninety entries matched existing catalogue products by exact product ID; all 90 listed prices already agreed with the catalogue’s official-price records, and their store availability is now shown separately. The remaining 47 page items are not in this set catalogue (including non-set merchandise); they were not added or matched by name alone. Availability such as “Pre-order”, “Back order”, or “Coming Soon” describes LEGO UK’s listing at the checked time, not stock in another market.
 
-Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or automatic new-release discovery. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Price-history charts use only dated observations; the November 2026 HK/TW store snapshot supplies history for matched products, while coverage still varies by product, market, and seller. Retailer asking prices are not sold-price evidence.
+Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or an unattended new-release sync. A displayed check date describes the source record, not a live feed. Missing or unverified offers are labelled as such. Price-history charts use only dated observations; the November 2026 HK/TW store snapshot supplies history for matched products, while coverage still varies by product, market, and seller. Retailer asking prices are not sold-price evidence.
 
 The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
 
@@ -322,3 +322,53 @@ with the other static files. The homepage prerenders its first 60 cards and
 category counts. After adding prices or localized photos, refresh the Hostinger
 fallback from a successful prerender with `node scripts/hostinger-static.mjs
 --refresh`.
+
+## Monthly new releases
+
+The homepage selects recorded release dates using the Europe/London calendar.
+An empty month falls forward to the next populated month. The static payload
+includes upcoming months so the homepage can roll over before the next deploy.
+
+The bundled [Brickset snapshot](data/brickset-monthly-releases.json) records the
+London fetch date in `fetchedAt` and the months covered by the most recent
+successful sync. The sync uses the [Brickset v3 documentation](https://brickset.com/article/52664/api-version-3-documentation)
+and posts to `https://brickset.com/api/v3.asmx/getSets`. It scans the catalogue
+year or years covering this month and next month, keeps exact primary-variant
+set numbers with a valid `launchDate` in those months, and retains prior
+snapshot entries. UK RRPs are appended to `data/prices.json` only when Brickset
+supplies `LEGOCom.UK.retailPrice`. The API is used only by the sync on the box.
+The site build consumes the bundled snapshot without Brickset credentials.
+
+The 2 December 2026 sync completed in four calls. Brickset supplied one
+December launch, [Mini Poinsettias (40903)](https://brickset.com/sets/40903-1),
+with a 2 December release date and no UK RRP. The snapshot includes 47 January
+launches and 45 UK RRPs for the rollover. Minifigures Series 30 (71054) joins
+the January group from its existing verified catalogue record.
+
+On the first of each month, Charles or 馬拉糕 can run these commands on the
+box from a fresh feature branch based on `main`:
+
+```sh
+npm ci
+node --env-file=/home/box/secrets/brickset.env scripts/sync-brickset-new-releases.mjs --dry-run
+node --env-file=/home/box/secrets/brickset.env scripts/sync-brickset-new-releases.mjs
+```
+
+The dry run queries the API and previews the changes. The sync updates the
+snapshot, which supplies new catalogue entries and more precise release dates
+for exact matches. It also appends any new UK RRPs. Review the diff and set
+matches, bump the release and asset versions, update the engineering changelog,
+and update the public changelog if UK RRPs were added. Then run:
+
+```sh
+node scripts/build-static-pages.mjs --write-url-map
+npm run build
+node scripts/hostinger-static.mjs --refresh
+node --test scripts/*.test.mjs
+```
+
+Check the homepage, sitemap, and every newly priced product card and set page
+as described in the [price update procedure](docs/PRICE-UPDATE-PROCEDURE.md).
+Include the generated URL map, redirect changes and refreshed fallbacks in
+the PR. A human reviews the PR, and merging to `main` and deploying live
+requires Charles's explicit approval.
