@@ -1697,3 +1697,17 @@ test('seasonal archive uses existing set links, cards, prices and sitemap conven
     for (const amount of amounts(card)) assert.ok(detailAmounts.has(amount), `${url} ${amount}`);
   }
 });
+
+test('the homepage and Christmas archive share date-gated decorative markup', () => {
+  const home = snapshot('index.html');
+  const hero = home.match(/<section class="featured-hero"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  const archive = document('/seasonal/christmas/');
+  assert.ok(hero);
+  for (const html of [hero, archive]) {
+    assert.match(html, /class="seasonal-decoration" aria-hidden="true" data-seasonal-surface="christmas"/);
+    assert.equal([...html.matchAll(/class="seasonal-bulb"/g)].length, 24);
+    assert.equal([...html.matchAll(/class="seasonal-flake"/g)].length, 16);
+  }
+  assert.match(archive, /class="seasonal-decoration"[^>]*data-seasonal-default="off"/);
+  assert.match(home, /<svg(?=[^>]*seasonal-heading-icon)(?=[^>]*aria-hidden="true")/);
+});

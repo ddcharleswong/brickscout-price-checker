@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   Bell,
   ChevronLeft,
@@ -14,6 +14,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { SeasonalDecoration } from '@/components/seasonal-decoration';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
@@ -304,6 +305,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       {page === 'catalogue' && !catalogueFiltering && (
         <FeaturedCarousel
           products={featuredProducts}
+          decoration={seasonal.map(({ id, active, accents }) => (
+            <SeasonalDecoration key={id} id={id} active={active} accents={accents} />
+          ))}
           onBrowse={() => {
             setQuery('');
             document
@@ -315,11 +319,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       {page === 'catalogue' && (
         <>
           <section className="catalogue-hero">
-            {seasonal.map(({ id, active, accents }) => (
-              <span key={id} className="seasonal-lights" aria-hidden="true"
-                data-seasonal-surface={id} data-seasonal-default={active ? 'on' : 'off'}
-                style={seasonalAccentStyle(accents) as React.CSSProperties} />
-            ))}
             <div className="shell">
               <h1>Compare LEGO set prices</h1>
               <p>Find prices from sellers in the UK, Hong Kong and Taiwan.</p>
@@ -341,7 +340,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               style={seasonalAccentStyle(accents) as React.CSSProperties}>
               <div className="seasonal-heading">
                 <div>
-                  <h2 id={id + '-feature-heading'}>{copy.title}</h2>
+                  <h2 id={id + '-feature-heading'}>
+                    <Sparkles className="seasonal-heading-icon" size={24} aria-hidden="true" />
+                    {copy.title}
+                  </h2>
                   <p>{copy.description}</p>
                 </div>
                 <a href={path}>See all {count} {title} sets <span aria-hidden="true">→</span></a>
@@ -672,9 +674,11 @@ function BricksetRetirement({
 
 function FeaturedCarousel({
   products,
+  decoration,
   onBrowse,
 }: {
   products: Product[];
+  decoration: ReactNode;
   onBrowse: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -702,6 +706,7 @@ function FeaturedCarousel({
           setPaused(false);
       }}
     >
+      {decoration}
       <div className="shell featured-inner">
         <div className="featured-copy">
           <span className="featured-kicker">

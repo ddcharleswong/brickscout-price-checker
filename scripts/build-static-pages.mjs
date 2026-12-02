@@ -1,4 +1,4 @@
-import { inSeason, seasonalAccentStyle, seasonalCategoryPath, seasonalClockScript, seasonalCollections, seasonalGateCss, seasonalPath } from '../lib/seasonal.mjs';
+import { inSeason, seasonalCategoryPath, seasonalClockScript, seasonalCollections, seasonalGateCss, seasonalPath } from '../lib/seasonal.mjs';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,10 @@ const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await lo
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
-const { SiteFooter } = await loadCatalogueData('components/site-footer.tsx');
+const [{ SiteFooter }, { SeasonalDecoration }] = await Promise.all([
+  loadCatalogueData('components/site-footer.tsx'),
+  loadCatalogueData('components/seasonal-decoration.tsx'),
+]);
 const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
   version: packageInfo.version,
   staticPage: true,
@@ -527,15 +530,17 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
   for (const { collection, path, items: collectionItems } of seasonal) {
     const { title, description, window, id, accents } = collection;
     const active = inSeason(window, offerDetails.asOf);
-    const accentStyle = Object.entries(seasonalAccentStyle(accents)).map(([key, value]) => `${key}:${value}`).join(';');
+    const decoration = renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents }));
     save(path, layout({
       title, description, path, css,
       crumbs: [['Home', '/'], ['All seasonal sets', seasonalCategoryPath], [title, path]],
       head: `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>`,
       body: `<div class="static-category-intro seasonal-archive-intro">
-<span class="seasonal-lights" aria-hidden="true" style="${escape(accentStyle)}" data-seasonal-surface="${escape(id)}" data-seasonal-default="${active ? 'on' : 'off'}"></span>
+${decoration}
+<div class="seasonal-archive-copy">
 <h1>${escape(title)}</h1>
 <p>${escape(description)}</p><p class="static-muted">${collectionItems.length} sets</p>
+</div>
 </div>${cards(ProductCard, collectionItems, 'h2', offerDetails.asOf)}`,
     }));
   }
