@@ -45,6 +45,9 @@ test('the client clock corrects a stale build and updates at London midnight', (
   instant = '2026-12-01T00:00:00Z';
   timer();
   assert.equal(attributes.get('data-season-christmas'), 'on');
+  instant = '2027-01-06T23:59:00Z';
+  timer();
+  assert.equal(attributes.get('data-season-christmas'), 'on');
   instant = '2027-01-07T00:00:00Z';
   timer();
   assert.equal(attributes.get('data-season-christmas'), 'off');

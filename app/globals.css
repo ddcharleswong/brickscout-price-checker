@@ -895,50 +895,31 @@ small, sub, sup { font-size: var(--text-small); }
   .seasonal-bulb:nth-child(n + 13) { display: none; }
 }
 
-.seasonal-feature { margin-block: 28px; }
-
-.seasonal-heading {
+.seasonal-feature {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px 28px;
-  padding: 20px;
-  margin-bottom: 18px;
-  border: 1px solid #d8e4dd;
-  border-inline-start: 4px solid var(--season-green);
+  margin-block: 28px;
+  padding: 23px clamp(12px, 2.5vw, 26px) clamp(12px, 2.5vw, 26px);
+  border: 1px solid #b6ccbd;
   border-radius: var(--radius-panel);
-  background: #eef5ef;
-  color: #203c33;
+  background: linear-gradient(155deg, #edf5ef, #f9fbf9 65%);
 }
 
-.seasonal-heading::before {
+.seasonal-feature::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 9px;
-  border-radius: inherit;
+  inset: 10px 12px auto;
+  height: 7px;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0, #fff 62%, transparent 67%) 0 0 / 30px 9px repeat-x;
+  opacity: .72;
+  background:
+    radial-gradient(circle at 6px 3px, var(--season-red) 2px, transparent 2.5px),
+    radial-gradient(circle at 18px 4px, var(--season-green) 2px, transparent 2.5px),
+    radial-gradient(circle at 30px 3px, var(--season-gold) 2px, transparent 2.5px);
+  background-size: 36px 7px;
 }
 
-.seasonal-heading h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin: 0;
-  font-size: clamp(24px, 3vw, 34px);
-  letter-spacing: -.035em;
-}
-
-.seasonal-heading-icon {
-  flex: none;
-  align-self: center;
-  color: var(--season-red);
-}
-.seasonal-heading p { margin: 7px 0 0; line-height: 1.45; }
-.seasonal-heading a { color: var(--season-green); font-weight: 800; text-underline-offset: 4px; }
+.seasonal-feature .category-heading p { margin: 7px 0; color: var(--muted); line-height: 1.45; }
+.seasonal-feature .category-heading a { color: var(--season-green); font-weight: 800; text-underline-offset: 4px; }
 .seasonal-feature .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .seasonal-archive-intro { padding: 42px clamp(14px, 3vw, 36px) 22px; }
 .seasonal-archive-intro .seasonal-decoration {
@@ -962,3 +943,70 @@ small, sub, sup { font-size: var(--text-small); }
 @media (max-width: 560px) {
   .seasonal-feature .product-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.christmas-page-snow {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-page-snow { display: block; }
+  .christmas-page-snow > span {
+    position: absolute;
+    top: -10px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 2px #405c72a0;
+    animation: christmas-page-fall linear infinite;
+  }
+}
+
+@keyframes christmas-page-fall {
+  from { transform: translate(0, 0); opacity: 0; }
+  10%, 90% { opacity: .68; }
+  to { transform: translate(22px, calc(100vh + 20px)); opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .christmas-page-snow > :nth-child(n + 13) { display: none; }
+}
+
+.seasonal-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  max-width: 840px;
+}
+
+.seasonal-tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px;
+  text-align: center;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: #fff;
+  text-decoration: none;
+}
+
+.seasonal-tile[data-collection="christmas"] {
+  color: #28594a;
+  border-color: #cbdcd2;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #edf6ef 75%);
+}
+
+.seasonal-tile:hover strong { text-decoration: underline; }
+.seasonal-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.seasonal-tile span { color: var(--muted); font-size: var(--text-small); }
