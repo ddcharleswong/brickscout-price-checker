@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { loadCatalogueData } from './catalogue-assets.mjs';
+import { inSeason, matchesSeasonalCollection, seasonalClockScript, seasonalCollections } from '../lib/seasonal.mjs';
+
+const [christmas] = seasonalCollections;
+const [{ catalogueBootstrap, fullCatalogue, collectionProducts }, { matchesCategory }] = await Promise.all([
+  loadCatalogueData('app/catalogue-bootstrap.ts'),
+  loadCatalogueData('app/catalogue-categories.ts'),
+]);
+const { products } = fullCatalogue();
+const isSeasonal = (product) => matchesCategory(product, 'Seasonal');
+const bySet = new Map(products.map((product) => [product.set, product]));
+
+test('Christmas follows the inclusive London window across New Year', () => {
+  for (const [date, active] of [
+    ['2026-11-30', false], ['2026-12-01', true], ['2026-12-25', true],
+    ['2027-01-01', true], ['2027-01-06', true], ['2027-01-07', false],
+    ['2027-12-01', true],
+  ]) {
+    assert.equal(inSeason(christmas.window, date), active, date);
+    const [bootstrap] = catalogueBootstrap(date).seasonal;
+    assert.equal(bootstrap.active, active, date);
+    assert.equal(bootstrap.products.length, 6);
+  }
+  assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-05'), true);
+  assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-06'), false);
+});
+
+test('the client clock corrects a stale build and updates at London midnight', () => {
+  let instant = '2026-11-30T23:59:00Z';
+  let timer;
+  const attributes = new Map();
+  const browser = {
+    Date: class extends Date { constructor() { super(instant); } },
+    document: {
+      documentElement: { setAttribute: (key, value) => attributes.set(key, value) },
+      addEventListener() {},
+    },
+    window: { setInterval: (update) => { timer = update; }, addEventListener() {} },
+  };
+  runInNewContext(seasonalClockScript([christmas]), browser);
+  assert.equal(attributes.get('data-season-christmas'), 'off');
+  instant = '2026-12-01T00:00:00Z';
+  timer();
+  assert.equal(attributes.get('data-season-christmas'), 'on');
+  instant = '2027-01-07T00:00:00Z';
+  timer();
+  assert.equal(attributes.get('data-season-christmas'), 'off');
+});
+
+test('Christmas draws from Seasonal and exact-name matches across the catalogue', () => {
+  const match = (product) => matchesSeasonalCollection(product, christmas, isSeasonal);
+  for (const set of ['40865', '43273', '40903', '40806', ...Object.keys(christmas.allow)]) {
+    assert.ok(match(bySet.get(set)), set);
+  }
+  for (const set of Object.keys(christmas.deny)) assert.equal(match(bySet.get(set)), false, set);
+  assert.equal(match({ set: '40410-extra', name: 'Charles Dickens Tribute', theme: 'Seasonal' }), false);
+  assert.equal(match({ name: 'Adventurer Winter Soldier', theme: 'Marvel' }), false);
+  assert.equal(match({ name: 'Mystery build', theme: 'Icons', subtheme: 'Winter Village' }), true);
+  const matched = collectionProducts(products, christmas);
+  assert.equal(matched.length, 47);
+  assert.equal(matched.filter(isSeasonal).length, 41);
+});
+
+test('the Seasonal category split is exclusive and keeps ambiguous titles unclassified', () => {
+  const split = new Map(seasonalCollections.map(({ id }) => [id, 0]));
+  const unclassified = [];
+  for (const product of products.filter(isSeasonal)) {
+    const matches = seasonalCollections.filter((collection) => matchesSeasonalCollection(product, collection, isSeasonal));
+    assert.ok(matches.length <= 1, product.name);
+    if (!matches.length) unclassified.push(product.set);
+    for (const { id } of matches) split.set(id, split.get(id) + 1);
+  }
+  assert.deepEqual([...split.values()], [41, 8, 4, 5, 11, 1]);
+  assert.deepEqual(unclassified.sort((a, b) => a.localeCompare(b)), ['40639', '40678', '40709', '40780', '40807', '40815', '40871', '40920', '40957']);
+});

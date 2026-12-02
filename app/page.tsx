@@ -1,3 +1,4 @@
+import { seasonalClockScript, seasonalGateCss } from '@/lib/seasonal.mjs';
 import { version } from '@/package.json';
 import Catalogue from './catalogue';
 import { catalogueBootstrap } from './catalogue-bootstrap';
@@ -21,10 +22,17 @@ export default function Home() {
     url: siteUrl.href,
   }).replaceAll('<', '\\u003c');
 
+  const initial = catalogueBootstrap();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Catalogue initial={catalogueBootstrap()} version={version} />
+      {initial.seasonal.length > 0 && (
+        <>
+          <style>{seasonalGateCss(initial.seasonal)}</style>
+          <script dangerouslySetInnerHTML={{ __html: seasonalClockScript(initial.seasonal) }} />
+        </>
+      )}
+      <Catalogue initial={initial} version={version} />
     </>
   );
 }

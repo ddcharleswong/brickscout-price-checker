@@ -1,3 +1,4 @@
+import { inSeason, seasonalCategoryPath, seasonalClockScript, seasonalCollections, seasonalGateCss, seasonalPath } from '../lib/seasonal.mjs';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +18,10 @@ const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await lo
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
-const { SiteFooter } = await loadCatalogueData('components/site-footer.tsx');
+const [{ SiteFooter }, { SeasonalDecoration }] = await Promise.all([
+  loadCatalogueData('components/site-footer.tsx'),
+  loadCatalogueData('components/seasonal-decoration.tsx'),
+]);
 const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
   version: packageInfo.version,
   staticPage: true,
@@ -35,7 +39,7 @@ function jsonLd(data) {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
-function layout({ title, description, path, image = socialImage, crumbs, product, css, body }) {
+function layout({ title, description, path, image = socialImage, crumbs, product, css, body, head = '' }) {
   const heading = escape(title + ' | ZoeBrick');
   const canonical = path ? escape(absolute(path)) : '';
   const seo = path ? `<link rel="canonical" href="${canonical}">
@@ -62,10 +66,10 @@ ${jsonLd({
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
 <link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico${assetVersion}">
-${seo}</head><body>
+${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}</nav></header>
+<nav aria-label="Main navigation">${link('/#categories', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>
@@ -422,7 +426,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^index\.[\w-]+\.css$/.test(file));
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
-  const [{ fullCatalogue }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
+  const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
     { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }, { isCurrentOffer }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
@@ -469,8 +473,20 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     }],
   ));
 
+  const seasonal = seasonalCollections.filter(({ enabled }) => enabled).map((collection) => {
+    const bySet = new Map(items.map((item) => [item.product.set, item]));
+    return {
+      collection,
+      path: seasonalPath(collection),
+      items: collectionProducts(products, collection).map(({ set }) => bySet.get(set)),
+    };
+  }).filter(({ items }) => items.length);
+
   // Remove generated category pages and legacy redirects before writing the current inventory.
   for (const dir of ['category', 'set']) rmSync(join(outDir, dir), { recursive: true, force: true });
+  for (const collection of seasonalCollections) {
+    rmSync(join(outDir, seasonalPath(collection)), { recursive: true, force: true });
+  }
   const routes = ['/'];
   const save = (path, html, indexable = path.endsWith('/')) => {
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
@@ -490,10 +506,43 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
         title,
         description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
         path: route, crumbs, css,
-        body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'}</p></div>
+        body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'}</p>${route === seasonalCategoryPath && seasonal.length
+          ? `<ul class="seasonal-category-links">${seasonal.map(({ collection, path }) => `<li>${link(path, collection.title + ' collection')}</li>`).join('')}</ul>`
+          : ''}</div>
 ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2', offerDetails.asOf)}${pagination(path, page, total)}`,
       }));
     }
+  }
+
+  save('/seasonal/', layout({
+    title: 'Seasonal collections',
+    description: 'Browse holiday collections from the ZoeBrick catalogue.',
+    path: '/seasonal/',
+    crumbs: [['Home', '/'], ['Seasonal collections', '/seasonal/']],
+    css,
+    body: `<h1>Seasonal collections</h1>
+<p>${link(seasonalCategoryPath, 'All seasonal sets')}</p>
+<ul class="category-chips">${seasonal.map(({ collection, path, items }) =>
+    `<li><a href="${escape(path)}"><span>${escape(collection.title)}</span><b>${items.length}</b></a></li>`,
+  ).join('')}</ul>`,
+  }));
+
+  for (const { collection, path, items: collectionItems } of seasonal) {
+    const { title, description, window, id, accents } = collection;
+    const active = inSeason(window, offerDetails.asOf);
+    const decoration = renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents }));
+    save(path, layout({
+      title, description, path, css,
+      crumbs: [['Home', '/'], ['All seasonal sets', seasonalCategoryPath], [title, path]],
+      head: `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>`,
+      body: `<div class="static-category-intro seasonal-archive-intro">
+${decoration}
+<div class="seasonal-archive-copy">
+<h1>${escape(title)}</h1>
+<p>${escape(description)}</p><p class="static-muted">${collectionItems.length} sets</p>
+</div>
+</div>${cards(ProductCard, collectionItems, 'h2', offerDetails.asOf)}`,
+    }));
   }
 
   for (const item of items) {
@@ -621,7 +670,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - 5} category pages, ${items.length} set pages, a category directory, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - seasonal.length - 6} category pages, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
