@@ -139,7 +139,8 @@ Playground, Bugs Bunny, the general celebration builds and Festival Calendar
 remain unclassified because their catalogue names do not establish a single
 holiday.
 
-The Christmas collection is available year-round. Its decorative accents
+The Christmas collection is available year-round and has 120 sets, including
+older Advent Calendars from 1998 through 2025. Its decorative accents
 and the featured homepage section follow 1 December through 6 January inclusive
 in Europe/London. The build supplies an initial date and the browser checks the
 London clock before painting, then rechecks while the page is open. Use
@@ -335,10 +336,12 @@ make WebPs for blocked catalogue images that already have a matching
 repository JPG. This command runs offline and writes
 `data/product-image-local-sources.json` with the JPG path and blocked URL.
 
-The 21 November 2026 catalogue has 738 primary WebPs across 1,577 products
-(729 converted from repository JPGs and nine downloaded from LEGO).
-399 products still use external primary images (398 Shopline and one LEGO).
-The retirement view also uses 25 downloaded LEGO WebPs.
+The 2 December 2026 catalogue has 1,661 local primary WebPs across 1,708
+products. The 73 added Advent Calendars include 72 locally converted Rebrickable
+images. The 2022 Friends Advent Calendar (41706) has no catalogue image.
+The January release snapshot supplies 45 external primary images, and two
+products have no primary image. The retirement view also uses 25 downloaded
+LEGO WebPs.
 
 Run `python3 scripts/build-category-images.py` to regenerate the category
 thumbnails and F1 audit notes from local set photos. The image scripts require

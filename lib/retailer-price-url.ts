@@ -8,6 +8,7 @@ const retailerHomepages = new Map([
   ['BidBuy4U', 'https://www.bidbuy4u.com.tw/'],
   ['BrickDeal', 'https://www.carousell.com.hk/'],
   ['BrickDeal (Carousell)', 'https://www.carousell.com.hk/'],
+  ['BuyMyBricks', 'https://www.buymybricks.com/'],
   ['Costco UK', 'https://www.costco.co.uk/'],
   ['Disney Store', 'https://www.disneystore.co.uk/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],

@@ -588,7 +588,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   const html = setDocument('71054');
   const gallery = html.match(/<section><h2>All 12 minifigures<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(gallery);
-  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261202f" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
+  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261202g" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
   assert.equal((gallery.match(/<img\b/g) ?? []).length, 12);
   assert.deepEqual(figures.map(([, , , , name]) => name), [
     'Game Show Host', 'Bear Costume Fan', 'Gondolier', 'Spa Customer', 'Florist', 'Cyber Samurai',
@@ -601,7 +601,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   for (const [, image] of figures) assert.ok(existsSync(join(outDir, image)), image);
   assert.match(gallery, /Official press renders published with these figure names in the <a href="https:\/\/brickset\.com\/article\/136765\/lego-collectable-minifigures-series-30-revealed!">Brickset reveal<\/a> on <time datetime="2026-12-02">2 December 2026<\/time>/);
   assert.doesNotMatch(html, /instagram\.com|images\.brickset\.com|\b9[\s-]+(?:pieces|minifigures|figures?)\b/i);
-  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261202f" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
+  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261202g" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
 });
 
 test('sets use approved Amazon affiliate links and show the footer disclosure', () => {
@@ -1063,6 +1063,11 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
   const monthlyImages = new Map(bricksetMonthly.releases.map(({ set, image }) => [set, image]));
   for (const { set, image, status } of products) {
     if (status === 'Unconfirmed') continue;
+    if (set === '41706') {
+      assert.equal(image, null);
+      assert.match(setDocument(set), /Image unavailable/);
+      continue;
+    }
     if (monthlyImages.has(set) && image === monthlyImages.get(set)) {
       if (image) {
         assert.equal(new URL(image).origin, 'https://images.brickset.com', set);
@@ -1079,7 +1084,7 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261202f';
+    const versionedImage = image + '?v=20261202g';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -1239,10 +1244,10 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261202f" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261202g" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261202f" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261202g" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1277,7 +1282,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261202f']);
+  assert.deepEqual(versions[0], [version, '?v=20261202g']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1339,7 +1344,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261202f" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261202g" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1775,20 +1780,42 @@ test('seasonal archive uses existing set links, cards, prices and sitemap conven
   const tiles = index.match(/<ul class="seasonal-tiles">([\s\S]*?)<\/ul>/)[1];
   assert.deepEqual([...tiles.matchAll(/<a class="seasonal-tile" href="([^"]+)"/g)].map(([, href]) => href), [path]);
   assert.match(tiles, /<svg width="64" height="64"[^>]*aria-hidden="true">/);
-  assert.match(tiles, /<strong>Christmas<\/strong><span>47 sets<\/span>/);
+  assert.match(tiles, /<strong>Christmas<\/strong><span>120 sets<\/span>/);
   assert.doesNotMatch(index, /class="category-chips"/);
   assert.match(document('/category/seasonal/'), /href="\/seasonal\/christmas\/">Christmas collection/);
   assert.match(html, /href="\/category\/seasonal\/">All seasonal sets/);
+  assert.match(html, /<p class="static-muted">120 sets<\/p>/);
   assert.match(html, /data-seasonal-default="off"/); // The fixture is built in November.
   assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
   assert.equal(existsSync(pageFile('/seasonal/easter/')), false);
   assert.deepEqual(cardPaths(html), collectionProducts(products, seasonalCollections[0]).map(setPath));
   const amounts = (markup) => [...decode(markup).matchAll(/(HK\$|NT\$|£)\s*([\d,]+(?:\.\d+)?)/g)]
     .map(([, symbol, amount]) => symbol + Number(amount.replaceAll(',', '')));
+  const withoutRrp = new Set(['4524', '4124', '2250', '1076', '1298']);
+  const resaleUrl = 'https://www.buymybricks.com/products/lego-friends-advent-calendar-2016-41131-retired-sealed';
   for (const [card] of html.matchAll(/<article class="product-card">[\s\S]*?<\/article>/g)) {
     const [url] = cardPaths(card);
     const detail = decode(document(url).split('<h2>Related sets</h2>')[0]);
-    assert.equal(productJsonLd(detail).sku, setByPath.get(url));
+    const set = setByPath.get(url);
+    assert.equal(productJsonLd(detail).sku, set);
+    if (withoutRrp.has(set)) {
+      assert.match(card, /<strong>Price unavailable<\/strong>/);
+      assert.match(priceSection(detail), /No dated prices recorded/);
+    }
+    if (set === '41131') {
+      assert.match(card, /£45\.99[\s\S]*?UK · BuyMyBricks/);
+      for (const markup of [card, priceSection(detail)]) {
+        assert.ok(markup.includes(resaleUrl));
+        assert.ok(markup.includes('https://www.lego.com/en-gb/'));
+        assert.match(markup, /£19\.99[\s\S]*?Official RRP/);
+        assert.doesNotMatch(markup, /2026-12-02|Checked |% off/);
+      }
+      assert.match(priceSection(detail), /Retailer asking price[\s\S]*?Condition: Sealed/);
+    }
+    if (set === '41706') {
+      assert.doesNotMatch(card, /<img\b/);
+      assert.doesNotMatch(detail, /<img\b[^>]*41706/);
+    }
     const detailAmounts = new Set(amounts(priceSection(detail)));
     for (const amount of amounts(card)) assert.ok(detailAmounts.has(amount), `${url} ${amount}`);
   }
@@ -1809,6 +1836,6 @@ test('the homepage and Christmas archive share date-gated decorative markup', ()
   assert.match(archive, /class="seasonal-decoration"[^>]*data-seasonal-default="off"/);
   const panel = home.match(/<section class="seasonal-feature shell"[^>]*data-seasonal-surface="christmas"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(panel);
-  assert.match(panel, /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all /);
+  assert.match(panel.replaceAll('<!-- -->', ''), /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all 120 Christmas sets <span aria-hidden="true">→<\/span><\/a>/);
   assert.equal(productCards(panel).length, 6);
 });

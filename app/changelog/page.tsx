@@ -71,6 +71,16 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
+        <h2>UK list prices for 68 older LEGO Advent Calendars</h2>
+        <p style={bodyStyle}>
+          Catalogue cards and set pages show the original UK RRPs recorded by Brickset.
+          The 2016 Friends Advent Calendar (41131) also has a £45.99 BuyMyBricks asking price
+          for a sealed retired set listed in stock on 2 December.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
         <h2>UK list prices for 45 January LEGO releases</h2>
         <p style={bodyStyle}>
           Brickset recorded these UK RRPs for sets launching on 1 January 2027, including{' '}
