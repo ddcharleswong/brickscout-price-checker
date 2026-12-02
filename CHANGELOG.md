@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.28 — 2026-12-02
 
-- Made homepage New releases follow the London calendar and fall forward to the next recorded month. The Brickset sync verified one December 2026 launch, [Mini Poinsettias (40903)](https://brickset.com/sets/40903-1), on 2 December with no UK RRP supplied. Prefetched 47 January releases and appended 45 UK RRPs for the rollover. The homepage shows 24 releases at a time, and the public price changelog lists the new RRP coverage. 馬拉糕 via Codex. PR_URL_TBD.
+- Made homepage New releases follow the London calendar and fall forward to the next recorded month. The Brickset sync verified one December 2026 launch, [Mini Poinsettias (40903)](https://brickset.com/sets/40903-1), on 2 December with no UK RRP supplied. Prefetched 47 January releases and appended 45 UK RRPs for the rollover. The homepage shows 24 releases at a time, and the public price changelog lists the new RRP coverage. 馬拉糕 via Codex. [Pull request #55](https://github.com/ddcharleswong/brickscout-price-checker/pull/55).
 
 ## v2.4.27 — 2026-12-02
 
