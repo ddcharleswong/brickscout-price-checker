@@ -22,23 +22,23 @@ const descriptions = (html) => html.match(/<meta name="description" content="([^
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261202e/);
+  assert.match(home, /og-zoebrick\.png\?v=20261202f/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
   const current = past ? '£69.99' : '£59.49';
   assert.equal(featured(card), current);
-  assert.equal(card.includes('Past deal'), past);
+  assert.equal(card.includes('£59.49'), !past);
   const html = detail('40868');
   const rows = priceRows(html);
   assert.ok(rows[0].includes(current));
   assert.match(rows[0], />Cheapest</);
-  assert.equal(rows.find((row) => row.includes('£59.49')).includes('Past deal'), past);
+  assert.equal(rows.some((row) => row.includes('£59.49')), !past);
   assert.match(html, /<p class="static-muted">The lowest recorded price for LEGO 40868 Up-Scaled Red Minifigure is £59\.49 at LEGO UK/);
   assert.match(descriptions(html), /Lowest recorded price £59\.49 GBP\./);
 });
 
-test(`shipped cards and set pages preserve timed offers and Amazon owner-price exclusions on ${date}`, () => {
+test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclusions on ${date}`, () => {
   const starWarsCards = globSync('category/starwars/**/index.html', { cwd: 'dist/client' })
     .flatMap((file) => cards(shipped(file)));
   for (const [set, seller, amount, card] of [
@@ -46,14 +46,28 @@ test(`shipped cards and set pages preserve timed offers and Amazon owner-price e
     ['75405', 'Disney Store', '£35.99', cardFor(starWarsCards, '75405')],
     ['11379', 'Amazon UK', '£108.00', cardFor(cards(home), '11379')],
   ]) {
-    assert.ok(card?.includes(seller) && card.includes(amount), set);
-    assert.equal(card.includes('Past deal'), past, set);
+    assert.ok(card, set);
+    assert.equal(card.includes(amount), !past, set);
+    assert.doesNotMatch(card, /Checked |Past deal|Was £|Sale ends/, set);
     const row = priceRows(detail(set)).find((row) => row.includes(seller) && row.includes(amount));
-    assert.ok(row, set);
-    assert.equal(row.includes('Past deal'), past, set);
+    assert.equal(Boolean(row), !past, set);
+  }
+  const bookshop = detail('11379');
+  const bookshopCard = cardFor(cards(home), '11379');
+  assert.match(bookshop.split('id="price-observations"')[1],
+    /2026-11-29[^\n]*<a href="https:\/\/www\.amazon\.co\.uk\/">Amazon UK<\/a> · UK · <strong>£108\.00 GBP/);
+  if (past) {
+    const uk = priceRows(bookshop).filter((row) => row.includes('> UK</span>'));
+    assert.equal(uk.length, 1);
+    assert.match(uk[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
+    assert.match(bookshopCard.replaceAll('<!-- -->', '').split('<details class="more-prices">')[0], /UK · LEGO UK<\/span><strong>£119\.99<\/strong>/);
   }
   const titanic = priceRows(detail('10294')).find((row) => row.includes('£501.49') && row.includes('LEGO UK'));
-  assert.equal(titanic.includes('Past deal'), past);
+  assert.equal(Boolean(titanic), !past);
+  const mrsClaus = detail('40875');
+  if (past) assert.ok(cardFor(cards(home), '40875').includes('£54.99'));
+  assert.ok(priceRows(mrsClaus).some((row) => row.includes('£54.99') && row.includes('Official RRP')));
+  assert.match(mrsClaus.split('id="price-observations"')[1], /2026-11-28[^\n]*LEGO UK<\/a> · UK · <strong>£43\.99 GBP/);
   const london = detail('21034');
   assert.ok(priceRows(london)[0].includes('£26.00'));
   assert.match(descriptions(london), /Lowest recorded price HK\$280 HKD\./);

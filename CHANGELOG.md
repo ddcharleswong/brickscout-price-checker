@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.31 — 2026-12-02
+
+- Hide expired sales from current prices and simplify price rows while preserving every recorded observation. Charles requested this on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. [Pull request #58](https://github.com/ddcharleswong/brickscout-price-checker/pull/58).
+- Keep 11379’s ended Amazon UK discount in history and show the LEGO UK RRP as its current UK price. Expire sales without an end date after 30 days and direct seller-labelled price links to retailer domains across cards, set pages and price history. Charles requested these follow-ups on 2 Dec 2026 (Europe/London). Codex for Charles via 馬拉糕. [Pull request #58](https://github.com/ddcharleswong/brickscout-price-checker/pull/58).
+
 ## v2.4.30 — 2026-12-02
 
 - Added lightweight page-wide Christmas snow within the existing London date window, matched the Christmas title to other homepage section headings and framed the entire shelf with a festive border, moved Seasonal ahead of Watchlist, and gave published seasonal collections square tiles so they are easier to find and browse. Removed the Retirement Tracker nav badge because 1098 counted both Brickset lists (436 retiring soon and 662 already retired, with every set matched and no overlap). The tracker heading now explains the combined unique-set count beside the section totals, with 24 cards per section initially. 馬拉糕 via Codex CLI (OpenAI). https://github.com/ddcharleswong/brickscout-price-checker/pull/57.

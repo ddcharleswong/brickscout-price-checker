@@ -17,11 +17,12 @@ import {
 import { ChristmasPageSnow, SeasonalDecoration } from '@/components/seasonal-decoration';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
-import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
+import { ProductCard, ProductArt, SourceLink, cardDiscount, cardPriceSortValue } from '@/components/product-card';
 import { seasonalAccentStyle } from '@/lib/seasonal.mjs';
 import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
+import { currentPriceRows } from '@/lib/display-date';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
@@ -694,7 +695,7 @@ function FeaturedCarousel({
   }, [products.length, paused]);
   if (!products.length) return null;
   const p = products[index];
-  const rrp = productPrices(p).find((row) => row.sourceType === 'official-rrp');
+  const rrp = currentPriceRows(productPrices(p)).find((row) => row.sourceType === 'official-rrp');
   return (
     <section
       className="featured-hero"
@@ -719,7 +720,7 @@ function FeaturedCarousel({
             </p>
             <h2>{p.name}</h2>
             <div className="featured-price">
-              <span>LEGO UK official price</span>
+              <span>{rrp ? <SourceLink href={rrp.sellerUrl} target="_blank" rel="noreferrer">LEGO UK official price</SourceLink> : 'LEGO UK official price'}</span>
               <strong>
                 {rrp
                   ? formatPrice(rrp.amount, rrp.currency)

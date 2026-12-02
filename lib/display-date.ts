@@ -1,5 +1,8 @@
 import type { PriceRecord } from './price-types';
 
+// Unscheduled sale observations stay current through day 30.
+export const STALE_SALE_DAYS = 30;
+
 declare const __ZOEBRICK_BUILD_DATE__: string;
 
 export function londonDate(date = new Date()) {
@@ -15,5 +18,12 @@ export const displayBuildDate = typeof __ZOEBRICK_BUILD_DATE__ === 'string'
   : londonDate();
 
 export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
-  return !offer.offerEnds || (offer.checkedDate <= asOf && asOf <= offer.offerEnds);
+  if (offer.offerEnds) return offer.checkedDate <= asOf && asOf <= offer.offerEnds;
+  if (offer.listAmount === undefined || offer.listAmount <= offer.amount) return true;
+  const daysSinceCheck = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
+  return daysSinceCheck <= STALE_SALE_DAYS;
+}
+
+export function currentPriceRows(prices: PriceRecord[], asOf = displayBuildDate) {
+  return prices.filter((price) => isCurrentOffer(price, asOf));
 }

@@ -117,8 +117,6 @@ function pagination(path, page, total) {
   return `<nav aria-label="Category pages"><ul class="static-pagination">${links.join('')}</ul></nav>`;
 }
 
-const amazonPriceNote = 'Price supplied by site owner from Amazon.co.uk page; may have changed - check Amazon for current price.';
-
 function amazonButton({ href, linkLabel, rel, target }) {
   return `<a class="static-amazon-button" href="${escape(href)}" rel="${rel}" target="${target}">${linkLabel}</a>`;
 }
@@ -147,14 +145,13 @@ function priceRowAttributes(winning, amazon = false) {
   return classes.length ? ` class="${classes.join(' ')}"` : '';
 }
 
-function priceSections(item, priceLabel, details) {
+function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
   const { announcedRrpLabel, offerSourceLabel, offerDetailLines, publicOfferAvailability, isSellerPriceUrl, carousellSellerProfile,
-    displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, isCurrentOffer, asOf } = details;
+    displayCheapest, freshAmazonPrice, amountInGbp, formatPrice, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
   const amazon = amazonUkOffer(product.set);
   const fresh = freshAmazonPrice(amazon, asOf);
-  const rrp = prices.find((price) => price.sourceType === 'official-rrp');
   const catalogueOffers = [
     { market: 'HK', source: product.hkSource, availability: product.hkAvailability, host: 'hobbydigi.com', seller: 'HobbyDigi' },
     { market: 'TW', source: product.twSource, availability: product.twAvailability, host: 'bidbuy4u.com.tw', seller: 'BidBuy4U' },
@@ -174,26 +171,21 @@ function priceSections(item, priceLabel, details) {
       : amount;
     const recordedAvailability = catalogueOffers.find(({ market, source, seller }) =>
       market === price.marketId && source === price.sellerUrl && seller === price.seller)?.availability;
-    const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability }, rrp, asOf);
+    const publicDetails = offerDetailLines({ ...price, availability: price.availability || recordedAvailability });
     if (winning && price.sourceType === 'marketplace-ask') publicDetails.push('Stock is unverified.');
     const seller = href ? `<a href="${href}"${carousell ? ' target="_blank"' : ''} rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
-    return { winning, gbp: isCurrentOffer(price, asOf) ? gbp : undefined, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
+    return { winning, gbp, html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
-<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}${price.checkedDate ? ' · Checked ' + checkedTime(price.checkedDate) : ''}</small>
-${price.offerEnds ? '<small>' + link(price.source, 'Source') + '</small>' : ''}
+${price.sourceType === 'marketplace-ask' ? '' : `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>`}
 ${publicDetails.map((line) => `<small>${escape(line)}</small>`).join('')}</li>` };
   });
   const amazonWins = Boolean(winner?.amazon);
-  const amazonDetails = amazon.price
-    ? `<small>Retailer price · Checked ${checkedTime(amazon.price.checkedDate)}</small><small>${amazonPriceNote}</small>`
-    : '';
-  rows.push({ winning: amazonWins, gbp: fresh?.amount,
+  if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount,
     html: `<li${priceRowAttributes(amazonWins, true)}><strong>${amazon.price ? priceLabel(amazon.price) : 'See price on Amazon'}</strong>
 ${marketLabel('UK')} · Amazon UK
 ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
-${amazonDetails}
 <div>${amazonButton(amazon)}</div></li>`,
   });
 
@@ -302,8 +294,8 @@ function setPage({
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
 }) {
   const { product, image, prices } = item;
-  const { formatPrice, publicOfferAvailability, isCurrentOffer, asOf } = offerDetails;
-  const currentPrices = prices.filter((price) => isCurrentOffer(price, asOf));
+  const { formatPrice, publicOfferAvailability, currentPriceRows, asOf } = offerDetails;
+  const currentPrices = currentPriceRows(prices, asOf);
   const unconfirmed = product.status === 'Unconfirmed';
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
   const gift = product.status === 'Gift with purchase';
@@ -365,7 +357,7 @@ ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : '
 ${productVideos(product.videos, image.primary, isSourceUrl)}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}
-${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections(item, priceLabel, offerDetails)}
+${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails, prices.some(({ seller }) => seller === 'Amazon UK'))}
 ${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
@@ -427,16 +419,16 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }, { isCurrentOffer }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, offerDetailLines, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     announcedRrpLabel,
     offerSourceLabel,
     offerDetailLines,
-    isCurrentOffer,
+    currentPriceRows,
     publicOfferAvailability,
     isSellerPriceUrl,
     carousellSellerProfile,
@@ -564,12 +556,12 @@ ${decoration}
       ...item.prices,
     ];
     const trends = recordedPriceGroups(
-      trendChartForSet(history, product.set, {})?.series ?? [], isSellerPriceUrl,
+      trendChartForSet(retailerPriceRows(linkedPriceObservations(history)), product.set, {})?.series ?? [], isSellerPriceUrl,
     );
     const { path, old } = routesBySet.get(product.set);
     const metadata = setMetadata(
       product,
-      item.prices.filter((price) => isCurrentOffer(price, offerDetails.asOf)),
+      currentPriceRows(item.prices, offerDetails.asOf),
       exchangeRates.rates,
       historicalProductPrices(product),
     );

@@ -1,6 +1,7 @@
 import type { Product as CatalogueProduct } from '../app/catalogue-types';
 import { verifiedObservationDate } from './observation-date.mjs';
 import { latestLinkedPrices, linkedPriceObservations, markets, type PriceRecord } from './price-types';
+import { retailerPriceRows } from './retailer-price-url';
 import { isSellerPriceUrl } from './source-url';
 type Offer = {
   retailer: string;
@@ -85,7 +86,7 @@ function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
 }
 
 export function historicalProductPrices(product: CatalogueProduct) {
-  return linkedPriceObservations([...productPriceRecords(product), ...(product.officialHistory ?? [])])
+  return retailerPriceRows(linkedPriceObservations([...productPriceRecords(product), ...(product.officialHistory ?? [])]))
     .filter((row) => verifiedObservationDate(row) && Number.isFinite(row.amount) && row.amount > 0 &&
       markets.some(({ id, currency }) => id === row.marketId && currency === row.currency));
 }
@@ -100,7 +101,7 @@ export function productPrices(product: CatalogueProduct) {
     const key = sellerKey(row);
     if (row.checkedDate > (timedDates.get(key) ?? '')) timedDates.set(key, row.checkedDate);
   }
-  if (!timedDates.size) return prices;
+  if (!timedDates.size) return retailerPriceRows(prices);
   // A timed promotion supersedes earlier prices from the same seller. Retain
   // its separate official benchmark and any newer observations.
   const display = prices.filter((row) => row.offerEnds || row.sourceType === 'official-rrp' ||
@@ -109,5 +110,5 @@ export function productPrices(product: CatalogueProduct) {
     if (timedDates.has(sellerKey(rrp)) && !display.some((row) =>
       row.sourceType === 'official-rrp' && sellerKey(row) === sellerKey(rrp))) display.push(rrp);
   }
-  return display;
+  return retailerPriceRows(display);
 }
