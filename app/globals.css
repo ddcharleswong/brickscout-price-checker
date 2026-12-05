@@ -1003,7 +1003,18 @@ small, sub, sup { font-size: var(--text-small); }
 @media (max-width: 760px) {
   .catalogue-app #header-nav > a { flex: none; padding-inline: 8px; }
   .catalogue-app #header-nav > button { padding-inline: 8px; }
-  .catalogue-header.static-header nav { white-space: normal; }
+  .catalogue-header.static-header {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    row-gap: 8px;
+  }
+  .catalogue-header.static-header nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    white-space: normal;
+  }
 }
 
 @media (max-width: 900px) {
