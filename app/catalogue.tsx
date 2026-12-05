@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   Bell,
   ChevronLeft,
@@ -59,11 +59,71 @@ function loadCatalogue() {
   return catalogueRequest;
 }
 
-function catalogueFilter(query: string, theme: string) {
+function toggleSelection(list: string[], value: string) {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
+function matchesAvailabilityFilter(product: Product, selected: string[]) {
+  if (!selected.length) return true;
+  const statusText = `${product.status} ${product.officialAvailability ?? ''}`;
+  const isUpcoming = /upcoming|pre-?order|coming soon|announced/i.test(statusText);
+  const isSoldOutOrUnconfirmed = /unconfirmed|sold out|more verification/i.test(statusText);
+  const isAvailableToday = !isUpcoming && !isSoldOutOrUnconfirmed &&
+    (/available|current|add to bag|in stock/i.test(statusText) ||
+      currentPriceRows(productPrices(product)).some((row) => /^(?:in stock|available)/i.test(row.availability ?? '')));
+  return selected.some((option) => {
+    if (option === 'Available today') return isAvailableToday;
+    if (option === 'Upcoming / pre-order') return isUpcoming;
+    if (option === 'Official exclusive') return Boolean(product.exclusive);
+    return false;
+  });
+}
+
+function matchesCoverageFilter(product: Product, selected: string[]) {
+  if (!selected.length) return true;
+  const current = currentPriceRows(productPrices(product));
+  return selected.some((option) => {
+    if (option === 'UK price verified') return current.some((row) => row.marketId === 'UK') || product.rrp !== null || product.price !== null;
+    if (option === 'Hong Kong price verified') return current.some((row) => row.marketId === 'HK') || product.hkPrice !== undefined;
+    if (option === 'Taiwan price verified') return current.some((row) => row.marketId === 'TW') || product.twPrice != null;
+    return false;
+  });
+}
+
+function matchesPriceRangeFilter(product: Product, selected: string[]) {
+  if (!selected.length) return true;
+  const gbp = cardPriceSortValue(product);
+  if (!Number.isFinite(gbp)) return false;
+  return selected.some((option) => {
+    if (option === 'Under £50') return gbp < 50;
+    if (option === '£50–£149') return gbp >= 50 && gbp < 150;
+    if (option === '£150–£299') return gbp >= 150 && gbp < 300;
+    if (option === '£300+') return gbp >= 300;
+    return false;
+  });
+}
+
+function pricePerPieceValue(product: Product) {
+  const gbp = cardPriceSortValue(product);
+  return Number.isFinite(gbp) && product.pieces && product.pieces > 0
+    ? gbp / product.pieces
+    : Infinity;
+}
+
+function catalogueFilter(
+  query: string,
+  theme: string,
+  availability: string[],
+  coverage: string[],
+  priceRanges: string[],
+) {
   const matchesQuery = catalogueQueryMatcher(query);
   return (product: Product) =>
     matchesQuery(product) &&
-    matchesCategory(product, theme);
+    matchesCategory(product, theme) &&
+    matchesAvailabilityFilter(product, availability) &&
+    matchesCoverageFilter(product, coverage) &&
+    matchesPriceRangeFilter(product, priceRanges);
 }
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
@@ -96,13 +156,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [page, setPage] = useState<
     'catalogue' | 'watchlist' | 'retiring'
   >('catalogue');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [categoryQuery, setCategoryQuery] = useState('');
   const [theme, setTheme] = useState('All themes');
   const [sort, setSort] = useState('Newest release');
   const [showAll, setShowAll] = useState(false);
   const [filters, setFilters] = useState(false);
-  const [filterReset, setFilterReset] = useState(0);
+  const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
+  const [selectedCoverage, setSelectedCoverage] = useState<string[]>([]);
+  const [selectedPriceRanges, setSelectedPriceRanges] = useState<string[]>([]);
   const [watch, setWatch] = useState<string[]>([]);
   const [watchLoaded, setWatchLoaded] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
@@ -110,12 +173,27 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   useEffect(() => {
     if (window.location.hash === retirementTrackerHash) {
       setPage('retiring');
+    } else if (window.location.hash === '#watchlist') {
+      setPage('watchlist');
     }
   }, []);
   useEffect(() => {
-    if (page !== 'retiring') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      setPage('catalogue');
+      window.requestAnimationFrame(() => {
+        searchInputRef.current?.focus();
+        searchInputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  useEffect(() => {
+    if (page !== 'retiring' && page !== 'watchlist') return;
     const previousTitle = document.title;
-    document.title = `${retirementTrackerLabel} | ZoeBrick`;
+    document.title = page === 'retiring' ? `${retirementTrackerLabel} | ZoeBrick` : 'Your watchlist | ZoeBrick';
     return () => { document.title = previousTitle; };
   }, [page]);
   useEffect(() => {
@@ -147,9 +225,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     try { localStorage.setItem('brickscout.watchlist', JSON.stringify(watch)); }
     catch { /* Keep the in-memory watchlist usable when storage is unavailable. */ }
   }, [watch, watchLoaded]);
+  const hasSidebarFilters = selectedAvailability.length > 0 || selectedCoverage.length > 0 || selectedPriceRanges.length > 0;
   const catalogueFiltering = Boolean(query.trim()) || theme !== 'All themes';
-  const needsFull = catalogueFiltering || sort !== 'Newest release' || showAll;
-  const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring';
+  const needsFull = catalogueFiltering || hasSidebarFilters || sort !== 'Newest release' || showAll;
+  const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring' || (alertsOpen && watch.length > 0);
   const visibleCount = fullCatalogue || needsFull ? undefined : total;
   useEffect(() => {
     if (!isCatalogueRequested || fullCatalogue) return;
@@ -161,14 +240,16 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     return () => { active = false; };
   }, [isCatalogueRequested, fullCatalogue, loadAttempt]);
   const visible = useMemo(() => {
-    let list = products.filter(catalogueFilter(query, theme));
+    let list = products.filter(catalogueFilter(query, theme, selectedAvailability, selectedCoverage, selectedPriceRanges));
     if (sort === 'Lowest current price') {
-      list.sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
+      list = [...list].sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
     if (sort === 'Highest discount')
       list = [...list].sort((a, b) => cardDiscount(b) - cardDiscount(a));
     if (sort === 'Most pieces')
       list = [...list].sort((a, b) => (b.pieces ?? 0) - (a.pieces ?? 0));
+    if (sort === 'Best price per piece')
+      list = [...list].sort((a, b) => pricePerPieceValue(a) - pricePerPieceValue(b));
     if (sort === 'Highest data confidence')
       list = [...list].sort(
         (a, b) =>
@@ -176,7 +257,18 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [products, query, theme, sort]);
+  }, [products, query, theme, selectedAvailability, selectedCoverage, selectedPriceRanges, sort]);
+  const clearCatalogueFilters = () => {
+    setTheme('All themes');
+    setQuery('');
+    setSelectedAvailability([]);
+    setSelectedCoverage([]);
+    setSelectedPriceRanges([]);
+  };
+  const watchedDeals = useMemo(
+    () => products.filter((product) => watch.includes(product.set) && cardDiscount(product) > 0),
+    [products, watch],
+  );
   useEffect(() => {
     const c = (
       document as unknown as {
@@ -207,7 +299,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             setPage('catalogue');
             const { products } = await loadCatalogue();
             return {
-              matches: products.filter(catalogueFilter(q, theme)).length,
+              matches: products.filter(catalogueFilter(q, theme, selectedAvailability, selectedCoverage, selectedPriceRanges)).length,
             };
           },
         },
@@ -215,19 +307,17 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       ),
     ).catch(() => undefined);
     return () => a.abort();
-  }, [theme]);
+  }, [theme, selectedAvailability, selectedCoverage, selectedPriceRanges]);
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
     setPage('catalogue');
-    setQuery('');
+    clearCatalogueFilters();
     setCategoryQuery('');
-    setTheme('All themes');
     setSort('Newest release');
     setShowAll(false);
     setFilters(false);
-    setFilterReset((previous) => previous + 1);
     setAlertsOpen(false);
     setMenuOpen(false);
     if (window.location.hash || window.location.search) {
@@ -302,7 +392,25 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         {alertsOpen && (
           <div id="watchlist-alerts" className="alerts-panel">
             <strong>Watchlist alerts</strong>
-            <p>No price-drop notifications yet. Your watchlist contains {watch.length} {watch.length === 1 ? 'set' : 'sets'}.</p>
+            {watch.length === 0 ? (
+              <p>Your watchlist is empty. Save sets to track active UK discounts here.</p>
+            ) : !fullCatalogue ? (
+              <p>Checking active discounts for your {watch.length} saved {watch.length === 1 ? 'set' : 'sets'}…</p>
+            ) : watchedDeals.length === 0 ? (
+              <p>Watching {watch.length} {watch.length === 1 ? 'set' : 'sets'} — no active UK sale discounts recorded today.</p>
+            ) : (
+              <>
+                <p>{watchedDeals.length} saved {watchedDeals.length === 1 ? 'set has' : 'sets have'} an active UK discount:</p>
+                <ul className="alerts-list">
+                  {watchedDeals.map((deal) => (
+                    <li key={deal.set}>
+                      <a href={setPath(deal)}>{deal.name}</a>
+                      <span>−{cardDiscount(deal)}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
       </header>
@@ -329,6 +437,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <form onSubmit={(e) => e.preventDefault()}>
                 <Search size={20} />
                 <input
+                  ref={searchInputRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search set number, product or theme"
@@ -443,19 +552,18 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 >
                   <option>Newest release</option>
                   <option>Lowest current price</option>
-                  <option>Lowest landed price</option>
                   <option>Highest discount</option>
                   <option>Most pieces</option>
                   <option>Best price per piece</option>
-                  <option>Most recent sold price</option>
                   <option>Highest data confidence</option>
                 </select>
               </div>
             </div>
             <div className="catalogue-body">
-              <aside key={filterReset} className={filters ? 'open' : ''}>
+              <aside className={filters ? 'open' : ''}>
                 <button
                   className="close-filters"
+                  aria-label="Close filters"
                   onClick={() => setFilters(false)}
                 >
                   <X />
@@ -479,25 +587,29 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     'Upcoming / pre-order',
                     'Official exclusive',
                   ]}
+                  selected={selectedAvailability}
+                  onToggle={(value) => setSelectedAvailability((prev) => toggleSelection(prev, value))}
                 />
                 <FilterChecks
                   title="Data coverage"
                   labels={[
-                    'Sold-price data available',
                     'UK price verified',
                     'Hong Kong price verified',
+                    'Taiwan price verified',
                   ]}
+                  selected={selectedCoverage}
+                  onToggle={(value) => setSelectedCoverage((prev) => toggleSelection(prev, value))}
                 />
                 <FilterChecks
                   title="Price range"
                   labels={['Under £50', '£50–£149', '£150–£299', '£300+']}
+                  selected={selectedPriceRanges}
+                  onToggle={(value) => setSelectedPriceRanges((prev) => toggleSelection(prev, value))}
                 />
                 <button
                   className="clear"
-                  onClick={() => {
-                    setTheme('All themes');
-                    setQuery('');
-                  }}
+                  type="button"
+                  onClick={clearCatalogueFilters}
                 >
                   Clear all filters
                 </button>
@@ -506,12 +618,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 {!fullCatalogue && needsFull ? (
                   loadFailed ? <ErrorState retry={retry} /> : <LoadingState />
                 ) : visible.length === 0 ? (
-                  <EmptyState
-                    clear={() => {
-                      setQuery('');
-                      setTheme('All themes');
-                    }}
-                  />
+                  <EmptyState clear={clearCatalogueFilters} />
                 ) : (
                   <>
                     <div className="product-grid">
@@ -791,13 +898,27 @@ function FeaturedCarousel({
     </section>
   );
 }
-function FilterChecks({ title, labels }: { title: string; labels: string[] }) {
+function FilterChecks({
+  title,
+  labels,
+  selected,
+  onToggle,
+}: {
+  title: string;
+  labels: string[];
+  selected: string[];
+  onToggle: (label: string) => void;
+}) {
   return (
     <fieldset>
       <legend>{title}</legend>
       {labels.map((x) => (
         <label className="check" key={x}>
-          <input type="checkbox" />
+          <input
+            type="checkbox"
+            checked={selected.includes(x)}
+            onChange={() => onToggle(x)}
+          />
           <span>{x}</span>
         </label>
       ))}

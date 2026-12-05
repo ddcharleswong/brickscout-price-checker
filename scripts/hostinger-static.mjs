@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { defaultSite, getSiteUrl } from '../lib/site-url.mjs';
 import { assertRealNodeModules } from './hostinger-node-modules-guard.mjs';
@@ -49,5 +50,33 @@ if (existsSync(changelogHtml)) {
 copyFileSync('public/.htaccess', 'dist/client/.htaccess');
 const robots = readFileSync('public/robots.txt', 'utf8');
 writeFileSync('dist/client/robots.txt', robots.replace(defaultSite, site.origin));
+
+// Prune source JPEGs from the deploy bundle when a generated WebP already exists.
+const distImagesDir = 'dist/client/product-images';
+if (!refresh && existsSync(distImagesDir)) {
+  const catalogueFile = 'dist/client/catalogue.json';
+  const catalogueText = existsSync(catalogueFile) ? readFileSync(catalogueFile, 'utf8') : '';
+  const jpgConversions = JSON.parse(readFileSync('data/product-image-jpg-conversions.json', 'utf8'));
+  const localSources = JSON.parse(readFileSync('data/product-image-local-sources.json', 'utf8'));
+  const manifest = JSON.parse(readFileSync('data/product-image-manifest.json', 'utf8'));
+  const hasWebp = new Set([
+    ...Object.entries(jpgConversions)
+      .filter(([, webp]) => existsSync(join('dist/client', webp.replace(/^\//, ''))))
+      .map(([jpg]) => jpg),
+    ...[...localSources, ...manifest]
+      .filter((row) => row.localPath && existsSync(join('dist/client', row.localPath.replace(/^\//, ''))))
+      .map((row) => `/product-images/${row.setNumber}.jpg`),
+  ]);
+  let pruned = 0;
+  for (const file of readdirSync(distImagesDir)) {
+    if (!file.endsWith('.jpg')) continue;
+    const relPath = `/product-images/${file}`;
+    if (hasWebp.has(relPath) && !catalogueText.includes(`"${relPath}"`)) {
+      rmSync(join(distImagesDir, file));
+      pruned += 1;
+    }
+  }
+  if (pruned > 0) console.log(`Pruned ${pruned} superseded JPEGs from ${distImagesDir}.`);
+}
 
 console.log(refresh ? 'Hostinger fallback refreshed from local prerender.' : 'Hostinger static output prepared.');
