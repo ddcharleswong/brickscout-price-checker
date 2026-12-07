@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.35 — 2026-12-07
 
-- Added 11391 Clock Tower with its official Brickset image, announced UK RRP and January launch, added 67021 Buildable Doctor Doom to the Unconfirmed watch, and published the Strange Supreme Sanctum, Arendelle Castle and LEGO Ideas reports in the public changelog. This records confirmed launch pricing and keeps rumoured prices out of price comparisons. Charles approved items 1–5 on 7 December 2026 (Europe/London). Made by 馬拉糕 via Codex. PR_URL_TBD
+- Added 11391 Clock Tower with its official Brickset image, announced UK RRP and January launch, added 67021 Buildable Doctor Doom to the Unconfirmed watch, and published the Strange Supreme Sanctum, Arendelle Castle and LEGO Ideas reports in the public changelog. This records confirmed launch pricing and keeps rumoured prices out of price comparisons. Charles approved items 1–5 on 7 December 2026 (Europe/London). Made by 馬拉糕 via Codex. [Pull request #62](https://github.com/ddcharleswong/brickscout-price-checker/pull/62).
 
 ## v2.4.34 — 2026-12-05
 
