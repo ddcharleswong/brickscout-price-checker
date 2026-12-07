@@ -70,6 +70,41 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-07">7 December 2026</time></p>
+        <h2>LEGO Clock Tower announced</h2>
+        <p style={bodyStyle}>
+          Clock Tower (11391) joins Modular Buildings on 1 January 2027 with 3,264 pieces and an age rating of 18+.
+          The Official RRP (announced) is £219.99 in the UK.{' '}
+          <a style={sourceLinkStyle} href="https://brickset.com/sets/11391-1">Brickset set page</a>
+          {' · '}
+          <a style={sourceLinkStyle} href="https://brickset.com/article/136931/2027-lego-modular-building-announced-11391-clock-tower">Brickset announcement</a>
+          {' · '}
+          <a style={sourceLinkStyle} href="https://x.com/brickset/status/2129940116521263524">Brickset post</a>
+        </p>
+        <h3>Unconfirmed reports</h3>
+        <ul style={bodyStyle}>
+          <li>
+            Marvel’s buildable Doctor Doom (67021) was reported for March 2027.{' '}
+            <a href="/marvel/67021-buildable-doctor-doom/">Unconfirmed watch entry</a>
+            {' · '}
+            <a href="https://x.com/lgmbricks/status/2129996091139506530">@lgmbricks report</a>
+          </li>
+          <li>
+            Marvel’s Strange Supreme Sanctum was the subject of a 2027 minifigure report.{' '}
+            <a href="https://x.com/lgmbricks/status/2129994343222001883">@lgmbricks report</a>
+          </li>
+          <li>
+            A large Disney Frozen Arendelle Castle was reported for 2027, with minifigures and an exclusive gift with purchase at launch.{' '}
+            <a href="https://x.com/BrickTapNews/status/2129998740069228855">@BrickTapNews report</a>
+          </li>
+          <li>
+            Details were reported for the Sewing Machine and Amsterdam Canal, both described as 2027 LEGO Ideas sets.{' '}
+            <a href="https://x.com/BrickTapNews/status/2129998153151828379">@BrickTapNews report</a>
+          </li>
+        </ul>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-02">2 December 2026</time></p>
         <h2>UK list prices for 68 older LEGO Advent Calendars</h2>
         <p style={bodyStyle}>
