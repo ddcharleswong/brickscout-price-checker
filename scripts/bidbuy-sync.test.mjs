@@ -12,6 +12,7 @@ const priceTypes = moduleUrl(read('lib/price-types.ts')
   .replace("'./observation-date.mjs'", observationDate)
   .replace("'./source-url'", JSON.stringify(moduleUrl(read('lib/source-url.ts'))))
   .replace("import marketData from '@/data/markets.json';", `const marketData = ${read('data/markets.json')};`));
+const { selectLatestPrices } = await import(priceTypes);
 const priceLib = await load(read('lib/price-data.ts')
   .replace("'./observation-date.mjs'", observationDate)
   .replaceAll("'./price-types'", JSON.stringify(priceTypes))
@@ -26,10 +27,12 @@ test('boxed coverage and dated selling observations', () => {
 });
 test('dated pay-today prices win while list observations are preserved',()=>{
   for(const [set,market,seller,amount,list] of [['11386','TW','BidBuy4U',6400,7999],['11390','TW','BidBuy4U',4320,4799],['10214','HK','HobbyDigi',2099,2900]]) {
-    const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
+    const checkedDate = market === 'TW' ? '2026-11-21' : '2026-11-11';
+    const historicalPrices = priceLib.pricesForSet(set).filter((row) => row.checkedDate <= checkedDate);
+    const row = selectLatestPrices(historicalPrices).find((row) => row.marketId === market && row.seller === seller);
     assert.equal(row.amount,amount);
     assert.equal(row.listAmount,list);
-    assert.equal(row.checkedDate,market==='TW' ? '2026-11-21' : '2026-11-11');
+    assert.equal(row.checkedDate, checkedDate);
   }
   assert.equal(priceLib.latestPricesForSet('10214').find(r=>r.marketId==='HK').availability,'Backorder : 1-2 weeks');
   const fallback={...prices[0],checkedDate:''};

@@ -12,12 +12,12 @@ const root = process.cwd();
 const modules = new Map();
 
 // Load the actual catalogue and display selectors without starting Vinext.
-function load(relativePath, expose = '') {
+function load(relativePath, expose = '', cache = modules) {
   const filename = path.resolve(root, relativePath);
+  if (cache.has(filename)) return cache.get(filename);
   if (filename.endsWith('.json') || filename.endsWith('.mjs')) return require(filename);
-  if (modules.has(filename)) return modules.get(filename);
   const exports = {};
-  modules.set(filename, exports);
+  cache.set(filename, exports);
   const { outputText } = ts.transpileModule(
     readFileSync(filename, 'utf8') + expose,
     {
@@ -36,7 +36,7 @@ function load(relativePath, expose = '') {
       ? path.resolve(root, name.slice(2))
       : path.resolve(path.dirname(filename), name);
     const match = [base, `${base}.ts`, `${base}.tsx`].find(existsSync);
-    return load(match);
+    return load(match, '', cache);
   };
   new Function('require', 'exports', outputText)(resolveImport, exports);
   return exports;
@@ -265,9 +265,13 @@ test('page snow uses the Christmas build-date gate', () => {
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {
+  const historicalPrices = require('../data/prices.json').filter(({ checkedDate }) => checkedDate <= '2026-11-28');
+  const cache = new Map([[path.resolve(root, 'data/prices.json'), historicalPrices]]);
+  const historicalCatalogue = load('app/catalogue-data.ts', '', cache);
+  const { productOffers: historicalOffers } = load('components/product-card.tsx', '', cache);
   for (const [set, amount, list] of [['11386', 6400, 7999], ['11390', 4320, 4799]]) {
-    const p = applyDatedPrices({ set, twPrice: list });
-    const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
+    const p = historicalCatalogue.applyDatedPrices({ set, twPrice: list });
+    const offer = historicalOffers(historicalCatalogue.serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);

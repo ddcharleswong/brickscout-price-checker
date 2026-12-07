@@ -1390,10 +1390,13 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const history = historySection(setDocument('75380'));
   assert.equal(history.split('data-price-history=').length, 2);
   const [{ latest, series }] = historyPayloads(history);
-  assert.equal(latest, '2026-11-21');
+  const historicalThrough = '2026-11-21';
+  const plottedDates = series.flatMap(({ points }) => points.map(({ date }) => date)).sort();
+  assert.equal(latest, plottedDates.at(-1));
   assert.deepEqual(series.map(({ marketId, flag, label, points }) => [
     marketId, flag, label,
-    points.map(({ date, seller, currency, amount, gbp }) => [date, seller, currency, amount, gbp]),
+    points.filter(({ date }) => date <= historicalThrough)
+      .map(({ date, seller, currency, amount, gbp }) => [date, seller, currency, amount, gbp]),
   ]), [
     ['UK', '🇬🇧', 'UK', [['2026-10-08', 'LEGO UK', 'GBP', 69.99, 69.99]]],
     ['HK', '🇭🇰', 'Hong Kong', [['2026-11-15', 'BrickDeal (Carousell)', 'HKD', 450, 450 / exchangeRates.rates.HKD]]],
@@ -1404,11 +1407,16 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   ]);
   const table = history.match(/<table>(.*?)<\/table>/s)[1];
   assert.match(table, /<caption>Lowest recorded linked price by market and date<\/caption>/);
-  assert.equal([...table.matchAll(/<tr><td>/g)].length, 4);
-  const source = productPrices(productsBySet.get('75380')).find(({ seller }) => seller === 'BidBuy4U').sellerUrl;
-  for (const amount of [1799, 2400]) {
-    const row = table.split('</tr>').find((row) => row.includes(formatPrice(amount, 'TWD')));
-    assert.ok(decode(row).includes(`href="${source}">BidBuy4U</a>`));
+  const tableRows = [...table.matchAll(/<tr><td>.*?<\/tr>/g)].map(([row]) => ({
+    row, date: row.match(/<time datetime="([^"]+)">/)?.[1],
+  }));
+  assert.deepEqual(tableRows.map(({ date }) => date).sort(), plottedDates);
+  for (const [date, amount] of [['2026-11-21', 1799], ['2026-11-11', 2400]]) {
+    const { sellerUrl } = observations.find((row) => row.setNumber === '75380' && row.seller === 'BidBuy4U' &&
+      row.checkedDate === date && row.amount === amount);
+    const { row } = tableRows.find(({ row, date: checkedDate }) =>
+      checkedDate === date && row.includes(formatPrice(amount, 'TWD')));
+    assert.ok(decode(row).includes(`href="${sellerUrl}">BidBuy4U</a>`));
     assert.ok(row.includes(formatPrice(amount / exchangeRates.rates.TWD, 'GBP')));
   }
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -1440,7 +1448,8 @@ test('recorded history keeps linked checks and set sources follow related sets',
   assert.equal(historyPayloads(historySection(ideas)).length, 1);
   const [{ series: shenronHistory }] = historyPayloads(historySection(html));
   assert.deepEqual(shenronHistory.find(({ marketId }) => marketId === 'TW').points
-    .filter(({ seller }) => seller === 'BidBuy4U').map(({ date, amount }) => [date, amount]), [
+    .filter(({ seller, date }) => seller === 'BidBuy4U' && date <= '2026-11-21')
+    .map(({ date, amount }) => [date, amount]), [
     ['2026-11-11', 4320], ['2026-11-21', 4320],
   ]);
   for (const [set, market, seller] of [

@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## 2026-12-07
+
+- Appended observations from the [weekly price recrawl](docs/recrawl-2026-12-07.md) to track price fluctuations over time, including Black Friday versus Christmas. The run attempted 272 of 3,166 targets, with 244 successes, 23 skips, and 5 blocks. LEGO UK and HobbyDigi returned Cloudflare HTTP 403 responses, so those crawls stopped without bypassing the blocks. BidBuy4U (248 of 1,154 done), Kidsland, and LCSTW stopped after timeouts or transport failures. The only recorded price move was BidBuy4U set 43018, from TWD 5,440 to TWD 5,100. Codex via 馬拉糕. PR_URL_TBD.
+- Codex updated the price and chart tests to check historical observations by date so later recrawls can append rows without invalidating those checks. PR_URL_TBD.
+
 ## v2.4.34 — 2026-12-05
 
 - Wired up all sidebar filter checkboxes (`Available today`, `Upcoming / pre-order`, `Official exclusive`, `UK price verified`, `Hong Kong price verified`, `Taiwan price verified`, and the four GBP price bands) in [app/catalogue.tsx](app/catalogue.tsx), implemented `Best price per piece` sorting, removed two unbacked sort options (`Lowest landed price` and `Most recent sold price`), connected the `⌘ K` / `Ctrl+K` search keyboard shortcut, added `#watchlist` hash routing, and surfaced active UK discount matches inside the Watchlist alerts panel. Why: site audit found placeholder filter controls, dead sort options, and an inactive keyboard hint. Made by Antigravity AI on Charles's Mac; reviewed and fixed up by 馬拉糕 via Codex. [Pull request #61](https://github.com/ddcharleswong/brickscout-price-checker/pull/61).
