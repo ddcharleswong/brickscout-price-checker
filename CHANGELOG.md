@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.35 — 2026-12-07
+
+- Added 11391 Clock Tower with its official Brickset image, announced UK RRP and January launch, added 67021 Buildable Doctor Doom to the Unconfirmed watch, and published the Strange Supreme Sanctum, Arendelle Castle and LEGO Ideas reports in the public changelog. This records confirmed launch pricing and keeps rumoured prices out of price comparisons. Charles approved items 1–5 on 7 December 2026 (Europe/London). Made by 馬拉糕 via Codex. PR_URL_TBD
+
 ## v2.4.34 — 2026-12-05
 
 - Wired up all sidebar filter checkboxes (`Available today`, `Upcoming / pre-order`, `Official exclusive`, `UK price verified`, `Hong Kong price verified`, `Taiwan price verified`, and the four GBP price bands) in [app/catalogue.tsx](app/catalogue.tsx), implemented `Best price per piece` sorting, removed two unbacked sort options (`Lowest landed price` and `Most recent sold price`), connected the `⌘ K` / `Ctrl+K` search keyboard shortcut, added `#watchlist` hash routing, and surfaced active UK discount matches inside the Watchlist alerts panel. Why: site audit found placeholder filter controls, dead sort options, and an inactive keyboard hint. Made by Antigravity AI on Charles's Mac; reviewed and fixed up by 馬拉糕 via Codex. [Pull request #61](https://github.com/ddcharleswong/brickscout-price-checker/pull/61).

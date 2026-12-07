@@ -33,7 +33,40 @@ const reportNote = 'Unconfirmed. Posted 29 Nov 2026. No confirmation from the LE
 const bespinReport = 'https://x.com/lgmbricks/status/2126995218314498510';
 const friezaReport = 'https://x.com/lgmbricks/status/2126992223929512173';
 
+const doctorDoomReport = 'https://x.com/lgmbricks/status/2129996091139506530';
+
 export const announcedSets = [
+  {
+    ...announcementDefaults,
+    set: '11391',
+    name: 'Lego 11391 Clock Tower',
+    // Official set image from https://images.brickset.com/sets/images/11391-1.jpg
+    image: '/product-images/11391-clock-tower.webp',
+    theme: 'Modular Buildings',
+    pieces: 3264,
+    age: '18+',
+    checked: '2026-12-07',
+    release: '1 January 2027',
+    month: 'January 2027',
+    status: 'Announced',
+    source: 'https://brickset.com/sets/11391-1',
+    announcementSource: 'https://brickset.com/article/136931/2027-lego-modular-building-announced-11391-clock-tower',
+    notes: 'Brickset reports announced prices of $249.99 USD and €249.99 EUR.',
+  },
+  {
+    ...unconfirmedWatch,
+    set: '67021',
+    name: 'Lego 67021 Buildable Doctor Doom',
+    theme: 'Marvel',
+    pieces: null,
+    age: '—',
+    release: '—',
+    month: '',
+    checked: '2026-12-07',
+    source: doctorDoomReport,
+    announcementSource: doctorDoomReport,
+    notes: 'Unconfirmed. On 7 December 2026, @lgmbricks reported a rumoured March 2027 release, 1,421 pieces, a price around $139.99, and a “Lord Doom” minifigure.',
+  },
   {
     ...announcementDefaults,
     set: '71054',

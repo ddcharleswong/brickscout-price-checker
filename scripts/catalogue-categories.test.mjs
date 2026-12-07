@@ -98,7 +98,7 @@ test('verified English names and themes reach the live catalogue', () => {
   const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
   const bySet = new Map(products.map((product) => [product.set, product]));
 
-  assert.equal(products.length, 1708);
+  assert.equal(products.length, 1710);
   for (const { name, theme } of products) {
     assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     assert.notEqual(categoryKey(theme), 'f1');
@@ -159,5 +159,5 @@ test('new Rebrickable Modular Buildings records join the category without fabric
     assert.equal(product.observations.length, 0);
     assert.equal(product.officialHistory.length, 0);
   }
-  assert.equal(catalogueBootstrap().categoryCounts['Modular Buildings'], 22);
+  assert.equal(catalogueBootstrap().categoryCounts['Modular Buildings'], 23);
 });

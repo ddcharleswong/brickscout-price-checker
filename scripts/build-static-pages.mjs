@@ -177,6 +177,10 @@ ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>` : ''}</li>` };
   });
+  if (product.status === 'Announced' && prices.length === 1 && prices[0].announcedLaunch &&
+      prices[0].sourceType === 'official-rrp' && !amazon.price && !catalogueOffers.length) {
+    return `<section><h2>Announced price</h2><ul class="detail-panel static-prices">${rows[0].html}</ul></section>`;
+  }
   const amazonWins = Boolean(winner?.amazon);
   if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: Boolean(amazon.price), comparable: fresh?.amount,
     html: `<li${priceRowAttributes(amazonWins, true)}><strong>${amazon.price ? priceLabel(amazon.price) : 'See price on Amazon'}</strong>
@@ -338,11 +342,12 @@ function setPage({
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
-  const offers = currentPrices.map(({ amount, currency, seller, sellerUrl, availability }) => ({
-    '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
-    seller: seller ? { '@type': 'Organization', name: seller } : undefined,
-    availability: schemaAvailability[publicOfferAvailability(availability)],
-  }));
+  const offers = currentPrices.filter(({ announcedLaunch }) => product.status !== 'Announced' || !announcedLaunch)
+    .map(({ amount, currency, seller, sellerUrl, availability }) => ({
+      '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
+      seller: seller ? { '@type': 'Organization', name: seller } : undefined,
+      availability: schemaAvailability[publicOfferAvailability(availability)],
+    }));
   return layout({
     ...metadata,
     path,

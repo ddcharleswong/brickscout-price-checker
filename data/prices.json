@@ -51581,5 +51581,17 @@
     "checkedDate": "2026-12-02",
     "source": "Brickset set page for 4024 Creator Advent Calendar 2003",
     "sourceType": "official-rrp"
+  },
+  {
+    "setNumber": "11391",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://brickset.com/sets/11391-1",
+    "amount": 219.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-07",
+    "source": "Brickset set page for 11391 Clock Tower",
+    "sourceType": "official-rrp",
+    "announcedLaunch": "1 January 2027"
   }
 ]
