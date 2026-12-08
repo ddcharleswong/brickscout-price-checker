@@ -277,7 +277,9 @@ export function ProductCard({
         {retirementNote && <p className="retirement-source-note">{retirementNote}</p>}
         {noLongerSoldByLegoUk && <p className="retirement-source-note">No longer sold by LEGO UK</p>}
         <CardSpecs product={p} />
-        {p.status === 'Announced' && <p>{p.release} · Ages {p.age}</p>}
+        {p.status === 'Announced' && (
+          <p>{p.release}{p.age && p.age !== '—' && ` · Ages ${p.age}`}</p>
+        )}
         {unconfirmed && <p>Unconfirmed · <SourceLink href={p.source}>Reported {p.checked}</SourceLink></p>}
         {!unconfirmed && <CardPrices prices={prices} gift={gift} />}
         <div className="card-actions">

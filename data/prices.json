@@ -54778,5 +54778,29 @@
     "source": "The Entertainer Awin product feed, 8 Dec 2026",
     "sourceType": "retailer-ask",
     "availability": "Out of stock"
+  },
+  {
+    "setNumber": "31222",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://x.com/tormentalous/status/2130226302020157920",
+    "amount": 189.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Announcement posts on X for 31222 Vincent van Gogh – Almond Blossom",
+    "sourceType": "official-rrp",
+    "announcedLaunch": "1 January 2027"
+  },
+  {
+    "setNumber": "11394",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://x.com/brickset/status/2130301669447454728",
+    "amount": 119.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Brickset post on X for 11394 French Bulldog Puppy",
+    "sourceType": "official-rrp",
+    "announcedLaunch": "1 January 2027"
   }
 ]

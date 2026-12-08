@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.38 — 2026-12-08
+
+- Added 31222 Vincent van Gogh – Almond Blossom and 11394 French Bulldog Puppy as announced sets with their UK launch RRPs for 1 January 2027. Charles asked to add both sets on 8 Dec 2026. Made by 馬拉糕 via Codex on Charles's request. [Pull request #65](https://github.com/ddcharleswong/brickscout-price-checker/pull/65).
+
 ## v2.4.37 — 2026-12-08
 
 - Keep the last recorded Awin price and link for unavailable Entertainer sets, label the offer “Out of stock”, and exclude it from Cheapest comparisons. Append feed observations only when the price, link or stock state changes. Charles approved keeping unavailable prices on 8 Dec 2026 at 15:09. 馬拉糕 via Codex CLI. [Pull request #64](https://github.com/ddcharleswong/brickscout-price-checker/pull/64)
