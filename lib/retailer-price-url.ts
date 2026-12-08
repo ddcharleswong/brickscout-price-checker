@@ -2,6 +2,8 @@ import { legoUkOfficialPrices } from '../app/lego-uk-official-prices';
 import type { PriceRecord } from './price-types';
 import { carousellSellerProfile, isSellerPriceUrl } from './source-url';
 
+import { isEntertainerAwinUrl } from './entertainer-awin.mjs';
+
 const retailerHomepages = new Map([
   ['Amazon UK', 'https://www.amazon.co.uk/'],
   ['Argos', 'https://www.argos.co.uk/'],
@@ -24,7 +26,8 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 const retailerDomains = new Map([...retailerHomepages].map(([seller, url]) => [seller, domain(url)]));
 
 export function isRetailerPriceUrl(seller: string, url: unknown): url is string {
-  return isSellerPriceUrl(url) && retailerDomains.get(seller) === domain(url);
+  return isSellerPriceUrl(url) && (retailerDomains.get(seller) === domain(url) ||
+    (seller === 'The Entertainer' && isEntertainerAwinUrl(url)));
 }
 
 export function retailerPriceUrl({ setNumber, seller, sellerUrl, source }: {

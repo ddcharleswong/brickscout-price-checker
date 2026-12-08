@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { randomUUID } from 'node:crypto';
 import { appendObservation, httpsSellerUrl, replacePriceFile } from './recrawl-prices.mjs';
+import { isEntertainerAwinUrl } from '../lib/entertainer-awin.mjs';
 import { londonDate, parseCsv } from './sync-rebrickable-catalogue.mjs';
 
 const data = new URL('../data/', import.meta.url);
@@ -12,7 +13,7 @@ const importLock = new URL('the-entertainer-import.lock', data);
 const seller = 'The Entertainer';
 const columns = [
   'product_name', 'brand_name', 'model_number', 'mpn', 'search_price', 'currency',
-  'in_stock', 'merchant_deep_link', 'merchant_image_url', 'large_image', 'ean',
+  'in_stock', 'merchant_deep_link', 'aw_deep_link', 'merchant_image_url', 'large_image', 'ean',
 ];
 const exactSetNumber = /^\d{4,6}$/;
 
@@ -26,7 +27,7 @@ export function readEntertainerFeed(bytes, feedDate) {
   const rows = parseCsv(csv.toString('utf8'), columns, 'The Entertainer');
   const counts = {
     feedRows: rows.length, legoRows: 0, setRows: 0, nonLego: 0, nonSet: 0,
-    ambiguous: 0, outOfStock: 0, invalid: 0,
+    ambiguous: 0, outOfStock: 0, invalid: 0, invalidTracking: 0,
   };
   const candidates = new Map();
   for (const row of rows) {
@@ -56,8 +57,7 @@ export function readEntertainerFeed(bytes, feedDate) {
       counts.ambiguous += group.filter(Boolean).length;
       continue;
     }
-    const url = row.merchant_deep_link;
-    const parsedUrl = retailerUrl(url);
+    const parsedUrl = retailerUrl(row.merchant_deep_link);
     if (/\/(?:games|gaming|lifestyle-and-homewares\/storage)\//i.test(parsedUrl?.pathname ?? '') ||
         /\b(?:download code|storage brick|party game)\b/i.test(row.product_name) ||
         /^(?:Nintendo Switch|PlayStation|Xbox)\b/i.test(row.product_name)) {
@@ -66,6 +66,11 @@ export function readEntertainerFeed(bytes, feedDate) {
     }
     if (row.in_stock !== '1') {
       counts.outOfStock++;
+      continue;
+    }
+    const url = row.aw_deep_link;
+    if (!isEntertainerAwinUrl(url)) {
+      counts.invalidTracking++;
       continue;
     }
     const price = Number(row.search_price);

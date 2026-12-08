@@ -11,7 +11,7 @@ export function SiteFooter({ version, staticPage = false }: { version: string; s
             Cookie settings
           </button>
         </div>
-        <p className="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases.</p>
+        <p className="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases. ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p>
       </div>
     </footer>
   );

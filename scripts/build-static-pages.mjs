@@ -8,6 +8,7 @@ import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { entertainerAwinRel, isEntertainerAwinUrl } from '../lib/entertainer-awin.mjs';
 import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
@@ -32,7 +33,8 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 const absolute = (path) => new URL(path, site).href;
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
-const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
+const entertainerLinkAttributes = ` target="_blank" rel="${entertainerAwinRel}"`;
+const link = (path, label) => `<a href="${escape(path)}"${isEntertainerAwinUrl(path) ? entertainerLinkAttributes : ''}>${escape(label)}</a>`;
 
 function jsonLd(data) {
   const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
@@ -164,13 +166,14 @@ function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
       ? `<small class="gbp-equivalent">≈ ${escape(formatPrice(gbp, 'GBP'))} GBP</small>`
       : '';
     const amount = priceLabel(price);
+    const sponsored = price.seller === 'The Entertainer' && isEntertainerAwinUrl(price.sellerUrl);
     const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
     const carousell = carousellSellerProfile(price.seller);
     const priceLink = href
-      ? `<a class="static-price-link" href="${href}" target="_blank" rel="${carousell ? 'nofollow noopener' : 'nofollow noopener noreferrer'}">${amount}<span aria-hidden="true">↗</span></a>`
+      ? `<a class="static-price-link" href="${href}" target="_blank" rel="${sponsored ? entertainerAwinRel : carousell ? 'nofollow noopener' : 'nofollow noopener noreferrer'}">${amount}<span aria-hidden="true">↗</span></a>`
       : amount;
     const official = price.sourceType === 'official-rrp' || price.sourceType === 'official-store';
-    const seller = href ? `<a href="${href}"${carousell ? ' target="_blank"' : ''} rel="nofollow noopener">${escape(price.seller)}</a>` : escape(price.seller);
+    const seller = href ? `<a href="${href}"${sponsored ? entertainerLinkAttributes : `${carousell ? ' target="_blank"' : ''} rel="nofollow noopener"`}>${escape(price.seller)}</a>` : escape(price.seller);
     return { winning, gbp, priced: true, comparable: comparableOfferGbp(price, exchangeRates.rates, asOf), html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
@@ -652,7 +655,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 
   save('/affiliate-disclosure/', layout({
     title: 'Affiliate disclosure',
-    description: 'How ZoeBrick uses Amazon UK Associates search links and where the recorded prices on set pages come from.',
+    description: 'How ZoeBrick uses Amazon UK Associates and The Entertainer Awin links and where recorded prices come from.',
     path: '/affiliate-disclosure/',
     crumbs: [['Home', '/'], ['Affiliate disclosure', '/affiliate-disclosure/']],
     css,
@@ -660,7 +663,8 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <h1>Affiliate disclosure</h1>
 <p>${amazonDisclosure}</p>
 <p>ZoeBrick may earn a commission when you follow an affiliate link and make a qualifying purchase on Amazon UK. This does not change the price you pay.</p>
-<p>Most affiliate links open Amazon UK search results. A set page links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map. Affiliate links do not guarantee a product listing or a price.</p>
+<p>The Entertainer links are Awin affiliate links. ZoeBrick may earn a commission from qualifying purchases through these links without changing the price you pay.</p>
+<p>Most Amazon UK affiliate links open Amazon UK search results. A set page links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map. Affiliate links do not guarantee a product listing or a price.</p>
 <p>Data sources: Set names, themes and piece counts come from the <a href="https://rebrickable.com/downloads">Rebrickable catalogue</a> (rebrickable.com).</p>
 <p>Recorded prices come from the dated retailer and marketplace sources shown on each set page. Amazon does not supply these recorded prices.</p>
 <p>For questions, see the <a href="/contact/">Contact Us page</a> (hello@zoebrick.com).</p>

@@ -798,7 +798,7 @@ test('homepage and changelog render the simplified footer with the cookie settin
       '<a class="cookie-footer-link" href="/contact/">Contact</a>',
       '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',
       '<button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button>',
-      '</div><p class="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases.</p></div></footer>',
+      '</div><p class="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases. ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p></div></footer>',
     ].join(''));
   }
 });

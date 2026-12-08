@@ -566,7 +566,9 @@ test('the affiliate disclosure explains commissions, search and product links, a
   assert.ok(main.includes(`<p>${associateStatement}</p>`));
   assert.ok(main.includes('<p>Data sources: Set names, themes and piece counts come from the <a href="https://rebrickable.com/downloads">Rebrickable catalogue</a> (rebrickable.com).</p>'));
   assert.match(main, /earn a commission .* qualifying purchase on Amazon UK\. This does not change the price you pay\./);
-  assert.match(main, /Most affiliate links open Amazon UK search results\./);
+  assert.match(main, /Most Amazon UK affiliate links open Amazon UK search results\./);
+  assert.match(main, /The Entertainer links are Awin affiliate links/);
+  assert.match(main, /qualifying purchases through these links without changing the price you pay/);
   assert.match(main, /links directly to an Amazon UK product only when a verified ASIN has been recorded in the override map\./);
   assert.match(main, /Affiliate links do not guarantee a product listing or a price\./);
   assert.match(main, /dated retailer and marketplace sources shown on each set page\. Amazon does not supply these recorded prices\./);
@@ -844,7 +846,7 @@ function assertCardRetailerLinks(markup, context) {
   assert.equal(checked.length, labels.length, context);
 }
 
-test('all recorded and rendered price links use the labelled retailer’s domain', () => {
+test('all recorded and rendered price links use the labelled retailer’s domain or approved tracking URL', () => {
   for (const row of observations) {
     const href = retailerPriceUrl(row);
     assert.ok(isRetailerPriceUrl(row.seller, href), `${row.setNumber}: ${row.seller} → ${href}`);
@@ -880,6 +882,10 @@ test('static listing and related-set cards show Brickset badges and match the de
   assert.equal(entertainerOffers.get('72155').amount, 14.4);
   assert.equal(productsBySet.get('72155').theme, 'Pokémon');
   assert.equal(productsBySet.get('72155').rrp, null);
+  for (const set of ['77261', '72155']) {
+    const url = new URL(entertainerOffers.get(set).sellerUrl);
+    assert.equal(url.origin + url.pathname, 'https://www.awin1.com/pclick.php', set);
+  }
   const detailOffers = new Map();
   for (const [set, price] of Object.entries(amazonUkOwnerPrices)) {
     const row = amazonRow(priceSection(setDocument(set)));
@@ -938,7 +944,12 @@ test('static listing and related-set cards show Brickset badges and match the de
     if (entertainer) {
       const row = rows.find((markup) => markup.includes('>The Entertainer</a>'));
       assert.ok(row?.includes(`${formatPrice(entertainer.amount, 'GBP')} GBP`), set);
-      assert.ok(row.includes(`href="${entertainer.sellerUrl}"`), set);
+      const links = [...row.matchAll(/<a\b[^>]*>/g)];
+      assert.equal(links.length, 2, set);
+      for (const [link] of links) {
+        assert.ok(decode(link).includes(`href="${entertainer.sellerUrl}"`), set);
+        assert.match(link, /target="_blank" rel="sponsored nofollow noopener"/, set);
+      }
       assert.match(row, /🇬🇧<\/span> UK<\/span> · <a /, set);
       assert.doesNotMatch(row, removedPriceDetails, set);
     }
@@ -1019,7 +1030,8 @@ test('static listing and related-set cards show Brickset badges and match the de
         const amount = formatPrice(entertainer.amount, 'GBP');
         const label = 'UK · The Entertainer';
         const links = card.match(/<a\b[^>]*>[\s\S]*?<\/a>/g);
-        assert.ok(links.some((link) => link.includes(`href="${entertainer.sellerUrl}"`) &&
+        assert.ok(links.some((link) => decode(link).includes(`href="${entertainer.sellerUrl}"`) &&
+          link.includes('target="_blank" rel="sponsored nofollow noopener"') &&
           (link.includes(`<span>${label}</span><strong>${amount}</strong>`) ||
             link.includes(`<strong>${amount}</strong><small>${label}</small>`))), set);
       }
@@ -1036,7 +1048,7 @@ test('static listing and related-set cards show Brickset badges and match the de
         continue;
       }
 
-      const rows = [...card.matchAll(/<a class="price-offer" href="([^"]+)" target="_blank" rel="sponsored nofollow noopener"><span>([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g)];
+      const rows = [...card.matchAll(/<a class="price-offer" href="([^"]+)" target="_blank" rel="sponsored nofollow noopener"><span>(UK · Amazon UK)<\/span><strong>([^<]+)<\/strong><\/a>/g)];
       assert.equal(rows.length, 1, set);
       const [[row, href, label, amount]] = rows;
       assert.deepEqual({ href, label, amount }, expected, set);
@@ -1051,7 +1063,7 @@ test('static listing and related-set cards show Brickset badges and match the de
       }
     }
   }
-  for (const set of [...detailOffers.keys(), ...blackFridaySales.keys(), ...toysdotcomAsks.keys(), '21375', '21323', '40893', '11390']) assert.ok(listed.has(set), set);
+  for (const set of [...detailOffers.keys(), ...blackFridaySales.keys(), ...toysdotcomAsks.keys(), '21375', '21323', '40893', '11390', '77261', '72155']) assert.ok(listed.has(set), set);
   assert.equal(relatedBadgeStates.size, 3);
 });
 
@@ -1729,7 +1741,7 @@ test('generated pages use the simplified responsive footer', () => {
     '<a class="cookie-footer-link" href="/contact/">Contact</a>',
     '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',
     '<button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button>',
-    `</div><p class="footer-copy">Not affiliated with the LEGO Group. ${associateStatement}</p></div></footer>`,
+    `</div><p class="footer-copy">Not affiliated with the LEGO Group. ${associateStatement} ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p></div></footer>`,
   ].join(''));
 
   const css = readFileSync('app/globals.css', 'utf8');
