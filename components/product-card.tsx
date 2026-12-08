@@ -1,3 +1,4 @@
+import { hermesSourceType } from '@/lib/hermes-prices.mjs';
 import { useState, type ComponentProps, type CSSProperties, type ReactElement } from 'react';
 import { ChevronDown, Heart } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
@@ -217,6 +218,7 @@ function CardPrices({ prices, related = false, gift = false }: {
       <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)}>
         <strong>{formatPrice(featured.amount, featured.currency)}</strong>
         <small>{featured.marketId} · {featured.seller}</small>
+        {featured.sourceType === hermesSourceType && <HermesCheckedDate date={featured.checkedDate} />}
         {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
         {cheapest && <span className="cheapest-badge">Cheapest</span>}
       </SourceLink>
@@ -392,6 +394,10 @@ function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
   );
 }
 
+function HermesCheckedDate({ date }: { date: string }) {
+  return <small><time dateTime={date}>{date}</time></small>;
+}
+
 function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
   offers: CardOffer[];
   start?: number;
@@ -411,6 +417,7 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
     >
       <span>{offer.country} · {offer.retailer}</span>
       <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
+      {offer.sourceType === hermesSourceType && offer.checked && <HermesCheckedDate date={offer.checked} />}
       {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
       {isUnavailableEntertainerOffer(offer.retailer, offer.country, offer.availability) && <small>Out of stock</small>}
     </SourceLink>

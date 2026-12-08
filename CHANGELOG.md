@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.41 — 2026-12-08
+
+- Added an importer for Charles’s Hermes agent and imported five UK prices for London (21034) from John Lewis, Coolshop, LEGO UK, Smyths Toys, and Hamleys. Cards and set pages show the checked date and omit availability for Hermes prices. Made by 馬拉糕 via Codex on 8 December 2026 at Charles’s request. PR_URL_TBD.
+
 ## v2.4.40 — 2026-12-08
 
 - Replaced Data coverage with a Shop filter that shows retailer counts by market on initial render and removed Availability from the catalogue sidebar. Charles requested this on 8 Dec 2026 because the Data coverage and Availability filters weren't useful. On mobile, the filter panel now starts just below the site header, keeping the whole header, the panel heading, and the close button visible. Made by 馬拉糕 via Codex. [Pull request #67](https://github.com/ddcharleswong/brickscout-price-checker/pull/67).

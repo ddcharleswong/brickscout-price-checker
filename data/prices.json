@@ -54803,4 +54803,60 @@
     "sourceType": "official-rrp",
     "announcedLaunch": "1 January 2027"
   }
+,
+  {
+    "setNumber": "21034",
+    "marketId": "UK",
+    "seller": "John Lewis",
+    "sellerUrl": "https://www.johnlewis.com/lego-architecture-21034-london/p3093720",
+    "amount": 34.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Hermes UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "21034",
+    "marketId": "UK",
+    "seller": "Coolshop",
+    "sellerUrl": "https://www.coolshop.co.uk/product/lego-architecture-london-21034/AF9VB5/",
+    "amount": 38.95,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Hermes UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "21034",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://www.lego.com/en-gb/product/london-21034",
+    "amount": 34.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Hermes UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "21034",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/adult-lego/lego-architecture-21034-london-set/p/8009431",
+    "amount": 29.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Hermes UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "21034",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://hamleys.com/lego-architecture-london-21034",
+    "amount": 34.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-08",
+    "source": "Hermes UK price CSV",
+    "sourceType": "hermes-uk"
+  }
 ]

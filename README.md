@@ -415,3 +415,12 @@ replaces the cleaned in-stock snapshot in `data/the-entertainer-lego.json`. Keep
 original download's modification timestamp so its London calendar date is used on reruns.
 Missing sets and confirmed stockouts keep the last recorded price and Awin link.
 The importer counts invalid tracking links and feed sets outside the catalogue.
+
+### Hermes UK prices
+
+Run `node scripts/import-hermes-prices.mjs <path-to-csv> [--dry-run]` to import
+Charles’s Hermes CSV. The importer reads the local file, matches exact catalogue
+set numbers and known UK retailer domains, and appends changed GBP prices or
+product links while preserving earlier observations. Use `--dry-run` to preview
+the counts without writing. Hermes prices show the London check date and omit
+availability. Amazon rows are skipped.

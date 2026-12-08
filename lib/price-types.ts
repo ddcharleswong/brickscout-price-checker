@@ -1,3 +1,4 @@
+import { hermesSourceType } from './hermes-prices.mjs';
 import { verifiedObservationDate } from './observation-date.mjs';
 import marketData from '@/data/markets.json';
 import { carousellSellerPriceUrl, isSellerPriceUrl, isSourceUrl } from './source-url';
@@ -26,6 +27,7 @@ const sourceLabels = new Map([
   ['official-rrp', 'Official RRP'],
   ['official-store', 'Official store'],
   ['retailer-ask', 'Retailer asking price'],
+  [hermesSourceType, 'Retailer asking price'],
   ['marketplace-ask', 'Marketplace asking price'],
 ]);
 

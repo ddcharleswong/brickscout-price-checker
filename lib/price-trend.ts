@@ -1,3 +1,4 @@
+import { hermesSourceType } from './hermes-prices.mjs';
 import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import type { PriceRecord } from './price-data';
 
@@ -26,7 +27,7 @@ export function trendChartForSet(
       const official =
         row.sourceType === 'official-rrp' ||
         row.sourceType === 'official-store' ||
-        (row.marketId === 'UK' && row.seller === 'LEGO UK');
+        (row.marketId === 'UK' && row.seller === 'LEGO UK' && row.sourceType !== hermesSourceType);
       const checkedDate = verifiedObservationDate(row);
       if (!checkedDate) return [];
       const time = Date.parse(checkedDate);
