@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.41 — 2026-12-08
 
-- Added an importer for Charles’s Hermes agent and imported five UK prices for London (21034) from John Lewis, Coolshop, LEGO UK, Smyths Toys, and Hamleys. Cards and set pages show the checked date and omit availability for Hermes prices. Made by 馬拉糕 via Codex on 8 December 2026 at Charles’s request. PR_URL_TBD.
+- Added an importer for Charles’s Hermes agent and imported five UK prices for London (21034) from John Lewis, Coolshop, LEGO UK, Smyths Toys, and Hamleys. Cards and set pages show the checked date and omit availability for Hermes prices. Made by 馬拉糕 via Codex on 8 December 2026 at Charles’s request. [Pull request #68](https://github.com/ddcharleswong/brickscout-price-checker/pull/68).
 
 ## v2.4.40 — 2026-12-08
 
