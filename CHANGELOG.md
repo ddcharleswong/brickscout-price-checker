@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.36 — 2026-12-08
 
-- Added The Entertainer as a UK price source to broaden GBP retailer coverage on cards and set pages. Of 4,671 feed rows, 255 were LEGO and 232 had set numbers. Appended 230 observations for 215 existing sets and 15 new Pokémon and Star Wars sets. Skipped 23 LEGO non-set rows, both ambiguous 51320 puzzle rows, and 4,416 non-LEGO rows. All 230 imported sets were in stock in the feed. The new pages use the existing image placeholder because the feed image hosts were unreachable during the import. Added a repeatable importer, refreshed the asset version and Hostinger fallback snapshots, and published the price update. Made by 馬拉糕 via Codex CLI. PR_URL_TBD.
+- Added The Entertainer as a UK price source to broaden GBP retailer coverage on cards and set pages. Of 4,671 feed rows, 255 were LEGO and 232 had set numbers. Appended 230 observations for 215 existing sets and 15 new Pokémon and Star Wars sets. Skipped 23 LEGO non-set rows, both ambiguous 51320 puzzle rows, and 4,416 non-LEGO rows. All 230 imported sets were in stock in the feed. The new pages use the existing image placeholder because the feed image hosts were unreachable during the import. Added a repeatable importer, refreshed the asset version and Hostinger fallback snapshots, and published the price update. Made by 馬拉糕 via Codex CLI. https://github.com/ddcharleswong/brickscout-price-checker/pull/63.
 
 ## v2.4.35 — 2026-12-07
 
