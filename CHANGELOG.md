@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.37 — 2026-12-08
 
-- Keep the last recorded Awin price and link for unavailable Entertainer sets, label the offer “Out of stock”, and exclude it from Cheapest comparisons. Append feed observations only when the price, link or stock state changes. Charles approved keeping unavailable prices on 8 Dec 2026 at 15:09. 馬拉糕 via Codex CLI. PR_URL_TBD
+- Keep the last recorded Awin price and link for unavailable Entertainer sets, label the offer “Out of stock”, and exclude it from Cheapest comparisons. Append feed observations only when the price, link or stock state changes. Charles approved keeping unavailable prices on 8 Dec 2026 at 15:09. 馬拉糕 via Codex CLI. [Pull request #64](https://github.com/ddcharleswong/brickscout-price-checker/pull/64)
 
 ## v2.4.36 — 2026-12-08
 
