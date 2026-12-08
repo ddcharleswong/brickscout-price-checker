@@ -410,7 +410,8 @@ requires Charles's explicit approval.
 
 Run `node scripts/import-the-entertainer-feed.mjs <path-to-feed.csv|csv.gz> [--write]`.
 The default run reports coverage without writing. With `--write`, the importer appends
-verified in-stock GBP observations and replaces the cleaned snapshot in
-`data/the-entertainer-lego.json`. Keep the original download's modification
-timestamp so its London calendar date is recorded as the feed date on reruns.
-The importer counts and skips invalid tracking links. Out-of-stock and missing rows leave earlier observations intact.
+GBP observations when the verified price, Awin link or stock state changes, and
+replaces the cleaned in-stock snapshot in `data/the-entertainer-lego.json`. Keep the
+original download's modification timestamp so its London calendar date is used on reruns.
+Missing sets and confirmed stockouts keep the last recorded price and Awin link.
+The importer counts invalid tracking links and feed sets outside the catalogue.

@@ -24,7 +24,7 @@ function retailerUrl(value) {
 
 export function readEntertainerFeed(bytes, feedDate) {
   const csv = bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes;
-  const rows = parseCsv(csv.toString('utf8'), columns, 'The Entertainer');
+  const rows = parseCsv(csv.toString('utf8'), columns, 'The Entertainer', ['stock_status']);
   const counts = {
     feedRows: rows.length, legoRows: 0, setRows: 0, nonLego: 0, nonSet: 0,
     ambiguous: 0, outOfStock: 0, invalid: 0, invalidTracking: 0,
@@ -51,6 +51,7 @@ export function readEntertainerFeed(bytes, feedDate) {
   }
 
   const products = [];
+  const unavailable = new Set();
   for (const [setNumber, group] of candidates) {
     const [row] = group;
     if (setNumber === '51320' || group.length !== 1 || !row) {
@@ -64,8 +65,14 @@ export function readEntertainerFeed(bytes, feedDate) {
       counts.nonSet++;
       continue;
     }
-    if (row.in_stock !== '1') {
+    if (/^(?:0|false)$/i.test(row.in_stock.trim()) ||
+        /^(?:out[\s_-]*of[\s_-]*stock|sold[\s_-]*out)$/i.test(row.stock_status?.trim() ?? '')) {
       counts.outOfStock++;
+      unavailable.add(setNumber);
+      continue;
+    }
+    if (!/^(?:1|true)$/i.test(row.in_stock.trim())) {
+      counts.invalid++;
       continue;
     }
     const url = row.aw_deep_link;
@@ -88,42 +95,69 @@ export function readEntertainerFeed(bytes, feedDate) {
     });
   }
   products.sort((a, b) => a.setNumber.localeCompare(b.setNumber));
-  return { products, counts };
+  return { products, counts, unavailable, present: new Set(candidates.keys()), feedDate };
 }
 
-export function appendEntertainerPrices(original, products) {
-  // Last entry for a set on a given day wins, including corrected amounts.
-  const existing = new Map(JSON.parse(original)
-    .filter((row) => row.marketId === 'UK' && row.seller === seller)
-    .map((row) => [`${row.setNumber}/${row.checkedDate}`, row]));
-  let next = original;
-  let appended = 0;
-  for (const { setNumber, price, url, feedDate } of products) {
-    const key = `${setNumber}/${feedDate}`;
-    const prior = existing.get(key);
-    if (prior?.amount === price && prior.sellerUrl === url && prior.availability === 'In stock') continue;
-    const record = {
-      setNumber, marketId: 'UK', seller, sellerUrl: url, amount: price, currency: 'GBP',
-      checkedDate: feedDate,
-      source: `${seller} Awin product feed, ${new Intl.DateTimeFormat('en-GB', {
-        dateStyle: 'medium', timeZone: 'UTC',
-      }).format(new Date(feedDate))}`,
-      sourceType: 'retailer-ask', availability: 'In stock',
-    };
-    next = appendObservation(next, record);
-    existing.set(key, record);
-    appended++;
+export function appendEntertainerPrices(original, { products, unavailable, present, feedDate }) {
+  // Last entry for a set on a given day wins, including corrected stock states.
+  const latest = new Map();
+  for (const row of JSON.parse(original)) {
+    if (row.marketId !== 'UK' || row.seller !== seller) continue;
+    const prior = latest.get(row.setNumber);
+    if (!prior || row.checkedDate >= prior.checkedDate) latest.set(row.setNumber, row);
   }
-  return { next, appended };
+
+  const updates = products.map(({ setNumber, price, url }) => ({
+    setNumber, amount: price, sellerUrl: url, availability: 'In stock',
+  }));
+  for (const prior of latest.values()) {
+    const { setNumber, amount, sellerUrl } = prior;
+    // A present but unverified match supplies no new stock evidence.
+    if (!present.has(setNumber) || unavailable.has(setNumber)) {
+      updates.push({ setNumber, amount, sellerUrl, availability: 'Out of stock' });
+    }
+  }
+
+  const dateLabel = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium', timeZone: 'UTC',
+  }).format(new Date(feedDate));
+  let next = original;
+  const changes = { markedOutOfStock: 0, restoredInStock: 0, unchanged: 0, appended: 0, olderChecks: 0 };
+  for (const update of updates) {
+    const { setNumber, amount, sellerUrl, availability } = update;
+    const prior = latest.get(setNumber);
+    if (prior && feedDate < prior.checkedDate) {
+      changes.olderChecks++;
+      continue;
+    }
+    if (prior?.amount === amount && prior.sellerUrl === sellerUrl && prior.availability === availability) {
+      changes.unchanged++;
+      continue;
+    }
+    next = appendObservation(next, {
+      setNumber, marketId: 'UK', seller, sellerUrl, amount, currency: 'GBP',
+      checkedDate: feedDate, source: `${seller} Awin product feed, ${dateLabel}`,
+      sourceType: 'retailer-ask', availability,
+    });
+    changes.appended++;
+    if (availability === 'Out of stock') changes.markedOutOfStock++;
+    if (availability === 'In stock' && prior?.availability === 'Out of stock') changes.restoredInStock++;
+  }
+  return { next, ...changes };
 }
 
 async function importFeed(path, write) {
   const [bytes, file, original] = await Promise.all([readFile(path), stat(path), readFile(pricesFile, 'utf8')]);
   const feedDate = londonDate(file.mtime);
-  const { products, counts } = readEntertainerFeed(bytes, feedDate);
-  const { next, appended } = appendEntertainerPrices(original, products);
+  const feed = readEntertainerFeed(bytes, feedDate);
+  const { products, counts } = feed;
+  const { next, ...changes } = appendEntertainerPrices(original, feed);
+  const { loadCatalogueData } = await import('./catalogue-assets.mjs');
+  const { products: catalogue } = await loadCatalogueData();
+  const catalogueSets = new Set(catalogue.map(({ set }) => set));
+  const outsideCatalogue = products.filter(({ setNumber }) => !catalogueSets.has(setNumber)).length;
   if (write) {
-    if (appended) await replacePriceFile(pricesFile, original, next);
+    if (changes.appended) await replacePriceFile(pricesFile, original, next);
     const snapshot = JSON.stringify(products, null, 2) + '\n';
     if (snapshot !== await readFile(snapshotFile, 'utf8').catch((error) => {
       if (error.code !== 'ENOENT') throw error;
@@ -139,7 +173,7 @@ async function importFeed(path, write) {
     }
   }
   console.log(JSON.stringify({ mode: write ? 'write' : 'dry-run', feedDate, ...counts,
-    imported: products.length, appended }, null, 2));
+    imported: products.length, outsideCatalogue, ...changes }, null, 2));
 }
 
 async function main([path, ...options]) {

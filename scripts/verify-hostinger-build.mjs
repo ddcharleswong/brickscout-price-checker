@@ -22,7 +22,7 @@ const descriptions = (html) => html.match(/<meta name="description" content="([^
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261208a/);
+  assert.match(home, /og-zoebrick\.png\?v=20261208b/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -58,8 +58,10 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     /2026-11-29[^\n]*<a href="https:\/\/www\.amazon\.co\.uk\/">Amazon UK<\/a> · UK · <strong>£108\.00 GBP/);
   if (past) {
     const uk = priceRows(bookshop).filter((row) => row.includes('> UK</span>'));
-    assert.equal(uk.length, 1);
-    assert.match(uk[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
+    assert.ok(uk.every((row) => !row.includes('>Amazon UK</a>')));
+    const officialUk = uk.filter((row) => row.includes('>LEGO UK</a>'));
+    assert.equal(officialUk.length, 1);
+    assert.match(officialUk[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
     assert.match(bookshopCard.replaceAll('<!-- -->', ''), /UK · LEGO UK<\/span><strong>£119\.99<\/strong>/);
   }
   const titanic = priceRows(detail('10294')).find((row) => row.includes('£501.49') && row.includes('LEGO UK'));

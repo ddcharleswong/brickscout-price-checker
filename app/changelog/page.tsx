@@ -71,6 +71,15 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
+        <h2>The Entertainer stock updates</h2>
+        <p style={bodyStyle}>
+          ZoeBrick keeps the last recorded price for sets that are no longer available
+          from The Entertainer and labels those offers “Out of stock”.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
         <h2>The Entertainer UK prices</h2>
         <p style={bodyStyle}>
           The Entertainer joins ZoeBrick as a UK price source with in-stock prices for 230 sets,
