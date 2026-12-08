@@ -23,6 +23,7 @@ import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import { currentPriceRows } from '@/lib/display-date';
+import { matchesShopFilter } from '@/lib/shop-filter';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
@@ -83,33 +84,6 @@ function toggleSelection(list: string[], value: string) {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-function matchesAvailabilityFilter(product: Product, selected: string[]) {
-  if (!selected.length) return true;
-  const statusText = `${product.status} ${product.officialAvailability ?? ''}`;
-  const isUpcoming = /upcoming|pre-?order|coming soon|announced/i.test(statusText);
-  const isSoldOutOrUnconfirmed = /unconfirmed|sold out|more verification/i.test(statusText);
-  const isAvailableToday = !isUpcoming && !isSoldOutOrUnconfirmed &&
-    (/available|current|add to bag|in stock/i.test(statusText) ||
-      currentPriceRows(productPrices(product)).some((row) => /^(?:in stock|available)/i.test(row.availability ?? '')));
-  return selected.some((option) => {
-    if (option === 'Available today') return isAvailableToday;
-    if (option === 'Upcoming / pre-order') return isUpcoming;
-    if (option === 'Official exclusive') return Boolean(product.exclusive);
-    return false;
-  });
-}
-
-function matchesCoverageFilter(product: Product, selected: string[]) {
-  if (!selected.length) return true;
-  const current = currentPriceRows(productPrices(product));
-  return selected.some((option) => {
-    if (option === 'UK price verified') return current.some((row) => row.marketId === 'UK') || product.rrp !== null || product.price !== null;
-    if (option === 'Hong Kong price verified') return current.some((row) => row.marketId === 'HK') || product.hkPrice !== undefined;
-    if (option === 'Taiwan price verified') return current.some((row) => row.marketId === 'TW') || product.twPrice != null;
-    return false;
-  });
-}
-
 function matchesPriceRangeFilter(product: Product, selected: string[]) {
   if (!selected.length) return true;
   const gbp = cardPriceSortValue(product);
@@ -133,22 +107,20 @@ function pricePerPieceValue(product: Product) {
 function catalogueFilter(
   query: string,
   theme: string,
-  availability: string[],
-  coverage: string[],
+  shops: string[],
   priceRanges: string[],
 ) {
   const matchesQuery = catalogueQueryMatcher(query);
   return (product: Product) =>
     matchesQuery(product) &&
     matchesCategory(product, theme) &&
-    matchesAvailabilityFilter(product, availability) &&
-    matchesCoverageFilter(product, coverage) &&
+    matchesShopFilter(product, shops) &&
     matchesPriceRangeFilter(product, priceRanges);
 }
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, popularCategories,
+    total, themes, categoryCounts, popularCategories, shopGroups,
     newReleaseMonths, featuredProducts, categoryImages, seasonal,
   } = initial;
   const [releaseMonth, setReleaseMonth] = useState<string>();
@@ -183,8 +155,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [sort, setSort] = useState('Newest release');
   const [showAll, setShowAll] = useState(false);
   const [filters, setFilters] = useState(false);
-  const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
-  const [selectedCoverage, setSelectedCoverage] = useState<string[]>([]);
+  const [selectedShops, setSelectedShops] = useState<string[]>([]);
+  const [expandedMarkets, setExpandedMarkets] = useState<string[]>([]);
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<string[]>([]);
   const [watch, setWatch] = useState<string[]>([]);
   const [watchLoaded, setWatchLoaded] = useState(false);
@@ -245,10 +217,10 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     try { localStorage.setItem('brickscout.watchlist', JSON.stringify(watch)); }
     catch { /* Keep the in-memory watchlist usable when storage is unavailable. */ }
   }, [watch, watchLoaded]);
-  const hasSidebarFilters = selectedAvailability.length > 0 || selectedCoverage.length > 0 || selectedPriceRanges.length > 0;
+  const hasSidebarFilters = selectedShops.length > 0 || selectedPriceRanges.length > 0;
   const catalogueFiltering = Boolean(query.trim()) || theme !== 'All themes';
   const needsFull = catalogueFiltering || hasSidebarFilters || sort !== 'Newest release' || showAll;
-  const isCatalogueRequested = needsFull || page === 'watchlist' || page === 'retiring' || (alertsOpen && watch.length > 0);
+  const isCatalogueRequested = needsFull || filters || page === 'watchlist' || page === 'retiring' || (alertsOpen && watch.length > 0);
   const visibleCount = fullCatalogue || needsFull ? undefined : total;
   useEffect(() => {
     if (!isCatalogueRequested || fullCatalogue) return;
@@ -260,7 +232,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     return () => { active = false; };
   }, [isCatalogueRequested, fullCatalogue, loadAttempt]);
   const visible = useMemo(() => {
-    let list = products.filter(catalogueFilter(query, theme, selectedAvailability, selectedCoverage, selectedPriceRanges));
+    let list = products.filter(catalogueFilter(query, theme, selectedShops, selectedPriceRanges));
     if (sort === 'Lowest current price') {
       list = [...list].sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
@@ -277,12 +249,11 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [products, query, theme, selectedAvailability, selectedCoverage, selectedPriceRanges, sort]);
+  }, [products, query, theme, selectedShops, selectedPriceRanges, sort]);
   const clearCatalogueFilters = () => {
     setTheme('All themes');
     setQuery('');
-    setSelectedAvailability([]);
-    setSelectedCoverage([]);
+    setSelectedShops([]);
     setSelectedPriceRanges([]);
   };
   const watchedDeals = useMemo(
@@ -319,7 +290,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             setPage('catalogue');
             const { products } = await loadCatalogue();
             return {
-              matches: products.filter(catalogueFilter(q, theme, selectedAvailability, selectedCoverage, selectedPriceRanges)).length,
+              matches: products.filter(catalogueFilter(q, theme, selectedShops, selectedPriceRanges)).length,
             };
           },
         },
@@ -327,7 +298,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       ),
     ).catch(() => undefined);
     return () => a.abort();
-  }, [theme, selectedAvailability, selectedCoverage, selectedPriceRanges]);
+  }, [theme, selectedShops, selectedPriceRanges]);
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
@@ -588,7 +559,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <div>
                 <button
                   className="filters-button"
-                  onClick={() => setFilters(!filters)}
+                  onClick={() => setFilters((open) => !open)}
                 >
                   <SlidersHorizontal size={16} /> Filters
                 </button>
@@ -627,26 +598,47 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     ))}
                   </select>
                 </label>
-                <FilterChecks
-                  title="Availability"
-                  labels={[
-                    'Available today',
-                    'Upcoming / pre-order',
-                    'Official exclusive',
-                  ]}
-                  selected={selectedAvailability}
-                  onToggle={(value) => setSelectedAvailability((prev) => toggleSelection(prev, value))}
-                />
-                <FilterChecks
-                  title="Data coverage"
-                  labels={[
-                    'UK price verified',
-                    'Hong Kong price verified',
-                    'Taiwan price verified',
-                  ]}
-                  selected={selectedCoverage}
-                  onToggle={(value) => setSelectedCoverage((prev) => toggleSelection(prev, value))}
-                />
+                <fieldset>
+                  <legend>Shop</legend>
+                  {shopGroups.map(({ market, shops }) => {
+                    const expanded = expandedMarkets.includes(market.id);
+                    const headingId = `shop-filter-${market.id}-heading`;
+                    const listId = `shop-filter-${market.id}-list`;
+                    return (
+                      <div className="shop-filter-market" key={market.id} role="group" aria-labelledby={headingId}>
+                        <h4 className="shop-filter-heading" id={headingId}>{market.name}</h4>
+                        <div id={listId}>
+                          {shops.map(({ id, name, count }, index) => {
+                            const checked = selectedShops.includes(id);
+                            if (!expanded && index >= 5 && !checked) return null;
+                            return (
+                              <label className="check" key={id}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => setSelectedShops((prev) => toggleSelection(prev, id))}
+                                />
+                                <span>{name}</span>
+                                <span className="shop-filter-count">{count.toLocaleString('en-GB')}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        {shops.length > 5 && (
+                          <button
+                            className="clear"
+                            type="button"
+                            aria-expanded={expanded}
+                            aria-controls={listId}
+                            onClick={() => setExpandedMarkets((prev) => toggleSelection(prev, market.id))}
+                          >
+                            {expanded ? 'Show less' : 'Show more'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </fieldset>
                 <FilterChecks
                   title="Price range"
                   labels={['Under £50', '£50–£149', '£150–£299', '£300+']}

@@ -1,6 +1,7 @@
 import { inSeason, seasonalCollections, seasonalPath, seasonalProducts } from '@/lib/seasonal.mjs';
 import { retirementStatus } from '@/lib/retirement-status';
 import { displayBuildDate } from '@/lib/display-date';
+import { deriveShopGroups } from '@/lib/shop-filter';
 import { upcomingReleaseGroups } from '@/lib/monthly-releases.mjs';
 import type { Product } from './catalogue-types';
 import { products, serializeProduct } from './catalogue-data';
@@ -38,6 +39,7 @@ export function collectionProducts(
 }
 
 const themes = catalogueThemes(products);
+const shopGroups = deriveShopGroups(products.map(serializeProduct));
 const categoryCounts = Object.fromEntries(
   themes.map((t) => [t, products.filter((p) => matchesCategory(p, t)).length]),
 );
@@ -56,6 +58,7 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
     total: products.length,
     themes,
     categoryCounts,
+    shopGroups,
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
     newReleaseMonths,
