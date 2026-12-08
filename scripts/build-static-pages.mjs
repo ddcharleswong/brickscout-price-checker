@@ -8,7 +8,7 @@ import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { entertainerAwinRel, isEntertainerAwinUrl } from '../lib/entertainer-awin.mjs';
+import { entertainerAwinRel, isEntertainerAwinUrl, isUnavailableEntertainerOffer } from '../lib/entertainer-awin.mjs';
 import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
@@ -172,12 +172,14 @@ function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
     const priceLink = href
       ? `<a class="static-price-link" href="${href}" target="_blank" rel="${sponsored ? entertainerAwinRel : carousell ? 'nofollow noopener' : 'nofollow noopener noreferrer'}">${amount}<span aria-hidden="true">↗</span></a>`
       : amount;
+    const unavailable = isUnavailableEntertainerOffer(price.seller, price.marketId, price.availability);
     const official = price.sourceType === 'official-rrp' || price.sourceType === 'official-store';
     const seller = href ? `<a href="${href}"${sponsored ? entertainerLinkAttributes : `${carousell ? ' target="_blank"' : ''} rel="nofollow noopener"`}>${escape(price.seller)}</a>` : escape(price.seller);
     return { winning, gbp, priced: true, comparable: comparableOfferGbp(price, exchangeRates.rates, asOf), html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
+${unavailable ? '<small>Out of stock</small>' : ''}
 ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>` : ''}</li>` };
   });
   if (product.status === 'Announced' && prices.length === 1 && prices[0].announcedLaunch &&
@@ -346,10 +348,11 @@ function setPage({
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
   const offers = currentPrices.filter(({ announcedLaunch }) => product.status !== 'Announced' || !announcedLaunch)
-    .map(({ amount, currency, seller, sellerUrl, availability }) => ({
+    .map(({ amount, currency, seller, sellerUrl, marketId, availability }) => ({
       '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
       seller: seller ? { '@type': 'Organization', name: seller } : undefined,
-      availability: schemaAvailability[publicOfferAvailability(availability)],
+      availability: isUnavailableEntertainerOffer(seller, marketId, availability)
+        ? schemaAvailability['Sold out'] : schemaAvailability[publicOfferAvailability(availability)],
     }));
   return layout({
     ...metadata,

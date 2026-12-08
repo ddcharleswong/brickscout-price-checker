@@ -16,7 +16,7 @@ import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/for
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
-import { entertainerAwinRel, isEntertainerAwinUrl } from '@/lib/entertainer-awin.mjs';
+import { entertainerAwinRel, isEntertainerAwinUrl, isUnavailableEntertainerOffer } from '@/lib/entertainer-awin.mjs';
 
 function sellerLinkRel(seller: string, url?: string) {
   if (seller === 'The Entertainer' && isEntertainerAwinUrl(url)) return entertainerAwinRel;
@@ -126,7 +126,8 @@ function computeCardPrices(p: Product, asOf: string) {
     return [{
       offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds) },
       gbp: comparableOfferGbp(row, exchangeRates.rates, asOf),
-      related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale),
+      related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale ||
+        isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability)),
     }];
   });
   const rows: CardPriceRow[] = [...offers];
@@ -389,6 +390,7 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
       <span>{offer.country} · {offer.retailer}</span>
       <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
       {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
+      {isUnavailableEntertainerOffer(offer.retailer, offer.country, offer.availability) && <small>Out of stock</small>}
     </SourceLink>
   ));
   if (lastPriceIndex === undefined) return <div className="price-offers">{links}</div>;

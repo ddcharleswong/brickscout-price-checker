@@ -1,4 +1,5 @@
 import type { PriceRecord } from './price-data';
+import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import { displayBuildDate, isCurrentOffer } from './display-date';
 import { isSourceUrl, isSellerPriceUrl } from './source-url';
 
@@ -39,7 +40,8 @@ export function sortOffersByPrice(offers: readonly PriceRecord[], rates: Rates) 
 }
 
 export function comparableOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
-  if (!isCurrentOffer(offer, asOf) ||
+  if (isUnavailableEntertainerOffer(offer.seller, offer.marketId, offer.availability) ||
+      !isCurrentOffer(offer, asOf) ||
       !(isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source))) ||
       (offer.sourceType === 'official-rrp' && offer.announcedLaunch)) return undefined;
   return amountInGbp(offer, rates);

@@ -1,3 +1,4 @@
+import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import type { PriceRecord } from './price-data';
 
 import { verifiedObservationDate } from './observation-date.mjs';
@@ -17,7 +18,8 @@ export function trendChartForSet(
     comingSoon: boolean;
   }>();
   const points = records
-    .filter((row) => row.setNumber === setNumber)
+    .filter((row) => row.setNumber === setNumber &&
+      !isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability))
     // Keep the latest copy of an official check while preserving append order.
     .reverse()
     .flatMap((row) => {

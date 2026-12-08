@@ -10,12 +10,12 @@ const image = 'https://www.thetoyshop.com//medias/Example?context=media';
 const columns = [
   'product_name', 'brand_name', 'model_number', 'mpn', 'search_price', 'currency',
   'in_stock', 'merchant_deep_link', 'merchant_image_url', 'large_image', 'ean',
-  'aw_deep_link', 'rrp_price',
+  'aw_deep_link', 'rrp_price', 'stock_status',
 ];
 const listing = (name, model, {
-  brand = 'LEGO', mpn = '', price = '14.40', stock = '1', href = url, currency = 'GBP', awin = tracking,
+  brand = 'LEGO', mpn = '', price = '14.40', stock = '1', href = url, currency = 'GBP', awin = tracking, status = '',
 } = {}) => [name, brand, model, mpn, price, currency, stock, href, image, '', '0012345678901',
-  awin, '99.99'];
+  awin, '99.99', status];
 const csv = (rows) => Buffer.from('\uFEFF' + [columns, ...rows].map((row) =>
   row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(',')).join('\r\n') + '\r\n');
 const valid = listing('LEGO Sample, "Quoted"\nSet', '72155', { brand: '' });
@@ -35,8 +35,9 @@ test('imports exact in-stock LEGO set numbers from plain and gzipped quoted CSV'
     listing('Wrong currency', '72161', { currency: 'USD' }),
     listing('Unverified price', '72162', { price: '14–20' }),
   ]);
-  const { products, counts } = readEntertainerFeed(bytes, feedDate);
-  assert.deepEqual(readEntertainerFeed(gzipSync(bytes), feedDate), { products, counts });
+  const feed = readEntertainerFeed(bytes, feedDate);
+  const { products, counts } = feed;
+  assert.deepEqual(readEntertainerFeed(gzipSync(bytes), feedDate), feed);
   assert.deepEqual(counts, {
     feedRows: 12, legoRows: 11, setRows: 10, nonLego: 1, nonSet: 1, ambiguous: 3,
     outOfStock: 1, invalid: 4, invalidTracking: 0,
@@ -67,8 +68,8 @@ test('skips and counts malformed or unapproved Awin links', () => {
 
 test('preserves history and appends dated checks and corrections without duplicating a rerun', () => {
   const original = '[{"setNumber":"72155","seller":"LEGO UK","amount":20}]\n';
-  const { products } = readEntertainerFeed(csv([valid]), feedDate);
-  const first = appendEntertainerPrices(original, products);
+  const feed = readEntertainerFeed(csv([valid]), feedDate);
+  const first = appendEntertainerPrices(original, feed);
   assert.equal(first.appended, 1);
   assert.deepEqual(JSON.parse(first.next), [...JSON.parse(original), {
     setNumber: '72155', marketId: 'UK', seller: 'The Entertainer', sellerUrl: tracking,
@@ -76,23 +77,45 @@ test('preserves history and appends dated checks and corrections without duplica
     source: 'The Entertainer Awin product feed, 8 Dec 2026',
     sourceType: 'retailer-ask', availability: 'In stock',
   }]);
-  assert.deepEqual(appendEntertainerPrices(first.next, products), { next: first.next, appended: 0 });
+  assert.equal(appendEntertainerPrices(first.next, feed).appended, 0);
 
-  const corrected = [{ ...products[0], price: 13 }];
+  const corrected = { ...feed, products: [{ ...feed.products[0], price: 13 }] };
   const second = appendEntertainerPrices(first.next, corrected);
   assert.equal(second.appended, 1);
-  assert.deepEqual(appendEntertainerPrices(second.next, corrected), { next: second.next, appended: 0 });
+  assert.equal(appendEntertainerPrices(second.next, corrected).appended, 0);
 
-  const updatedLink = [{ ...corrected[0], url: tracking.replace('p=123', 'p=456') }];
+  const updatedLink = { ...corrected, products: [{ ...corrected.products[0], url: tracking.replace('p=123', 'p=456') }] };
   const third = appendEntertainerPrices(second.next, updatedLink);
   assert.equal(third.appended, 1);
-  assert.equal(JSON.parse(third.next).at(-1).sellerUrl, updatedLink[0].url);
-  assert.deepEqual(appendEntertainerPrices(third.next, updatedLink), { next: third.next, appended: 0 });
+  assert.equal(JSON.parse(third.next).at(-1).sellerUrl, updatedLink.products[0].url);
+  assert.equal(appendEntertainerPrices(third.next, updatedLink).appended, 0);
+  const nextDay = appendEntertainerPrices(third.next, { ...updatedLink, feedDate: '2026-12-09' });
+  assert.equal(nextDay.next, third.next);
+  assert.equal(nextDay.unchanged, 1);
+});
 
-  const soldOut = readEntertainerFeed(csv([listing('Sample set', '72155', { stock: '0' })]), '2026-12-09');
-  assert.deepEqual(appendEntertainerPrices(third.next, soldOut.products), { next: third.next, appended: 0 });
+test('retains the last price and link on dropout or explicit stockout and restores a reappearing offer', () => {
+  const sample = listing('Second set', '75421');
+  const first = appendEntertainerPrices('[]', readEntertainerFeed(csv([valid, sample]), feedDate));
+  for (const unavailable of [
+    [sample],
+    [sample, listing('Sample set', '72155', { stock: 'false', price: '1' })],
+    [sample, listing('Sample set', '72155', { status: 'out_of_stock', awin: '' })],
+  ]) {
+    const feed = readEntertainerFeed(csv(unavailable), feedDate);
+    const second = appendEntertainerPrices(first.next, feed);
+    assert.equal(second.markedOutOfStock, 1);
+    assert.equal(second.appended, 1);
+    assert.equal(second.unchanged, 1);
+    const before = JSON.parse(first.next);
+    assert.deepEqual(JSON.parse(second.next), [...before, { ...before[0], availability: 'Out of stock' }]);
+    assert.equal(appendEntertainerPrices(second.next, feed).appended, 0);
 
-  const nextDay = appendEntertainerPrices(third.next, [{ ...updatedLink[0], feedDate: '2026-12-10' }]);
-  assert.equal(nextDay.appended, 1);
-  assert.equal(JSON.parse(nextDay.next).at(-1).checkedDate, '2026-12-10');
+    const reappeared = readEntertainerFeed(csv([valid, sample]), '2026-12-09');
+    const restored = appendEntertainerPrices(second.next, reappeared);
+    assert.equal(restored.restoredInStock, 1);
+    assert.equal(restored.appended, 1);
+    assert.equal(JSON.parse(restored.next).at(-1).availability, 'In stock');
+    assert.equal(appendEntertainerPrices(restored.next, reappeared).appended, 0);
+  }
 });

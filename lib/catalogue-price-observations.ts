@@ -1,3 +1,4 @@
+import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import type { Product as CatalogueProduct } from '../app/catalogue-types';
 import { verifiedObservationDate } from './observation-date.mjs';
 import { latestLinkedPrices, linkedPriceObservations, markets, type PriceRecord } from './price-types';
@@ -87,7 +88,8 @@ function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
 
 export function historicalProductPrices(product: CatalogueProduct) {
   return retailerPriceRows(linkedPriceObservations([...productPriceRecords(product), ...(product.officialHistory ?? [])]))
-    .filter((row) => verifiedObservationDate(row) && Number.isFinite(row.amount) && row.amount > 0 &&
+    .filter((row) => !isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability) &&
+      verifiedObservationDate(row) && Number.isFinite(row.amount) && row.amount > 0 &&
       markets.some(({ id, currency }) => id === row.marketId && currency === row.currency));
 }
 

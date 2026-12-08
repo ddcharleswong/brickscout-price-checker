@@ -36,7 +36,7 @@ async function replaceFile(path, data, mtime) {
   }
 }
 
-export function parseCsv(csv, fields, source = 'Rebrickable') {
+export function parseCsv(csv, fields, source = 'Rebrickable', optionalFields = []) {
   const rows = [];
   let row = [];
   // Consume a complete quoted or unquoted field together with its delimiter.
@@ -56,7 +56,8 @@ export function parseCsv(csv, fields, source = 'Rebrickable') {
   if (!header || !rows.length || fields.some((key) => !header.includes(key))) {
     throw new Error(`Missing ${source} CSV columns or rows`);
   }
-  const columns = fields.map((key) => [key, header.indexOf(key)]);
+  const columns = [...fields, ...optionalFields.filter((key) => header.includes(key))]
+    .map((key) => [key, header.indexOf(key)]);
   return rows.map((values) => {
     if (values.length !== header.length) throw new Error(`Malformed ${source} CSV row`);
     return Object.fromEntries(columns.map(([key, index]) => [key, values[index]]));
