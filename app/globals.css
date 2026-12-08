@@ -1001,6 +1001,20 @@ small, sub, sup { font-size: var(--text-small); }
 .seasonal-category-links { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
 
 @media (max-width: 760px) {
+  .catalogue-app > .featured-hero { display: none; }
+  .catalogue-app > .catalogue-hero { padding: 12px 0; }
+  .catalogue-hero form { margin-top: 0; }
+  .catalogue-hero :is(h1, p) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .catalogue-app #header-nav > a { flex: none; padding-inline: 8px; }
   .catalogue-app #header-nav > button { padding-inline: 8px; }
   .catalogue-header.static-header {

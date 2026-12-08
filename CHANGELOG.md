@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.39 — 2026-12-08
+
+- On mobile (≤760px), moved the catalogue search directly below the logo header and hid the featured-pick carousel. Visually hid the catalogue heading and subtitle while keeping both in the HTML for accessibility and mobile-first indexing. Charles requested the mobile layout change on 8 Dec 2026. Made by 馬拉糕 via Codex. PR_URL_TBD
+
 ## v2.4.38 — 2026-12-08
 
 - Added 31222 Vincent van Gogh – Almond Blossom and 11394 French Bulldog Puppy as announced sets with their UK launch RRPs for 1 January 2027. Charles asked to add both sets on 8 Dec 2026. Made by 馬拉糕 via Codex on Charles's request. [Pull request #65](https://github.com/ddcharleswong/brickscout-price-checker/pull/65).
