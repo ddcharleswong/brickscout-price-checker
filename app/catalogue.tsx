@@ -32,6 +32,26 @@ import { setPath } from './set-path';
 import { assetVersion, catalogueUrl, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
 
 const newReleasePageSize = 24;
+const mobileThemes = [
+  { category: 'Star Wars', thumbnail: 'star-wars' },
+  { category: 'Technic', thumbnail: 'technic' },
+  { category: 'Icons', thumbnail: 'icons' },
+  { category: 'City', thumbnail: 'city' },
+  { category: 'Art', thumbnail: 'art' },
+  { category: 'Harry Potter', thumbnail: 'harry-potter' },
+];
+
+function mobileThemeImage(thumbnail: string, loading: 'eager' | 'lazy' = 'lazy') {
+  return (
+    <picture>
+      <source media="(max-width: 760px)" srcSet={`/category-images/mobile-tiles/${thumbnail}.webp${assetVersion}`} />
+      {/* oxlint-disable-next-line next/no-img-element -- Static mobile WebP with an inline desktop fallback. */}
+      <img className="mobile-theme-thumbnail"
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        alt="" width={160} height={160} loading={loading} decoding="async" />
+    </picture>
+  );
+}
 
 let catalogueRequest: Promise<FullCatalogue> | undefined;
 
@@ -447,6 +467,33 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </form>
             </div>
           </section>
+          {!catalogueFiltering && (
+            <nav className="mobile-theme-nav" aria-label="Themes">
+              <ul>
+                {mobileThemes.map(({ category, thumbnail }, index) => (
+                  <li key={category}>
+                    <a href={categoryHref(category)}>
+                      {mobileThemeImage(thumbnail, index < 4 ? 'eager' : 'lazy')}
+                      <span>{categoryLabel(category)}</span>
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <button type="button" onClick={() => setPage('retiring')}>
+                    {mobileThemeImage('retirement-tracker')}
+                    <span>{retirementTrackerLabel}</span>
+                  </button>
+                </li>
+                <li>
+                  {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+                  <a href="/categories/">
+                    {mobileThemeImage('all-themes')}
+                    <span>All categories</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          )}
           {!catalogueFiltering && seasonal.map(({ id, title, active, accents, copy, path, count, products }) => (
             <section key={id} className="seasonal-feature shell" aria-labelledby={id + '-feature-heading'}
               data-seasonal-surface={id} data-seasonal-default={active ? 'on' : 'off'}
