@@ -297,18 +297,22 @@ export function parseObservation(html, target) {
 }
 
 export function appendObservation(original, record) {
-  if (!httpsSellerUrl(record.sellerUrl))
+  return appendObservations(original, [record]);
+}
+
+export function appendObservations(original, records) {
+  if (!records.length) return original;
+  if (records.some((record) => !httpsSellerUrl(record.sellerUrl)))
     throw new Error('An HTTPS sellerUrl is required');
   const existing = JSON.parse(original);
   if (!Array.isArray(existing) || !/\]\s*$/.test(original))
     throw new Error('Invalid price array');
-  return original.replace(
-    /\]\s*$/,
-    `${existing.length ? ',' : ''}\n${JSON.stringify(record, null, 2)
-      .split('\n')
-      .map((line) => `  ${line}`)
-      .join('\n')}\n]\n`,
-  );
+  const additions = records.map((record) => JSON.stringify(record, null, 2)
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n'));
+  return original.replace(/\]\s*$/, () =>
+    `${existing.length ? ',' : ''}\n${additions.join(',\n')}\n]\n`);
 }
 
 export async function replacePriceFile(dataUrl, original, next) {

@@ -1,3 +1,4 @@
+import { hermesRetailerHomepages } from './hermes-prices.mjs';
 import { legoUkOfficialPrices } from '../app/lego-uk-official-prices';
 import type { PriceRecord } from './price-types';
 import { carousellSellerProfile, isSellerPriceUrl } from './source-url';
@@ -5,20 +6,15 @@ import { carousellSellerProfile, isSellerPriceUrl } from './source-url';
 import { isEntertainerAwinUrl } from './entertainer-awin.mjs';
 
 const retailerHomepages = new Map([
+  ...hermesRetailerHomepages,
   ['Amazon UK', 'https://www.amazon.co.uk/'],
-  ['Argos', 'https://www.argos.co.uk/'],
   ['BidBuy4U', 'https://www.bidbuy4u.com.tw/'],
   ['BrickDeal', 'https://www.carousell.com.hk/'],
   ['BrickDeal (Carousell)', 'https://www.carousell.com.hk/'],
   ['BuyMyBricks', 'https://www.buymybricks.com/'],
-  ['Costco UK', 'https://www.costco.co.uk/'],
-  ['Disney Store', 'https://www.disneystore.co.uk/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],
   ['LEGO Authorized Store Taiwan (LCSTW)', 'https://www.lcstw.com.tw/'],
   ['LEGO Certified Store HK (Kidsland)', 'https://lego.kidslandgroup.com/'],
-  ['LEGO UK', 'https://www.lego.com/en-gb/'],
-  ['Smyths Toys', 'https://www.smythstoys.com/'],
-  ['The Entertainer', 'https://www.thetoyshop.com/'],
   ['toysdotcom (Carousell)', 'https://www.carousell.com.hk/'],
 ]);
 

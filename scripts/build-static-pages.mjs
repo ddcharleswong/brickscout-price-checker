@@ -1,3 +1,4 @@
+import { hermesSourceType } from '../lib/hermes-prices.mjs';
 import { inSeason, seasonalCategoryPath, seasonalClockScript, seasonalCollections, seasonalGateCss, seasonalPath } from '../lib/seasonal.mjs';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -180,6 +181,7 @@ ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 ${unavailable ? '<small>Out of stock</small>' : ''}
+${price.sourceType === hermesSourceType ? `<small>${checkedTime(price.checkedDate)}</small>` : ''}
 ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>` : ''}</li>` };
   });
   if (product.status === 'Announced' && prices.length === 1 && prices[0].announcedLaunch &&

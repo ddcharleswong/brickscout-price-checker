@@ -71,6 +71,15 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
+        <h2>UK retailer prices for London (21034)</h2>
+        <p style={bodyStyle}>
+          Added dated prices from John Lewis, Coolshop, LEGO UK, Smyths Toys and Hamleys
+          for <Link href="/architecture/21034-london/">London (21034)</Link>.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
         <h2>LEGO Almond Blossom and French Bulldog Puppy announced</h2>
         <p style={bodyStyle}>
           Vincent van Gogh – Almond Blossom (31222) joins LEGO Art on 1 January 2027 with 2,903 pieces

@@ -1,3 +1,4 @@
+import { hermesSourceType } from '../lib/hermes-prices.mjs';
 import bricksetMonthly from '@/data/brickset-monthly-releases.json';
 import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs';
 import { localWebp } from '@/lib/local-product-images';
@@ -16709,7 +16710,7 @@ export function applyDatedPrices(p: Product): Product {
     if (
       row.marketId === 'UK' &&
       row.seller === p.retailer &&
-      row.sourceType !== 'official-rrp'
+      row.sourceType !== 'official-rrp' && row.sourceType !== hermesSourceType
     ) {
       next.price = reference;
       next.source = row.sellerUrl;

@@ -9,6 +9,7 @@ const prices = JSON.parse(read('data/prices.json'));
 const {taiwanProducts} = await load(read('app/taiwan-products.ts'));
 const observationDate = JSON.stringify(new URL('../lib/observation-date.mjs', import.meta.url).href);
 const priceTypes = moduleUrl(read('lib/price-types.ts')
+  .replace("'./hermes-prices.mjs'", JSON.stringify(new URL('../lib/hermes-prices.mjs', import.meta.url).href))
   .replace("'./observation-date.mjs'", observationDate)
   .replace("'./source-url'", JSON.stringify(moduleUrl(read('lib/source-url.ts'))))
   .replace("import marketData from '@/data/markets.json';", `const marketData = ${read('data/markets.json')};`));
