@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.40 — 2026-12-08
 
-- Replaced Data coverage with a Shop filter that shows retailer counts by market on initial render and removed Availability from the catalogue sidebar. Charles requested this on 8 Dec 2026 because the Data coverage and Availability filters weren't useful. Fixed the mobile filter panel stacking so its heading and close button stay above the sticky header. Made by 馬拉糕 via Codex. PR_URL_TBD.
+- Replaced Data coverage with a Shop filter that shows retailer counts by market on initial render and removed Availability from the catalogue sidebar. Charles requested this on 8 Dec 2026 because the Data coverage and Availability filters weren't useful. On mobile, the filter panel now starts just below the site header, keeping the whole header, the panel heading, and the close button visible. Made by 馬拉糕 via Codex. [Pull request #67](https://github.com/ddcharleswong/brickscout-price-checker/pull/67).
 
 ## v2.4.38 — 2026-12-08
 
