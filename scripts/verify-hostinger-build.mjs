@@ -22,7 +22,7 @@ const descriptions = (html) => html.match(/<meta name="description" content="([^
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261208c/);
+  assert.match(home, /og-zoebrick\.png\?v=20261208e/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -74,4 +74,15 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
   assert.ok(priceRows(london)[0].includes('£26.00'));
   assert.match(descriptions(london), /Lowest recorded price HK\$280 HKD\./);
   assert.doesNotMatch(descriptions(london), /£26\.00/);
+});
+
+test('the shipped homepage renders the shop filters before JavaScript runs', () => {
+  const shop = home.match(/<fieldset><legend>Shop<\/legend>[^]*?<\/fieldset>/)?.[0];
+  assert.ok(shop);
+  for (const market of ['United Kingdom', 'Hong Kong', 'Taiwan']) {
+    assert.ok(shop.includes(`>${market}</h4>`), market);
+  }
+  assert.match(shop, /<span>The Entertainer<\/span><span class="shop-filter-count">[\d,]+<\/span>/);
+  assert.match(shop, /<span>HobbyDigi<\/span><span class="shop-filter-count">[\d,]+<\/span>/);
+  assert.doesNotMatch(home, /Loading shops/);
 });

@@ -173,14 +173,34 @@ type CardOffer = (PriceOffer & { timed?: boolean }) | AmazonCardOffer;
 
 type CardPriceRow = { offer: CardOffer; gbp?: number; related: boolean };
 
+function visibleCardPriceRows(prices: ReturnType<typeof computeCardPrices>, related: boolean, gift: boolean) {
+  return prices.rows.filter(({ offer, related: showOnRelated }) =>
+    (related ? showOnRelated : !gift || 'label' in offer));
+}
+
+export function cardShopSellers(product: Product): { marketId: string; seller: string }[] {
+  if (product.status === 'Unconfirmed') return [];
+  const prices = getCardPrices(product);
+  const featured = prices.featured;
+  const sellers = visibleCardPriceRows(prices, false, product.status === 'Gift with purchase')
+    .flatMap(({ offer }) => {
+      if ('label' in offer) return [{ marketId: 'UK', seller: 'Amazon UK' }];
+      if (offer.sourceType === 'official-rrp') return [];
+      return [{ marketId: offer.country, seller: offer.retailer }];
+    });
+  if (featured && featured.sourceType !== 'official-rrp') {
+    sellers.push({ marketId: featured.marketId, seller: featured.seller });
+  }
+  return sellers;
+}
+
 function CardPrices({ prices, related = false, gift = false }: {
   prices: ReturnType<typeof computeCardPrices>;
   related?: boolean;
   gift?: boolean;
 }) {
   const { featured, cheapest } = prices;
-  const rows = prices.rows.filter(({ offer, related: showOnRelated }) =>
-    (related ? showOnRelated : !gift || 'label' in offer));
+  const rows = visibleCardPriceRows(prices, related, gift);
   if (related && !featured && !rows.length) return null;
   const amazonIndex = rows.findIndex(({ offer }) => 'label' in offer);
   // Keep the Amazon amount visible and keep every price before it in sequence.

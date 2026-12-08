@@ -1108,3 +1108,26 @@ body:has(.static-page) > .static-page { flex: 1; width: min(1220px, calc(100% - 
 @media (max-width: 900px) {
   #cookie-banner { inset: auto 12px 12px 12px; width: auto; max-width: 460px; margin-inline: auto; padding: 14px; }
 }
+
+.shop-filter-market + .shop-filter-market {
+  margin-top: 16px;
+}
+
+.shop-filter-heading {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.shop-filter-market .check > span:first-of-type {
+  min-width: 0;
+}
+
+.shop-filter-count {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
