@@ -6,6 +6,10 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 - Replaced Data coverage with a Shop filter that shows retailer counts by market on initial render and removed Availability from the catalogue sidebar. Charles requested this on 8 Dec 2026 because the Data coverage and Availability filters weren't useful. On mobile, the filter panel now starts just below the site header, keeping the whole header, the panel heading, and the close button visible. Made by 馬拉糕 via Codex. [Pull request #67](https://github.com/ddcharleswong/brickscout-price-checker/pull/67).
 
+## v2.4.39 — 2026-12-08
+
+- On mobile (≤760px), removed the visible hero by moving catalogue search directly under the logo header, hiding the featured-pick carousel and visually hiding the hero `h1` and subtitle while keeping both in the HTML. Added a horizontally scrollable, mobile-only image tile row directly under the search bar for Star Wars, Technic, Icons, City (60316 Police Station), LEGO Art, Harry Potter, Retirement Tracker (21323 Grand Piano, a retiring-soon set), and All categories. The tiles use tightly cropped 160×160 WebP thumbnails, with the first four loaded eagerly and a `<picture>` media query preventing desktop browsers from downloading the mobile thumbnails. Charles requested the mobile UI changes on 8 Dec 2026 and approved variant A with pictures. Made by 馬拉糕 via Codex. [Pull request #66](https://github.com/ddcharleswong/brickscout-price-checker/pull/66)
+
 ## v2.4.38 — 2026-12-08
 
 - Added 31222 Vincent van Gogh – Almond Blossom and 11394 French Bulldog Puppy as announced sets with their UK launch RRPs for 1 January 2027. Charles asked to add both sets on 8 Dec 2026. Made by 馬拉糕 via Codex on Charles's request. [Pull request #65](https://github.com/ddcharleswong/brickscout-price-checker/pull/65).
