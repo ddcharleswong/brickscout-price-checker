@@ -71,6 +71,26 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
+        <h2>LEGO Almond Blossom and French Bulldog Puppy announced</h2>
+        <p style={bodyStyle}>
+          Vincent van Gogh – Almond Blossom (31222) joins LEGO Art on 1 January 2027 with 2,903 pieces
+          and an announced UK RRP of £189.99. It includes three wall-art panels and a decorative box
+          with letter excerpts.{' '}
+          <a style={sourceLinkStyle} href="https://x.com/tormentalous/status/2130226302020157920">@tormentalous post</a>
+          {' · '}
+          <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2130283430864658579">@lgmbricks post</a>
+          {' · '}
+          <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2130280956804104657">Another @lgmbricks post</a>
+        </p>
+        <p style={bodyStyle}>
+          French Bulldog Puppy (11394) joins LEGO Icons on 1 January 2027 with 1,417 pieces,
+          an age rating of 18+, and an announced UK RRP of £119.99. Its head and ears are posable.{' '}
+          <a style={sourceLinkStyle} href="https://x.com/brickset/status/2130301669447454728">Brickset post</a>
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
         <h2>The Entertainer stock updates</h2>
         <p style={bodyStyle}>
           ZoeBrick keeps the last recorded price for sets that are no longer available

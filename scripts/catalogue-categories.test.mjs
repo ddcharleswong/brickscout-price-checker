@@ -86,9 +86,9 @@ test('LEGO Art uses the Art theme, existing route and existing image', () => {
     assert.equal(categoryHref(alias), '/category/art/');
     assert.ok(matchesCategoryQuery(categorySearchTerms('Art'), alias));
     assert.deepEqual(products.filter((product) => matchesCategory(product, alias)).map(({ set }) => set).sort(),
-      ['31208', '31212', '31213', '31214', '31215', '31216', '31217', '31218', '31220', '31221', '40902', '67012']);
+      ['31208', '31212', '31213', '31214', '31215', '31216', '31217', '31218', '31220', '31221', '31222', '40902', '67012']);
   }
-  assert.equal(categoryCounts.Art, 12);
+  assert.equal(categoryCounts.Art, 13);
   assert.equal(categoryImages.Art.path, '/category-images/art.webp');
   assert.equal(products.find(({ set }) => set === '31390').theme, 'Creator');
 });
@@ -98,7 +98,7 @@ test('verified English names and themes reach the live catalogue', () => {
   const { categoryCounts, categoryImages, themes } = catalogueBootstrap();
   const bySet = new Map(products.map((product) => [product.set, product]));
 
-  assert.equal(products.length, 1725);
+  assert.equal(products.length, 1727);
   for (const { name, theme } of products) {
     assert.doesNotMatch(name, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     assert.notEqual(categoryKey(theme), 'f1');

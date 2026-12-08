@@ -53,7 +53,7 @@ test('the bundled catalogue selects November, December and January on the London
   const bricksetJanuary = bricksetMonthly.releases.filter(({ launchDate }) => launchDate.startsWith('2027-01-'));
   assert.equal(bricksetJanuary.length, 47);
   for (const { set } of bricksetJanuary) assert.ok(januarySets.includes(set), set);
-  for (const announced of ['71054', '11391']) {
+  for (const announced of ['71054', '11391', '31222', '11394']) {
     assert.ok(januarySets.includes(announced), announced);
     assert.ok(!bricksetJanuary.some(({ set }) => set === announced), announced);
   }
