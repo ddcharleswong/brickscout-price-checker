@@ -17,6 +17,7 @@ import { legoUkCatalogueProducts } from './lego-uk-catalogue-products';
 import { adventCalendarProducts } from './advent-calendar-products';
 import { announcedSets } from './announced-sets-2026-11';
 import { rebrickableCatalogueProducts } from './rebrickable-catalogue-products';
+import { theEntertainerProducts } from './the-entertainer-products';
 import { taiwanProducts } from './taiwan-products';
 import {
   legoUkOfficialPrices,
@@ -16475,6 +16476,7 @@ const twOnlyProducts: Product[] = taiwanProducts
       'Taiwan retail listing from BidBuy4U. UK and Hong Kong prices are not yet verified.',
     color: ['#c74060', '#1768e5', '#18845d', '#8d65b8', '#d7782f'][index % 5],
   }));
+const theEntertainerSetNumbers = new Set(theEntertainerProducts.map(({ set }) => set));
 const catalogueProducts: Product[] = [
   ...baseProducts.map((p) => {
     const hongKong = hkReference[p.set];
@@ -16489,6 +16491,7 @@ const catalogueProducts: Product[] = [
   ...legoUkCatalogueProducts,
   ...rebrickableCatalogueProducts,
   ...adventCalendarProducts,
+  ...theEntertainerProducts,
 ];
 const collectibleMinifigureSetNumbers = new Set([
   '71021',
@@ -16604,6 +16607,8 @@ export const trackedCatalogueProducts: Product[] = [
     !carousellProducts.some((product) => product.set === set),
   ).map(bricksetProduct))
   .map((p) => {
+    // The Entertainer catalogue entries use only their feed for product data.
+    if (theEntertainerSetNumbers.has(p.set)) return p;
     const officialPrice = legoUkOfficialPrices[p.set];
     const storeListing = legoUkNewStoreListings[p.set];
     return officialPrice || storeListing
@@ -16737,6 +16742,6 @@ export function serializeProduct(product: Product): Product {
   return {
     ...withProductAssets(product),
     observations,
-    officialHistory: officialUkPricesForSet(product.set),
+    officialHistory: theEntertainerSetNumbers.has(product.set) ? [] : officialUkPricesForSet(product.set),
   };
 }

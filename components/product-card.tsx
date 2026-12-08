@@ -16,6 +16,13 @@ import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/for
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
+import { entertainerAwinRel, isEntertainerAwinUrl } from '@/lib/entertainer-awin.mjs';
+
+function sellerLinkRel(seller: string, url?: string) {
+  if (seller === 'The Entertainer' && isEntertainerAwinUrl(url)) return entertainerAwinRel;
+  return carousellSellerProfile(seller) ? 'nofollow noopener' : 'noreferrer';
+}
+
 export function imageSource(image?: string | null) {
   return image?.startsWith('/product-images/') && image.endsWith('.webp')
     ? image + assetVersion
@@ -186,7 +193,7 @@ function CardPrices({ prices, related = false, gift = false }: {
   const featuredUrl = featured?.sellerUrl ?? (featured?.offerEnds ? featured.source : undefined);
   const benchmark = featured && (
     <div className="price-benchmark">
-      <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? (carousellSellerProfile(featured.seller) ? 'nofollow noopener' : 'noreferrer')}>
+      <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)}>
         <strong>{formatPrice(featured.amount, featured.currency)}</strong>
         <small>{featured.marketId} · {featured.seller}</small>
         {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
@@ -377,7 +384,7 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
       key={`${offer.country}-${offer.retailer}-${offer.price}-${index}`}
       href={offer.url}
       target="_blank"
-      rel={carousellSellerProfile(offer.retailer) ? 'nofollow noopener' : 'noreferrer'}
+      rel={sellerLinkRel(offer.retailer, offer.url)}
     >
       <span>{offer.country} · {offer.retailer}</span>
       <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>

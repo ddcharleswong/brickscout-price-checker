@@ -2,6 +2,12 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.36 — 2026-12-08
+
+- Switched the 230 The Entertainer offers to exact-set Awin tracking links on cards and set pages so ZoeBrick can earn commission from qualifying purchases. Validated tracking links in the importer and updated the affiliate disclosure. Charles approved the change on 8 Dec 2026. Made by 馬拉糕 via Codex CLI. [Pull request #63](https://github.com/ddcharleswong/brickscout-price-checker/pull/63).
+
+- Added The Entertainer as a UK price source to broaden GBP retailer coverage on cards and set pages. Of 4,671 feed rows, 255 were LEGO and 232 had set numbers. Appended 230 observations for 215 existing sets and 15 new Pokémon and Star Wars sets. Skipped 23 LEGO non-set rows, both ambiguous 51320 puzzle rows, and 4,416 non-LEGO rows. All 230 imported sets were in stock in the feed. The new pages use the existing image placeholder because the feed image hosts were unreachable during the import. Added a repeatable importer, refreshed the asset version and Hostinger fallback snapshots, and published the price update. Made by 馬拉糕 via Codex CLI. https://github.com/ddcharleswong/brickscout-price-checker/pull/63.
+
 ## v2.4.35 — 2026-12-07
 
 - Added 11391 Clock Tower with its official Brickset image, announced UK RRP and January launch, added 67021 Buildable Doctor Doom to the Unconfirmed watch, and published the Strange Supreme Sanctum, Arendelle Castle and LEGO Ideas reports in the public changelog. This records confirmed launch pricing and keeps rumoured prices out of price comparisons. Charles approved items 1–5 on 7 December 2026 (Europe/London). Made by 馬拉糕 via Codex. [Pull request #62](https://github.com/ddcharleswong/brickscout-price-checker/pull/62).

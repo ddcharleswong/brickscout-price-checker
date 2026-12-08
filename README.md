@@ -14,6 +14,7 @@ ZoeBrick is a LEGO price-comparison site. It brings together UK, Hong Kong, and 
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
 - UK member prices: the [Costco UK LEGO category](https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/c/cos_4.1.6) supplies dated GBP offers with direct product links for verified set matches. Costco publishes these prices for [members and online-only annual subscribers](https://www.costco.co.uk/how-we-differ).
+- UK retailer asking prices: The Entertainer supplies in-stock GBP offers via its Awin product feed, with per-product Awin tracking links.
 - Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
 - Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
@@ -223,7 +224,9 @@ dated catalogue prices with recorded offer links can also contribute to history.
 Every displayed price links to its recorded HTTPS source. Use the exact listing
 or product page when recorded. Otherwise, use the recorded seller profile or
 other seller URL for that observation, including a search or category page.
-Use plain seller-owned URLs without affiliate parameters. Keep observations
+Use plain seller-owned URLs without affiliate parameters except for approved affiliate links.
+For The Entertainer UK, Charles approved on 8 Dec 2026 recording the per-product `aw_deep_link` from the Awin feed for the exact set number, with publisher `3170632` and merchant `1736`.
+Keep observations
 with no recorded HTTPS link in the source data and omit their prices from
 current offers. Carousell
 snapshots are seller asking prices. Never invent prices, links, product facts
@@ -251,7 +254,7 @@ Use `--list` to inspect targets without fetching, `--limit=50` to bound a pass, 
 
 Discovery starts with recorded HTTPS observations, then adds existing catalogue and snapshot URLs. It covers BidBuy4U boxed product pages, HobbyDigi English and Hong Kong Chinese URLs, official LEGO UK and any recorded official LEGO HK/TW product URLs, Kidsland and LCSTW. The script uses only existing URLs and product slugs.
 
-Every appended observation requires a valid HTTPS `sellerUrl` and records its Europe/London fetch date. Unchanged prices also get a dated observation. Existing rows and catalogue snapshots are preserved. LEGO UK uses exact-set Product JSON-LD and skips unresolved discounts. BidBuy4U requires an exact title and canonical URL plus main NT$ price controls. HobbyDigi search parsing requires one exact LEGO product title in the main results, with matching visible HK$ and Magento final-price values. HobbyDigi Hong Kong Chinese product parsing also requires the recorded canonical URL and a single exact-set Product JSON-LD offer in HKD. Kidsland, LCSTW and official LEGO HK/TW targets are reported as skipped when their storefront prices cannot be verified by a parser. Uncertain product matches, recommendations, ambiguous prices and currency mismatches supply no observation. Cards and market panels use the recorded pay-today `amount`. The optional `listAmount` preserves clearly labelled regular or list prices. Plain seller URLs only. No affiliate parameters, logins or block bypasses.
+Every appended observation requires a valid HTTPS `sellerUrl` and records its Europe/London fetch date. Unchanged prices also get a dated observation. Existing rows and catalogue snapshots are preserved. LEGO UK uses exact-set Product JSON-LD and skips unresolved discounts. BidBuy4U requires an exact title and canonical URL plus main NT$ price controls. HobbyDigi search parsing requires one exact LEGO product title in the main results, with matching visible HK$ and Magento final-price values. HobbyDigi Hong Kong Chinese product parsing also requires the recorded canonical URL and a single exact-set Product JSON-LD offer in HKD. Kidsland, LCSTW and official LEGO HK/TW targets are reported as skipped when their storefront prices cannot be verified by a parser. Uncertain product matches, recommendations, ambiguous prices and currency mismatches supply no observation. Cards and market panels use the recorded pay-today `amount`. The optional `listAmount` preserves clearly labelled regular or list prices. Use the seller URL rules above. Avoid logins and block bypasses.
 
 Requests use an identifying User-Agent and at least 1.5 seconds between starts on the same host. HTTP 429, repeated HTTP 403, challenges and transport failures stop the host. The script does not follow redirects or automatically retry failed requests. Each normal run writes `docs/recrawl-YYYY-MM-DD.json` with per-target outcomes and `docs/recrawl-YYYY-MM-DD.md` with coverage, stopped hosts and changes from previous recorded amounts for the same seller, set and market. Run parser and append checks with `node --test scripts/recrawl-prices.test.mjs`.
 
@@ -402,3 +405,12 @@ as described in the [price update procedure](docs/PRICE-UPDATE-PROCEDURE.md).
 Include the generated URL map, redirect changes and refreshed fallbacks in
 the PR. A human reviews the PR, and merging to `main` and deploying live
 requires Charles's explicit approval.
+
+### The Entertainer UK product feed
+
+Run `node scripts/import-the-entertainer-feed.mjs <path-to-feed.csv|csv.gz> [--write]`.
+The default run reports coverage without writing. With `--write`, the importer appends
+verified in-stock GBP observations and replaces the cleaned snapshot in
+`data/the-entertainer-lego.json`. Keep the original download's modification
+timestamp so its London calendar date is recorded as the feed date on reruns.
+The importer counts and skips invalid tracking links. Out-of-stock and missing rows leave earlier observations intact.

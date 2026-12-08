@@ -70,6 +70,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
+        <h2>The Entertainer UK prices</h2>
+        <p style={bodyStyle}>
+          The Entertainer joins ZoeBrick as a UK price source with in-stock prices for 230 sets,
+          including 15 new Pokémon and Star Wars sets in the catalogue.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-07">7 December 2026</time></p>
         <h2>LEGO Clock Tower announced</h2>
         <p style={bodyStyle}>
