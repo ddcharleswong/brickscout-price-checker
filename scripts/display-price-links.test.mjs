@@ -265,13 +265,15 @@ test('page snow uses the Christmas build-date gate', () => {
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {
-  for (const [set, amount, list] of [['11386', 6400, 7999], ['11390', 4320, 4799]]) {
+  for (const [set, amount, list, checked] of [
+    ['11386', 6400, 7999, '2026-12-08'], ['11390', 4320, 4799, '2026-11-28'],
+  ]) {
     const p = applyDatedPrices({ set, twPrice: list });
     const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);
-    assert.equal(p.checked, '2026-11-28');
+    assert.equal(p.checked, checked);
     assert.equal(offer.checked, '2026-11-21');
   }
   const search = applyDatedPrices({ set: '10214' });
@@ -670,7 +672,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261207a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261208a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

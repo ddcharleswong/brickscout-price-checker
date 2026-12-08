@@ -14,6 +14,7 @@ ZoeBrick is a LEGO price-comparison site. It brings together UK, Hong Kong, and 
 - LEGO UK official GBP list prices: exact set-number matches on LEGO UK product pages
 - Current LEGO UK store price and availability snapshot: [New LEGO Sets and Toys](https://www.lego.com/en-gb/categories/new-sets-and-products), matched to exact LEGO product URLs
 - UK member prices: the [Costco UK LEGO category](https://www.costco.co.uk/Toys-Baby-Child/Toys-Games/Lego-Construction-Toys/c/cos_4.1.6) supplies dated GBP offers with direct product links for verified set matches. Costco publishes these prices for [members and online-only annual subscribers](https://www.costco.co.uk/how-we-differ).
+- UK retailer asking prices: The Entertainer supplies in-stock GBP offers via its Awin product feed, with direct thetoyshop.com product links.
 - Hong Kong retail asking prices: [HobbyDigi's Traditional Chinese Hong Kong LEGO catalogue](https://www.hobbydigi.com/zh_hant_hk/lego), with exact product-page URLs in the dated observations.
 - Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
@@ -402,3 +403,12 @@ as described in the [price update procedure](docs/PRICE-UPDATE-PROCEDURE.md).
 Include the generated URL map, redirect changes and refreshed fallbacks in
 the PR. A human reviews the PR, and merging to `main` and deploying live
 requires Charles's explicit approval.
+
+### The Entertainer UK product feed
+
+Run `node scripts/import-the-entertainer-feed.mjs <path-to-feed.csv|csv.gz> [--write]`.
+The default run reports coverage without writing. With `--write`, the importer appends
+verified in-stock GBP observations and replaces the cleaned snapshot in
+`data/the-entertainer-lego.json`. Keep the original download's modification
+timestamp so its London calendar date is recorded as the feed date on reruns.
+Out-of-stock and missing rows leave earlier observations intact.

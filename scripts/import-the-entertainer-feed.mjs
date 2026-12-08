@@ -1,0 +1,160 @@
+import { open, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { randomUUID } from 'node:crypto';
+import { appendObservation, httpsSellerUrl, replacePriceFile } from './recrawl-prices.mjs';
+import { londonDate, parseCsv } from './sync-rebrickable-catalogue.mjs';
+
+const data = new URL('../data/', import.meta.url);
+const pricesFile = new URL('prices.json', data);
+const snapshotFile = new URL('the-entertainer-lego.json', data);
+const importLock = new URL('the-entertainer-import.lock', data);
+const seller = 'The Entertainer';
+const columns = [
+  'product_name', 'brand_name', 'model_number', 'mpn', 'search_price', 'currency',
+  'in_stock', 'merchant_deep_link', 'merchant_image_url', 'large_image', 'ean',
+];
+const exactSetNumber = /^\d{4,6}$/;
+
+function retailerUrl(value) {
+  const url = httpsSellerUrl(value);
+  return url && /^(?:www\.)?thetoyshop\.com$/.test(url.host) && !/\s/.test(value) ? url : null;
+}
+
+export function readEntertainerFeed(bytes, feedDate) {
+  const csv = bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes;
+  const rows = parseCsv(csv.toString('utf8'), columns, 'The Entertainer');
+  const counts = {
+    feedRows: rows.length, legoRows: 0, setRows: 0, nonLego: 0, nonSet: 0,
+    ambiguous: 0, outOfStock: 0, invalid: 0,
+  };
+  const candidates = new Map();
+  for (const row of rows) {
+    if (!/\blego\b/i.test(row.product_name) && !/^lego/i.test(row.brand_name)) {
+      counts.nonLego++;
+      continue;
+    }
+    counts.legoRows++;
+    const numbers = [...new Set([row.model_number, row.mpn].filter((number) => exactSetNumber.test(number)))];
+    if (!numbers.length) {
+      counts.nonSet++;
+      continue;
+    }
+    counts.setRows++;
+    for (const number of numbers) {
+      const group = candidates.get(number) ?? [];
+      group.push(numbers.length === 1 ? row : null);
+      candidates.set(number, group);
+    }
+    if (numbers.length > 1) counts.ambiguous++;
+  }
+
+  const products = [];
+  for (const [setNumber, group] of candidates) {
+    const [row] = group;
+    if (setNumber === '51320' || group.length !== 1 || !row) {
+      counts.ambiguous += group.filter(Boolean).length;
+      continue;
+    }
+    const url = row.merchant_deep_link;
+    const parsedUrl = retailerUrl(url);
+    if (/\/(?:games|gaming|lifestyle-and-homewares\/storage)\//i.test(parsedUrl?.pathname ?? '') ||
+        /\b(?:download code|storage brick|party game)\b/i.test(row.product_name) ||
+        /^(?:Nintendo Switch|PlayStation|Xbox)\b/i.test(row.product_name)) {
+      counts.nonSet++;
+      continue;
+    }
+    if (row.in_stock !== '1') {
+      counts.outOfStock++;
+      continue;
+    }
+    const price = Number(row.search_price);
+    const name = row.product_name.trim().replace(/^LEGO\s+/i, '');
+    if (!parsedUrl || parsedUrl.search || parsedUrl.hash || row.currency !== 'GBP' ||
+        !/^\d+(?:\.\d{1,2})?$/.test(row.search_price) || !Number.isFinite(price) || price <= 0 || !name) {
+      counts.invalid++;
+      continue;
+    }
+    products.push({
+      setNumber, name, price, url,
+      image: [row.merchant_image_url, row.large_image].find(retailerUrl) ?? null,
+      ...(/^\d{8,14}$/.test(row.ean) && { ean: row.ean }),
+      inStock: true, feedDate,
+    });
+  }
+  products.sort((a, b) => a.setNumber.localeCompare(b.setNumber));
+  return { products, counts };
+}
+
+export function appendEntertainerPrices(original, products) {
+  // Last entry for a set on a given day wins, including corrected amounts.
+  const existing = new Map(JSON.parse(original)
+    .filter((row) => row.marketId === 'UK' && row.seller === seller)
+    .map((row) => [`${row.setNumber}/${row.checkedDate}`, row]));
+  let next = original;
+  let appended = 0;
+  for (const { setNumber, price, url, feedDate } of products) {
+    const key = `${setNumber}/${feedDate}`;
+    const prior = existing.get(key);
+    if (prior?.amount === price && prior.sellerUrl === url && prior.availability === 'In stock') continue;
+    const record = {
+      setNumber, marketId: 'UK', seller, sellerUrl: url, amount: price, currency: 'GBP',
+      checkedDate: feedDate,
+      source: `${seller} Awin product feed, ${new Intl.DateTimeFormat('en-GB', {
+        dateStyle: 'medium', timeZone: 'UTC',
+      }).format(new Date(feedDate))}`,
+      sourceType: 'retailer-ask', availability: 'In stock',
+    };
+    next = appendObservation(next, record);
+    existing.set(key, record);
+    appended++;
+  }
+  return { next, appended };
+}
+
+async function importFeed(path, write) {
+  const [bytes, file, original] = await Promise.all([readFile(path), stat(path), readFile(pricesFile, 'utf8')]);
+  const feedDate = londonDate(file.mtime);
+  const { products, counts } = readEntertainerFeed(bytes, feedDate);
+  const { next, appended } = appendEntertainerPrices(original, products);
+  if (write) {
+    if (appended) await replacePriceFile(pricesFile, original, next);
+    const snapshot = JSON.stringify(products, null, 2) + '\n';
+    if (snapshot !== await readFile(snapshotFile, 'utf8').catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    })) {
+      const pending = new URL(`the-entertainer-lego.${randomUUID()}.tmp`, data);
+      try {
+        await writeFile(pending, snapshot, { flag: 'wx' });
+        await rename(pending, snapshotFile);
+      } finally {
+        await rm(pending, { force: true });
+      }
+    }
+  }
+  console.log(JSON.stringify({ mode: write ? 'write' : 'dry-run', feedDate, ...counts,
+    imported: products.length, appended }, null, 2));
+}
+
+async function main([path, ...options]) {
+  if (!path || path.startsWith('--') || options.length > 1 || options.some((arg) => arg !== '--write')) {
+    throw new Error('Usage: node scripts/import-the-entertainer-feed.mjs <path-to-feed.csv|csv.gz> [--write]');
+  }
+  const write = options.includes('--write');
+  if (!write) return importFeed(path, false);
+  const lock = await open(importLock, 'wx');
+  try {
+    await importFeed(path, true);
+  } finally {
+    await lock.close();
+    await unlink(importLock);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

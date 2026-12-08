@@ -16,6 +16,7 @@ const retailerHomepages = new Map([
   ['LEGO Certified Store HK (Kidsland)', 'https://lego.kidslandgroup.com/'],
   ['LEGO UK', 'https://www.lego.com/en-gb/'],
   ['Smyths Toys', 'https://www.smythstoys.com/'],
+  ['The Entertainer', 'https://www.thetoyshop.com/'],
   ['toysdotcom (Carousell)', 'https://www.carousell.com.hk/'],
 ]);
 
