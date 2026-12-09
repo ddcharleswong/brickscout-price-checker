@@ -475,7 +475,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
 
   const items = products.map((product) => ({
     product,
-    prices: productPrices(product),
+    prices: productPrices(product, asOf),
     image: imagePaths(product, outDir, localWebp),
   }));
   const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>

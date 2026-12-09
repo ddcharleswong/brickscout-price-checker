@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.42 — 2026-12-09
+
+- Imported 842 LEGO UK, 58 Costco UK, and 1 BuyMyBricks price from the revised 9 December Hermes CSV at Charles’s request. Exact LEGO UK product links were taken from the CSV where valid. The local product URL workaround applies only to rows without a proper CSV product URL and resolved one row. The import skipped 2,558 `未查到` (not found) rows and 237 Entertainer rows covered by the daily Awin feed. One LEGO UK price was unchanged. Made by 馬拉糕 via Codex on 9 December 2026. PR_URL_TBD
+
 ## v2.4.41 — 2026-12-08
 
 - Added an importer for Charles’s Hermes agent and imported five UK prices for London (21034) from John Lewis, Coolshop, LEGO UK, Smyths Toys, and Hamleys. Cards and set pages show the checked date and omit availability for Hermes prices. Made by 馬拉糕 via Codex on 8 December 2026 at Charles’s request. [Pull request #68](https://github.com/ddcharleswong/brickscout-price-checker/pull/68).

@@ -1,3 +1,4 @@
+import { latestLinkedPrices } from '@/lib/price-types';
 import { hermesSourceType } from '../lib/hermes-prices.mjs';
 import bricksetMonthly from '@/data/brickset-monthly-releases.json';
 import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs';
@@ -9,7 +10,7 @@ import { canonicalCategoryLabel } from './catalogue-categories';
 import manifest from '@/data/product-image-manifest.json';
 import localSources from '@/data/product-image-local-sources.json';
 import { createProductImageLookup } from '@/lib/product-image-manifest.mjs';
-import { latestLinkedPricesForSet, pricesForSet } from '@/lib/price-data';
+import { pricesForSet } from '@/lib/price-data';
 import { officialUkSaleDiscount } from '@/lib/format-price';
 import { officialUkPricesForSet } from '@/lib/official-trend-prices';
 import { isSellerPriceUrl } from '@/lib/source-url';
@@ -16689,7 +16690,7 @@ export function applyDatedPrices(p: Product): Product {
     next.twAvailability = undefined;
   }
   let latestCheck = '';
-  for (const row of latestLinkedPricesForSet(p.set)) {
+  for (const row of latestLinkedPrices(pricesForSet(p.set).filter((offer) => offer.sourceType !== hermesSourceType))) {
     if (!row.sellerUrl || row.offerEnds) continue;
     const reference = row.amount;
     if (row.checkedDate > latestCheck) latestCheck = row.checkedDate;
@@ -16710,7 +16711,7 @@ export function applyDatedPrices(p: Product): Product {
     if (
       row.marketId === 'UK' &&
       row.seller === p.retailer &&
-      row.sourceType !== 'official-rrp' && row.sourceType !== hermesSourceType
+      row.sourceType !== 'official-rrp'
     ) {
       next.price = reference;
       next.source = row.sellerUrl;
