@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.42 — 2026-12-09
 
-- Imported 842 LEGO UK, 58 Costco UK, and 1 BuyMyBricks price from the revised 9 December Hermes CSV at Charles’s request. Exact LEGO UK product links were taken from the CSV where valid. The local product URL workaround applies only to rows without a proper CSV product URL and resolved one row. The import skipped 2,558 `未查到` (not found) rows and 237 Entertainer rows covered by the daily Awin feed. One LEGO UK price was unchanged. Made by 馬拉糕 via Codex on 9 December 2026. PR_URL_TBD
+- Imported 842 LEGO UK, 58 Costco UK, and 1 BuyMyBricks price from the revised 9 December Hermes CSV at Charles’s request. Exact LEGO UK product links were taken from the CSV where valid. The local product URL workaround applies only to rows without a proper CSV product URL and resolved one row. The import skipped 2,558 `未查到` (not found) rows and 237 Entertainer rows covered by the daily Awin feed. One LEGO UK price was unchanged. Made by 馬拉糕 via Codex on 9 December 2026. [Pull request #69](https://github.com/ddcharleswong/brickscout-price-checker/pull/69).
 
 ## v2.4.41 — 2026-12-08
 
