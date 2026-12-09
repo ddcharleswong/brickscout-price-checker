@@ -1,3 +1,4 @@
+import { hermesSourceType } from './hermes-prices.mjs';
 import type { PriceRecord } from './price-types';
 
 // Unscheduled sale observations stay current through day 30.
@@ -25,5 +26,22 @@ export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
 }
 
 export function currentPriceRows(prices: PriceRecord[], asOf = displayBuildDate) {
-  return prices.filter((price) => isCurrentOffer(price, asOf));
+  const current = prices.filter((price) => isCurrentOffer(price, asOf));
+  const isLegoUk = (row: PriceRecord) => row.marketId === 'UK' && row.seller === 'LEGO UK';
+  const hermesSets = new Set(current.filter((row) => isLegoUk(row) &&
+    row.sourceType === hermesSourceType).map((row) => row.setNumber));
+  if (!hermesSets.size) return current;
+
+  // Keep the latest LEGO UK price when Hermes data is present. The price
+  // history pipeline continues to use the full set of observations.
+  const latest = new Map<string, PriceRecord>();
+  for (const row of current) {
+    if (!isLegoUk(row) || !hermesSets.has(row.setNumber)) continue;
+    const previous = latest.get(row.setNumber);
+    if (!previous || row.checkedDate > previous.checkedDate ||
+        (row.checkedDate === previous.checkedDate && row.sourceType === hermesSourceType)) {
+      latest.set(row.setNumber, row);
+    }
+  }
+  return current.filter((row) => !isLegoUk(row) || !latest.has(row.setNumber) || latest.get(row.setNumber) === row);
 }

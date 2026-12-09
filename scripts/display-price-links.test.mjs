@@ -418,7 +418,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.deepEqual([...priceBlock.matchAll(/--price-step:(\d+)%/g)].map(([, step]) => Number(step)),
     [0, 20, 40, 60, 80, 100]);
   const offerRows = (html) => [...html.matchAll(
-    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official (?:RRP|store)<\/small>)?<\/a>/g,
+    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official (?:RRP|store)<\/small>|<small><time[^>]*>[^<]+<\/time><\/small>)?<\/a>/g,
   )].map(([, seller, amount]) => [seller, amount]);
   assert.deepEqual(offerRows(listed.replace(disclosure[0], '')), remaining10371Offers.slice(0, 2));
   assert.deepEqual(offerRows(disclosure[1]), remaining10371Offers.slice(2));
@@ -428,7 +428,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
 
 test('a card with only an announced RRP has no sort banner, scale or border step', () => {
   const p = products.find(({ set }) => set === '71054');
-  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf: '2026-12-07' }));
   assert.match(markup, /Official RRP \(announced\)/);
   assert.doesNotMatch(markup, /price-sort-heading|price-scale|--price-step|price-rank/);
 });
@@ -638,6 +638,7 @@ test('Costco member price flows through linked catalogue and cards', () => {
 });
 
 test('announced RRPs are linked references outside the cheapest-offer ranking', () => {
+  const asOf = '2026-12-07';
   for (const [set, amount, launch, checked = '2026-11-21'] of [
     ['21375', 349.99, '27 November 2026'],
     ['40976', 26.99, '2027-01-01', '2026-12-02'],
@@ -649,7 +650,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     const matches = products.filter((p) => p.set === set);
     assert.equal(matches.length, 1, set);
     const [p] = matches;
-    const prices = productPrices(p);
+    const prices = productPrices(p, asOf);
     const official = prices.find((row) => row.sourceType === 'official-rrp');
     assert.equal(official.amount, amount);
     assert.equal(official.currency, 'GBP');
@@ -658,9 +659,9 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     assert.equal(official.checkedDate, checked);
     assert.equal(official.announcedLaunch, launch);
     assert.equal(official.sellerUrl, 'https://www.lego.com/en-gb/');
-    const winner = cheapestOffer(prices, testRates)?.offer;
+    const winner = cheapestOffer(prices, testRates, asOf)?.offer;
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
-    const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+    const card = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf }));
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
     assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
     assert.doesNotMatch(card, /Launch |Checked 2026-11-21/);
@@ -672,7 +673,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261208f"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261209a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

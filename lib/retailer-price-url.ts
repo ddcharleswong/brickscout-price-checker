@@ -11,7 +11,6 @@ const retailerHomepages = new Map([
   ['BidBuy4U', 'https://www.bidbuy4u.com.tw/'],
   ['BrickDeal', 'https://www.carousell.com.hk/'],
   ['BrickDeal (Carousell)', 'https://www.carousell.com.hk/'],
-  ['BuyMyBricks', 'https://www.buymybricks.com/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],
   ['LEGO Authorized Store Taiwan (LCSTW)', 'https://www.lcstw.com.tw/'],
   ['LEGO Certified Store HK (Kidsland)', 'https://lego.kidslandgroup.com/'],

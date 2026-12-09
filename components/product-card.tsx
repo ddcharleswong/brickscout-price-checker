@@ -106,7 +106,7 @@ function getCardPrices(p: Product, asOf = displayBuildDate) {
   return prices;
 }
 function computeCardPrices(p: Product, asOf: string) {
-  const recorded = productPrices(p);
+  const recorded = productPrices(p, asOf);
   const prices = currentPriceRows(recorded, asOf);
   const cheapest = displayCheapest(p.set, prices, asOf, 0);
   const announcedRrp = prices.find((row) => row.sourceType === 'official-rrp' && row.announcedLaunch &&

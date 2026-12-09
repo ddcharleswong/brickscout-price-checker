@@ -1,3 +1,5 @@
+import { displayBuildDate } from './display-date';
+import { hermesSourceType } from './hermes-prices.mjs';
 import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import type { Product as CatalogueProduct } from '../app/catalogue-types';
 import { verifiedObservationDate } from './observation-date.mjs';
@@ -93,8 +95,9 @@ export function historicalProductPrices(product: CatalogueProduct) {
       markets.some(({ id, currency }) => id === row.marketId && currency === row.currency));
 }
 
-export function productPrices(product: CatalogueProduct) {
-  const records = productPriceRecords(product);
+export function productPrices(product: CatalogueProduct, asOf = displayBuildDate) {
+  const records = productPriceRecords(product).filter((row) =>
+    row.sourceType !== hermesSourceType || row.checkedDate <= asOf);
   const prices = latestLinkedPrices(records);
   const timedDates = new Map<string, string>();
   const sellerKey = (row: PriceRecord) => JSON.stringify([row.marketId, row.seller.trim().toLowerCase()]);

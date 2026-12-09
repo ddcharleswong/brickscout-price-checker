@@ -70,6 +70,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-09">9 December 2026</time></p>
+        <h2>UK retailer price refresh</h2>
+        <p style={bodyStyle}>
+          Added 842 LEGO UK, 58 Costco UK and one BuyMyBricks price to set pages and catalogue cards.
+          We used an existing LEGO UK product link where the CSV lacked a valid one.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-08">8 December 2026</time></p>
         <h2>UK retailer prices for London (21034)</h2>
         <p style={bodyStyle}>

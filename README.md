@@ -420,7 +420,12 @@ The importer counts invalid tracking links and feed sets outside the catalogue.
 
 Run `node scripts/import-hermes-prices.mjs <path-to-csv> [--dry-run]` to import
 Charles’s Hermes CSV. The importer reads the local file, matches exact catalogue
-set numbers and known UK retailer domains, and appends changed GBP prices or
-product links while preserving earlier observations. Use `--dry-run` to preview
-the counts without writing. Hermes prices show the London check date and omit
-availability. Amazon rows are skipped.
+set numbers and known UK retailer domains, and appends GBP retailer observations
+while preserving price history. It skips `未查到` (not found), Amazon, and The
+Entertainer rows. The daily Awin feed covers The Entertainer. LEGO UK rows use
+the CSV URL when it points to an exact-set product page on `www.lego.com` with a
+lowercase slug. For other CSV URLs, the importer looks for an exact-set product
+link in recorded UK observations and then the local catalogue. It skips the
+row if neither provides a link. Hermes prices show the London check date and
+omit availability. The JSON summary includes per-store counts and distinguishes
+CSV product links from fallback links. Use `--dry-run` to preview the import.
