@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { appendEntertainerPrices, readEntertainerFeed } from './import-the-entertainer-feed.mjs';
 
+const catalogueSets = new Set(['72155', '75421']);
 const feedDate = '2026-12-08';
 const url = 'https://www.thetoyshop.com//construction-toys/building-blocks/Example/p/123';
 const tracking = 'https://www.awin1.com/pclick.php?p=123&a=3170632&m=1736';
@@ -69,7 +70,7 @@ test('skips and counts malformed or unapproved Awin links', () => {
 test('preserves history and appends dated checks and corrections without duplicating a rerun', () => {
   const original = '[{"setNumber":"72155","seller":"LEGO UK","amount":20}]\n';
   const feed = readEntertainerFeed(csv([valid]), feedDate);
-  const first = appendEntertainerPrices(original, feed);
+  const first = appendEntertainerPrices(original, feed, catalogueSets);
   assert.equal(first.appended, 1);
   assert.deepEqual(JSON.parse(first.next), [...JSON.parse(original), {
     setNumber: '72155', marketId: 'UK', seller: 'The Entertainer', sellerUrl: tracking,
@@ -77,45 +78,61 @@ test('preserves history and appends dated checks and corrections without duplica
     source: 'The Entertainer Awin product feed, 8 Dec 2026',
     sourceType: 'retailer-ask', availability: 'In stock',
   }]);
-  assert.equal(appendEntertainerPrices(first.next, feed).appended, 0);
+  assert.equal(appendEntertainerPrices(first.next, feed, catalogueSets).appended, 0);
 
   const corrected = { ...feed, products: [{ ...feed.products[0], price: 13 }] };
-  const second = appendEntertainerPrices(first.next, corrected);
+  const second = appendEntertainerPrices(first.next, corrected, catalogueSets);
   assert.equal(second.appended, 1);
-  assert.equal(appendEntertainerPrices(second.next, corrected).appended, 0);
+  assert.equal(appendEntertainerPrices(second.next, corrected, catalogueSets).appended, 0);
 
   const updatedLink = { ...corrected, products: [{ ...corrected.products[0], url: tracking.replace('p=123', 'p=456') }] };
-  const third = appendEntertainerPrices(second.next, updatedLink);
+  const third = appendEntertainerPrices(second.next, updatedLink, catalogueSets);
   assert.equal(third.appended, 1);
   assert.equal(JSON.parse(third.next).at(-1).sellerUrl, updatedLink.products[0].url);
-  assert.equal(appendEntertainerPrices(third.next, updatedLink).appended, 0);
-  const nextDay = appendEntertainerPrices(third.next, { ...updatedLink, feedDate: '2026-12-09' });
+  assert.equal(appendEntertainerPrices(third.next, updatedLink, catalogueSets).appended, 0);
+  const nextDay = appendEntertainerPrices(third.next, { ...updatedLink, feedDate: '2026-12-09' }, catalogueSets);
   assert.equal(nextDay.next, third.next);
   assert.equal(nextDay.unchanged, 1);
 });
 
 test('retains the last price and link on dropout or explicit stockout and restores a reappearing offer', () => {
   const sample = listing('Second set', '75421');
-  const first = appendEntertainerPrices('[]', readEntertainerFeed(csv([valid, sample]), feedDate));
+  const first = appendEntertainerPrices('[]', readEntertainerFeed(csv([valid, sample]), feedDate), catalogueSets);
   for (const unavailable of [
     [sample],
     [sample, listing('Sample set', '72155', { stock: 'false', price: '1' })],
     [sample, listing('Sample set', '72155', { status: 'out_of_stock', awin: '' })],
   ]) {
     const feed = readEntertainerFeed(csv(unavailable), feedDate);
-    const second = appendEntertainerPrices(first.next, feed);
+    const second = appendEntertainerPrices(first.next, feed, catalogueSets);
     assert.equal(second.markedOutOfStock, 1);
     assert.equal(second.appended, 1);
     assert.equal(second.unchanged, 1);
     const before = JSON.parse(first.next);
     assert.deepEqual(JSON.parse(second.next), [...before, { ...before[0], availability: 'Out of stock' }]);
-    assert.equal(appendEntertainerPrices(second.next, feed).appended, 0);
+    assert.equal(appendEntertainerPrices(second.next, feed, catalogueSets).appended, 0);
 
     const reappeared = readEntertainerFeed(csv([valid, sample]), '2026-12-09');
-    const restored = appendEntertainerPrices(second.next, reappeared);
+    const restored = appendEntertainerPrices(second.next, reappeared, catalogueSets);
     assert.equal(restored.restoredInStock, 1);
     assert.equal(restored.appended, 1);
     assert.equal(JSON.parse(restored.next).at(-1).availability, 'In stock');
-    assert.equal(appendEntertainerPrices(restored.next, reappeared).appended, 0);
+    assert.equal(appendEntertainerPrices(restored.next, reappeared, catalogueSets).appended, 0);
   }
+});
+
+test('skips new and carried-forward offers for sets outside the catalogue', () => {
+  const priorFeed = readEntertainerFeed(csv([listing('Removed set', '21264')]), feedDate);
+  const prior = appendEntertainerPrices('[]', priorFeed, new Set(['21264'])).next;
+  const feed = readEntertainerFeed(csv([
+    valid,
+    listing('Unknown set', '21265'),
+    listing('Removed set', '21264', { stock: '0' }),
+  ]), '2026-12-10');
+  const result = appendEntertainerPrices(prior, feed, catalogueSets);
+  assert.equal(result.appended, 1);
+  assert.equal(result.markedOutOfStock, 0);
+  const rows = JSON.parse(result.next);
+  assert.deepEqual(rows.slice(0, -1), JSON.parse(prior));
+  assert.equal(rows.at(-1).setNumber, '72155');
 });

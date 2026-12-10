@@ -150,7 +150,7 @@ function priceRowAttributes(winning, amazon = false) {
 
 function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
   const { announcedRrpLabel, offerSourceLabel, publicOfferAvailability, isSellerPriceUrl, carousellSellerProfile,
-    displayCheapest, freshAmazonPrice, amountInGbp, comparableOfferGbp, formatPrice, asOf } = details;
+    displayCheapest, freshAmazonPrice, amountInGbp, displayOfferGbp, formatPrice, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
   const amazon = amazonUkOffer(product.set);
@@ -176,7 +176,7 @@ function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
     const unavailable = isUnavailableEntertainerOffer(price.seller, price.marketId, price.availability);
     const official = price.sourceType === 'official-rrp' || price.sourceType === 'official-store';
     const seller = href ? `<a href="${href}"${sponsored ? entertainerLinkAttributes : `${carousell ? ' target="_blank"' : ''} rel="nofollow noopener"`}>${escape(price.seller)}</a>` : escape(price.seller);
-    return { winning, gbp, priced: true, comparable: comparableOfferGbp(price, exchangeRates.rates, asOf), html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
+    return { winning, gbp, priced: true, displayGbp: displayOfferGbp(price, exchangeRates.rates, asOf), html: `<li${priceRowAttributes(winning)}><strong>${priceLink}</strong>
 ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning ? '<span class="cheapest-badge">Cheapest</span>' : ''}
@@ -189,7 +189,7 @@ ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerS
     return `<section><h2>Announced price</h2><ul class="detail-panel static-prices">${rows[0].html}</ul></section>`;
   }
   const amazonWins = Boolean(winner?.amazon);
-  if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: Boolean(amazon.price), comparable: fresh?.amount,
+  if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: Boolean(amazon.price), displayGbp: fresh?.amount,
     html: `<li${priceRowAttributes(amazonWins, true)}><strong>${amazon.price ? priceLabel(amazon.price) : 'See price on Amazon'}</strong>
 ${marketLabel('UK')} · Amazon UK
 ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
@@ -209,8 +209,8 @@ ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
   rows.sort((a, b) => Number(Boolean(b.winning)) - Number(Boolean(a.winning)) ||
     (a.gbp ?? Number.MAX_VALUE) - (b.gbp ?? Number.MAX_VALUE));
   const priced = rows.filter((row) => row.priced);
-  const showSort = priced.length > 1 && priced.every(({ comparable }, index) =>
-    comparable !== undefined && (index === 0 || comparable >= priced[index - 1].comparable));
+  const showSort = priced.length > 1 && priced.every(({ displayGbp }, index) =>
+    displayGbp !== undefined && (index === 0 || displayGbp >= priced[index - 1].displayGbp));
   const plainList = (entries) => `<ul class="detail-panel static-prices">${entries.map(({ html }) => html).join('')}</ul>`;
   const unpriced = showSort ? rows.filter((row) => !row.priced) : [];
   const priceList = showSort
@@ -440,7 +440,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, comparableOfferGbp }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, displayOfferGbp }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts',
@@ -455,7 +455,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     displayCheapest,
     freshAmazonPrice,
     amountInGbp,
-    comparableOfferGbp,
+    displayOfferGbp,
     formatPrice,
     asOf: asOf ?? displayBuildDate,
   };

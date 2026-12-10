@@ -70,6 +70,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-10">10 December 2026</time></p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The Entertainer’s UK price for LEGO 75438 fell from £30.00 to £29.50 and the set was in stock
+          at the time of the check. Nine sets were newly recorded in stock and 19 went out of stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-09">9 December 2026</time></p>
         <h2>UK retailer price refresh</h2>
         <p style={bodyStyle}>
