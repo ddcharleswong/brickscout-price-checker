@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.44 — 2026-12-10
 
-- Imported 29 observations from The Entertainer’s 10 December Awin feed for the daily price update. Set 75438 fell from £30.00 to £29.50 and was in stock. Nine sets were newly recorded in stock and 19 went out of stock. Fixed the card and detail LOW/HIGH scales to use displayed GBP amounts for out-of-stock Entertainer rows while keeping those rows ineligible for Cheapest. The stock changes exposed a scale test failure and a test that still expected 8 December data. The card and detail test now uses the latest Entertainer row per set. The importer skips sets outside the catalogue, and the Hostinger verifier accepts valid build dates from 30 November 2026 onward. Made by 馬拉糕 via Codex CLI on 10 December 2026. [Pull request #71](https://github.com/ddcharleswong/brickscout-price-checker/pull/71)..
+- Imported 29 observations from The Entertainer’s 10 December Awin feed for the daily price update. Set 75438 fell from £30.00 to £29.50 and was in stock. Nine sets were newly recorded in stock and 19 went out of stock. Fixed the card and detail LOW/HIGH scales to use displayed GBP amounts for out-of-stock Entertainer rows while keeping those rows ineligible for Cheapest. The stock changes exposed a scale test failure and a test that still expected 8 December data. The card and detail test now uses the latest Entertainer row per set. The importer skips sets outside the catalogue, and the Hostinger verifier accepts valid build dates from 30 November 2026 onward. Made by 馬拉糕 via Codex CLI on 10 December 2026. [Pull request #71](https://github.com/ddcharleswong/brickscout-price-checker/pull/71).
 
 ## v2.4.43 — 2026-12-10
 
