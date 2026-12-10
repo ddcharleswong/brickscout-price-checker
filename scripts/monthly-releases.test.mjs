@@ -58,8 +58,9 @@ test('the bundled catalogue selects November, December and January on the London
     assert.ok(!bricksetJanuary.some(({ set }) => set === announced), announced);
   }
   assert.ok(december.every(({ products }) => products.every(({ status }) => status !== 'Unconfirmed')));
-  assert.ok(!december.some(({ products }) => products.some(({ set }) => ['72365', '67021'].includes(set))));
+  assert.ok(!december.some(({ products }) => products.some(({ set }) => set === '72365')));
   const march = catalogueBootstrap('2027-03-01').newReleaseMonths;
-  assert.ok(!march.some(({ products }) => products.some(({ set }) => set === '67021')));
+  assert.deepEqual(march.find(({ month }) => month === '2027-03').products
+    .filter(({ set }) => set === '67021').map(({ status }) => status), ['Announced']);
   assert.deepEqual(december.filter(({ month }) => month >= '2027-01'), january);
 });

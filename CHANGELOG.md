@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.45 — 2026-12-10
+
+- Promoted 67021 from an Unconfirmed watch entry to an Announced upcoming set after Charles picked item 1 from the daily X LEGO news on 2026-12-10. Brickset names it Doctor Doom Collector’s Edition and lists 1,421 pieces, ages 18+ and a 1 March 2027 release. Added the Brickset image and left the price unset because Brickset lists no RRP. Permanently redirected `/marvel/67021-buildable-doctor-doom/` to `/marvel/67021-doctor-doom-collector-s-edition/`. Made by 馬拉糕 via Codex. [Pull request](PR_URL_TBD).
+
 ## v2.4.43 — 2026-12-10
 
 - Combined the homepage Organization and WebSite JSON-LD into one `@graph`. The Organization now has a stable `@id`, a square brand icon as its logo, and the homepage description. The WebSite identifies the Organization as its publisher. This helps Google recognise ZoeBrick as a brand after a Google AI Overview failed to recognise it. Made by 馬拉糕 via Codex on 10 December 2026. [Pull request #70](https://github.com/ddcharleswong/brickscout-price-checker/pull/70).
