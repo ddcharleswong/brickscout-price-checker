@@ -7,7 +7,7 @@ import { retirementStatus } from '@/lib/retirement-status';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
-import { comparableOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
+import { displayOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
 import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
@@ -126,7 +126,7 @@ function computeCardPrices(p: Product, asOf: string) {
     if (!isSellerPriceUrl(url) && !(row.offerEnds && isSourceUrl(url))) return [];
     return [{
       offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds) },
-      gbp: comparableOfferGbp(row, exchangeRates.rates, asOf),
+      gbp: displayOfferGbp(row, exchangeRates.rates, asOf),
       related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale ||
         isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability)),
     }];

@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import ownerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
+import observations from '../data/prices.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const date = process.env.ZOEBRICK_BUILD_DATE;
-assert.ok(['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-05', '2026-12-07', '2026-12-08'].includes(date), 'Set ZOEBRICK_BUILD_DATE to the date of the completed build.');
+const timestamp = Date.parse(date);
+assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= '2026-11-30' &&
+  Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date,
+  'Set ZOEBRICK_BUILD_DATE to the date of the completed build (2026-11-30 or later).');
 const past = date >= '2026-12-01';
 const shipped = (file) => readFileSync(`dist/client/${file}`, 'utf8');
 const home = shipped('index.html');
@@ -20,9 +25,23 @@ const priceRows = (html) => [...html.split('<h2>Prices by market</h2>')[1].split
   .matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map(([row]) => row);
 const descriptions = (html) => html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
+function assertLegoUkPrice(row, set, rrp) {
+  const check = observations.filter((entry) => entry.setNumber === set &&
+    entry.seller === 'LEGO UK' && entry.sourceType === 'hermes-uk' && entry.checkedDate <= date)
+    .sort((a, b) => b.checkedDate.localeCompare(a.checkedDate))[0];
+  const amount = `£${(check?.amount ?? rrp).toFixed(2)}`;
+  assert.ok(row?.includes(`${amount} GBP`), set);
+  if (check) {
+    assert.ok(row.includes(`<time datetime="${check.checkedDate}">`), set);
+  } else {
+    assert.match(row, />Official RRP</, set);
+  }
+  return amount;
+}
+
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261210a/);
+  assert.match(home, /og-zoebrick\.png\?v=20261210b/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -59,19 +78,31 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
   if (past) {
     const uk = priceRows(bookshop).filter((row) => row.includes('> UK</span>'));
     assert.ok(uk.every((row) => !row.includes('>Amazon UK</a>')));
-    const officialUk = uk.filter((row) => row.includes('>LEGO UK</a>'));
-    assert.equal(officialUk.length, 1);
-    assert.match(officialUk[0], /£119\.99 GBP[^]*?>LEGO UK<\/a>[^]*?Official RRP/);
-    assert.match(bookshopCard.replaceAll('<!-- -->', ''), /UK · LEGO UK<\/span><strong>£119\.99<\/strong>/);
+    const legoUk = uk.filter((row) => row.includes('>LEGO UK</a>'));
+    assert.equal(legoUk.length, 1);
+    const current = assertLegoUkPrice(legoUk[0], '11379', 119.99);
+    assert.ok(bookshopCard.replaceAll('<!-- -->', '').includes(`UK · LEGO UK</span><strong>${current}</strong>`));
   }
   const titanic = priceRows(detail('10294')).find((row) => row.includes('£501.49') && row.includes('LEGO UK'));
   assert.equal(Boolean(titanic), !past);
   const mrsClaus = detail('40875');
-  if (past) assert.ok(cardFor(cards(home), '40875').includes('£54.99'));
-  assert.ok(priceRows(mrsClaus).some((row) => row.includes('£54.99') && row.includes('Official RRP')));
+  const mrsClausPrice = priceRows(mrsClaus).find((row) => row.includes('>LEGO UK</a>') &&
+    !row.includes('<small>Official store</small>'));
+  const currentMrsClaus = assertLegoUkPrice(mrsClausPrice, '40875', 54.99);
+  if (past) assert.ok(cardFor(cards(home), '40875').includes(currentMrsClaus));
   assert.match(mrsClaus.split('id="price-observations"')[1], /2026-11-28[^\n]*LEGO UK<\/a> · UK · <strong>£43\.99 GBP/);
   const london = detail('21034');
-  assert.ok(priceRows(london)[0].includes('£26.00'));
+  const londonRows = priceRows(london);
+  const londonAmazon = londonRows.find((row) => row.includes('Amazon UK'));
+  const amazonAge = (timestamp - Date.parse(ownerPrices['21034'].checkedDate)) / 86_400_000;
+  assert.ok(londonAmazon?.includes('£26.00 GBP'));
+  if (amazonAge <= 14) {
+    assert.equal(londonRows[0], londonAmazon);
+    assert.match(londonAmazon, /cheapest-badge/);
+  } else {
+    assert.equal(londonRows.at(-1), londonAmazon);
+    assert.doesNotMatch(londonAmazon, /cheapest-badge/);
+  }
   assert.match(descriptions(london), /Lowest recorded price HK\$280 HKD\./);
   assert.doesNotMatch(descriptions(london), /£26\.00/);
 });
