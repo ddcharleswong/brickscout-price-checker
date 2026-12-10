@@ -47,6 +47,13 @@ export function comparableOfferGbp(offer: PriceRecord, rates: Rates, asOf = disp
   return amountInGbp(offer, rates);
 }
 
+export function displayOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
+  if (isUnavailableEntertainerOffer(offer.seller, offer.marketId, offer.availability)) {
+    return amountInGbp(offer, rates);
+  }
+  return comparableOfferGbp(offer, rates, asOf);
+}
+
 // Compare current linked prices, including current official RRPs. Skip
 // announced-launch RRPs and currencies without a rate.
 // Within 1% of the minimum GBP amount, prefer confirmed current retail over

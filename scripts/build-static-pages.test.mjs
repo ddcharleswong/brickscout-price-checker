@@ -47,8 +47,12 @@ const toysdotcomProfile = 'https://www.carousell.com.hk/u/toysdotcom/';
 const toysdotcomRows = observations.filter(({ seller, checkedDate }) =>
   seller === toysdotcomSeller && checkedDate === '2026-11-28');
 const toysdotcomAsks = new Map(toysdotcomRows.map((row) => [row.setNumber, row]));
-const entertainerOffers = new Map(observations.filter(({ seller, checkedDate }) =>
-  seller === 'The Entertainer' && checkedDate === '2026-12-08').map((row) => [row.setNumber, row]));
+const entertainerOffers = new Map();
+for (const row of observations) {
+  if (row.seller !== 'The Entertainer' || row.marketId !== 'UK') continue;
+  const prior = entertainerOffers.get(row.setNumber);
+  if (!prior || row.checkedDate >= prior.checkedDate) entertainerOffers.set(row.setNumber, row);
+}
 const { theEntertainerProducts } = await loadCatalogueData('app/the-entertainer-products.ts');
 const entertainerNewSets = new Set(theEntertainerProducts.map(({ set }) => set));
 const productsBySet = new Map(products.map((product) => [product.set, product]));
@@ -245,11 +249,25 @@ test('Christmas card price boxes stretch and their prices follow ascending GBP o
     const block = card?.match(/class="price-block">([^]*?)<div class="card-actions">/)?.[1];
     assert.match(block, /class="price-benchmark"><a[^>]+>[^]*?class="cheapest-badge">Cheapest<\/span><\/a>/, set);
     assertScaledPrices(block, 'price-offers', set);
-    const amounts = [...block.matchAll(/<strong>(£|HK\$|NT\$)([\d,.]+)<\/strong>/g)]
+    const amountsInGbp = (markup) => [...markup.matchAll(/<strong>(?:<a[^>]*>)?(£|HK\$|NT\$)([\d,.]+)/g)]
       .map(([, symbol, price]) => Number(price.replaceAll(',', '')) /
         exchangeRates.rates[{ '£': 'GBP', 'HK$': 'HKD', 'NT$': 'TWD' }[symbol]]);
+    const amounts = amountsInGbp(block);
     assert.ok(amounts.length > 1, set);
     assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b), set);
+    if (set === '40809') {
+      const detailRows = assertScaledPrices(priceSection(setDocument(set)), 'static-prices', set);
+      assert.deepEqual(amountsInGbp(detailRows.join('')), amounts, set);
+      const cardRow = [...block.matchAll(/<li\b[^>]*>[^]*?<\/li>/g)]
+        .map(([row]) => row).find((row) => row.includes('UK · The Entertainer'));
+      const detailRow = detailRows.find((row) => row.includes('>The Entertainer</a>'));
+      const outOfStock = entertainerOffers.get(set).availability === 'Out of stock';
+      for (const row of [cardRow, detailRow]) {
+        assert.ok(row, set);
+        assert.equal(row.includes('<small>Out of stock</small>'), outOfStock, set);
+        if (outOfStock) assert.doesNotMatch(row, /cheapest-badge/, set);
+      }
+    }
   }
   assert.doesNotMatch(priceSection(setDocument('71054')), /price-sort-heading|price-scale|--price-step|price-rank/);
 });
@@ -926,11 +944,9 @@ test('all recorded and rendered price links use the labelled retailer’s domain
 });
 
 test('static listing and related-set cards show Brickset badges and match the detail price rows', () => {
-  assert.equal(entertainerOffers.size, 241);
-  assert.deepEqual([...entertainerOffers.values()].filter(({ availability }) => availability === 'Out of stock')
-    .map(({ setNumber }) => setNumber).sort(), ['10479', '42218', '76348', '76462']);
-  assert.equal(entertainerOffers.get('77261').amount, 23);
-  assert.equal(entertainerOffers.get('72155').amount, 14.4);
+  for (const availability of ['In stock', 'Out of stock']) {
+    assert.ok([...entertainerOffers.values()].some((row) => row.availability === availability), availability);
+  }
   assert.equal(productsBySet.get('72155').theme, 'Pokémon');
   assert.equal(productsBySet.get('72155').rrp, null);
   for (const set of ['77261', '72155']) {

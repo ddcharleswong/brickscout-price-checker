@@ -98,7 +98,7 @@ export function readEntertainerFeed(bytes, feedDate) {
   return { products, counts, unavailable, present: new Set(candidates.keys()), feedDate };
 }
 
-export function appendEntertainerPrices(original, { products, unavailable, present, feedDate }) {
+export function appendEntertainerPrices(original, { products, unavailable, present, feedDate }, catalogueSets) {
   // Last entry for a set on a given day wins, including corrected stock states.
   const latest = new Map();
   for (const row of JSON.parse(original)) {
@@ -125,6 +125,7 @@ export function appendEntertainerPrices(original, { products, unavailable, prese
   const changes = { markedOutOfStock: 0, restoredInStock: 0, unchanged: 0, appended: 0, olderChecks: 0 };
   for (const update of updates) {
     const { setNumber, amount, sellerUrl, availability } = update;
+    if (!catalogueSets.has(setNumber)) continue;
     const prior = latest.get(setNumber);
     if (prior && feedDate < prior.checkedDate) {
       changes.olderChecks++;
@@ -151,10 +152,10 @@ async function importFeed(path, write) {
   const feedDate = londonDate(file.mtime);
   const feed = readEntertainerFeed(bytes, feedDate);
   const { products, counts } = feed;
-  const { next, ...changes } = appendEntertainerPrices(original, feed);
   const { loadCatalogueData } = await import('./catalogue-assets.mjs');
   const { products: catalogue } = await loadCatalogueData();
   const catalogueSets = new Set(catalogue.map(({ set }) => set));
+  const { next, ...changes } = appendEntertainerPrices(original, feed, catalogueSets);
   const outsideCatalogue = products.filter(({ setNumber }) => !catalogueSets.has(setNumber)).length;
   if (write) {
     if (changes.appended) await replacePriceFile(pricesFile, original, next);
