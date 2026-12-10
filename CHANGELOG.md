@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.43 — 2026-12-10
+
+- Combined the homepage Organization and WebSite JSON-LD into one `@graph`. The Organization now has a stable `@id`, a square brand icon as its logo, and the homepage description. The WebSite identifies the Organization as its publisher. This helps Google recognise ZoeBrick as a brand after a Google AI Overview failed to recognise it. Made by 馬拉糕 via Codex on 10 December 2026. [Pull request #70](https://github.com/ddcharleswong/brickscout-price-checker/pull/70).
+
 ## v2.4.42 — 2026-12-09
 
 - Imported 842 LEGO UK, 58 Costco UK, and 1 BuyMyBricks price from the revised 9 December Hermes CSV at Charles’s request. Exact LEGO UK product links were taken from the CSV where valid. The local product URL workaround applies only to rows without a proper CSV product URL and resolved one row. The import skipped 2,558 `未查到` (not found) rows and 237 Entertainer rows covered by the daily Awin feed. One LEGO UK price was unchanged. Made by 馬拉糕 via Codex on 9 December 2026. [Pull request #69](https://github.com/ddcharleswong/brickscout-price-checker/pull/69).
