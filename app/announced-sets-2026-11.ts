@@ -33,8 +33,6 @@ const reportNote = 'Unconfirmed. Posted 29 Nov 2026. No confirmation from the LE
 const bespinReport = 'https://x.com/lgmbricks/status/2126995218314498510';
 const friezaReport = 'https://x.com/lgmbricks/status/2126992223929512173';
 
-const doctorDoomReport = 'https://x.com/lgmbricks/status/2129996091139506530';
-
 export const announcedSets = [
   {
     ...announcementDefaults,
@@ -84,18 +82,21 @@ export const announcedSets = [
     notes: 'Brickset reports announced prices of $249.99 USD and €249.99 EUR.',
   },
   {
-    ...unconfirmedWatch,
+    ...announcementDefaults,
     set: '67021',
-    name: 'Lego 67021 Buildable Doctor Doom',
+    name: 'Lego 67021 Doctor Doom Collector’s Edition',
+    // Official set image from https://images.brickset.com/sets/images/67021-1.jpg
+    image: '/product-images/67021-doctor-doom-collectors-edition.webp',
     theme: 'Marvel',
-    pieces: null,
-    age: '—',
-    release: '—',
-    month: '',
-    checked: '2026-12-07',
-    source: doctorDoomReport,
-    announcementSource: doctorDoomReport,
-    notes: 'Unconfirmed. On 7 December 2026, @lgmbricks reported a rumoured March 2027 release, 1,421 pieces, a price around $139.99, and a “Lord Doom” minifigure.',
+    pieces: 1421,
+    age: '18+',
+    release: '1 March 2027',
+    month: 'March 2027',
+    status: 'Announced',
+    checked: '2026-12-10',
+    source: 'https://brickset.com/sets/67021-1',
+    announcementSource: 'https://brickset.com/sets/67021-1',
+    notes: "Brickset lists Doctor Doom Collector's Edition (Marvel Super Heroes, Avengers: Doomsday) with 1,421 pieces, ages 18+, and a 1 March 2027 release. Brickset lists no RRP yet.",
   },
   {
     ...announcementDefaults,

@@ -26,6 +26,8 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} "\s/+index\.html[?\s]"
   RewriteRule ^index\.html$ / [R=301,L]
 
+  RewriteRule ^marvel/67021-buildable-doctor-doom/?$ /marvel/67021-doctor-doom-collector-s-edition/ [R=301,L]
+
   # BEGIN generated set redirects (requested by Charles, 22 Nov 2026)
   RewriteRule ^set/1076/?$ /seasonal/1076-advent-calendar-1999/ [R=301,L]
   RewriteRule ^set/1298/?$ /seasonal/1298-classic-basic-advent-calendar-1998/ [R=301,L]
@@ -1112,7 +1114,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^set/67008/?$ /dc/67008-batman-returns-batmobile-duck/ [R=301,L]
   RewriteRule ^set/67009/?$ /dc/67009-arkham-batman-batmobile/ [R=301,L]
   RewriteRule ^set/67012/?$ /art/67012-the-joker-wall-art-comic-cover/ [R=301,L]
-  RewriteRule ^set/67021/?$ /marvel/67021-buildable-doctor-doom/ [R=301,L]
+  RewriteRule ^set/67021/?$ /marvel/67021-doctor-doom-collector-s-edition/ [R=301,L]
   RewriteRule ^set/67023/?$ /marvel/67023-marvel-rivals-jeff-the-land-shark/ [R=301,L]
   RewriteRule ^set/70911/?$ /dc/70911-the-penguin-arctic-roller/ [R=301,L]
   RewriteRule ^set/71043/?$ /harrypotter/71043-hogwarts-castle/ [R=301,L]
