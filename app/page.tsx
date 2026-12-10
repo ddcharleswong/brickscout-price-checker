@@ -14,33 +14,37 @@ export const metadata = pageMetadata(
 );
 
 export default function Home() {
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: siteName,
-      description,
-      url: siteUrl.href,
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: siteName,
-      url: siteUrl.href,
-      logo: new URL('/zoebrick-logo.png', siteUrl).href,
-    },
-  ];
+  const organizationId = new URL('#organization', siteUrl).href;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      // Add owned social profile URLs via sameAs when they exist.
+      {
+        '@type': 'Organization',
+        '@id': organizationId,
+        name: siteName,
+        url: siteUrl.href,
+        logo: new URL('/zoebrick-icon-512.png', siteUrl).href,
+        description,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': new URL('#website', siteUrl).href,
+        name: siteName,
+        url: siteUrl.href,
+        description,
+        publisher: { '@id': organizationId },
+      },
+    ],
+  };
 
   const initial = catalogueBootstrap();
   return (
     <>
-      {structuredData.map((entry) => (
-        <script
-          key={entry['@type']}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry).replaceAll('<', '\\u003c') }}
-        />
-      ))}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }}
+      />
       {initial.seasonal.length > 0 && (
         <>
           <style>{seasonalGateCss(initial.seasonal)}</style>
