@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.43 — 2026-12-10
 
-- Combined the homepage Organization and WebSite JSON-LD into one `@graph`. The Organization now has a stable `@id`, a square brand icon as its logo, and the homepage description. The WebSite identifies the Organization as its publisher. This helps Google recognise ZoeBrick as a brand after a Google AI Overview failed to recognise it. Made by 馬拉糕 via Codex on 10 December 2026. [Pull request](PR_URL_TBD).
+- Combined the homepage Organization and WebSite JSON-LD into one `@graph`. The Organization now has a stable `@id`, a square brand icon as its logo, and the homepage description. The WebSite identifies the Organization as its publisher. This helps Google recognise ZoeBrick as a brand after a Google AI Overview failed to recognise it. Made by 馬拉糕 via Codex on 10 December 2026. [Pull request #70](https://github.com/ddcharleswong/brickscout-price-checker/pull/70).
 
 ## v2.4.42 — 2026-12-09
 
