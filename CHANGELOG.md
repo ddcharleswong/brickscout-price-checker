@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.46 — 2026-12-11
 
-- Refreshed The Entertainer UK prices from the 11 December Awin feed for the daily price update. No Entertainer price changed. Six sets went out of stock: 10478, 40812, 42676, 71846, 76352 and 77254. Three sets came back in stock: 42219, 76334 and 76348. The feed had no set numbers outside the catalogue. Bumped the asset cache version to `?v=20261211a`. Made by 馬拉糕 daily routine on 11 December 2026. PR_URL_TBD
+- Refreshed The Entertainer UK prices from the 11 December Awin feed for the daily price update. No Entertainer price changed. Six sets went out of stock: 10478, 40812, 42676, 71846, 76352 and 77254. Three sets came back in stock: 42219, 76334 and 76348. The feed had no set numbers outside the catalogue. Bumped the asset cache version to `?v=20261211a`. Made by 馬拉糕 daily routine on 11 December 2026. [Pull request #73](https://github.com/ddcharleswong/brickscout-price-checker/pull/73).
 
 ## v2.4.45 — 2026-12-10
 
