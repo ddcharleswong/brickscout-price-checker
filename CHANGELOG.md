@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.46 — 2026-12-11
+
+- Refreshed The Entertainer UK prices from the 11 December Awin feed for the daily price update. No Entertainer price changed. Six sets went out of stock: 10478, 40812, 42676, 71846, 76352 and 77254. Three sets came back in stock: 42219, 76334 and 76348. The feed had no set numbers outside the catalogue. Bumped the asset cache version to `?v=20261211a`. Made by 馬拉糕 daily routine on 11 December 2026. PR_URL_TBD
+
 ## v2.4.45 — 2026-12-10
 
 - Promoted 67021 from an Unconfirmed watch entry to an Announced upcoming set after Charles picked item 1 from the daily X LEGO news on 2026-12-10. Brickset names it Doctor Doom Collector’s Edition and lists 1,421 pieces, ages 18+ and a 1 March 2027 release. Added the Brickset image and left the price unset because Brickset lists no RRP. Permanently redirected `/marvel/67021-buildable-doctor-doom/` to `/marvel/67021-doctor-doom-collector-s-edition/`. Made by 馬拉糕 via Codex. [Pull request #72](https://github.com/ddcharleswong/brickscout-price-checker/pull/72).
