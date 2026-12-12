@@ -70,6 +70,19 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time> · v2.4.48</p>
+        <h2>Richer pages for ten LEGO sets</h2>
+        <p style={bodyStyle}>
+          Ten set pages now have photo galleries, overviews, buying highlights and FAQs, plus
+          videos and community posts where available. We also updated their UK price-comparison
+          titles and search metadata. These pages previously had one small photo and around
+          20 words of copy. The pilot aims to improve search indexing and give buyers more
+          to explore when comparing deals.
+        </p>
+        <p style={bodyStyle}>By 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending.</p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time></p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>

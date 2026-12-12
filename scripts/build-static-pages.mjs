@@ -14,6 +14,7 @@ import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import { verifiedObservationDate } from '../lib/observation-date.mjs';
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
+import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
@@ -266,19 +267,21 @@ function trendSection(groups, priceLabel, formatPrice, amountInGbp) {
 <script src="/price-history.js${assetVersion}" type="module" defer></script></section>`;
 }
 
-function productVideos(videos, poster, isSourceUrl) {
+function productVideos(videos, poster, isSourceUrl, clickToLoad) {
   if (!videos?.length) return '';
   const players = videos.map((video) => {
     const title = escape(video.title);
     const kind = video.kind === 'official-product' ? 'Official product video' : 'Third-party designer interview';
     const player = video.mediaType === 'mp4'
-      ? `<video controls preload="metadata"${poster ? ` poster="${escape(poster)}"` : ''} aria-label="${title}"><source src="${escape(video.mediaUrl)}" type="video/mp4"></video>`
-      : `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}" title="${title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    const source = isSourceUrl(video.sourcePageUrl) ? link(video.sourcePageUrl, video.sourceName + ' source') : '';
+      ? `<video controls preload="${clickToLoad ? 'none' : 'metadata'}"${poster ? ` poster="${escape(poster)}"` : ''} aria-label="${title}"><source src="${escape(video.mediaUrl)}" type="video/mp4"></video>`
+      : clickToLoad ? youtubeFacade(video.youtubeId, video.title)
+        : `<iframe src="${videoEmbed(video.youtubeId)}" title="${title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    const sourceLink = clickToLoad ? communityLink : link;
+    const source = isSourceUrl(video.sourcePageUrl) ? sourceLink(video.sourcePageUrl, video.sourceName + ' source') : '';
     return `<figure class="detail-panel"><div class="product-videos-player">${player}</div>
 <figcaption><strong>${title}</strong><div>${kind}${source ? ' · ' + source : ''}</div></figcaption></figure>`;
   });
-  return `<section><h2>Product videos</h2><div class="static-videos">${players.join('')}</div></section>`;
+  return `<section${clickToLoad ? ' class="set-community"' : ''}><h2>Product videos</h2><div class="static-videos">${players.join('')}</div></section>`;
 }
 
 function sourceSection(product, prices, isSourceUrl) {
@@ -308,9 +311,60 @@ function series30Gallery(revealUrl) {
 <p>Official press renders published with these figure names in the ${link(revealUrl, 'Brickset reveal')} on <time datetime="2026-12-02">2 December 2026</time>.</p></section>`;
 }
 
+function galleryImage({ src, width, height, alt }, loading) {
+  return `<img src="${escape(src + assetVersion)}" width="${width}" height="${height}" alt="${escape(alt)}" loading="${loading}">`;
+}
+
+function setGallery(images) {
+  return `<section class="set-gallery" aria-label="Set photos">
+<div class="set-gallery-main">${galleryImage(images[0], 'eager')}</div>
+<div class="set-gallery-thumbnails">${images.map((image, index) =>
+    `<a href="${escape(image.src + assetVersion)}"${index === 0 ? ' aria-current="true"' : ''}>${galleryImage(image, 'lazy')}</a>`,
+  ).join('')}</div></section>`;
+}
+
+function buyerContent({ overview, buyerHighlights, faqs }) {
+  return `<div class="set-buyer-content">
+<section><h2>Overview</h2><p>${escape(overview)}</p></section>
+<section><h2>Buyer highlights</h2><ul>${buyerHighlights.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></section>
+<section><h2>Frequently asked questions</h2>${faqs.map(({ q, a }) =>
+    `<details class="detail-panel"><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`,
+  ).join('')}</section></div>`;
+}
+
+const videoThumbnail = (id) => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+const videoEmbed = (id) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+const communityLink = (url, label) =>
+  `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
+
+function youtubeFacade(videoId, title) {
+  return `<div class="set-video-player">
+<img src="${videoThumbnail(videoId)}" width="480" height="360" alt="" loading="lazy" referrerpolicy="no-referrer">
+<button type="button" data-youtube-embed="${videoEmbed(videoId)}" data-title="${escape(title)}" aria-label="Play ${escape(title)}" hidden>▶</button>
+</div>`;
+}
+
+function communityPosts({ youtubeVideos, instagramEmbeds }) {
+  if (!youtubeVideos.length && !instagramEmbeds.length) return '';
+  const videos = youtubeVideos.map(({ videoId, url, title, creator }) =>
+    `<figure class="detail-panel">${youtubeFacade(videoId, title)}
+<figcaption>${communityLink(url, title)}<div>${escape(creator)}</div></figcaption></figure>`);
+  const posts = instagramEmbeds.map(({ url, title, creator }) =>
+    `<figure class="detail-panel">
+<button type="button" data-instagram-load aria-label="Load Instagram post: ${escape(title)}" hidden>Load Instagram post</button>
+<template><blockquote class="instagram-media" data-instgrm-permalink="${escape(url)}" data-instgrm-version="14">${communityLink(url, title)}</blockquote></template>
+<figcaption>${communityLink(url, title)}<div>${escape(creator)}</div></figcaption></figure>`);
+  return `<section class="set-community"><h2>Videos &amp; Community Posts</h2><div class="static-videos">${videos.concat(posts).join('')}</div></section>`;
+}
+
+function buyerTitle(identity) {
+  const full = `${identity} Price UK – Compare Deals`;
+  return Array.from(full + ' | ZoeBrick').length <= 65 ? full : `${identity} Price UK`;
+}
+
 function setPage({
   RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-  path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
+  path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName, rich,
 }) {
   const { product, image, prices } = item;
   const { formatPrice, publicOfferAvailability, currentPriceRows, asOf } = offerDetails;
@@ -358,27 +412,41 @@ function setPage({
     }));
   return layout({
     ...metadata,
+    ...(rich && { title: buyerTitle(identity), description: rich.metaDescription }),
     path,
-    image: image.primary?.startsWith('/') ? image.primary : socialImage,
+    image: rich ? rich.images[0].src + assetVersion : image.primary?.startsWith('/') ? image.primary : socialImage,
     crumbs: [['Home', '/'], [category.label, category.path], [product.name, path]],
     css,
     product: unconfirmed ? undefined : {
       '@type': 'Product', name: product.name, sku: product.set, mpn: product.set, url: absolute(path),
-      description,
+      description: rich?.overview ?? description,
       brand: { '@type': 'Brand', name: 'LEGO' },
-      ...(image.primary && { image: absolute(image.primary) }),
+      ...(rich ? { image: rich.images.map(({ src }) => absolute(src + assetVersion)) }
+        : image.primary && { image: absolute(image.primary) }),
       ...(offers.length && { offers }),
     },
-    body: `<div class="static-set-intro">${art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
+    head: rich ? `<link rel="stylesheet" href="/rich-set.css${assetVersion}">
+<script src="/rich-set.js${assetVersion}" defer></script>
+${jsonLd({
+    '@type': 'FAQPage',
+    mainEntity: rich.faqs.map(({ q, a }) => ({
+      '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  })}
+${rich.youtubeVideos.map(({ title, videoId }) => jsonLd({
+    '@type': 'VideoObject', name: title, thumbnailUrl: videoThumbnail(videoId), embedUrl: videoEmbed(videoId),
+  })).join('')}` : '',
+    body: `<div class="static-set-intro">${rich ? setGallery(rich.images) : art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
 ${unconfirmed ? '' : `<p class="static-muted">${summary}</p>`}
 ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : ''}
 <dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
-${productVideos(product.videos, image.primary, isSourceUrl)}
+${productVideos(product.videos, rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich))}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}
 ${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails, prices.some(({ seller }) => seller === 'Amazon UK'))}
+${rich ? buyerContent(rich) + communityPosts(rich) : ''}
 ${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
@@ -501,6 +569,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     rmSync(join(outDir, seasonalPath(collection)), { recursive: true, force: true });
   }
   const routes = ['/'];
+  const setLastModified = new Map();
   const save = (path, html, indexable = path.endsWith('/')) => {
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
     mkdirSync(dirname(file), { recursive: true });
@@ -580,6 +649,11 @@ ${decoration}
       trendChartForSet(retailerPriceRows(linkedPriceObservations(history)), product.set, {})?.series ?? [], isSellerPriceUrl,
     );
     const { path, old } = routesBySet.get(product.set);
+    const rich = richSetContent[product.set];
+    const dates = history.map(verifiedObservationDate);
+    if (rich) dates.push(rich.updated);
+    const latest = dates.filter((date) => date && date <= offerDetails.asOf).sort().at(-1);
+    setLastModified.set(path, latest ?? offerDetails.asOf);
     const metadata = setMetadata(
       product,
       currentPriceRows(item.prices, offerDetails.asOf),
@@ -588,7 +662,7 @@ ${decoration}
     );
     save(path, setPage({
       RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
-      path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName,
+      path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName, rich,
     }));
     save(old, redirectPage(path, css), false);
   }
@@ -687,7 +761,10 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
   writeFileSync(join(outDir, 'sitemap.xml'), [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...routes.map((route) => `  <url><loc>${escape(absolute(route))}</loc></url>`),
+    ...routes.map((route) => {
+      const lastmod = setLastModified.get(route);
+      return `  <url><loc>${escape(absolute(route))}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ''}</url>`;
+    }),
     '</urlset>',
     '',
   ].join('\n'));
