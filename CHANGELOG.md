@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.49 — 2026-12-12
+
+- Moved the set-page exchange-rate note to a linked footnote and added space around buyer content for easier reading on mobile and desktop. Consolidated legacy and community media on rich set pages, added structured data for the 11390 designer interview, and removed the stray caption label on 40763. Bumped the asset cache version to `?v=20261212c`. Made by 馬拉糕 / Codex on 12 December 2026. PR link pending (`PR_URL_TBD`).
+
 ## v2.4.48 — 2026-12-12
 
 - Added photo galleries, overviews, buying highlights, FAQs and community media to ten pilot set pages, with UK price-comparison titles, structured data and sitemap modification dates. The pages previously had one small image and around 20 words of copy. The pilot aims to improve indexing and engagement. Bumped the asset cache version to `?v=20261212b` and refreshed the Hostinger snapshots. Made by 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending (`PR_URL_TBD`).

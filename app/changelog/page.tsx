@@ -70,6 +70,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time> · v2.4.49</p>
+        <h2>Set pages are easier to read</h2>
+        <p style={bodyStyle}>
+          The exchange-rate note now sits at the bottom of each price comparison page,
+          linked from Prices by market. Rich set pages have more space between sections
+          and show product videos alongside community reviews and posts.
+        </p>
+        <p style={bodyStyle}>By 馬拉糕 / Codex on 12 December 2026. PR link pending.</p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time> · v2.4.48</p>
         <h2>Richer pages for ten LEGO sets</h2>
         <p style={bodyStyle}>

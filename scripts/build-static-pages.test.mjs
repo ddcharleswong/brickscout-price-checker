@@ -573,7 +573,7 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
 test('only the ten pilot sets render buyer copy, gallery and community facades', () => {
   const pilot = ['10214', '11217', '11390', '40763', '40958', '43280', '43290', '60509', '75411', '76435'];
   assert.deepEqual(Object.keys(richSetContent).sort(compareText), pilot);
-  const assetVersion = '?v=20261212b';
+  const assetVersion = '?v=20261212c';
   for (const [set, rich] of Object.entries(richSetContent)) {
     const html = setDocument(set);
     const identity = `LEGO ${set} ${setName(productsBySet.get(set))}`;
@@ -599,10 +599,15 @@ test('only the ten pilot sets render buyer copy, gallery and community facades',
       '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a },
     })));
     for (const { q, a } of rich.faqs) assert.ok(decode(html).includes(`<summary>${q}</summary><p>${a}</p>`));
-    assert.equal(html.includes('Videos &amp; Community Posts'), Boolean(rich.youtubeVideos.length + rich.instagramEmbeds.length));
+    const legacyVideos = productsBySet.get(set).videos ?? [];
+    const legacyYoutube = legacyVideos.filter(({ mediaType }) => mediaType === 'youtube')
+      .map(({ title, youtubeId }) => ({ title, videoId: youtubeId }));
+    const hasMedia = Boolean(legacyVideos.length + rich.youtubeVideos.length + rich.instagramEmbeds.length);
+    assert.equal((html.match(/<h2>Videos &amp; Community Posts<\/h2>/g) ?? []).length, Number(hasMedia), set);
+    assert.doesNotMatch(html, /<h2>Product videos<\/h2>/, set);
     assert.doesNotMatch(html, /<iframe[^>]+youtube-nocookie|<script[^>]+instagram\.com\/embed\.js/);
     assert.deepEqual(schema.filter((entry) => entry['@type'] === 'VideoObject'),
-      rich.youtubeVideos.map(({ title, videoId }) => ({
+      legacyYoutube.concat(rich.youtubeVideos).map(({ title, videoId }) => ({
         '@context': 'https://schema.org', '@type': 'VideoObject', name: title,
         thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
         embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
@@ -746,7 +751,8 @@ test('the affiliate disclosure explains commissions, search and product links, a
 
 const amazonRow = (html) => html.match(/<li\b(?=[^>]* class="static-amazon(?: cheapest-in-market)?")[^>]*>([\s\S]*?)<\/li>/)?.[1];
 
-const priceSection = (html) => html.split(/<h2>(?:Prices by market|Announced price)<\/h2>/)[1].split('</section>')[0];
+const marketHeading = '<h2>Prices by market<sup class="fx-ref"><a href="#fx-note" aria-label="Exchange rate note">*</a></sup></h2>';
+const priceSection = (html) => html.split(/<h2>(?:Prices by market<sup[^]*?|Announced price)<\/h2>/)[1].split('</section>')[0];
 const priceRows = (html) => [...priceSection(html).matchAll(/<li(?: [^>]*)?>[\s\S]*?<\/li>/g)]
   .map(([row]) => row);
 const sellerRow = (set, seller) => priceRows(setDocument(set)).find((row) => row.includes(`>${seller}</a>`));
@@ -819,7 +825,7 @@ test('11391 has a single announced UK RRP on its Modular Buildings card and deta
   const card = productCards(document(categoryHref('Modular Buildings')))
     .find((markup) => cardPaths(markup).includes(path));
   assert.equal(product.image, '/product-images/11391-clock-tower.webp');
-  assert.match(card, /<img[^>]*src="\/product-images\/11391-clock-tower\.webp\?v=20261212b"/);
+  assert.match(card, /<img[^>]*src="\/product-images\/11391-clock-tower\.webp\?v=20261212c"/);
   assert.match(card, /<span>Modular Buildings<\/span>/);
   assert.match(card, /3,264<small>pieces<\/small>/);
   assert.match(card, /1 January 2027 · Ages 18\+/);
@@ -829,7 +835,7 @@ test('11391 has a single announced UK RRP on its Modular Buildings card and deta
   const html = document(path);
   const main = html.split('<h2>Related sets</h2>')[0];
   assert.match(main, /<h1>Lego 11391 Clock Tower<\/h1>/);
-  assert.match(main, /<img src="\/product-images\/11391-clock-tower\.webp\?v=20261212b" alt="Lego 11391 Clock Tower"/);
+  assert.match(main, /<img src="\/product-images\/11391-clock-tower\.webp\?v=20261212c" alt="Lego 11391 Clock Tower"/);
   for (const [label, value] of [
     ['Theme', 'Modular Buildings'], ['Pieces', '3,264'], ['Age', '18+'], ['Release', '1 January 2027'],
   ]) {
@@ -892,7 +898,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   const html = setDocument('71054');
   const gallery = html.match(/<section><h2>All 12 minifigures<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(gallery);
-  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261212b" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
+  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261212c" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
   assert.equal((gallery.match(/<img\b/g) ?? []).length, 12);
   assert.deepEqual(figures.map(([, , , , name]) => name), [
     'Game Show Host', 'Bear Costume Fan', 'Gondolier', 'Spa Customer', 'Florist', 'Cyber Samurai',
@@ -905,7 +911,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   for (const [, image] of figures) assert.ok(existsSync(join(outDir, image)), image);
   assert.match(gallery, /Official press renders published with these figure names in the <a href="https:\/\/brickset\.com\/article\/136765\/lego-collectable-minifigures-series-30-revealed!">Brickset reveal<\/a> on <time datetime="2026-12-02">2 December 2026<\/time>/);
   assert.doesNotMatch(html, /instagram\.com|images\.brickset\.com|\b9[\s-]+(?:pieces|minifigures|figures?)\b/i);
-  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261212b" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
+  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261212c" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
 });
 
 test('sets use approved Amazon affiliate links and show the footer disclosure', () => {
@@ -1116,7 +1122,10 @@ test('static listing and related-set cards show Brickset badges and match the de
     const { set } = product;
     const expected = displayCheapest(set, productPrices(product), asOf);
     const html = setDocument(set);
-    if (product.status === 'Unconfirmed') return [set, undefined];
+    if (product.status === 'Unconfirmed') {
+      assert.doesNotMatch(html, /(?:id|href)="#?fx-note"/, set);
+      return [set, undefined];
+    }
     const section = priceSection(html);
     assert.doesNotMatch(html, /Best price now|static-market-grid/, set);
     assert.doesNotMatch(section, /<h3\b/, set);
@@ -1131,11 +1140,13 @@ test('static listing and related-set cards show Brickset badges and match the de
       assert.deepEqual(lists.map(([, tag]) => tag), ['ul'], set);
       assert.doesNotMatch(section, /price-scale|--price-step|price-rank/, set);
     }
+    assert.doesNotMatch(section, /class="fx-note\b/, set);
     if (html.includes('<h2>Announced price</h2>')) {
-      assert.doesNotMatch(section, /class="fx-note"/, set);
+      assert.doesNotMatch(html, /(?:id|href)="#?fx-note"/, set);
     } else {
-      assert.equal((section.match(/class="fx-note"/g) ?? []).length, 1, set);
-      assert.match(section, /<\/(?:ol|ul)>\s*(?:<\/div>\s*)?<p class="fx-note">Compared in GBP using Frankfurter v2/, set);
+      assert.ok(html.includes(marketHeading), set);
+      assert.equal((html.match(/id="fx-note"/g) ?? []).length, 1, set);
+      assert.match(html, /<p class="fx-note fx-footnote" id="fx-note">\* Compared in GBP using Frankfurter v2[^<]+<\/p>\s*<\/main>/, set);
     }
     const rows = priceRows(html);
     for (const row of rows) {
@@ -1461,7 +1472,7 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261212b';
+    const versionedImage = image + '?v=20261212c';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -1620,13 +1631,13 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261212b" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261212c" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const richSet = /<script src="\/rich-set\.js\?v=20261212b" defer><\/script>/;
+      const richSet = /<script src="\/rich-set\.js\?v=20261212c" defer><\/script>/;
       assert.equal(richSet.test(remaining), Boolean(richSetContent[set]), file);
       remaining = remaining.replace(richSet, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261212b" type="module" defer><\/script>/;
+      const priceHistory = /<script src="\/price-history\.js\?v=20261212c" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1661,7 +1672,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261212b']);
+  assert.deepEqual(versions[0], [version, '?v=20261212c']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1752,7 +1763,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261212b" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261212c" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1774,7 +1785,7 @@ test('recorded history keeps linked checks and set sources follow related sets',
   const html = setDocument('11390');
   assert.doesNotMatch(html, /<h2>Sources<\/h2>/);
   const ideas = setDocument('21375');
-  assert.match(ideas, /<h2>Prices by market<\/h2>[^]*?<h2>Price history<\/h2>[^]*?<h2>Related sets<\/h2>[^]*?<h2>Sources<\/h2>[^]*?<\/section>\s*<\/main>\s*<footer/);
+  assert.match(ideas, /<h2>Prices by market<sup[^]*?<h2>Price history<\/h2>[^]*?<h2>Related sets<\/h2>[^]*?<h2>Sources<\/h2>[^]*?<\/section>\s*<p class="fx-note fx-footnote" id="fx-note">[^<]*<\/p>\s*<\/main>\s*<footer/);
   assert.equal(historyPayloads(historySection(ideas)).length, 1);
   const [{ series: shenronHistory }] = historyPayloads(historySection(html));
   assert.deepEqual(shenronHistory.find(({ marketId }) => marketId === 'TW').points
@@ -1813,6 +1824,8 @@ test('11390 details show recorded facts, videos, linked prices and dated observa
   for (const seller of ['LEGO UK', 'HobbyDigi', 'BidBuy4U']) {
     assert.doesNotMatch(sellerRow('11390', seller), removedPriceDetails, seller);
   }
+  const media = html.match(/<section class="set-community"><h2>Videos &amp; Community Posts<\/h2>[\s\S]*?<\/section>/)[0];
+  assert.match(media, /<video\b[^]*?nMrz2_qU4gg[^]*?Tiago Catarino[^]*?@geek_culture/);
   assert.match(html, /<video controls preload="none" poster="\/product-images\/11390\/[^"]+"/);
   assert.ok(html.includes(product.videos[0].mediaUrl));
   assert.ok(html.includes(`href="${product.videos[0].sourcePageUrl}" target="_blank" rel="noopener noreferrer">LEGO source</a>`));
@@ -1861,7 +1874,7 @@ test('40888 preserves gift facts and links without dated prices, and 21375 keeps
   assert.doesNotMatch(gift, /<h2>Price history|Official exclusive|<video|<iframe/);
 
   const godzilla = setDocument('21375');
-  const prices = godzilla.split('<h2>Prices by market</h2>')[1].split('</section>')[0];
+  const prices = priceSection(godzilla);
   assert.match(prices, /£349\.99 GBP[\s\S]*?Official RRP \(announced\)/);
   assert.doesNotMatch(prices, removedPriceDetails);
   assert.match(prices, /HK\$2,949 HKD[\s\S]*?>HobbyDigi<\/a>/);
@@ -2259,15 +2272,15 @@ test('67021 has one announced catalogue entry and an unpriced card and detail pa
   for (const [label, value] of [['Pieces', '1,421'], ['Age', '18+'], ['Release', '1 March 2027']]) {
     assert.ok(main.includes(`<dt>${label}</dt><dd>${value}</dd>`), label);
   }
-  for (const markup of [card, main]) assert.ok(markup.includes(`src="${image}?v=20261212b"`));
+  for (const markup of [card, main]) assert.ok(markup.includes(`src="${image}?v=20261212c"`));
   assert.ok(main.includes(`href="${source}"`));
   assert.match(main, /Brickset lists no RRP yet/);
   assert.match(main, /No recorded price is currently available for/);
-  assert.match(main, /<h2>Prices by market<\/h2>/);
+  assert.ok(main.includes(marketHeading));
   assert.match(priceSection(html), /<p>No dated prices recorded<\/p>/);
   assert.equal(priceRows(html).length, 1);
   assert.match(amazonRow(priceSection(html)), /^<strong>See price on Amazon<\/strong>/);
-  assert.doesNotMatch(main.replace(/<p class="fx-note">[^<]*<\/p>/, ''), /[$£€]\d/);
+  assert.doesNotMatch(main.replace(/<p class="fx-note fx-footnote" id="fx-note">[^<]*<\/p>/, ''), /[$£€]\d/);
   assert.equal(productJsonLd(html).offers, undefined);
 });
 
