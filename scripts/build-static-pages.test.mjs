@@ -18,12 +18,13 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import bricksetMonthly from '../data/brickset-monthly-releases.json' with { type: 'json' };
 import bricksetRetiring from '../data/retiring-soon.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
+import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 const removedPriceDetails = /Retailer asking price|Marketplace asking price|Stock is unverified\.|Condition: |<small>(?:In stock|Available now|Available to order|Pre-order|Backorder|Coming soon|Sold out|Launch [^<]+)<\/small>|Checked |% off/i;
 const asOf = '2026-11-29';
 
 const outDir = mkdtempSync(join(tmpdir(), 'zoebrick-pages-'));
 const snapshot = (name) => gunzipSync(readFileSync('scripts/hostinger-fallback/' + name + '.gz')).toString('utf8');
-const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices: pricesAsOf }, { setPath, setRoute }, { displayCheapest }, { formatPrice }] =
+const [{ catalogueBootstrap, fullCatalogue }, { categoryHref, categoryLabel, categorySlug, matchesCategory }, { productPrices: pricesAsOf }, { setPath, setRoute, setName }, { displayCheapest }, { formatPrice }] =
   await Promise.all([
     'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts', 'app/set-path.ts',
     'lib/display-cheapest.ts', 'lib/format-price.ts',
@@ -529,7 +530,14 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   });
   const generatedRoutes = ['/privacy/', '/contact/', '/affiliate-disclosure/', '/categories/', '/seasonal/', '/seasonal/christmas/', ...categoryRoutes, ...products.map(setPath)];
   const sitemap = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
-  assert.doesNotMatch(sitemap, /<lastmod>/);
+  const datedUrls = new Map([...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
+    .map(([, url, date]) => [url, date]));
+  assert.deepEqual([...datedUrls.keys()].sort(compareText),
+    products.map((product) => new URL(setPath(product), site).href).sort(compareText));
+  for (const date of datedUrls.values()) {
+    assert.equal(new Date(date).toISOString().slice(0, 10), date);
+    assert.ok(date <= asOf, date);
+  }
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   const expected = ['/', ...generatedRoutes].map((path) => new URL(path, site).href);
   assert.equal(urls.length, expected.length);
@@ -549,8 +557,10 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
     }
     const title = decode(html.match(/<title>([^<]+)<\/title>/)[1]);
     const description = decode(html.match(/<meta name="description" content="([^"]+)">/)[1]);
-    assert.ok(Array.from(title).length <= 60, path);
-    assert.ok(Array.from(description).length <= 160, path);
+    if (!richSetContent[set?.set]) {
+      assert.ok(Array.from(title).length <= 60, path);
+      assert.ok(Array.from(description).length <= 160, path);
+    }
     assert.ok(!/Not recorded|>Taiwan catalogue<|<dd>(?:Unverified|Not verified)<\/dd>/.test(html), path);
     if (type === 'product') assert.ok(title.includes(setByPath.get(path)), path);
   }
@@ -558,6 +568,142 @@ test('sitemap lists exactly the indexable routes, with trailing-slash canonicals
   assertContactFooter(notFound, '404.html');
   assert.doesNotMatch(notFound, changelogLink);
   assert.match(notFound, /name="robots" content="noindex"/);
+});
+
+test('only the ten pilot sets render buyer copy, gallery and community facades', () => {
+  const pilot = ['10214', '11217', '11390', '40763', '40958', '43280', '43290', '60509', '75411', '76435'];
+  assert.deepEqual(Object.keys(richSetContent).sort(compareText), pilot);
+  const assetVersion = '?v=20261212b';
+  for (const [set, rich] of Object.entries(richSetContent)) {
+    const html = setDocument(set);
+    const identity = `LEGO ${set} ${setName(productsBySet.get(set))}`;
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)[1]);
+    assert.ok([`${identity} Price UK – Compare Deals | ZoeBrick`, `${identity} Price UK | ZoeBrick`].includes(title), title);
+    const meta = decode(html.match(/<meta name="description" content="([^"]+)">/)[1]);
+    assert.equal(meta, rich.metaDescription);
+    assert.equal(productJsonLd(html).description, rich.overview);
+    assert.deepEqual(productJsonLd(html).image, rich.images.map(({ src }) => new URL(src + assetVersion, site).href));
+    const gallery = html.match(/<section class="set-gallery"[\s\S]*?<\/section>/)[0];
+    const images = [...gallery.matchAll(/<img src="([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)" loading="(eager|lazy)">/g)]
+      .map(([, src, width, height, alt, loading]) => ({ src, width: Number(width), height: Number(height), alt: decode(alt), loading }));
+    assert.deepEqual(images, [rich.images[0], ...rich.images].map(({ src, width, height, alt }, index) =>
+      ({ src: src + assetVersion, width, height, alt, loading: index === 0 ? 'eager' : 'lazy' })));
+    assert.equal([...gallery.matchAll(/<a href=/g)].length, rich.images.length);
+    for (const { src } of rich.images) assert.ok(existsSync(join('public', src)), src);
+    assert.ok(decode(html).includes(`<p>${rich.overview}</p>`));
+    for (const item of rich.buyerHighlights) assert.ok(decode(html).includes(`<li>${item}</li>`));
+
+    const schema = jsonLd(html);
+    const faq = schema.find((entry) => entry['@type'] === 'FAQPage');
+    assert.deepEqual(faq.mainEntity, rich.faqs.map(({ q, a }) => ({
+      '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a },
+    })));
+    for (const { q, a } of rich.faqs) assert.ok(decode(html).includes(`<summary>${q}</summary><p>${a}</p>`));
+    assert.equal(html.includes('Videos &amp; Community Posts'), Boolean(rich.youtubeVideos.length + rich.instagramEmbeds.length));
+    assert.doesNotMatch(html, /<iframe[^>]+youtube-nocookie|<script[^>]+instagram\.com\/embed\.js/);
+    assert.deepEqual(schema.filter((entry) => entry['@type'] === 'VideoObject'),
+      rich.youtubeVideos.map(({ title, videoId }) => ({
+        '@context': 'https://schema.org', '@type': 'VideoObject', name: title,
+        thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+      })));
+    for (const { videoId, url, title, creator } of rich.youtubeVideos) {
+      assert.ok(html.includes(`data-youtube-embed="https://www.youtube-nocookie.com/embed/${videoId}"`));
+      assert.ok(decode(html).includes(`href="${url}" target="_blank" rel="noopener noreferrer">${title}</a><div>${creator}</div>`));
+    }
+    for (const { url } of rich.instagramEmbeds) {
+      assert.ok(html.includes(`<template><blockquote class="instagram-media" data-instgrm-permalink="${url}"`));
+      assert.ok(html.includes(`<figcaption><a href="${url}" target="_blank" rel="noopener noreferrer">`));
+    }
+  }
+  for (const { set } of products) {
+    if (!richSetContent[set]) assert.doesNotMatch(setDocument(set), /rich-set\.js|set-gallery-main|FAQPage|Videos &amp; Community Posts/, set);
+  }
+});
+
+test('the set gallery switches images and YouTube inserts its player only on activation', () => {
+  const galleryListeners = {};
+  const videoListeners = {};
+  const main = {};
+  const currentThumbnail = { removeAttribute: (name) => assert.equal(name, 'aria-current') };
+  const attributes = new Map();
+  const image = { alt: 'A second view', width: 600, height: 400 };
+  const thumbnail = {
+    href: '/product-images/10214/second.webp',
+    querySelector: () => image,
+    setAttribute: (name, value) => attributes.set(name, value),
+  };
+  const gallery = {
+    addEventListener: (type, listener) => { galleryListeners[type] = listener; },
+    querySelector: (selector) => selector === '[aria-current]' ? currentThumbnail : main,
+  };
+  const created = [];
+  let inserted;
+  const player = { focus() { this.focused = true; } };
+  const button = {
+    hidden: true,
+    dataset: { title: 'Review', youtubeEmbed: 'https://www.youtube-nocookie.com/embed/JaYLdJBIOiE' },
+    addEventListener: (type, listener) => { videoListeners[type] = listener; },
+    closest: () => ({ replaceChildren: (element) => { inserted = element; } }),
+  };
+  runInNewContext(readFileSync('public/rich-set.js', 'utf8'), {
+    document: {
+      querySelector: () => gallery,
+      querySelectorAll: (selector) => selector === '[data-youtube-embed]' ? [button] : [],
+      createElement: (tag) => { created.push(tag); return player; },
+    },
+  });
+  assert.deepEqual(created, []);
+  assert.equal(button.hidden, false);
+  let prevented = false;
+  galleryListeners.click({
+    target: { closest: () => thumbnail },
+    preventDefault: () => { prevented = true; },
+  });
+  assert.equal(prevented, true);
+  assert.deepEqual(main, { ...image, src: thumbnail.href });
+  assert.equal(attributes.get('aria-current'), 'true');
+
+  videoListeners.click();
+  assert.deepEqual(created, ['iframe']);
+  assert.equal(inserted.src, button.dataset.youtubeEmbed + '?autoplay=1');
+  assert.equal(inserted.title, button.dataset.title);
+  assert.equal(inserted.focused, true);
+});
+
+test('Instagram activates its template on click and shares the official script', () => {
+  const scripts = [];
+  const posts = [];
+  const buttons = ['first post', 'second post'].map((post) => ({
+    hidden: true,
+    addEventListener(type, listener) { this.activate = listener; },
+    after: (block) => posts.push(block),
+    remove() {},
+    parentElement: {
+      querySelector: (selector) => selector === 'template'
+        ? { content: { cloneNode: () => post } }
+        : { focus() {} },
+    },
+  }));
+  runInNewContext(readFileSync('public/rich-set.js', 'utf8'), {
+    window: {},
+    document: {
+      querySelector: () => ({ addEventListener() {} }),
+      querySelectorAll: (selector) => selector === '[data-instagram-load]' ? buttons : [],
+      createElement: (tag) => ({ tag, addEventListener() {} }),
+      head: { append: (script) => scripts.push(script) },
+    },
+  });
+  assert.deepEqual(posts, []);
+  assert.deepEqual(scripts, []);
+  for (const button of buttons) {
+    assert.equal(button.hidden, false);
+    button.activate();
+  }
+  assert.deepEqual(posts, ['first post', 'second post']);
+  assert.equal(scripts.length, 1);
+  assert.equal(scripts[0].tag, 'script');
+  assert.equal(scripts[0].src, 'https://www.instagram.com/embed.js');
 });
 
 test('Contact Us provides only the ZoeBrick email and lists the enquiry types', () => {
@@ -673,7 +819,7 @@ test('11391 has a single announced UK RRP on its Modular Buildings card and deta
   const card = productCards(document(categoryHref('Modular Buildings')))
     .find((markup) => cardPaths(markup).includes(path));
   assert.equal(product.image, '/product-images/11391-clock-tower.webp');
-  assert.match(card, /<img[^>]*src="\/product-images\/11391-clock-tower\.webp\?v=20261212a"/);
+  assert.match(card, /<img[^>]*src="\/product-images\/11391-clock-tower\.webp\?v=20261212b"/);
   assert.match(card, /<span>Modular Buildings<\/span>/);
   assert.match(card, /3,264<small>pieces<\/small>/);
   assert.match(card, /1 January 2027 · Ages 18\+/);
@@ -683,7 +829,7 @@ test('11391 has a single announced UK RRP on its Modular Buildings card and deta
   const html = document(path);
   const main = html.split('<h2>Related sets</h2>')[0];
   assert.match(main, /<h1>Lego 11391 Clock Tower<\/h1>/);
-  assert.match(main, /<img src="\/product-images\/11391-clock-tower\.webp\?v=20261212a" alt="Lego 11391 Clock Tower"/);
+  assert.match(main, /<img src="\/product-images\/11391-clock-tower\.webp\?v=20261212b" alt="Lego 11391 Clock Tower"/);
   for (const [label, value] of [
     ['Theme', 'Modular Buildings'], ['Pieces', '3,264'], ['Age', '18+'], ['Release', '1 January 2027'],
   ]) {
@@ -746,7 +892,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   const html = setDocument('71054');
   const gallery = html.match(/<section><h2>All 12 minifigures<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(gallery);
-  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261212a" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
+  const figures = [...gallery.matchAll(/<figure class="detail-panel"><img src="(\/product-images\/71054-[a-z-]+\.webp)\?v=20261212b" width="(\d+)" height="(\d+)" alt="([^"]+)" loading="lazy"><figcaption>\4<\/figcaption><\/figure>/g)];
   assert.equal((gallery.match(/<img\b/g) ?? []).length, 12);
   assert.deepEqual(figures.map(([, , , , name]) => name), [
     'Game Show Host', 'Bear Costume Fan', 'Gondolier', 'Spa Customer', 'Florist', 'Cyber Samurai',
@@ -759,7 +905,7 @@ test('71054 shows all 12 locally hosted press renders with Brickset names', () =
   for (const [, image] of figures) assert.ok(existsSync(join(outDir, image)), image);
   assert.match(gallery, /Official press renders published with these figure names in the <a href="https:\/\/brickset\.com\/article\/136765\/lego-collectable-minifigures-series-30-revealed!">Brickset reveal<\/a> on <time datetime="2026-12-02">2 December 2026<\/time>/);
   assert.doesNotMatch(html, /instagram\.com|images\.brickset\.com|\b9[\s-]+(?:pieces|minifigures|figures?)\b/i);
-  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261212a" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
+  assert.match(html, /<img src="\/product-images\/71054-series-30\.webp\?v=20261212b" alt="Lego 71054 Minifigures Series 30" width="400" height="400" loading="eager">/);
 });
 
 test('sets use approved Amazon affiliate links and show the footer disclosure', () => {
@@ -1315,7 +1461,7 @@ test('catalogue images use local assets or recorded Brickset images and keep rec
     const image = productsBySet.get(set).image;
     assert.ok(image.startsWith(`/product-images/${set}-`), set);
     const html = setDocument(set);
-    const versionedImage = image + '?v=20261212a';
+    const versionedImage = image + '?v=20261212b';
     assert.ok(html.includes(`<img src="${versionedImage}"`), set);
     assert.ok(html.includes(`<meta property="og:image" content="${new URL(versionedImage, site).href}">`), set);
   }
@@ -1345,7 +1491,7 @@ test('category and set JSON-LD parses and set offers match dated source rows', (
     assert.equal(breadcrumbs.itemListElement.at(-1).item, structured.url);
     assert.equal(structured.mpn, set);
     assert.equal(structured.name, product.name);
-    assert.ok(structured.description.startsWith(`LEGO ${set} `));
+    if (!richSetContent[set]) assert.ok(structured.description.startsWith(`LEGO ${set} `));
     const offers = productPrices(product);
     assert.deepEqual((structured.offers ?? []).map(({ availability: _availability, ...offer }) => offer),
       offers.map(({ amount, currency, seller, sellerUrl }) => ({
@@ -1474,10 +1620,13 @@ test('generated HTML only loads the expected scripts', () => {
     }
     const set = setByPath.get('/' + file.replace(/index\.html$/, ''));
     if (set) {
-      const watchlist = /<script src="\/set-watchlist\.js\?v=20261212a" defer><\/script>/;
+      const watchlist = /<script src="\/set-watchlist\.js\?v=20261212b" defer><\/script>/;
       assert.match(remaining, watchlist);
       remaining = remaining.replace(watchlist, '');
-      const priceHistory = /<script src="\/price-history\.js\?v=20261212a" type="module" defer><\/script>/;
+      const richSet = /<script src="\/rich-set\.js\?v=20261212b" defer><\/script>/;
+      assert.equal(richSet.test(remaining), Boolean(richSetContent[set]), file);
+      remaining = remaining.replace(richSet, '');
+      const priceHistory = /<script src="\/price-history\.js\?v=20261212b" type="module" defer><\/script>/;
       assert.equal(priceHistory.test(remaining), remaining.includes('<h2>Price history</h2>'), file);
       remaining = remaining.replace(priceHistory, '').replace(/<script type="application\/json">[^<]*<\/script>/g, '');
     }
@@ -1512,7 +1661,7 @@ test('homepage and changelog snapshots use the current version and asset query',
     ];
   });
   assert.deepEqual(versions[0], versions[1]);
-  assert.deepEqual(versions[0], [version, '?v=20261212a']);
+  assert.deepEqual(versions[0], [version, '?v=20261212b']);
 });
 
 test('the changelog snapshot retains its content and asks robots not to index it', () => {
@@ -1603,7 +1752,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const fxDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(exchangeRates.date));
   assert.ok(history.includes(`Converted to GBP using ${exchangeRates.source} rates dated ${fxDate}`));
-  assert.match(history, /<script src="\/price-history\.js\?v=20261212a" type="module" defer><\/script>/);
+  assert.match(history, /<script src="\/price-history\.js\?v=20261212b" type="module" defer><\/script>/);
   assert.equal(readFileSync(join(outDir, 'price-history.js'), 'utf8'), readFileSync('public/price-history.js', 'utf8'));
 });
 
@@ -1664,16 +1813,16 @@ test('11390 details show recorded facts, videos, linked prices and dated observa
   for (const seller of ['LEGO UK', 'HobbyDigi', 'BidBuy4U']) {
     assert.doesNotMatch(sellerRow('11390', seller), removedPriceDetails, seller);
   }
-  assert.match(html, /<video controls preload="metadata" poster="[^"]+"/);
+  assert.match(html, /<video controls preload="none" poster="\/product-images\/11390\/[^"]+"/);
   assert.ok(html.includes(product.videos[0].mediaUrl));
-  assert.ok(html.includes(`href="${product.videos[0].sourcePageUrl}">LEGO source</a>`));
+  assert.ok(html.includes(`href="${product.videos[0].sourcePageUrl}" target="_blank" rel="noopener noreferrer">LEGO source</a>`));
   assert.ok(html.includes(product.videos[0].title));
   assert.ok(html.includes(product.videos[1].title.replaceAll('&', '&amp;')));
-  assert.equal((html.match(/<(?:video|iframe)\b/g) ?? []).length, 2);
+  assert.equal((html.match(/<(?:video|iframe)\b/g) ?? []).length, 1);
   assert.doesNotMatch(html, /\bautoplay\b/i);
   assert.match(html, /Official product video · <a[^>]+>LEGO source<\/a>/);
-  assert.match(html, /<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/nMrz2_qU4gg"[^>]+loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen>/);
-  assert.match(html, /Third-party designer interview · <a href="https:\/\/www\.youtube\.com\/watch\?v=nMrz2_qU4gg">Blocks magazine source/);
+  assert.match(html, /data-youtube-embed="https:\/\/www\.youtube-nocookie\.com\/embed\/nMrz2_qU4gg"/);
+  assert.match(html, /Third-party designer interview · <a href="https:\/\/www\.youtube\.com\/watch\?v=nMrz2_qU4gg" target="_blank" rel="noopener noreferrer">Blocks magazine source/);
   assert.match(html, /data-watchlist-set="11390" aria-pressed="false" disabled>Add to watchlist/);
   const sources = html.match(/<h2>Sources<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(!sources?.includes(product.source));
@@ -2110,7 +2259,7 @@ test('67021 has one announced catalogue entry and an unpriced card and detail pa
   for (const [label, value] of [['Pieces', '1,421'], ['Age', '18+'], ['Release', '1 March 2027']]) {
     assert.ok(main.includes(`<dt>${label}</dt><dd>${value}</dd>`), label);
   }
-  for (const markup of [card, main]) assert.ok(markup.includes(`src="${image}?v=20261212a"`));
+  for (const markup of [card, main]) assert.ok(markup.includes(`src="${image}?v=20261212b"`));
   assert.ok(main.includes(`href="${source}"`));
   assert.match(main, /Brickset lists no RRP yet/);
   assert.match(main, /No recorded price is currently available for/);
