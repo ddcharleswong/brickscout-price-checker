@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.49 — 2026-12-12
 
-- Moved the set-page exchange-rate note to a linked footnote and added space around buyer content for easier reading on mobile and desktop. Consolidated legacy and community media on rich set pages, added structured data for the 11390 designer interview, and removed the stray caption label on 40763. Bumped the asset cache version to `?v=20261212c`. Made by 馬拉糕 / Codex on 12 December 2026. PR link pending (`PR_URL_TBD`).
+- Moved the set-page exchange-rate note to a linked footnote and added space around buyer content for easier reading on mobile and desktop. Consolidated legacy and community media on rich set pages, added structured data for the 11390 designer interview, and removed the stray caption label on 40763. Bumped the asset cache version to `?v=20261212c`. Made by 馬拉糕 / Codex on 12 December 2026. [Pull request #76](https://github.com/ddcharleswong/brickscout-price-checker/pull/76).
 
 ## v2.4.48 — 2026-12-12
 
