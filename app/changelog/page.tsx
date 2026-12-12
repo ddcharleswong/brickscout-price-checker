@@ -70,6 +70,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time></p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          Three Entertainer UK prices changed in the 12 December check: 11217 fell from £60.00 to £45.00,
+          43280 from £18.00 to £13.50, and 43290 from £55.00 to £41.00. Six sets went out of stock:
+          21584, 40806, 75447, 76334, 77253 and 77259. One set came back in stock: 60509.
+          Set 75411 was listed by The Entertainer for the first time, in stock at £13.00.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-11">11 December 2026</time></p>
         <h2>The Entertainer stock refresh</h2>
         <p style={bodyStyle}>

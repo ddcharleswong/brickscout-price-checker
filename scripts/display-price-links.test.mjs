@@ -53,6 +53,7 @@ const { setPath } = load('app/set-path.ts');
 const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
+const { isCurrentOffer } = load('lib/display-date.ts');
 
 test('every displayed price has a recorded HTTPS seller or time-limited article source', () => {
   const ids = new Set(products.map((p) => p.set));
@@ -123,12 +124,26 @@ test('the HK reference merge displays only dated offers', () => {
 });
 
 test('offer cards render recorded seller links', () => {
+  const observations = require('../data/prices.json');
+  for (const [set, seller, url] of [
+    ['10214', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/10214'],
+    ['60510', 'BidBuy4U', 'https://www.bidbuy4u.com.tw/products/60510'],
+  ]) {
+    const sale = observations.find(
+      (row) => row.setNumber === set && row.seller === seller && row.checkedDate === '2026-11-11',
+    );
+    assert.ok(sale, `Missing recorded ${set} ${seller} sale`);
+    assert.equal(sale.sellerUrl, url);
+    const product = products.find((entry) => entry.set === set);
+    const card = renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
+    assert.equal(card.includes(`href="${sale.sellerUrl}"`), isCurrentOffer(sale),
+      `The ${set} ${seller} link should appear only while the recorded sale is current`);
+  }
+
   for (const [set, seller, url] of [
     ['21067', 'toysdotcom (Carousell)'],
     ['72168', 'BrickDeal (Carousell)'],
     ['30707', 'BrickDeal (Carousell)'],
-    ['10214', 'HobbyDigi', 'https://www.hobbydigi.com/en_us/catalogsearch/result/index/q/10214'],
-    ['60510', 'BidBuy4U', 'https://www.bidbuy4u.com.tw/products/60510'],
   ]) {
     const p = products.find((product) => product.set === set);
     const row = productPrices(p).find((entry) => entry.seller === seller);
@@ -673,7 +688,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261211a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261212a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

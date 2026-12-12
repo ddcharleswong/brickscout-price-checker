@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.47 — 2026-12-12
+
+- Refreshed The Entertainer UK prices from the 12 December Awin feed for the daily price update. Three prices changed: 11217 fell from £60.00 to £45.00, 43280 from £18.00 to £13.50, and 43290 from £55.00 to £41.00. Six sets went out of stock: 21584, 40806, 75447, 76334, 77253 and 77259. One set came back in stock: 60509. Set 75411 was recorded from The Entertainer for the first time, in stock at £13.00. The feed had no set numbers outside the catalogue. Bumped the asset cache version to `?v=20261212a`. Made by 馬拉糕 daily routine on 12 December 2026. On 12 December 2026, Codex updated the 10214 HobbyDigi and 60510 BidBuy4U link assertions in `scripts/display-price-links.test.mjs` to follow the same 30-day rule as the product cards. Both unscheduled sales were checked on 11 November 2026 and expired after day 30, so the cards correctly omit their links. The test uses the recorded check dates. PR_URL_TBD
+
 ## v2.4.46 — 2026-12-11
 
 - Refreshed The Entertainer UK prices from the 11 December Awin feed for the daily price update. No Entertainer price changed. Six sets went out of stock: 10478, 40812, 42676, 71846, 76352 and 77254. Three sets came back in stock: 42219, 76334 and 76348. The feed had no set numbers outside the catalogue. Bumped the asset cache version to `?v=20261211a`. Made by 馬拉糕 daily routine on 11 December 2026. [Pull request #73](https://github.com/ddcharleswong/brickscout-price-checker/pull/73).
