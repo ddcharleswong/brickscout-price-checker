@@ -21,7 +21,7 @@ const detail = (set) => {
   assert.equal(files.length, 1, set);
   return shipped(files[0]);
 };
-const priceRows = (html) => [...html.split('<h2>Prices by market</h2>')[1].split('</section>')[0]
+const priceRows = (html) => [...html.split(/<h2>Prices by market<sup[^]*?<\/h2>/)[1].split('</section>')[0]
   .matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map(([row]) => row);
 const descriptions = (html) => html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261212b/);
+  assert.match(home, /og-zoebrick\.png\?v=20261212c/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);

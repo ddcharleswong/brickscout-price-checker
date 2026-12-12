@@ -187,7 +187,7 @@ ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerS
   });
   if (product.status === 'Announced' && prices.length === 1 && prices[0].announcedLaunch &&
       prices[0].sourceType === 'official-rrp' && !amazon.price && !catalogueOffers.length) {
-    return `<section><h2>Announced price</h2><ul class="detail-panel static-prices">${rows[0].html}</ul></section>`;
+    return { section: `<section><h2>Announced price</h2><ul class="detail-panel static-prices">${rows[0].html}</ul></section>` };
   }
   const amazonWins = Boolean(winner?.amazon);
   if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: Boolean(amazon.price), displayGbp: fresh?.amount,
@@ -223,9 +223,11 @@ ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 ${unpriced.length ? plainList(unpriced) : ''}`
     : plainList(rows);
   const { date, rates, source } = exchangeRates;
-  return `<section><h2>Prices by market</h2>${prices.length ? '' : '<p>No dated prices recorded</p>'}
-${priceList}
-<p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p></section>`;
+  return {
+    section: `<section><h2>Prices by market<sup class="fx-ref"><a href="#fx-note" aria-label="Exchange rate note">*</a></sup></h2>${prices.length ? '' : '<p>No dated prices recorded</p>'}
+${priceList}</section>`,
+    footnote: `<p class="fx-note fx-footnote" id="fx-note">* Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p>`,
+  };
 }
 
 function observationDate(date) {
@@ -269,7 +271,7 @@ function trendSection(groups, priceLabel, formatPrice, amountInGbp) {
 
 function productVideos(videos, poster, isSourceUrl, clickToLoad) {
   if (!videos?.length) return '';
-  const players = videos.map((video) => {
+  return videos.map((video) => {
     const title = escape(video.title);
     const kind = video.kind === 'official-product' ? 'Official product video' : 'Third-party designer interview';
     const player = video.mediaType === 'mp4'
@@ -280,8 +282,7 @@ function productVideos(videos, poster, isSourceUrl, clickToLoad) {
     const source = isSourceUrl(video.sourcePageUrl) ? sourceLink(video.sourcePageUrl, video.sourceName + ' source') : '';
     return `<figure class="detail-panel"><div class="product-videos-player">${player}</div>
 <figcaption><strong>${title}</strong><div>${kind}${source ? ' · ' + source : ''}</div></figcaption></figure>`;
-  });
-  return `<section${clickToLoad ? ' class="set-community"' : ''}><h2>Product videos</h2><div class="static-videos">${players.join('')}</div></section>`;
+  }).join('');
 }
 
 function sourceSection(product, prices, isSourceUrl) {
@@ -323,10 +324,11 @@ function setGallery(images) {
   ).join('')}</div></section>`;
 }
 
-function buyerContent({ overview, buyerHighlights, faqs }) {
+function buyerContent({ overview, buyerHighlights, faqs }, community) {
   return `<div class="set-buyer-content">
 <section><h2>Overview</h2><p>${escape(overview)}</p></section>
 <section><h2>Buyer highlights</h2><ul>${buyerHighlights.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></section>
+${community}
 <section><h2>Frequently asked questions</h2>${faqs.map(({ q, a }) =>
     `<details class="detail-panel"><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`,
   ).join('')}</section></div>`;
@@ -344,8 +346,8 @@ function youtubeFacade(videoId, title) {
 </div>`;
 }
 
-function communityPosts({ youtubeVideos, instagramEmbeds }) {
-  if (!youtubeVideos.length && !instagramEmbeds.length) return '';
+function communityPosts({ youtubeVideos, instagramEmbeds }, legacyVideos) {
+  if (!legacyVideos && !youtubeVideos.length && !instagramEmbeds.length) return '';
   const videos = youtubeVideos.map(({ videoId, url, title, creator }) =>
     `<figure class="detail-panel">${youtubeFacade(videoId, title)}
 <figcaption>${communityLink(url, title)}<div>${escape(creator)}</div></figcaption></figure>`);
@@ -354,7 +356,7 @@ function communityPosts({ youtubeVideos, instagramEmbeds }) {
 <button type="button" data-instagram-load aria-label="Load Instagram post: ${escape(title)}" hidden>Load Instagram post</button>
 <template><blockquote class="instagram-media" data-instgrm-permalink="${escape(url)}" data-instgrm-version="14">${communityLink(url, title)}</blockquote></template>
 <figcaption>${communityLink(url, title)}<div>${escape(creator)}</div></figcaption></figure>`);
-  return `<section class="set-community"><h2>Videos &amp; Community Posts</h2><div class="static-videos">${videos.concat(posts).join('')}</div></section>`;
+  return `<section class="set-community"><h2>Videos &amp; Community Posts</h2><div class="static-videos">${legacyVideos}${videos.concat(posts).join('')}</div></section>`;
 }
 
 function buyerTitle(identity) {
@@ -410,6 +412,14 @@ function setPage({
       availability: isUnavailableEntertainerOffer(seller, marketId, availability)
         ? schemaAvailability['Sold out'] : schemaAvailability[publicOfferAvailability(availability)],
     }));
+  const { section: marketPrices, footnote = '' } = unconfirmed
+    ? { section: `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` }
+    : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails,
+      prices.some(({ seller }) => seller === 'Amazon UK'));
+  const legacyVideos = productVideos(product.videos,
+    rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich));
+  const legacyYoutube = (product.videos ?? []).filter(({ mediaType }) => mediaType === 'youtube')
+    .map(({ title, youtubeId }) => ({ title, videoId: youtubeId }));
   return layout({
     ...metadata,
     ...(rich && { title: buyerTitle(identity), description: rich.metaDescription }),
@@ -433,7 +443,7 @@ ${jsonLd({
       '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a },
     })),
   })}
-${rich.youtubeVideos.map(({ title, videoId }) => jsonLd({
+${legacyYoutube.concat(rich.youtubeVideos).map(({ title, videoId }) => jsonLd({
     '@type': 'VideoObject', name: title, thumbnailUrl: videoThumbnail(videoId), embedUrl: videoEmbed(videoId),
   })).join('')}` : '',
     body: `<div class="static-set-intro">${rich ? setGallery(rich.images) : art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
@@ -442,15 +452,16 @@ ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : '
 <dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
 <script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
-${productVideos(product.videos, rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich))}
+${!rich && legacyVideos ? `<section><h2>Product videos</h2><div class="static-videos">${legacyVideos}</div></section>` : ''}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}
-${unconfirmed ? `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails, prices.some(({ seller }) => seller === 'Amazon UK'))}
-${rich ? buyerContent(rich) + communityPosts(rich) : ''}
+${marketPrices}
+${rich ? buyerContent(rich, communityPosts(rich, legacyVideos)) : ''}
 ${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
-${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}`,
+${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}
+${footnote}`,
   });
 }
 
