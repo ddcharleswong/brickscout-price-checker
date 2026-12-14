@@ -70,6 +70,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-14">14 December 2026</time> · v2.4.50</p>
+        <h2>The Entertainer stock refresh</h2>
+        <p style={bodyStyle}>
+          The Entertainer’s UK prices did not change in the 14 December check. Nine sets went out of stock:
+          10472, 40811, 40822, 42238, 43303, 60509, 75411, 75425 and 76348.
+          One set came back in stock: 75449 at £14.40.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-12">12 December 2026</time> · v2.4.49</p>
         <h2>Set pages are easier to read</h2>
         <p style={bodyStyle}>
