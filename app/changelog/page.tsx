@@ -70,6 +70,18 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-14">14 December 2026</time> · v2.4.51</p>
+        <h2>The Entertainer stock refresh</h2>
+        <p style={bodyStyle}>
+          The Entertainer’s UK price amounts held steady. Sets 10472, 40811, 40822,
+          43303 and 60509 went out of stock. The Entertainer’s feed no longer listed 76337,
+          so it is marked out of stock at its last recorded price of £10.40.
+          Sets 42238, 75411, 75425 and 76348 remained out of stock, and 75449 remained
+          in stock at £14.40.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-13">13 December 2026</time> · v2.4.50</p>
         <h2>The Entertainer stock refresh</h2>
         <p style={bodyStyle}>

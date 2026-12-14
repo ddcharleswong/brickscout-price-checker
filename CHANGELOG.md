@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.51 — 2026-12-14
+
+- Refreshed The Entertainer UK stock from the daily 14 December Awin feed and merged main into PR #78 to resolve conflicts after #77. No price amounts changed. Five sets went out of stock (10472, 40811, 40822, 43303 and 60509). The feed omitted 76337, so the importer marked it out of stock at its last recorded price of £10.40. Sets 42238, 75411, 75425 and 76348 remained out of stock, and 75449 remained in stock at £14.40. Preserved the existing price history and appended eleven 14 December observations, including five confirmations of the previous day's stock status. Updated the feed snapshot, bumped the asset version to `?v=20261214a`, and refreshed the Hostinger fallback files. Made by 馬拉糕 via Codex for Charles on 14 December 2026. [Pull request #78](https://github.com/ddcharleswong/brickscout-price-checker/pull/78).
+
 ## v2.4.50 — 2026-12-13
 
 - Refreshed The Entertainer UK prices from the 13 December Awin feed for the daily Entertainer feed refresh. No Entertainer price amount changed. Four sets went out of stock: 42238, 75411, 75425 and 76348. One set came back in stock: 75449 at £14.40. Set 76337 was recorded from The Entertainer for the first time, in stock at £10.40. The feed had no set numbers outside the catalogue. Appended six observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261213a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-13. [Pull request #77](https://github.com/ddcharleswong/brickscout-price-checker/pull/77).
