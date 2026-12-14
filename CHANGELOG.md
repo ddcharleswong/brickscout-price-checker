@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.51 — 2026-12-14
+
+- Ran the 14 December weekly price recrawl to track price fluctuations over time, including Black Friday and Christmas. Attempted 1,386 of 3,396 targets, with 958 succeeded, 426 skipped and 2 blocked. Cloudflare returned HTTP 403 for LEGO UK and HobbyDigi, and crawling stopped for both retailers without bypassing the block. BidBuy4U had full coverage across all 1,154 targets. Kidsland and LCSTW were skipped because neither had a verified exact-set parser. All six price changes were at BidBuy4U (TWD): 43018 from 5,440 to 5,100, 21356 from 8,850 to 9,440, 40516 from 1,350 to 1,080, 40619 from 600 to 630, 40797 from 335 to 405, and 72306 from 5,400 to 4,800. Made by Codex via 馬拉糕. PR link pending (`PR_URL_TBD`).
+
 ## v2.4.50 — 2026-12-13
 
 - Refreshed The Entertainer UK prices from the 13 December Awin feed for the daily Entertainer feed refresh. No Entertainer price amount changed. Four sets went out of stock: 42238, 75411, 75425 and 76348. One set came back in stock: 75449 at £14.40. Set 76337 was recorded from The Entertainer for the first time, in stock at £10.40. The feed had no set numbers outside the catalogue. Appended six observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261213a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-13. [Pull request #77](https://github.com/ddcharleswong/brickscout-price-checker/pull/77).

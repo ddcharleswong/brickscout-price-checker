@@ -30,7 +30,12 @@ test('dated pay-today prices win while list observations are preserved',()=>{
     const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
     assert.equal(row.amount,amount);
     assert.equal(row.listAmount,list);
-    assert.equal(row.checkedDate,market==='TW' ? '2026-11-21' : '2026-11-11');
+    const latestCheckDate = prices
+      .filter((record) => record.setNumber === set && record.marketId === market && record.seller === seller)
+      .map((record) => record.checkedDate)
+      .sort()
+      .at(-1);
+    assert.equal(row.checkedDate, latestCheckDate);
   }
   assert.equal(priceLib.latestPricesForSet('10214').find(r=>r.marketId==='HK').availability,'Backorder : 1-2 weeks');
   const fallback={...prices[0],checkedDate:''};

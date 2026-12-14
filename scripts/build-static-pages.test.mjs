@@ -1739,7 +1739,7 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
   const history = historySection(setDocument('75380'));
   assert.equal(history.split('data-price-history=').length, 2);
   const [{ latest, series }] = historyPayloads(history);
-  assert.equal(latest, '2026-11-21');
+  assert.equal(latest, '2026-12-14');
   assert.deepEqual(series.map(({ marketId, flag, label, points }) => [
     marketId, flag, label,
     points.map(({ date, seller, currency, amount, gbp }) => [date, seller, currency, amount, gbp]),
@@ -1749,11 +1749,12 @@ test('one GBP chart plots only actual dated market lows and has a linked data ta
     ['TW', '🇹🇼', 'Taiwan', [
       ['2026-11-11', 'BidBuy4U', 'TWD', 2400, 2400 / exchangeRates.rates.TWD],
       ['2026-11-21', 'BidBuy4U', 'TWD', 1799, 1799 / exchangeRates.rates.TWD],
+      ['2026-12-14', 'BidBuy4U', 'TWD', 1799, 1799 / exchangeRates.rates.TWD],
     ]],
   ]);
   const table = history.match(/<table>(.*?)<\/table>/s)[1];
   assert.match(table, /<caption>Lowest recorded linked price by market and date<\/caption>/);
-  assert.equal([...table.matchAll(/<tr><td>/g)].length, 4);
+  assert.equal([...table.matchAll(/<tr><td>/g)].length, 5);
   const source = productPrices(productsBySet.get('75380')).find(({ seller }) => seller === 'BidBuy4U').sellerUrl;
   for (const amount of [1799, 2400]) {
     const row = table.split('</tr>').find((row) => row.includes(formatPrice(amount, 'TWD')));
@@ -1790,7 +1791,7 @@ test('recorded history keeps linked checks and set sources follow related sets',
   const [{ series: shenronHistory }] = historyPayloads(historySection(html));
   assert.deepEqual(shenronHistory.find(({ marketId }) => marketId === 'TW').points
     .filter(({ seller }) => seller === 'BidBuy4U').map(({ date, amount }) => [date, amount]), [
-    ['2026-11-11', 4320], ['2026-11-21', 4320],
+    ['2026-11-11', 4320], ['2026-11-21', 4320], ['2026-12-14', 4320],
   ]);
   for (const [set, market, seller] of [
     ['11390', 'TW', 'BidBuy4U'], ['21375', 'UK', 'LEGO UK'], ['21375', 'HK', 'HobbyDigi'],

@@ -280,16 +280,19 @@ test('page snow uses the Christmas build-date gate', () => {
 });
 
 test('dated pay-today amounts and availability flow into offer records', () => {
-  for (const [set, amount, list, checked] of [
-    ['11386', 6400, 7999, '2026-12-08'], ['11390', 4320, 4799, '2026-11-28'],
+  const observations = require('../data/prices.json');
+  for (const [set, amount, list] of [
+    ['11386', 6400, 7999], ['11390', 4320, 4799],
   ]) {
     const p = applyDatedPrices({ set, twPrice: list });
     const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
     assert.equal(p.twListPrice, list);
     assert.equal(offer.price, amount);
-    assert.equal(p.checked, checked);
-    assert.equal(offer.checked, '2026-11-21');
+    const setObservations = observations.filter((row) => row.setNumber === set);
+    const latestDate = (rows) => rows.map((row) => row.checkedDate).sort().at(-1);
+    assert.equal(p.checked, latestDate(setObservations));
+    assert.equal(offer.checked, latestDate(setObservations.filter((row) => row.seller === 'BidBuy4U')));
   }
   const search = applyDatedPrices({ set: '10214' });
   assert.equal(search.hkPrice, 2099);
