@@ -70,6 +70,19 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-14">14 December 2026</time> · v2.4.52</p>
+        <h2>Weekly price update</h2>
+        <p style={bodyStyle}>
+          We recorded 958 new BidBuy4U price observations in Taiwan. Six prices changed in TWD.
+          Sets 43018, 40516 and 72306 fell to NT$5,100, NT$1,080 and NT$4,800 respectively.
+          Sets 21356, 40619 and 40797 rose to NT$9,440, NT$630 and NT$405 respectively.
+        </p>
+        <p style={bodyStyle}>
+          LEGO UK and HobbyDigi blocked the checks, so their previously recorded prices remain in place.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-14">14 December 2026</time> · v2.4.51</p>
         <h2>The Entertainer stock refresh</h2>
         <p style={bodyStyle}>
