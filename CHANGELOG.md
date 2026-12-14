@@ -2,9 +2,13 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.52 — 2026-12-14
+
+- Ran the 14 December weekly recrawl to track price changes over time. Of 3,396 targets, 1,386 were attempted, with 958 successful checks, 426 skips and 2 blocks. Cloudflare returned HTTP 403 for LEGO UK and HobbyDigi, so their observations stayed unchanged. BidBuy4U coverage was 1,154 of 1,154. Six BidBuy4U prices changed (TWD), with 43018 from 5,440 to 5,100, 21356 from 8,850 to 9,440, 40516 from 1,350 to 1,080, 40619 from 600 to 630, 40797 from 335 to 405, and 72306 from 5,400 to 4,800. Merged main after #77 and #78 because PR #79 conflicted with the merged #78 refresh. Resolved the conflicts, kept both Entertainer refreshes, bumped the asset cache version to `?v=20261214b` and regenerated the Hostinger fallback snapshots. Made by 馬拉糕 via Codex for Charles on 14 December 2026. [Pull request #79](https://github.com/ddcharleswong/brickscout-price-checker/pull/79).
+
 ## v2.4.51 — 2026-12-14
 
-- Ran the 14 December weekly price recrawl to track price fluctuations over time, including Black Friday and Christmas. Attempted 1,386 of 3,396 targets, with 958 succeeded, 426 skipped and 2 blocked. Cloudflare returned HTTP 403 for LEGO UK and HobbyDigi, and crawling stopped for both retailers without bypassing the block. BidBuy4U had full coverage across all 1,154 targets. Kidsland and LCSTW were skipped because neither had a verified exact-set parser. All six price changes were at BidBuy4U (TWD): 43018 from 5,440 to 5,100, 21356 from 8,850 to 9,440, 40516 from 1,350 to 1,080, 40619 from 600 to 630, 40797 from 335 to 405, and 72306 from 5,400 to 4,800. Made by Codex via 馬拉糕. PR link pending (`PR_URL_TBD`).
+- Refreshed The Entertainer UK stock from the daily 14 December Awin feed and merged main into PR #78 to resolve conflicts after #77. No price amounts changed. Five sets went out of stock (10472, 40811, 40822, 43303 and 60509). The feed omitted 76337, so the importer marked it out of stock at its last recorded price of £10.40. Sets 42238, 75411, 75425 and 76348 remained out of stock, and 75449 remained in stock at £14.40. Preserved the existing price history and appended eleven 14 December observations, including five confirmations of the previous day's stock status. Updated the feed snapshot, bumped the asset version to `?v=20261214a`, and refreshed the Hostinger fallback files. Made by 馬拉糕 via Codex for Charles on 14 December 2026. [Pull request #78](https://github.com/ddcharleswong/brickscout-price-checker/pull/78).
 
 ## v2.4.50 — 2026-12-13
 
