@@ -13,5 +13,15 @@
     "amount": 26.00,
     "currency": "GBP",
     "checkedDate": "2026-11-27"
+  },
+  "40815": {
+    "amount": 9.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-15"
+  },
+  "75453": {
+    "amount": 115.00,
+    "currency": "GBP",
+    "checkedDate": "2026-12-15"
   }
 }

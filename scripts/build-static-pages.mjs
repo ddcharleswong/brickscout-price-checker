@@ -36,6 +36,19 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entit
 const absolute = (path) => new URL(path, site).href;
 const categoryPagePath = (path, page) => page === 1 ? path : path + 'page/' + page + '/';
 const entertainerLinkAttributes = ` target="_blank" rel="${entertainerAwinRel}"`;
+const setReviews = {
+  '75646': {
+    title: 'LEGO One Piece Garp’s Marine Battleship (75646) Review',
+    publisher: 'The Brick Fan',
+    url: 'https://www.thebrickfan.com/lego-one-piece-garps-marine-battleship-75646-review/',
+  },
+  '72054': {
+    title: '72054: Racing With Mario Set Review',
+    publisher: 'BricksFanz',
+    url: 'https://bricksfanz.com/72054-racing-with-mario-set-review/',
+  },
+};
+
 const link = (path, label) => `<a href="${escape(path)}"${isEntertainerAwinUrl(path) ? entertainerLinkAttributes : ''}>${escape(label)}</a>`;
 
 function jsonLd(data) {
@@ -405,6 +418,7 @@ function setPage({
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
+  const review = setReviews[product.set];
   const offers = currentPrices.filter(({ announcedLaunch }) => product.status !== 'Announced' || !announcedLaunch)
     .map(({ amount, currency, seller, sellerUrl, marketId, availability }) => ({
       '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
@@ -456,6 +470,7 @@ ${!rich && legacyVideos ? `<section><h2>Product videos</h2><div class="static-vi
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}
 ${marketPrices}
+${review ? `<section><h2>Reviews</h2><p><a href="${escape(review.url)}" target="_blank" rel="noopener">${escape(review.title)}</a> by ${escape(review.publisher)}</p></section>` : ''}
 ${rich ? buyerContent(rich, communityPosts(rich, legacyVideos)) : ''}
 ${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
 ${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}

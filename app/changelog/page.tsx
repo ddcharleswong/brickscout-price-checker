@@ -70,6 +70,43 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-15">15 December 2026</time> · v2.4.53</p>
+        <h2>UK offers and LEGO news</h2>
+        <h3>LEGO.com UK offers ending 16 December 2026</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://www.brickfanatics.com/forget-rare-savings-lego-exclusive-festive-gift">Brick Fanatics</a> reported
+          a free Festive Gingerbread Lantern (40904) with orders of £70 or more.
+          Code <strong>SAVEMORE26</strong> gave shoppers £30 off orders of £200 or more and £50 off orders of £300 or more.
+          Both offers end on 16 December 2026.
+        </p>
+        <h3>Amazon UK prices checked on 15 December</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="/seasonal/40815-birthday-party-cake/">Birthday Party Cake (40815)</a> was £9.99 (RRP £12.99),
+          as shared by <a style={sourceLinkStyle} href="https://x.com/BricksDealsUK/status/2132790057631105470">BricksDealsUK (#ad)</a>.
+          {' '}<a style={sourceLinkStyle} href="/starwars/75453-offworld-sandcrawlertm-and-mudhorn/">Offworld Sandcrawler and Mudhorn (75453)</a> was £115.00
+          (RRP £179.99), as reported by <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-star-wars-sandcrawler-nearly-most-affordable">Brick Fanatics</a>.
+        </p>
+        <h3>Star Wars x Marvel: Hope Assembles</h3>
+        <p style={bodyStyle}>
+          The <a style={sourceLinkStyle} href="/category/ideas/">LEGO Ideas</a> review board selected 15 designs for the open fan vote,
+          five each in Character Fusion, Vehicle Fusion and Scene Fusion.
+          {' '}<a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-ideas-star-wars-marvel-crossover-fan-vote">Brick Fanatics</a> says
+          the winners will be announced on 5 April.
+        </p>
+        <h3>Which LEGO themes improved most?</h3>
+        <p style={bodyStyle}>
+          Comparing 2026 with 2025, <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-most-improved-themes-2025-to-2026-why-picked">Brick Fanatics</a> picked
+          six themes that made the biggest strides. Explore <a style={sourceLinkStyle} href="/category/architecture/">Architecture</a>, <a style={sourceLinkStyle} href="/category/icons/">Icons</a>,
+          {' '}<a style={sourceLinkStyle} href="/category/marvel/">Marvel</a>, <a style={sourceLinkStyle} href="/category/ninjago/">NINJAGO</a>, <a style={sourceLinkStyle} href="/category/speedchampions/">Speed Champions</a> and <a style={sourceLinkStyle} href="/category/technic/">Technic</a>.
+        </p>
+        <h3>Matching 3D prints to LEGO colours</h3>
+        <p style={bodyStyle}>
+          Brickset updated its <a style={sourceLinkStyle} href="https://brickset.com/article/137090/matching-3d-printing-filaments-to-lego-colours">filament colour chart</a> to
+          help builders find 3D-printing filaments that match LEGO colours.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-14">14 December 2026</time> · v2.4.52</p>
         <h2>Weekly price update</h2>
         <p style={bodyStyle}>
