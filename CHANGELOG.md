@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.53 — 2026-12-15
 
-- Charles approved the 15 Dec X LEGO news list. 馬拉糕 via Codex added the 15 December Amazon UK checks for Birthday Party Cake (40815, £9.99) and Offworld Sandcrawler and Mudhorn (75453, £115.00) to cards and set pages, announced Friends Heartlake City Art & Design School (42728) with its £64.99 UK RRP and redirect, and linked The Brick Fan’s 75646 and BricksFanz’s 72054 reviews on their respective set pages. The public changelog covers both Amazon deals, the Hope Assembles fan vote, LEGO.com UK offers ending 16 December, Brick Fanatics’ most improved themes and Brickset’s updated filament colour chart. Updated the asset version and Hostinger snapshots and pinned historical sale tests to 14 December so they exercise offers before expiry. PR_URL_TBD
+- Charles approved the 15 Dec X LEGO news list. 馬拉糕 via Codex added the 15 December Amazon UK checks for Birthday Party Cake (40815, £9.99) and Offworld Sandcrawler and Mudhorn (75453, £115.00) to cards and set pages, announced Friends Heartlake City Art & Design School (42728) with its £64.99 UK RRP and redirect, and linked The Brick Fan’s 75646 and BricksFanz’s 72054 reviews on their respective set pages. The public changelog covers both Amazon deals, the Hope Assembles fan vote, LEGO.com UK offers ending 16 December, Brick Fanatics’ most improved themes and Brickset’s updated filament colour chart. Updated the asset version and Hostinger snapshots and pinned historical sale tests to 14 December so they exercise offers before expiry. [Pull request #80](https://github.com/ddcharleswong/brickscout-price-checker/pull/80)
 
 ## v2.4.52 — 2026-12-14
 
