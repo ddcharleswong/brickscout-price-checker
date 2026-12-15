@@ -36,6 +36,21 @@ const friezaReport = 'https://x.com/lgmbricks/status/2126992223929512173';
 export const announcedSets = [
   {
     ...announcementDefaults,
+    set: '42728',
+    name: 'Lego 42728 Heartlake City Art & Design School',
+    theme: 'Friends',
+    pieces: 711,
+    age: '8+',
+    checked: '2026-12-15',
+    release: '1 January 2027',
+    month: 'January 2027',
+    status: 'Announced',
+    source: 'https://brickset.com/sets/42728-1',
+    announcementSource: 'https://x.com/lgmbricks/status/2132896974383034648',
+    notes: 'The two-storey art school includes Liann, Ryan, their teacher Lola and three picture frames. @lgmbricks reports a 1 January 2027 launch on X. Brickset lists US and European RRPs of $74.99 and €74.99.',
+  },
+  {
+    ...announcementDefaults,
     set: '31222',
     name: 'Lego 31222 Vincent van Gogh – Almond Blossom',
     theme: 'Art',

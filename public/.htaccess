@@ -901,6 +901,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^set/42704/?$ /friends/42704-heartlake-city-grand-hotel/ [R=301,L]
   RewriteRule ^set/42705/?$ /friends/42705-cozy-fall-forest-cabin/ [R=301,L]
   RewriteRule ^set/42717/?$ /friends/42717-family-dollhouse/ [R=301,L]
+  RewriteRule ^set/42728/?$ /friends/42728-heartlake-city-art-design-school/ [R=301,L]
   RewriteRule ^set/43008/?$ /nike/43008-nike-dunk/ [R=301,L]
   RewriteRule ^set/43010/?$ /nike/43010-nike-slam-dunk/ [R=301,L]
   RewriteRule ^set/43011/?$ /editions/43011-lionel-messi-football-highlights/ [R=301,L]

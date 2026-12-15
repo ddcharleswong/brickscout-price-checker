@@ -78005,5 +78005,17 @@
     "source": "BidBuy4U exact product title and main NT$ price controls",
     "sourceType": "retailer-ask",
     "checkedDate": "2026-12-14"
+  },
+  {
+    "setNumber": "42728",
+    "marketId": "UK",
+    "seller": "LEGO UK",
+    "sellerUrl": "https://brickset.com/sets/42728-1",
+    "amount": 64.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-15",
+    "source": "Brickset set page for 42728 Heartlake City Art & Design School",
+    "sourceType": "official-rrp",
+    "announcedLaunch": "1 January 2027"
   }
 ]
