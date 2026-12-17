@@ -72,7 +72,7 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
-        <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.54</p>
+        <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.56</p>
         <h2>UK offers and LEGO news</h2>
         <h3>UK offers</h3>
         <p style={bodyStyle}>
@@ -114,6 +114,28 @@ export default function ChangelogPage() {
             a Prancing Pony Tavern with 2,000+ pieces for US$200. The post mentions horses and minifigures of Peter Jackson, Ringwraiths and Strider.
             There is no official set number yet.</li>
         </ul>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.55</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 17 December check changed 38 of The Entertainer’s UK prices.
+          19 sets went out of stock: 10344, 10357, 11380, 21277, 21583, 31389, 42223, 42224, 43013, 43294, 60492, 60508, 71847, 75437, 75449, 75687, 76469, 77261 and 77263.
+          One set came back in stock: 77259.
+          6 sets appeared from The Entertainer for the first time: 11221, 42681, 43029, 43288, 72306 and 76336.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-16">16 December 2026</time> · v2.4.54</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 16 December check changed 41 of The Entertainer’s UK prices.
+          Nine sets went out of stock: 10344, 21277, 21583, 60492, 71847, 75437, 75687, 76469 and 77263.
+          Ten sets came back in stock: 10479, 40809, 42218, 42676, 43286, 43303, 60509, 75447, 76462 and 77259.
+          Three sets appeared from The Entertainer for the first time: 21582, 42681 and 76336.
+        </p>
       </article>
 
       <article style={panelStyle}>
