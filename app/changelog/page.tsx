@@ -70,6 +70,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.54</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 17 December check changed 38 of The Entertainer’s UK prices.
+          19 sets went out of stock: 10344, 10357, 11380, 21277, 21583, 31389, 42223, 42224, 43013, 43294, 60492, 60508, 71847, 75437, 75449, 75687, 76469, 77261 and 77263.
+          One set came back in stock: 77259.
+          6 sets appeared from The Entertainer for the first time: 11221, 42681, 43029, 43288, 72306 and 76336.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-15">15 December 2026</time> · v2.4.53</p>
         <h2>UK offers and LEGO news</h2>
         <h3>LEGO.com UK offers ending 16 December 2026</h3>
