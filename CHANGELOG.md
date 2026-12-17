@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.54 — 2026-12-17
 
-- Charles approved items 1–8 of the 17 Dec X LEGO news list. 馬拉糕 via Codex CLI added the £100.00 Amazon UK check for Mario & Standard Kart (72037) to cards and the set page, covered the deal, Winter Gazebo gift, Star Wars news, LEGO Ideas milestones and three unconfirmed reports on the public changelog, and refreshed the asset version and Hostinger snapshots. PR_URL_TBD
+- Charles approved items 1–8 of the 17 Dec X LEGO news list. 馬拉糕 via Codex CLI added the £100.00 Amazon UK check for Mario & Standard Kart (72037) to cards and the set page, covered the deal, Winter Gazebo gift, Star Wars news, LEGO Ideas milestones and three unconfirmed reports on the public changelog, and refreshed the asset version and Hostinger snapshots. [Pull request #83](https://github.com/ddcharleswong/brickscout-price-checker/pull/83)
 
 ## v2.4.53 — 2026-12-15
 
