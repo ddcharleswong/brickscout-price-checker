@@ -23,6 +23,8 @@ const sourceLinkStyle = {
   textDecoration: 'none',
 };
 
+const marioKartPath = '/supermario/72037-mario-kart-mario-standard-kart/';
+
 export default function ChangelogPage() {
   const content = (
     <main className="shell price-changelog" style={{ paddingBlock: 42, maxWidth: 900 }}>
@@ -68,6 +70,51 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.56</p>
+        <h2>UK offers and LEGO news</h2>
+        <h3>UK offers</h3>
+        <p style={bodyStyle}>
+          Amazon UK listed <a style={sourceLinkStyle} href={marioKartPath}>Mario &amp; Standard Kart (72037)</a> at £100.00
+          on 17 December, £50 off the £149.99 RRP.
+          {' '}<a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-mario-standard-kart-third-cheaper-amazon-uk">Brick Fanatics</a> also
+          shared the deal <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133532947340754997">on X</a>.
+        </p>
+        <p style={bodyStyle}>
+          LEGO.com UK is giving away Winter Gazebo (40778) with purchases over £135 from 17 to 24 December 2026, while supplies last.
+          See <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-final-freebies-christmas-2026">Brick Fanatics</a> and
+          {' '}<a style={sourceLinkStyle} href="https://www.toysnbricks.com/lego-harry-potter-borgin-and-burkes-floo-network-gwp-us-canada-and-winter-gazebo-gwp-uk-now-live-december-17-24-2026/">Toys N Bricks</a>
+          {' '}for the <a style={sourceLinkStyle} href="https://x.com/ToysNBricks/status/2133471965176553902">UK offer</a>.
+          {' '}<a style={sourceLinkStyle} href="https://x.com/hothbricks/status/2133354097805832384">Hoth Bricks</a> reported a €150 threshold in France.
+        </p>
+        <h3>LEGO Star Wars</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2133620642737996094">lgmbricks</a> shared unconfirmed 2027 concept art showing a
+          “Concept Art Darth Vader Minifigure”. No set has been announced for the design.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/brickset/status/2133614955878310162">Brickset</a> reports that the long-awaited Crab Droid
+          has arrived as a build in the latest LEGO Star Wars magazine. Read
+          {' '}<a style={sourceLinkStyle} href="https://brickset.com/article/137211/review-l0002242-crab-droid">Brickset’s review</a>.
+        </p>
+        <h3>LEGO Ideas milestones</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133581078392610871">Brick Fanatics</a> reports that projects based on
+          How I Met Your Mother and Google Chrome’s T-Rex game reached their latest LEGO Ideas milestones.
+          Both could become official sets, but neither has been confirmed.
+        </p>
+        <h3>Unconfirmed reports</h3>
+        <ul style={bodyStyle}>
+          <li><strong>Unconfirmed rumour — NINJAGO.</strong> <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2133618750125400369">lgmbricks</a> described
+            unannounced sets 71884, 71890 and 71898 as non-Smart Play sets and raised the possibility of cancellation, though the poster thought it unlikely.</li>
+          <li><strong>Unconfirmed rumour — “chili”.</strong> <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2133614820393984199">lgmbricks</a> linked
+            set number 77153 to a theme codenamed “chili”. The contents, piece count, release date and intended audience remain unverified.</li>
+          <li><strong>Unconfirmed rumour — LEGO Icons The Lord of the Rings.</strong> <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2133623347984597295">lgmbricks</a> suggested
+            a Prancing Pony Tavern with 2,000+ pieces for US$200. The post mentions horses and minifigures of Peter Jackson, Ringwraiths and Strider.
+            There is no official set number yet.</li>
+        </ul>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-17">17 December 2026</time> · v2.4.55</p>
