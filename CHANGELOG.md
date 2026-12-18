@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.57 — 2026-12-18
 
-- Refreshed The Entertainer UK prices from the 18 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 13 sets went out of stock: 10479, 11221, 21582, 40809, 42218, 42219, 42676, 43286, 43303, 60509, 75438, 75447 and 76462. One set came back in stock: 21584 (£13.00). The feed had no set numbers outside the catalogue. Appended 14 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261218a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-18. PR_URL_TBD.
+- Refreshed The Entertainer UK prices from the 18 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 13 sets went out of stock: 10479, 11221, 21582, 40809, 42218, 42219, 42676, 43286, 43303, 60509, 75438, 75447 and 76462. One set came back in stock: 21584 (£13.00). The feed had no set numbers outside the catalogue. Appended 14 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261218a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-18. [Pull request #84](https://github.com/ddcharleswong/brickscout-price-checker/pull/84).
 
 ## v2.4.56 — 2026-12-17
 
