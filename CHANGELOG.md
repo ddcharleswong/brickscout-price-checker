@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.57 — 2026-12-18
+
+- Refreshed The Entertainer UK prices from the 18 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 13 sets went out of stock: 10479, 11221, 21582, 40809, 42218, 42219, 42676, 43286, 43303, 60509, 75438, 75447 and 76462. One set came back in stock: 21584 (£13.00). The feed had no set numbers outside the catalogue. Appended 14 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261218a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-18. PR_URL_TBD.
+
 ## v2.4.56 — 2026-12-17
 
 - Charles approved items 1–8 of the 17 Dec X LEGO news list. 馬拉糕 via Codex CLI added the £100.00 Amazon UK check for Mario & Standard Kart (72037) to cards and the set page, covered the deal, Winter Gazebo gift, Star Wars news, LEGO Ideas milestones and three unconfirmed reports on the public changelog, and refreshed the asset version and Hostinger snapshots. [Pull request #83](https://github.com/ddcharleswong/brickscout-price-checker/pull/83)
