@@ -7,6 +7,7 @@ import { jays2026, legoRetiring, retirementChecked } from './catalogue-config';
 import { existsSync } from 'node:fs';
 import catalogueEnglish from '@/data/catalogue-english-overrides.json';
 import { canonicalCategoryLabel } from './catalogue-categories';
+import richSetContent from '@/data/rich-set-content.json';
 import manifest from '@/data/product-image-manifest.json';
 import localSources from '@/data/product-image-local-sources.json';
 import { createProductImageLookup } from '@/lib/product-image-manifest.mjs';
@@ -16728,6 +16729,10 @@ export function applyDatedPrices(p: Product): Product {
   return next;
 }
 
+const richImages = new Map(Object.entries(richSetContent).map(([set, content]) =>
+  [set, content.images.find(({ kind }) => kind === 'main')?.src],
+));
+
 const localImage = createProductImageLookup(
   [...manifest, ...localSources],
   (path: string) => existsSync(`public${path}`),
@@ -16736,7 +16741,7 @@ const localImage = createProductImageLookup(
 export function withProductAssets<T extends { set: string; image?: string | null }>(product: T): T {
   const image = localImage(product.set, product.image);
   const webp = image && localWebp(image);
-  return { ...product, image: webp && existsSync(`public${webp}`) ? webp : image };
+  return { ...product, image: webp && existsSync(`public${webp}`) ? webp : image ?? richImages.get(product.set) ?? image };
 }
 
 export function serializeProduct(product: Product): Product {
