@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.58 — 2026-12-18
+
+- Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. PR_URL_TBD
+
 ## v2.4.57 — 2026-12-18
 
 - Refreshed The Entertainer UK prices from the 18 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 13 sets went out of stock: 10479, 11221, 21582, 40809, 42218, 42219, 42676, 43286, 43303, 60509, 75438, 75447 and 76462. One set came back in stock: 21584 (£13.00). The feed had no set numbers outside the catalogue. Appended 14 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261218a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-18. [Pull request #84](https://github.com/ddcharleswong/brickscout-price-checker/pull/84).
