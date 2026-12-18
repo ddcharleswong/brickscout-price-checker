@@ -24,6 +24,15 @@ const sourceLinkStyle = {
 };
 
 const marioKartPath = '/supermario/72037-mario-kart-mario-standard-kart/';
+const mayorManorPath = '/icons/11383-mayor-manor/';
+const newHopePosterPath = '/starwars/75467-a-new-hope-movie-poster/';
+const clockTowerPath = '/modularbuildings/11391-clock-tower/';
+const marvelSkylinePath = '/marvel/67006-the-marvel-skyline/';
+const sagradaFamiliaPath = '/architecture/21065-sagrada-familia/';
+const arcadePinballPath = '/icons/11374-arcade-pinball-machine/';
+const shenronPath = '/icons/11390-dragon-ball-shenron-goku/';
+const projectHailMaryPath = '/icons/11389-project-hail-mary/';
+const sandcrawlerPath = '/starwars/75453-offworld-sandcrawlertm-and-mudhorn/';
 
 export default function ChangelogPage() {
   const content = (
@@ -70,6 +79,66 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-18">18 December 2026</time> · v2.4.58</p>
+        <h2>UK offers and LEGO news</h2>
+        <h3>UK offers</h3>
+        <p style={bodyStyle}>
+          Amazon UK had <a style={sourceLinkStyle} href={mayorManorPath}>Mayor Manor (11383)</a> in stock for £60.00 when checked on 18 December 2026.
+          Sold and shipped by Amazon, it reached a new record low at 40% off the £99.99 RRP.
+          {' '}<a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-mayor-manor-new-record-low-price-40-discount">Brick Fanatics</a> shared the deal <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133980209950904331">on X</a>.
+        </p>
+        <p style={bodyStyle}>
+          LEGO has revealed Year of the Goat (50028), a 168-piece gift with purchase that completes the 12-animal LEGO Chinese Zodiac collection.
+          The qualifying spend is £65 / €70 / $70 or more. Sources differ on the start date.
+          {' '}<a style={sourceLinkStyle} href="https://brickset.com/article/137225/lego-50028-year-of-the-goat-revealed">Brickset</a> and <a style={sourceLinkStyle} href="https://x.com/lgmbricks/status/2133799922398887998">lgmbricks</a> report 23 December 2026,
+          while <a style={sourceLinkStyle} href="https://jaysbrickblog.com/news/lego-50028-year-of-the-goat-is-the-final-set-in-the-chinese-zodiac-gwp-collection/">Jay’s Brick Blog</a> reports 26 December while stocks last.
+          LEGO has given no end date. See <a style={sourceLinkStyle} href="https://x.com/brickset/status/2133714025196507229">Brickset’s reveal on X</a>.
+        </p>
+        <h3>New LEGO sets</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133984567803396325">Brick Fanatics</a> lists dozens of <a style={sourceLinkStyle} href="https://www.brickfanatics.com/every-new-lego-set-confirmed-launch-january-2027">sets confirmed for January 2027</a>,
+          including Botanicals, Marvel and the first Star Wars 50th-anniversary sets. Its picks include
+          {' '}<a style={sourceLinkStyle} href={newHopePosterPath}>A New Hope Movie Poster (75467)</a>, <a style={sourceLinkStyle} href={clockTowerPath}>Clock Tower (11391)</a> and <a style={sourceLinkStyle} href={marvelSkylinePath}>The Marvel Skyline (67006)</a>.
+        </p>
+        <p style={bodyStyle}>
+          In <a style={sourceLinkStyle} href="https://brickset.com/article/136795/review-71889-earth-mech-battle-unit">NINJAGO Earth Mech Battle Unit (71889)</a>, one mech drives a larger mech that can turn into a mobile turret.
+          {' '}<a style={sourceLinkStyle} href="https://x.com/brickset/status/2133973210492268865">Brickset</a> praised the minifigures, especially the Oni Imperator, and lists 733 pieces and a UK RRP of £59.99.
+        </p>
+        <h3>LEGO Ideas</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133964108881969179">Brick Fanatics</a> reports that <a style={sourceLinkStyle} href="https://www.brickfanatics.com/linkin-park-album-autumnal-treehouse-lego-ideas">two fan projects</a> have joined the third LEGO Ideas review of 2026.
+          Zihnisinir_61 designed “METEORA Album Cover From LINKIN PARK” and ArchGian7 created “The Beaver’s Refuge”, a 1,994-piece autumnal treehouse.
+          Both are LEGO Ideas fan projects, not official sets. The review closes on 4 January.
+        </p>
+        <p style={bodyStyle}>
+          LEGO Ideas has revealed the <a style={sourceLinkStyle} href="https://x.com/gurucollects/status/2133951169144000518">15 finalists</a> in Hope Assembles, its first Star Wars × Marvel mashup challenge celebrating the 50th anniversary of Star Wars.
+          Fans can <a style={sourceLinkStyle} href="https://ideas.lego.com/blog/a76a998d-7b32-4a58-8623-ec78e3450270">vote on LEGO Ideas</a> until 4 January 2027. The winning designs could become official sets.
+        </p>
+        <h3>Other LEGO news</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BricksFanz/status/2133875348333060424">BricksFanz</a> reports that the second phase of Avengers: Doomsday has arrived in <a style={sourceLinkStyle} href="https://bricksfanz.com/take-on-doom-in-lego-fortnite/">LEGO Fortnite</a>.
+          Players use Fluxstone to build four shield jammers, bring down the shield around Doom’s castle and take on Doctor Doom.
+          Completing Doom Quests unlocks Doom-themed decor.
+        </p>
+        <p style={bodyStyle}>
+          Ethan Dewhurst (dewbricks) spent <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-26-hours-building-biggest-set-sagrada-familia">nearly 26 hours</a> building <a style={sourceLinkStyle} href={sagradaFamiliaPath}>Sagrada Família (21065)</a>
+          outside the real Sagrada Família for his LEGO on Location series. At 12,060 pieces, it is the biggest LEGO set by piece count.
+          {' '}<a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133967636228653539">Brick Fanatics shared the build on X</a>.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133964143925366893">Brick Fanatics</a> picked <a style={sourceLinkStyle} href="https://www.brickfanatics.com/six-lego-sets-much-better-than-their-rumours-2026">six 2026 releases that beat expectations</a> after early rumours.
+          Its picks were <a style={sourceLinkStyle} href={arcadePinballPath}>Arcade Pinball Machine (11374)</a>, the LEGO Editions Olivia Rodrigo range,
+          {' '}<a style={sourceLinkStyle} href={shenronPath}>Dragon Ball: Shenron &amp; Goku (11390)</a>, <a style={sourceLinkStyle} href={projectHailMaryPath}>Project Hail Mary (11389)</a>,
+          {' '}<a style={sourceLinkStyle} href={sandcrawlerPath}>Offworld Sandcrawler and Mudhorn (75453)</a> and <a style={sourceLinkStyle} href={sagradaFamiliaPath}>Sagrada Família (21065)</a>.
+        </p>
+        <h3>Unconfirmed reports</h3>
+        <ul style={bodyStyle}>
+          <li><strong>Unconfirmed rumour — 2027 sets.</strong> <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2133864189638623429">Brick Fanatics</a> cites Instagram sources in its
+            {' '}<a style={sourceLinkStyle} href="https://www.brickfanatics.com/first-rumours-of-multiple-lego-2027-sets-emerge-star-wars-marvel-icons-and-">first reports of possible 2027 sets</a> across Star Wars, Marvel, Icons, Harry Potter, City, Minecraft, Technic and more.</li>
+        </ul>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-18">18 December 2026</time> · v2.4.57</p>
