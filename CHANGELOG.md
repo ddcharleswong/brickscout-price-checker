@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.59 — 2026-12-18
+
+- Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. PR_URL_TBD
+
 ## v2.4.58 — 2026-12-18
 
 - Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. PR_URL_TBD
