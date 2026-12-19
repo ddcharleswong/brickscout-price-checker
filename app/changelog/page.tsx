@@ -81,6 +81,20 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-19">19 December 2026</time> · v2.4.63</p>
+        <h2>Lower Costco UK warehouse prices for 9 sets</h2>
+        <p style={bodyStyle}>
+          The site owner photographed in-store price signs on 19 December.
+          Prices include VAT and require Costco membership.
+        </p>
+        <p style={bodyStyle}>
+          72051, 42231 and 72306 were £119.98 each. The other prices were
+          £149.98 for 72154, £17.96 for 40806, £71.98 for 72160,
+          £137.98 for 11386, £77.98 for 21370 and £95.96 for 72050.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-19">19 December 2026</time> · v2.4.60</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>

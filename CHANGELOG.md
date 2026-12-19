@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.63 — 2026-12-19
+
+- Appended nine Costco UK warehouse observations from the owner’s price-sign photos, recording the VAT-inclusive amounts shoppers pay. 72051 £129.99 → £119.98, 72154 £209.98 → £149.98, 40806 £49.99 → £17.96, 42231 £124.99 → £119.98, 72306 £124.99 → £119.98, 72160 £79.99 → £71.98, 11386 £169.99 → £137.98, 21370 £109.99 → £77.98, 72050 £139.99 → £95.96. Updated the public changelog, bumped assets to `?v=20261219b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) on 2026-12-19. [PR #90](https://github.com/ddcharleswong/brickscout-price-checker/pull/90)
+
 ## v2.4.62 — 2026-12-19
 
 - Added original English descriptions and Cloudflare R2 galleries with 243 WebP images for 43 Batch 2 sets, bringing the number of rich set pages from 53 to 96. The new pages extend buyer guidance and improve search visibility for more sets. Bumped the asset cache version to `?v=20261219b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) with copy by 蛋撻 on 2026-12-19. [Pull request #89](https://github.com/ddcharleswong/brickscout-price-checker/pull/89)

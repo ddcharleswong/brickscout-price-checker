@@ -2059,15 +2059,15 @@ test('London cards and Prices by market show the same five Hermes checks without
   }
 });
 
-test('Hermes LEGO UK, Costco UK and BuyMyBricks prices agree on cards and detail pages', () => {
+test('Latest LEGO UK, Costco UK and BuyMyBricks prices agree on cards and detail pages', () => {
   for (const [set, seller, amount] of [
     ['10352', 'LEGO UK', 179.99], ['10345', 'LEGO UK', 66.49],
-    ['72306', 'Costco UK', 124.99], ['41131', 'BuyMyBricks', 45.99],
+    ['72306', 'Costco UK', 119.98], ['41131', 'BuyMyBricks', 45.99],
   ]) {
     const product = productsBySet.get(set);
     const path = setPath(product);
     const { sellerUrl, checkedDate } = product.observations.find((row) =>
-      row.seller === seller && row.sourceType === 'hermes-uk');
+      row.seller === seller && (set === '72306' ? row.checkedDate === '2026-12-19' : row.sourceType === 'hermes-uk'));
     const listing = set === '41131' ? '/seasonal/christmas/' : categoryHref(product.theme);
     const card = productCards(hermesPage(listing)).find((row) => cardPaths(row).includes(path));
     assert.ok(card, set);
@@ -2080,7 +2080,8 @@ test('Hermes LEGO UK, Costco UK and BuyMyBricks prices agree on cards and detail
     for (const row of [...cardRows, ...detailRows]) {
       assert.ok(row.includes(`href="${sellerUrl}"`), set);
       assert.ok(row.includes(formatPrice(amount, 'GBP')), set);
-      assert.match(row, new RegExp(`<time datetime="${checkedDate}"`, 'i'));
+      if (set === '72306') assert.doesNotMatch(row, /<time|£124\.99/);
+      else assert.match(row, new RegExp(`<time datetime="${checkedDate}"`, 'i'));
       assert.doesNotMatch(row, /in stock|out of stock|available|sold out|official rrp|official store/i);
     }
     if (set === '10352') {
