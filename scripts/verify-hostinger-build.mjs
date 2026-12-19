@@ -103,7 +103,7 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     assert.equal(londonRows.at(-1), londonAmazon);
     assert.doesNotMatch(londonAmazon, /cheapest-badge/);
   }
-  assert.match(descriptions(london), /Lowest recorded price HK\$280 HKD\./);
+  assert.match(london, /<p class="static-muted">The lowest recorded price for LEGO 21034 London is HK\$280 at BrickDeal/);
   assert.doesNotMatch(descriptions(london), /£26\.00/);
 });
 

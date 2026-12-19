@@ -576,14 +576,23 @@ const r2Thumbnails = [
   '72163', '72165', '72166', '72167', '75421', '75423', '75424', '75425', '75427',
 ];
 
-test('only the 53 rich sets render buyer copy, gallery and community facades', () => {
+test('only the 96 rich sets render buyer copy, gallery and community facades', () => {
   const pilot = ['10214', '11217', '11390', '40763', '40958', '43280', '43290', '60509', '75411', '76435'];
-  const batch = [
+  const batch1 = [
     ...r2Thumbnails, '75192', '71043', '10316', '10305', '10300', '10255', '10243', '10297',
     '10312', '10281', '10280', '10311', '21318', '21322', '21330', '21325', '10265', '10220',
     '76911', '21028', '10264', '10326', '42115', '31136',
   ];
-  assert.deepEqual(Object.keys(richSetContent).sort(compareText), [...pilot, ...batch].sort(compareText));
+  const batch2ImageCounts = {
+    10232: 6, 10218: 6, 10246: 6, 10270: 6, 75345: 6, 75137: 6, 75317: 6, 10266: 6,
+    10251: 6, 10260: 6, 75277: 6, 75320: 6, 10211: 6, 10278: 6, 75312: 6, 21034: 4,
+    75325: 6, 40220: 3, 75347: 6, 75391: 6, 10254: 6, 40499: 6, 76917: 6, 75372: 6,
+    10197: 6, 75387: 6, 75078: 6, 10252: 6, 10267: 6, 75101: 3, 75892: 5, 10275: 6,
+    75895: 5, 76895: 5, 75328: 6, 75316: 6, 75295: 6, 40410: 3, 10224: 6, 76388: 6,
+    10309: 6, 21302: 6, 75125: 5,
+  };
+  const expected = [...pilot, ...batch1, ...Object.keys(batch2ImageCounts)];
+  assert.deepEqual(Object.keys(richSetContent).sort(compareText), expected.sort(compareText));
   const imgSrc = readFileSync(join(outDir, '.htaccess'), 'utf8').match(/img-src ([^;]+)/)[1].split(' ');
   for (const source of ["'self'", 'data:', 'https://images.brickset.com', r2Origin]) assert.ok(imgSrc.includes(source));
   const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -616,11 +625,11 @@ test('only the 53 rich sets render buyer copy, gallery and community facades', (
     }
     assert.ok(Array.isArray(rich.youtubeVideos) && Array.isArray(rich.instagramEmbeds));
     assert.match(rich.updated, /^\d{4}-\d{2}-\d{2}$/);
-    if (batch.includes(set)) {
-      assert.equal(rich.updated, '2026-12-18');
+    if (!pilot.includes(set)) {
+      assert.equal(rich.updated, batch1.includes(set) ? '2026-12-18' : '2026-12-19');
       assert.deepEqual(rich.youtubeVideos, []);
       assert.deepEqual(rich.instagramEmbeds, []);
-      assert.equal(rich.images.length, 6);
+      assert.equal(rich.images.length, batch1.includes(set) ? 6 : batch2ImageCounts[set]);
     }
     assert.ok(html.includes(`<meta property="og:image" content="${productJsonLd(html).image[0]}">`));
     const altName = set === '60509' ? 'LEGO 60509 Harbour Freight Train' : identity;
