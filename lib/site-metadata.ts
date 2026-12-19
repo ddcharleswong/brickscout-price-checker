@@ -11,7 +11,7 @@ export function pageMetadata(path: string, title: string, description: string): 
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url.href },
     openGraph: { type: 'website', title, description, url, siteName, images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };

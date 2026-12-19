@@ -4,12 +4,19 @@ import { getSiteUrl } from '../lib/site-url.mjs';
 process.env.NODE_ENV = 'production';
 process.env.VINEXT_PRERENDER = '1';
 
+// Match Vinext's Node prerenderer when loading the Cloudflare Worker bundle.
+const vinext = import.meta.resolve('vinext');
+const { registerPrerenderCloudflareLoader } = await import(
+  new URL('./build/prerender-cloudflare-loader.js', vinext).href
+);
+registerPrerenderCloudflareLoader();
+
 // Invoke the built App Router directly without Vinext's prerender listener.
 const { default: app } = await import('../dist/server/index.js');
 // Use the pinned Vinext version's prerender extractor so the navigation
 // payload is the exact Flight stream embedded in the rendered document.
 const { extractRscPayloadFromPrerenderedHtml } = await import(
-  new URL('./build/prerender.js', import.meta.resolve('vinext')).href
+  new URL('./build/prerender.js', vinext).href
 );
 
 for (const [route, file] of [['/', 'index'], ['/changelog', 'changelog']]) {
