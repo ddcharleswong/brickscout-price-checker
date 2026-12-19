@@ -81,6 +81,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-19">19 December 2026</time> · v2.4.60</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 19 December check changed none of The Entertainer’s UK prices.
+          7 sets went out of stock: 11212, 21584, 40807, 43016, 43029, 71857 and 76336.
+          5 sets came back in stock: 10479, 21277, 31376, 31389 and 42676.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-18">18 December 2026</time> · v2.4.58</p>
         <h2>UK offers and LEGO news</h2>
         <h3>UK offers</h3>
