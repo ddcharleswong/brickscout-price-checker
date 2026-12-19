@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.60 — 2026-12-19
+
+- Refreshed The Entertainer UK prices from the 19 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 7 sets went out of stock: 11212, 21584, 40807, 43016, 43029, 71857 and 76336. 5 sets came back in stock: 10479 (£18.00), 21277 (£50.00), 31376 (£9.00), 31389 (£65.00) and 42676 (£25.00). The feed had no set numbers outside the catalogue. Appended 12 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261219a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-19. PR_URL_TBD
+
 ## v2.4.59 — 2026-12-18
 
 - Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. PR_URL_TBD
