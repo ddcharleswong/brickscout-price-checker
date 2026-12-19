@@ -74,7 +74,7 @@ The homepage featured carousel is a manually curated rotation, currently led by 
 
 Before making changes, read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Every change needs a [CHANGELOG.md](CHANGELOG.md) entry recording what changed, why, who made it, the date in Europe/London, and the pull request link.
 
-Requirements: Node.js 22.13 or newer.
+Requirements: Node.js 22.19 or newer.
 
 ```bash
 npm install

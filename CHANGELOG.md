@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.61 — 2026-12-19
+
+- Addressed Hostinger’s “Fix vulnerabilities 99+” alert by updating React, React DOM and react-server-dom-webpack to 19.3.1, @types/react to 19.3.4, @types/react-dom to 19.3.0, Vinext to 1.4.9, @vitejs/plugin-rsc to 0.5.41, Vite to 8.4.4, Rolldown to 1.5.1, shadcn to 4.24.1, oxfmt to 0.83.0, @cloudflare/vite-plugin to 1.72.3, @cloudflare/workers-types to 5.20261210.1 and Wrangler to 4.175.0. Overrode Satori’s pinned fflate 0.7.3 with patched 0.7.5. Raised the minimum Node.js version to 22.19 for Wrangler. Adapted Hostinger prerendering and stylesheet discovery to stable Vinext, preserved the changelog canonical URL and refreshed all four fallback snapshots. The full npm audit baseline was 32 findings (5 critical, 12 high, 14 moderate, 1 low). The production baseline was 25 (3 critical, 9 high, 12 moderate, 1 low). Both interim audits reported 6 (1 critical, 2 high, 3 moderate, 0 low). After the changes, npm audit reports 0 vulnerabilities (0 critical, 0 high, 0 moderate, 0 low), both for the full tree and for production dependencies (--omit=dev). Made by 馬拉糕 via Codex CLI. PR_URL_TBD
+
 ## v2.4.60 — 2026-12-19
 
 - Refreshed The Entertainer UK prices from the 19 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 7 sets went out of stock: 11212, 21584, 40807, 43016, 43029, 71857 and 76336. 5 sets came back in stock: 10479 (£18.00), 21277 (£50.00), 31376 (£9.00), 31389 (£65.00) and 42676 (£25.00). The feed had no set numbers outside the catalogue. Appended 12 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261219a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-19. [Pull request #87](https://github.com/ddcharleswong/brickscout-price-checker/pull/87).

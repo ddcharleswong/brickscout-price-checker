@@ -530,7 +530,7 @@ async function writeUrlMap() {
 
 export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   const cssDir = '_next/static/css';
-  const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^index\.[\w-]+\.css$/.test(file));
+  const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^(?:index\.)?[\w-]+\.css$/.test(file));
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
