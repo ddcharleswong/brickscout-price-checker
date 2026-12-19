@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261219a/);
+  assert.match(home, /og-zoebrick\.png\?v=20261219b/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -103,7 +103,7 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     assert.equal(londonRows.at(-1), londonAmazon);
     assert.doesNotMatch(londonAmazon, /cheapest-badge/);
   }
-  assert.match(descriptions(london), /Lowest recorded price HK\$280 HKD\./);
+  assert.match(london, /<p class="static-muted">The lowest recorded price for LEGO 21034 London is HK\$280 at BrickDeal/);
   assert.doesNotMatch(descriptions(london), /£26\.00/);
 });
 
