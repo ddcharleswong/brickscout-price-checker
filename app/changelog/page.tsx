@@ -81,6 +81,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-20">20 December 2026</time> · v2.4.64</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 20 December check changed none of The Entertainer’s UK prices.
+          9 sets went out of stock: 10479, 11505, 31387, 72168, 75446, 75451, 75454, 76335 and 77082.
+          No sets came back in stock. 77243 is now listed at The Entertainer for £20.00.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-19">19 December 2026</time> · v2.4.63</p>
         <h2>Lower Costco UK warehouse prices for 9 sets</h2>
         <p style={bodyStyle}>
