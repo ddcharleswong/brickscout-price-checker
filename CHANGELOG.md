@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.66 — 2026-12-20
+
+- Added original English descriptions and Cloudflare R2 galleries with 446 WebP images for 76 Batch 3 sets, bringing the number of rich set pages from 96 to 172 of 1,728 sets. The new pages extend buyer guidance and improve search visibility for more sets. Bumped the asset cache version to `?v=20261220c` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) + 蛋撻 on 2026-12-20. [Pull request #93](https://github.com/ddcharleswong/brickscout-price-checker/pull/93)
+
 ## v2.4.65 — 2026-12-20
 
 - Synced Brickset New releases so the homepage rolls over to January on 1 January 2027. The snapshot now includes 125 January sets (78 added) and four December 2026 launches (three added). Sets 40995 and 77280 gained UK RRPs. Appended 109 LEGO UK RRP observations, regenerated the URL map and redirects, bumped the asset cache to `?v=20261220b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-20. [PR #92](https://github.com/ddcharleswong/brickscout-price-checker/pull/92)
