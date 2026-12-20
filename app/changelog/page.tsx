@@ -81,6 +81,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-20">20 December 2026</time> · v2.4.65</p>
+        <h2>UK recommended retail prices for January 2027 releases</h2>
+        <p style={bodyStyle}>
+          We recorded 109 LEGO UK recommended retail prices from Brickset for
+          January releases, including £34.99 for set 40995 and £24.99 for set 77280.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-20">20 December 2026</time> · v2.4.64</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>
