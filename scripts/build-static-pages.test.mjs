@@ -310,7 +310,7 @@ test('home snapshot uses full product cards in New releases and the main catalog
   assert.match(releases, /<div id="new-release-cards" class="product-grid">/);
   const releaseCards = productCards(releases);
   assert.deepEqual(listedSets(releases), newReleaseMonths[0].products.map(({ set }) => set));
-  assert.deepEqual(listedSets(releases), ['40903']);
+  assert.deepEqual(listedSets(releases), ['40903', '6695501', '40904', '50028']);
   assert.match(releases, /DECEMBER 2026/);
   assert.match(releases, />Price unavailable</);
   assert.doesNotMatch(releases, /class="price-benchmark"|class="new-releases-show-more|>Show more</);
@@ -496,7 +496,7 @@ test('The Marvel Skyline retains its LEGO UK pre-order history alongside the Bri
   assert.equal(setRoute(product).path, path);
   assert.equal(product.rrp, 89.99);
   assert.equal(product.officialRrpSource, 'https://brickset.com/sets/67006-1');
-  assert.equal(product.officialRrpChecked, '2026-12-02');
+  assert.equal(product.officialRrpChecked, '2026-12-20');
   assert.equal(product.officialAvailability, 'Pre-order');
   assert.deepEqual(product.officialHistory.map(({
     marketId, currency, amount, sellerUrl, checkedDate, sourceType, availability,
@@ -504,7 +504,7 @@ test('The Marvel Skyline retains its LEGO UK pre-order history alongside the Bri
     ['UK', 'GBP', 89.99, source, '8 October 2026', 'official-rrp', 'Pre-order'],
   ]);
   assert.deepEqual(product.observations.map(({ source }) => source), [
-    'Brickset LEGOCom.UK.retailPrice', 'Hermes UK price CSV',
+    'Brickset LEGOCom.UK.retailPrice', 'Hermes UK price CSV', 'Brickset LEGOCom.UK.retailPrice',
   ]);
 
   const html = document(path);
@@ -827,10 +827,10 @@ const sellerRow = (set, seller) => priceRows(setDocument(set)).find((row) => row
 test('the latest Brickset monthly RRPs appear on catalogue cards and in Prices by market', () => {
   const sitemap = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
   const monthlyPrices = observations.filter(({ source, checkedDate }) =>
-    source === 'Brickset LEGOCom.UK.retailPrice' && checkedDate === '2026-12-02');
-  assert.equal(monthlyPrices.length, 45);
+    source === 'Brickset LEGOCom.UK.retailPrice' && checkedDate === '2026-12-20');
+  assert.equal(monthlyPrices.length, 109);
   const expected = new Map(bricksetMonthly.releases.map((row) => [row.set, row]));
-  assert.equal(new Set(monthlyPrices.map(({ setNumber }) => setNumber)).size, 45);
+  assert.equal(new Set(monthlyPrices.map(({ setNumber }) => setNumber)).size, 109);
   for (const price of monthlyPrices) {
     const set = price.setNumber;
     assert.deepEqual([price.marketId, price.currency, price.seller, price.sourceType, price.amount, price.sellerUrl],
@@ -852,7 +852,7 @@ test('the latest Brickset monthly RRPs appear on catalogue cards and in Prices b
     assert.ok(priceRows(document(path)).some((row) =>
       row.includes(amount + ' GBP') && row.includes(retailerPriceUrl(price)) && row.includes('LEGO UK')), set);
   }
-  for (const set of ['40903', '40995', '77280']) {
+  for (const set of bricksetMonthly.releases.filter(({ ukRrp }) => ukRrp === null).map(({ set }) => set)) {
     const product = productsBySet.get(set);
     const path = setPath(product);
     assert.ok(sitemap.includes(`<loc>${new URL(path, site).href}</loc>`), set);
@@ -2451,11 +2451,11 @@ test('seasonal archive uses existing set links, cards, prices and sitemap conven
   const tiles = index.match(/<ul class="seasonal-tiles">([\s\S]*?)<\/ul>/)[1];
   assert.deepEqual([...tiles.matchAll(/<a class="seasonal-tile" href="([^"]+)"/g)].map(([, href]) => href), [path]);
   assert.match(tiles, /<svg width="64" height="64"[^>]*aria-hidden="true">/);
-  assert.match(tiles, /<strong>Christmas<\/strong><span>120 sets<\/span>/);
+  assert.match(tiles, /<strong>Christmas<\/strong><span>121 sets<\/span>/);
   assert.doesNotMatch(index, /class="category-chips"/);
   assert.match(document('/category/seasonal/'), /href="\/seasonal\/christmas\/">Christmas collection/);
   assert.match(html, /href="\/category\/seasonal\/">All seasonal sets/);
-  assert.match(html, /<p class="static-muted">120 sets<\/p>/);
+  assert.match(html, /<p class="static-muted">121 sets<\/p>/);
   assert.match(html, /data-seasonal-default="off"/); // The fixture is built in November.
   assert.ok(readFileSync(join(outDir, 'sitemap.xml'), 'utf8').includes(`<loc>${new URL(path, site).href}</loc>`));
   assert.equal(existsSync(pageFile('/seasonal/easter/')), false);
@@ -2519,6 +2519,6 @@ test('the homepage and Christmas archive share date-gated decorative markup', ()
   assert.match(archive, /class="seasonal-decoration"[^>]*data-seasonal-default="off"/);
   const panel = home.match(/<section class="seasonal-feature shell"[^>]*data-seasonal-surface="christmas"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(panel);
-  assert.match(panel.replaceAll('<!-- -->', ''), /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all 120 Christmas sets <span aria-hidden="true">→<\/span><\/a>/);
+  assert.match(panel.replaceAll('<!-- -->', ''), /^<div class="category-heading"><div><h2 id="christmas-feature-heading">Christmas decorations special<\/h2><p>[^<]+<\/p><a href="\/seasonal\/christmas\/">See all 121 Christmas sets <span aria-hidden="true">→<\/span><\/a>/);
   assert.equal(productCards(panel).length, 6);
 });
