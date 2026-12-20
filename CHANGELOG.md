@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.66 — 2026-12-20
 
-- Added original English descriptions and Cloudflare R2 galleries with 446 WebP images for 76 Batch 3 sets, bringing the number of rich set pages from 96 to 172 of 1,728 sets. The new pages extend buyer guidance and improve search visibility for more sets. Bumped the asset cache version to `?v=20261220c` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) + 蛋撻 on 2026-12-20. PR_URL_TBD
+- Added original English descriptions and Cloudflare R2 galleries with 446 WebP images for 76 Batch 3 sets, bringing the number of rich set pages from 96 to 172 of 1,728 sets. The new pages extend buyer guidance and improve search visibility for more sets. Bumped the asset cache version to `?v=20261220c` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) + 蛋撻 on 2026-12-20. [Pull request #93](https://github.com/ddcharleswong/brickscout-price-checker/pull/93)
 
 ## v2.4.64 — 2026-12-20
 
