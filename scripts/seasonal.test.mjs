@@ -23,7 +23,7 @@ test('Christmas follows the inclusive London window across New Year', () => {
     const [bootstrap] = catalogueBootstrap(date).seasonal;
     assert.equal(bootstrap.active, active, date);
     assert.equal(bootstrap.products.length, 6);
-    assert.equal(bootstrap.count, 120);
+    assert.equal(bootstrap.count, 121);
   }
   assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-05'), true);
   assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-06'), false);
@@ -64,7 +64,7 @@ test('Christmas draws from Seasonal and exact-name matches across the catalogue'
   assert.equal(match({ name: 'Adventurer Winter Soldier', theme: 'Marvel' }), false);
   assert.equal(match({ name: 'Mystery build', theme: 'Icons', subtheme: 'Winter Village' }), true);
   const matched = collectionProducts(products, christmas);
-  assert.equal(matched.length, 120);
+  assert.equal(matched.length, 121);
   assert.equal(matched.filter(isSeasonal).length, 114);
   const calendars = products.filter(({ name }) => /\badvent calendars?\b/i.test(name));
   assert.equal(calendars.length, 82);
@@ -90,5 +90,5 @@ test('the Seasonal category split is exclusive and keeps ambiguous titles unclas
     for (const { id } of matches) split.set(id, split.get(id) + 1);
   }
   assert.deepEqual([...split.values()], [114, 8, 4, 5, 11, 1]);
-  assert.deepEqual(unclassified.sort((a, b) => a.localeCompare(b)), ['40639', '40678', '40709', '40780', '40807', '40815', '40871', '40920', '40957']);
+  assert.deepEqual(unclassified.sort((a, b) => a.localeCompare(b)), ['40639', '40678', '40709', '40780', '40807', '40815', '40871', '40920', '40957', '40977', '50028']);
 });

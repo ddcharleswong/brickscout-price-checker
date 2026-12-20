@@ -45,15 +45,16 @@ test('the bundled catalogue selects November, December and January on the London
   const december = catalogueBootstrap('2026-12-01').newReleaseMonths;
   assert.deepEqual(december, catalogueBootstrap('2026-12-02').newReleaseMonths);
   assert.equal(december[0].heading, 'December 2026');
-  assert.deepEqual(december[0].products.map(({ set }) => set), ['40903']);
+  assert.deepEqual(december[0].products.map(({ set }) => set), ['40903', '6695501', '40904', '50028']);
   assert.deepEqual(november.slice(1), december);
   const january = catalogueBootstrap('2027-01-01').newReleaseMonths;
   assert.equal(january[0].heading, 'January 2027');
   const januarySets = january[0].products.map(({ set }) => set);
+  assert.equal(januarySets.length, 128);
   const bricksetJanuary = bricksetMonthly.releases.filter(({ launchDate }) => launchDate.startsWith('2027-01-'));
-  assert.equal(bricksetJanuary.length, 47);
+  assert.equal(bricksetJanuary.length, 125);
   for (const { set } of bricksetJanuary) assert.ok(januarySets.includes(set), set);
-  for (const announced of ['71054', '11391', '31222', '11394', '42728']) {
+  for (const announced of ['71054', '11227', '42728']) {
     assert.ok(januarySets.includes(announced), announced);
     assert.ok(!bricksetJanuary.some(({ set }) => set === announced), announced);
   }

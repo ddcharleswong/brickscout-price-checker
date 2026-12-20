@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.65 — 2026-12-20
+
+- Synced Brickset New releases so the homepage rolls over to January on 1 January 2027. The snapshot now includes 125 January sets (78 added) and four December 2026 launches (three added). Sets 40995 and 77280 gained UK RRPs. Appended 109 LEGO UK RRP observations, regenerated the URL map and redirects, bumped the asset cache to `?v=20261220b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-20. [PR #92](https://github.com/ddcharleswong/brickscout-price-checker/pull/92)
+
 ## v2.4.64 — 2026-12-20
 
 - Refreshed The Entertainer UK prices from the 20 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed on sets in stock before and after. 9 sets went out of stock: 10479, 11505, 31387, 72168, 75446, 75451, 75454, 76335 and 77082. No sets came back in stock. 77243 appeared at The Entertainer for the first time at £20.00. The feed had no set numbers outside the catalogue. Appended 10 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261220a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-20.

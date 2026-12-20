@@ -678,10 +678,10 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
   const asOf = '2026-12-07';
   for (const [set, amount, launch, checked = '2026-11-21'] of [
     ['21375', 349.99, '27 November 2026'],
-    ['40976', 26.99, '2027-01-01', '2026-12-02'],
-    ['71888', 249.99, '2027-01-01', '2026-12-02'],
+    ['40976', 26.99, '2027-01-01', '2026-12-20'],
+    ['71888', 249.99, '2027-01-01', '2026-12-20'],
     ['11227', 17.99, 'January 2027'],
-    ['11391', 219.99, '1 January 2027', '2026-12-07'],
+    ['11391', 219.99, '2027-01-01', '2026-12-20'],
     ['71054', 3.49, '1 January 2027', '2026-12-02'],
   ]) {
     const matches = products.filter((p) => p.set === set);
@@ -710,7 +710,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261220a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261220b"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
