@@ -111,7 +111,7 @@ export async function loadDailyDumps({ cacheDir, date, fetchCsv = fetch, seedDir
     parsed.push(rows);
     dumpDates.push(seedTime ? londonDate(seedTime) : date);
   }
-  return { sets: parsed[0], themes: parsed[1], downloaded: [...dumpDates].sort()[0], dumpDates };
+  return { sets: parsed[0], themes: parsed[1], downloaded: [...dumpDates].sort((a, b) => a.localeCompare(b))[0], dumpDates };
 }
 
 function cleanName(name) {

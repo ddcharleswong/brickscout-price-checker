@@ -9,16 +9,16 @@ const money=s=>{const m=s?.match(/NT\$([\d,]+)/);return m?Number(m[1].replaceAll
 const inferTheme=(title,set)=>{
  const named=themes.find(([token])=>title.toLowerCase().includes(token.toLowerCase()))?.[1];
  if(named) return named;
- if(/^104/.test(set)) return 'Duplo';
+ if(set.startsWith('104')) return 'Duplo';
  if(/^21[25]/.test(set)) return 'Minecraft';
- if(/^312/.test(set)) return 'Art';
+ if(set.startsWith('312')) return 'Art';
  if(/^408|^409/.test(set)) return 'BrickHeadz';
  if(/^42[67]/.test(set)) return 'Friends';
- if(/^430/.test(set)) return 'Editions Sports';
- if(/^720/.test(set)) return 'Super Mario';
- if(/^763/.test(set)) return 'Marvel & DC';
+ if(set.startsWith('430')) return 'Editions Sports';
+ if(set.startsWith('720')) return 'Super Mario';
+ if(set.startsWith('763')) return 'Marvel & DC';
  if(set==='77093') return 'The Legend of Zelda';
- if(/^779/.test(set)) return 'Jurassic World';
+ if(set.startsWith('779')) return 'Jurassic World';
  return 'Other LEGO Sets';
 };
 const products=new Map();
@@ -37,7 +37,7 @@ for(let page=1;;page++){
   const title=clean(block.match(/<div class="title[^>]*>([\s\S]*?)<\/div>/)?.[1]||'');
   const set=title.match(/\bLEGO\s+(\d{4,6})\b/i)?.[1];
   if(!set) continue;
-  const source=block.match(/href="(https:\/\/www\.bidbuy4u\.com\.tw\/products\/[^"?]+)[^\"]*"/)?.[1];
+  const source=block.match(/href="(https:\/\/www\.bidbuy4u\.com\.tw\/products\/[^"?]+)[^"]*"/)?.[1];
   if(!source) continue;
   const image=block.match(/(?:data-srcset|srcset)="(https:\/\/shoplineimg\.com\/[^\s?]+\/375x\.jpg)/)?.[1];
   const sale=money(block.match(/price__sale[^>]*>([^<]+)/)?.[1]);

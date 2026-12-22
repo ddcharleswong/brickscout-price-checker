@@ -30,7 +30,7 @@ try {
       rates[currency] = quote.rate;
       rateDates[currency] = quote.date;
     }
-    const date = Object.values(rateDates).sort()[0];
+    const date = Object.values(rateDates).sort((a, b) => a.localeCompare(b))[0];
     if (date < cache.date) throw new Error('Rates are older than the cache');
     save({ base: 'GBP', date, rateDates, source: 'Frankfurter v2', sourceUrl, lastAttemptDate: today, rates });
   }

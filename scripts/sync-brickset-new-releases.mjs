@@ -191,7 +191,7 @@ async function sync(apiKey, dryRun) {
     console.log(`Brickset ${dryRun ? 'dry run' : 'sync'} on ${result.fetchedAt}: ${result.requestCount} calls, ${appends.length} new UK RRP observations.`);
     for (const month of result.months) {
       const rows = result.rows.filter(({ launchDate }) => launchDate.startsWith(month));
-      console.log(`${month}: ${rows.length} verified releases`);
+      console.log(`${String(month)}: ${rows.length} verified releases`);
       for (const row of rows) {
         const action = knownSets.has(row.set) ? 'Existing catalogue match' : 'New catalogue set';
         const price = row.ukRrp === null ? 'no UK RRP supplied' : `UK RRP £${row.ukRrp.toFixed(2)}`;

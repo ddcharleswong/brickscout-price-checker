@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { compileFunction } from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ const {
   write: false,
 });
 const chartModule = { exports: {} };
-new Function('require', 'module', bundle.text)(require, chartModule);
+compileFunction(bundle.text, ['require', 'module'])(require, chartModule);
 const { officialUkPricesForSet, formatPrice } = chartModule.exports;
 
 const rows = JSON.parse(

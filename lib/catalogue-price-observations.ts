@@ -97,7 +97,7 @@ export function historicalProductPrices(product: CatalogueProduct) {
 
 export function productPrices(product: CatalogueProduct, asOf = displayBuildDate) {
   const records = productPriceRecords(product).filter((row) =>
-    row.sourceType !== hermesSourceType || row.checkedDate <= asOf);
+    row.checkedDate <= asOf || (row.sourceType !== hermesSourceType && !row.source.startsWith('Hermes ')));
   const prices = latestLinkedPrices(records);
   const timedDates = new Map<string, string>();
   const sellerKey = (row: PriceRecord) => JSON.stringify([row.marketId, row.seller.trim().toLowerCase()]);

@@ -9,6 +9,7 @@ const retailerHomepages = new Map([
   ...hermesRetailerHomepages,
   ['Amazon UK', 'https://www.amazon.co.uk/'],
   ['BidBuy4U', 'https://www.bidbuy4u.com.tw/'],
+  ['Brick Empire (Carousell)', 'https://www.carousell.com.hk/'],
   ['BrickDeal', 'https://www.carousell.com.hk/'],
   ['BrickDeal (Carousell)', 'https://www.carousell.com.hk/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],

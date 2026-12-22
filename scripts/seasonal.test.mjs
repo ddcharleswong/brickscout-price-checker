@@ -72,7 +72,7 @@ test('Christmas draws from Seasonal and exact-name matches across the catalogue'
   const yearOnly = matched.filter(({ release }) => /^\d{4}$/.test(release));
   for (const retired of [false, true]) {
     const years = yearOnly.filter((p) => isSeasonallyRetired(p) === retired).map(({ release }) => release);
-    assert.deepEqual(years, [...years].sort().reverse());
+    assert.deepEqual(years, [...years].sort((a, b) => Number(a) - Number(b)).reverse());
   }
   assert.deepEqual(matched.map(isSeasonallyRetired), matched.map(isSeasonallyRetired).sort());
   for (const set of ['5007710', '5702011900045', '5702011900076', 'COMCON015']) {

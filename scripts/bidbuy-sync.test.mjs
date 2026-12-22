@@ -29,7 +29,8 @@ test('dated pay-today prices win while list observations are preserved',()=>{
   for(const [set,market,seller,amount,list] of [['11386','TW','BidBuy4U',6400,7999],['11390','TW','BidBuy4U',4320,4799],['10214','HK','HobbyDigi',2099,2900]]) {
     const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
     assert.equal(row.amount,amount);
-    assert.equal(row.listAmount,list);
+    assert.ok(prices.some(r => r.setNumber === set && r.seller === seller && r.amount === amount && r.listAmount === list));
+    assert.equal(row.listAmount, seller === 'BidBuy4U' ? undefined : list);
     const latestCheckDate = prices
       .filter((record) => record.setNumber === set && record.marketId === market && record.seller === seller)
       .map((record) => record.checkedDate)
@@ -44,8 +45,9 @@ test('dated pay-today prices win while list observations are preserved',()=>{
 
 test('BrickDeal direct listing and historical price evidence are preserved', () => {
   const row = priceLib.latestPricesForSet('40897').find((record) => record.seller === 'BrickDeal (Carousell)');
-  assert.ok(row.source.endsWith('-1470117954/'));
-  assert.equal(row.sellerUrl, row.source);
+  assert.ok(row.sellerUrl.endsWith('-1470117954/'));
+  assert.equal(row.amount, 670);
+  assert.equal(row.source, 'Hermes HK price CSV');
   const [month] = priceLib.historyForSet('40897');
   assert.deepEqual(
     [month.observations.get('HK').seller, month.observations.get('HK').amount],

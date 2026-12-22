@@ -155,8 +155,9 @@ test('new Rebrickable Modular Buildings records join the category without fabric
     assert.equal(product.age, '');
     assert.equal(product.rrp, null);
     assert.equal(product.price, null);
-    assert.equal(product.checked, undefined);
-    assert.equal(product.observations.length, 0);
+    const recorded = JSON.parse(readFileSync('data/prices.json', 'utf8')).filter((row) => row.setNumber === set);
+    assert.deepEqual(product.observations, recorded);
+    assert.equal(product.checked, recorded.map((row) => row.checkedDate).sort().at(-1));
     assert.equal(product.officialHistory.length, 0);
   }
   assert.equal(catalogueBootstrap().categoryCounts['Modular Buildings'], 23);

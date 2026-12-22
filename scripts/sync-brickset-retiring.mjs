@@ -71,7 +71,7 @@ export async function syncBricksetRetiring({
   output = new URL('../data/retiring-soon.json', import.meta.url),
 } = {}) {
   setNumbers ??= (await loadCatalogueData()).products.map(({ set }) => set);
-  const numbers = [...new Set(setNumbers.filter((set) => typeof set === 'string' && /^\d+$/.test(set)))].sort();
+  const numbers = [...new Set(setNumbers.filter((set) => typeof set === 'string' && /^\d+$/.test(set)))].sort((a, b) => a.localeCompare(b));
   const plannedCalls = Math.ceil(numbers.length / chunkSize);
   if (plannedCalls > maxCalls) throw new Error('Brickset sync would exceed the 15-call cap');
   const windowFrom = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(now);

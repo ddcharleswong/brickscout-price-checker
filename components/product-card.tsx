@@ -426,6 +426,7 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
 
   const rows = benchmark ? [benchmark, ...links] : links;
   return (
+    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve list semantics in Safari when CSS removes markers.
     <ol className="price-offers scaled-prices" role="list" start={start ? start + 1 : undefined}>
       {rows.map((row, index) => (
         <li key={row.key ?? 'benchmark'} style={{ '--price-step': `${100 * (start + index) / lastPriceIndex}%` } as CSSProperties}>
