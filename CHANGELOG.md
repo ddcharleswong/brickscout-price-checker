@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.70 — 2026-12-22
+
+- Charles approved all 10 items of the 21 Dec X LEGO news list. Added them to the public changelog with source links, four set links and the Retirement Tracker, fixed the Smyths comparison test to use the observation date, bumped the asset version to `?v=20261222b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-22. [PR #96](https://github.com/ddcharleswong/brickscout-price-checker/pull/96)
+
 ## v2.4.69 — 2026-12-22
 
 - Rechecked 24 expired Smyths Toys UK prices on the Smyths website on 2026-12-22 and appended the listings without assuming stock. Set 42228 fell from £143.99 to £139.99 and 77261 rose from £16.99 to £19.99. Applied the 30-day expiry to Smyths shelf labels even when the RRP was unreadable. Six checks remain unchanged and expired because search found no result for 76917 and Smyths blocked requests for 42238, 21066, 21064, 43023 and 43017. The daily 22 December Entertainer feed changed 21 prices, including 72306 from £140 to £119 and 75436 from £7.20 to £9, and marked 10696, 31163, 31389, 76346 and 77243 out of stock. Bumped the asset cache version to `?v=20261222a` and refreshed the Hostinger fallback snapshots for the daily price refresh. Made by 馬拉糕 (via Codex CLI) on 2026-12-22. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)

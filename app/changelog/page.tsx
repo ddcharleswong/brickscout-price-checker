@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
+import { retirementTrackerHash, retirementTrackerLabel } from '../catalogue-config';
 import { version } from '@/package.json';
 
 const panelStyle = {
@@ -23,6 +24,10 @@ const sourceLinkStyle = {
   textDecoration: 'none',
 };
 
+const pixiuPath = '/seasonal/80122-auspicious-pixiu-under-fortune-tree/';
+const harryMeetsDobbyPath = '/harrypotter/76479-harry-meets-dobby/';
+const tudorCornerPath = '/modularbuildings/10350-tudor-corner/';
+const millenniumFalconPath = '/starwars/75192-millennium-falcon/';
 const marioKartPath = '/supermario/72037-mario-kart-mario-standard-kart/';
 const mayorManorPath = '/icons/11383-mayor-manor/';
 const newHopePosterPath = '/starwars/75467-a-new-hope-movie-poster/';
@@ -79,6 +84,44 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-22">22 December 2026</time> · v2.4.70</p>
+        <h2>LEGO news</h2>
+        <h3>New LEGO sets</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/brickset/status/2134806867704705439">Brickset</a> and <a style={sourceLinkStyle} href="https://x.com/tormentalous/status/2134871749787558226">@tormentalous</a> covered the official LEGO Marvel reveal of Mech Battle: Doctor Doom vs. Thor (67003).
+          The Avengers: Doomsday set has about 237 pieces.
+          {' '}<a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2135015008853467289">Brick Fanatics</a> reports that the set introduces the Latverian Witch minifigure and suggests it could be the first in a new series of minifigures over the coming years.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/brickset/status/2135051324165103638">Brickset</a> took a look at the new LEGO Chinese Festival set <a style={sourceLinkStyle} href={pixiuPath}>Auspicious Pixiu Under Fortune Tree (80122)</a>.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/hothbricks/status/2135052259855626386">Hoth Bricks</a> published a quick review of LEGO Harry Potter <a style={sourceLinkStyle} href={harryMeetsDobbyPath}>Harry Meets Dobby (76479)</a>.
+        </p>
+        <h3>Retiring soon</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2135051272868786343">Brick Fanatics</a> reports that <a style={sourceLinkStyle} href={tudorCornerPath}>Tudor Corner (10350)</a> is retiring a year early and compares how long modular buildings stay on shelves.
+          See the <a style={sourceLinkStyle} href={`/${retirementTrackerHash}`}>{retirementTrackerLabel}</a>.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2134964703335969142">Brick Fanatics</a> reports that the LEGO Star Wars <a style={sourceLinkStyle} href={millenniumFalconPath}>Millennium Falcon (75192)</a> is retiring after nine years on shelves.
+        </p>
+        <h3>Other LEGO news</h3>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2135005137747775679">Brick Fanatics</a> highlighted new parts in the announced 2027 sets and hopes they reach Pick a Brick soon.
+        </p>
+        <p style={bodyStyle}>
+          <strong>Spoiler warning.</strong> <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2135051806736568586">Brick Fanatics</a> analysed how closely the LEGO Avengers: Doomsday sets match the film.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BricksFanz/status/2134982926550888658">BricksFanz</a> reports that Paladone previewed new LEGO water bottles and other merchandise.
+        </p>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href="https://x.com/BrickFanatics/status/2134971236882989241">Brick Fanatics</a> looked back at six 2026 LEGO sets that differed from early rumours.
+        </p>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-22">22 December 2026</time> · v2.4.69</p>
