@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.69 — 2026-12-22
 
-- Charles approved all 10 items of the 21 Dec X LEGO news list. Added them to the public changelog with source links, four set links and the Retirement Tracker, fixed the Smyths comparison test to use the observation date, bumped the asset version to `?v=20261222a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-22. PR_URL_TBD
+- Charles approved all 10 items of the 21 Dec X LEGO news list. Added them to the public changelog with source links, four set links and the Retirement Tracker, fixed the Smyths comparison test to use the observation date, bumped the asset version to `?v=20261222a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-22. [PR #96](https://github.com/ddcharleswong/brickscout-price-checker/pull/96)
 
 ## v2.4.68 — 2026-12-21
 
