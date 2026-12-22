@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.71 — 2026-12-22
+
+- Added original English descriptions and Cloudflare R2 galleries with 426 WebP images for 80 Batch 5 sets, bringing the number of rich set pages from 252 to 332 of 1,806 sets. The new pages give buyers more product details and improve search visibility. Bumped the asset cache version to `?v=20261222c` and refreshed the Hostinger fallback snapshots. 蛋撻 · ZoeBrick 內容 wrote the English copy and 馬拉糕 integrated it via Codex CLI on 2026-12-22. [PR #98](https://github.com/ddcharleswong/brickscout-price-checker/pull/98)
+
 ## v2.4.70 — 2026-12-22
 
 - Charles approved all 10 items of the 21 Dec X LEGO news list. Added them to the public changelog with source links, four set links and the Retirement Tracker, fixed the Smyths comparison test to use the observation date, bumped the asset version to `?v=20261222b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-22. [PR #96](https://github.com/ddcharleswong/brickscout-price-checker/pull/96)
@@ -44,11 +48,11 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.59 — 2026-12-18
 
-- Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)
+- Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. [Pull request #86](https://github.com/ddcharleswong/brickscout-price-checker/pull/86)
 
 ## v2.4.58 — 2026-12-18
 
-- Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)
+- Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. [Pull request #85](https://github.com/ddcharleswong/brickscout-price-checker/pull/85)
 
 ## v2.4.57 — 2026-12-18
 
@@ -88,7 +92,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.48 — 2026-12-12
 
-- Added photo galleries, overviews, buying highlights, FAQs and community media to ten pilot set pages, with UK price-comparison titles, structured data and sitemap modification dates. The pages previously had one small image and around 20 words of copy. The pilot aims to improve indexing and engagement. Bumped the asset cache version to `?v=20261212b` and refreshed the Hostinger snapshots. Made by 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending (`[Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)`).
+- Added photo galleries, overviews, buying highlights, FAQs and community media to ten pilot set pages, with UK price-comparison titles, structured data and sitemap modification dates. The pages previously had one small image and around 20 words of copy. The pilot aims to improve indexing and engagement. Bumped the asset cache version to `?v=20261212b` and refreshed the Hostinger snapshots. Made by 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending (`[Pull request #75](https://github.com/ddcharleswong/brickscout-price-checker/pull/75)`).
 
 ## v2.4.47 — 2026-12-12
 
