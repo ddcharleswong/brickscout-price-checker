@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.69 — 2026-12-22
+
+- Charles approved all 10 items of the 21 Dec X LEGO news list. Added them to the public changelog with source links, four set links and the Retirement Tracker, fixed the Smyths comparison test to use the observation date, bumped the asset version to `?v=20261222a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI on 2026-12-22. PR_URL_TBD
+
 ## v2.4.68 — 2026-12-21
 
 - Added original English descriptions and Cloudflare R2 galleries with 480 WebP images for 80 Batch 4 sets, bringing the number of rich set pages from 172 to 252 of 1,806 sets. The new pages give buyers more product details and improve search visibility. Bumped the asset cache version to `?v=20261221b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 (via Codex CLI) + 蛋撻 on 2026-12-21. [PR #95](https://github.com/ddcharleswong/brickscout-price-checker/pull/95)
