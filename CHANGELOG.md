@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.69 — 2026-12-22
 
-- Rechecked 24 expired Smyths Toys UK prices on the Smyths website on 2026-12-22 and appended the listings without assuming stock. Set 42228 fell from £143.99 to £139.99 and 77261 rose from £16.99 to £19.99. Applied the 30-day expiry to Smyths shelf labels even when the RRP was unreadable. Six checks remain unchanged and expired because search found no result for 76917 and Smyths blocked requests for 42238, 21066, 21064, 43023 and 43017. The daily 22 December Entertainer feed changed 21 prices, including 72306 from £140 to £119 and 75436 from £7.20 to £9, and marked 10696, 31163, 31389, 76346 and 77243 out of stock. Bumped the asset cache version to `?v=20261222a` and refreshed the Hostinger fallback snapshots for the daily price refresh. Made by 馬拉糕 (via Codex CLI) on 2026-12-22. PR_URL_TBD
+- Rechecked 24 expired Smyths Toys UK prices on the Smyths website on 2026-12-22 and appended the listings without assuming stock. Set 42228 fell from £143.99 to £139.99 and 77261 rose from £16.99 to £19.99. Applied the 30-day expiry to Smyths shelf labels even when the RRP was unreadable. Six checks remain unchanged and expired because search found no result for 76917 and Smyths blocked requests for 42238, 21066, 21064, 43023 and 43017. The daily 22 December Entertainer feed changed 21 prices, including 72306 from £140 to £119 and 75436 from £7.20 to £9, and marked 10696, 31163, 31389, 76346 and 77243 out of stock. Bumped the asset cache version to `?v=20261222a` and refreshed the Hostinger fallback snapshots for the daily price refresh. Made by 馬拉糕 (via Codex CLI) on 2026-12-22. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)
 
 ## v2.4.68 — 2026-12-21
 
@@ -40,11 +40,11 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.59 — 2026-12-18
 
-- Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. PR_URL_TBD
+- Added original English descriptions and galleries for 43 Batch 1 sets, with images served from Cloudflare R2 (zoebrick-media). R2 main images now appear on cards and set pages for 19 previously unillustrated sets so shoppers can identify and compare them. Allowed the R2 host in CSP img-src and extended coverage to all 53 rich sets. By 馬拉糕 (via Codex CLI) + 蛋撻. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)
 
 ## v2.4.58 — 2026-12-18
 
-- Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. PR_URL_TBD
+- Charles approved all 10 items of the 18 Dec X LEGO news list. Added them to the public changelog, recorded Amazon UK’s £60.00 Mayor Manor (11383) offer for cards and the set page, bumped the asset version to `?v=20261218b` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 via Codex CLI. [Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)
 
 ## v2.4.57 — 2026-12-18
 
@@ -84,7 +84,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.4.48 — 2026-12-12
 
-- Added photo galleries, overviews, buying highlights, FAQs and community media to ten pilot set pages, with UK price-comparison titles, structured data and sitemap modification dates. The pages previously had one small image and around 20 words of copy. The pilot aims to improve indexing and engagement. Bumped the asset cache version to `?v=20261212b` and refreshed the Hostinger snapshots. Made by 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending (`PR_URL_TBD`).
+- Added photo galleries, overviews, buying highlights, FAQs and community media to ten pilot set pages, with UK price-comparison titles, structured data and sitemap modification dates. The pages previously had one small image and around 20 words of copy. The pilot aims to improve indexing and engagement. Bumped the asset cache version to `?v=20261212b` and refreshed the Hostinger snapshots. Made by 馬拉糕 / 蛋撻 (copy) / Codex on 2026-12-12. PR link pending (`[Pull request #97](https://github.com/ddcharleswong/brickscout-price-checker/pull/97)`).
 
 ## v2.4.47 — 2026-12-12
 
