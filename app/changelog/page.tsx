@@ -81,6 +81,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-22">22 December 2026</time> · v2.4.69</p>
+        <h2>Smyths Toys and The Entertainer UK price update</h2>
+        <p style={bodyStyle}>
+          We checked 24 Smyths Toys prices. Set 42228 fell to £139.99 and 77261 rose to £19.99.
+          The listings did not show stock levels.
+          The Entertainer changed 21 prices, including a drop from £140 to £119 for 72306
+          and a rise from £7.20 to £9 for 75436. Sets 10696, 31163, 31389, 76346 and 77243 went out of stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-20">20 December 2026</time> · v2.4.65</p>
         <h2>UK recommended retail prices for January 2027 releases</h2>
         <p style={bodyStyle}>
