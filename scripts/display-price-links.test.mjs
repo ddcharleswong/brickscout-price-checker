@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { compileFunction } from 'node:vm';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -38,7 +39,7 @@ function load(relativePath, expose = '') {
     const match = [base, `${base}.ts`, `${base}.tsx`].find(existsSync);
     return load(match);
   };
-  new Function('require', 'exports', outputText)(resolveImport, exports);
+  compileFunction(outputText, ['require', 'exports'], { filename })(resolveImport, exports);
   return exports;
 }
 
@@ -141,8 +142,8 @@ test('offer cards render recorded seller links', () => {
     assert.equal(sale.sellerUrl, url);
     const product = products.find((entry) => entry.set === set);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p: product }));
-    assert.equal(card.includes(`href="${sale.sellerUrl}"`), isCurrentOffer(sale),
-      `The ${set} ${seller} link should appear only while the recorded sale is current`);
+    assert.equal(card.includes(`href="${sale.sellerUrl}"`), isCurrentOffer(productPrices(product).find((row) => row.seller === seller)),
+      `The ${set} ${seller} link should appear while the latest check is current`);
   }
 
   for (const [set, seller, url] of [
@@ -203,8 +204,8 @@ test('listing and related cards show only the Brickset retirement badge for each
     for (const Card of [ProductCard, RelatedSetCard]) {
       const markup = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
       const badges = [...markup.matchAll(/<span class="quality [^"]+">([^<]+)<\/span>/g)];
-      assert.deepEqual(badges.map(([, label]) => label), expected, `${Card.name} ${set}`);
-      assert.ok(markup.includes(`<span class="photo-set">#${set}</span>`));
+      assert.deepEqual(badges.map(([, label]) => label), expected, `${Card.name} ${String(set)}`);
+      assert.ok(markup.includes(`<span class="photo-set">#${String(set)}</span>`));
     }
   }
 });
@@ -242,9 +243,9 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
   const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert.match(nav, />All sets<\/button>.*>Retirement Tracker<\/button><a href="\/seasonal\/">Seasonal<\/a>.*>Watchlist <em>/);
 
-  const watch = { watched: false, onWatch() {} };
+  const onWatch = () => {};
   const markup = renderToStaticMarkup(React.createElement(RetiringTab, {
-    data: bricksetRetiring, watch: [], onWatch: watch.onWatch,
+    data: bricksetRetiring, watch: [], onWatch,
   }));
   assert.match(markup, /Brickset exit dates as of \d{1,2} \w+ \d{4}/);
   assert.ok(markup.includes(`<h1>Retirement Tracker</h1><p>${sets.size.toLocaleString('en-GB')} unique sets across upcoming and past retirements</p>`));
@@ -266,7 +267,7 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
       assert.ok(card, product.set);
       assert.ok(card.includes(`>${dateLabel}: `), product.set);
       const catalogueCard = renderToStaticMarkup(React.createElement(ProductCard, {
-        p: products.find(({ set }) => set === product.set), ...watch,
+        p: products.find(({ set }) => set === product.set), watched: false, onWatch,
       }));
       assert.ok(priceBlock(card), product.set);
       assert.equal(priceBlock(card), priceBlock(catalogueCard), product.set);
@@ -292,7 +293,8 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     const p = applyDatedPrices({ set, twPrice: list });
     const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
-    assert.equal(p.twListPrice, list);
+    assert.equal(p.twListPrice, undefined);
+    assert.ok(observations.some((row) => row.setNumber === set && row.seller === 'BidBuy4U' && row.listAmount === list));
     assert.equal(offer.price, amount);
     const setObservations = observations.filter((row) => row.setNumber === set);
     const latestDate = (rows) => rows.map((row) => row.checkedDate).sort().at(-1);
@@ -524,7 +526,7 @@ test('a sole linked official price is prominent once and unlinked RRP is omitted
 test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal row', () => {
   const original = products.find(({ set }) => set === '10371');
   const records = require('../data/prices.json').filter(
-    (row) => row.setNumber === original.set && /1472242148\/$/.test(row.sellerUrl),
+    (row) => row.setNumber === original.set && row.sellerUrl?.endsWith('1472242148/'),
   );
   assert.equal(records.length, 2);
   const [long, short] = records;
@@ -700,7 +702,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     assert.equal(winner?.seller, set === '21375' ? 'HobbyDigi' : undefined);
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf }));
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
-    assert.match(card, new RegExp(`<strong>£${amount}<\/strong>`));
+    assert.match(card, new RegExp(`<strong>£${amount}</strong>`));
     assert.doesNotMatch(card, /Launch |Checked 2026-11-21/);
     assert.ok(card.includes('Official RRP (announced)'), set);
     if (set === '11391') assert.deepEqual(prices, [official]);
@@ -710,14 +712,14 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261222c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261222d"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
   }
 });
 
-test('announced gift-with-purchase sets have conditions without price observations', () => {
+test('gift-with-purchase cards show conditions without recorded prices', () => {
   for (const [set, conditions] of [
     ['40888', 'purchase of 21375 Godzilla during the Black Friday 2026 shopping event'],
     ['40914', '£225, $250 or €250'],
@@ -727,6 +729,11 @@ test('announced gift-with-purchase sets have conditions without price observatio
     assert.equal(matches.length, 1, set);
     const [p] = matches;
     assert.deepEqual(productPrices(p), []);
+    assert.deepEqual(p.observations, []);
+    for (const Card of [ProductCard, RelatedSetCard]) {
+      const card = renderToStaticMarkup(React.createElement(Card, { p, image: {}, asOf: '2026-12-22' }));
+      assert.doesNotMatch(card, /price-benchmark|price-offer|cheapest-badge|HK\$|Price unavailable/);
+    }
     assert.ok(p.notes.includes(conditions));
   }
 });
@@ -864,6 +871,7 @@ test('Carousell card and related price links use the recorded listing or approve
     [brickDeal, 'not a link', 'Price from screenshot', profile],
     [brickDeal, '', toysProfile, profile],
     [toysdotcom, toysProfile, toysProfile, toysProfile],
+    ['Brick Empire (Carousell)', '', 'Hermes HK price CSV', 'https://www.carousell.com.hk/u/brick-empire/'],
   ]) {
     const p = {
       ...base, set: 'carousell-link-fixture', rrp: null, price: null, offers: [],

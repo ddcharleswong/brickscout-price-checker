@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
+import { loadCatalogueData } from './catalogue-assets.mjs';
 
 const root = process.cwd();
 const profileUrl = 'https://www.carousell.com.hk/u/brickdeal_ins145_ins146/';
@@ -85,15 +86,23 @@ test('BrickDeal profile snapshot rows stay dated and explicitly unverified', () 
     assert.match(row.availability, /profile capture is partial/);
     assert.ok(row.condition);
   }
-  assert.equal(brickDealRows.length, 1021);
+  assert.equal(brickDealRows.length, 1133);
+  const original = brickDealRows.filter((row) => row.checkedDate < '2026-12-22');
+  assert.equal(original.length, 1021);
+  assert.equal(new Set(original.map((row) => row.setNumber)).size, 1011);
   for (const row of brickDealRows) {
-    assert.equal(row.sellerUrl, row.source);
+    if (row.checkedDate === '2026-12-22') {
+      assert.equal(row.source, 'Hermes HK price CSV');
+      assert.equal(row.sourceType, 'marketplace-ask');
+      assert.match(row.availability, /stock not independently confirmed/);
+      assert.ok(row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
+    } else assert.equal(row.sellerUrl, row.source);
     assert.ok(row.sellerUrl === profileUrl || row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
   }
-  assert.equal(new Set(brickDealRows.map((row) => row.setNumber)).size, 1011);
+  assert.equal(new Set(brickDealRows.map((row) => row.setNumber)).size, 1015);
 });
 
-test('BrickDeal catalogue additions have recorded offers and every BrickDeal set is catalogued', () => {
+test('BrickDeal catalogue additions have recorded offers and every BrickDeal set is catalogued', async () => {
   const snapshotProductsText = fs.readFileSync(
     path.join(root, 'app/brickdeal-snapshot-products.ts'),
     'utf8',
@@ -148,6 +157,8 @@ test('BrickDeal catalogue additions have recorded offers and every BrickDeal set
     ...setIdsFromArrays('app/taiwan-products.ts', ['taiwanProducts']),
     ...newProductIds,
   ]);
+  const { products } = await loadCatalogueData();
+  for (const product of products) catalogueIds.add(product.set);
   const allBrickDealIds = new Set(brickDealRows.map((row) => row.setNumber));
   for (const setId of newProductIds) {
     assert.ok(allBrickDealIds.has(setId), `Missing BrickDeal offer for ${setId}`);

@@ -16515,7 +16515,11 @@ const collectibleMinifigureSetNumbers = new Set([
   '71053',
   '71054',
 ]);
-type EnglishOverride = (typeof catalogueEnglish.overrides)[number] & {
+type EnglishOverride = {
+  set: string;
+  name: string;
+  theme: string;
+  flag?: string | null;
   year?: string;
   pieces?: number | null;
 };

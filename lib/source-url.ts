@@ -12,6 +12,7 @@ export function isSellerPriceUrl(value: unknown): value is string {
 }
 
 export function carousellSellerProfile(seller: string) {
+  if (seller === 'Brick Empire (Carousell)') return 'https://www.carousell.com.hk/u/brick-empire/';
   if (seller === 'toysdotcom (Carousell)') return 'https://www.carousell.com.hk/u/toysdotcom/';
   if (seller === 'BrickDeal (Carousell)') return 'https://www.carousell.com.hk/u/brickdeal_ins145_ins146/';
 }

@@ -24,6 +24,15 @@ const sourceLinkStyle = {
   textDecoration: 'none',
 };
 
+const birthdayPartyCakePath = '/seasonal/40815-birthday-party-cake/';
+const iconsPath = '/category/icons/';
+const speedchampionsPath = '/category/speedchampions/';
+const buildableDoctorDoomPath = '/marvel/67021-buildable-doctor-doom/';
+const marvelPath = '/category/marvel/';
+const architecturePath = '/category/architecture/';
+const ninjagoPath = '/category/ninjago/';
+const technicPath = '/category/technic/';
+const ideasPath = '/category/ideas/';
 const pixiuPath = '/seasonal/80122-auspicious-pixiu-under-fortune-tree/';
 const harryMeetsDobbyPath = '/harrypotter/76479-harry-meets-dobby/';
 const tudorCornerPath = '/modularbuildings/10350-tudor-corner/';
@@ -79,11 +88,21 @@ export default function ChangelogPage() {
           prices and stock can change after the recorded check date.
         </p>
         <p style={bodyStyle}>
-          Carousell Hong Kong listings from BrickDeal provide marketplace
+          Carousell Hong Kong listings provide marketplace
           asking prices. Listings provide no completed-sale
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-22">22 December 2026</time> · v2.4.72</p>
+        <h2>UK, Hong Kong and Taiwan price update</h2>
+        <p style={bodyStyle}>
+          We updated prices from LEGO UK, Argos, Smyths Toys and Hamleys in the UK,
+          HobbyDigi in Hong Kong and BidBuy4U in Taiwan. We also refreshed Hong Kong
+          Carousell asking prices from BrickDeal and toysdotcom and added Brick Empire.
+        </p>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-22">22 December 2026</time> · v2.4.70</p>
@@ -326,14 +345,14 @@ export default function ChangelogPage() {
         </p>
         <h3>Amazon UK prices checked on 15 December</h3>
         <p style={bodyStyle}>
-          <a style={sourceLinkStyle} href="/seasonal/40815-birthday-party-cake/">Birthday Party Cake (40815)</a> was £9.99 (RRP £12.99),
+          <a style={sourceLinkStyle} href={birthdayPartyCakePath}>Birthday Party Cake (40815)</a> was £9.99 (RRP £12.99),
           as shared by <a style={sourceLinkStyle} href="https://x.com/BricksDealsUK/status/2132790057631105470">BricksDealsUK (#ad)</a>.
-          {' '}<a style={sourceLinkStyle} href="/starwars/75453-offworld-sandcrawlertm-and-mudhorn/">Offworld Sandcrawler and Mudhorn (75453)</a> was £115.00
+          {' '}<a style={sourceLinkStyle} href={sandcrawlerPath}>Offworld Sandcrawler and Mudhorn (75453)</a> was £115.00
           (RRP £179.99), as reported by <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-star-wars-sandcrawler-nearly-most-affordable">Brick Fanatics</a>.
         </p>
         <h3>Star Wars x Marvel: Hope Assembles</h3>
         <p style={bodyStyle}>
-          The <a style={sourceLinkStyle} href="/category/ideas/">LEGO Ideas</a> review board selected 15 designs for the open fan vote,
+          The <a style={sourceLinkStyle} href={ideasPath}>LEGO Ideas</a> review board selected 15 designs for the open fan vote,
           five each in Character Fusion, Vehicle Fusion and Scene Fusion.
           {' '}<a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-ideas-star-wars-marvel-crossover-fan-vote">Brick Fanatics</a> says
           the winners will be announced on 5 April.
@@ -341,8 +360,8 @@ export default function ChangelogPage() {
         <h3>Which LEGO themes improved most?</h3>
         <p style={bodyStyle}>
           Comparing 2026 with 2025, <a style={sourceLinkStyle} href="https://www.brickfanatics.com/lego-most-improved-themes-2025-to-2026-why-picked">Brick Fanatics</a> picked
-          six themes that made the biggest strides. Explore <a style={sourceLinkStyle} href="/category/architecture/">Architecture</a>, <a style={sourceLinkStyle} href="/category/icons/">Icons</a>,
-          {' '}<a style={sourceLinkStyle} href="/category/marvel/">Marvel</a>, <a style={sourceLinkStyle} href="/category/ninjago/">NINJAGO</a>, <a style={sourceLinkStyle} href="/category/speedchampions/">Speed Champions</a> and <a style={sourceLinkStyle} href="/category/technic/">Technic</a>.
+          six themes that made the biggest strides. Explore <a style={sourceLinkStyle} href={architecturePath}>Architecture</a>, <a style={sourceLinkStyle} href={iconsPath}>Icons</a>,
+          {' '}<a style={sourceLinkStyle} href={marvelPath}>Marvel</a>, <a style={sourceLinkStyle} href={ninjagoPath}>NINJAGO</a>, <a style={sourceLinkStyle} href={speedchampionsPath}>Speed Champions</a> and <a style={sourceLinkStyle} href={technicPath}>Technic</a>.
         </p>
         <h3>Matching 3D prints to LEGO colours</h3>
         <p style={bodyStyle}>
@@ -512,7 +531,7 @@ export default function ChangelogPage() {
         <ul style={bodyStyle}>
           <li>
             Marvel’s buildable Doctor Doom (67021) was reported for March 2027.{' '}
-            <a href="/marvel/67021-buildable-doctor-doom/">Unconfirmed watch entry</a>
+            <a href={buildableDoctorDoomPath}>Unconfirmed watch entry</a>
             {' · '}
             <a href="https://x.com/lgmbricks/status/2129996091139506530">@lgmbricks report</a>
           </li>

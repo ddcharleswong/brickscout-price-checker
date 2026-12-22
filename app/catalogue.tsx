@@ -164,6 +164,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     if (window.location.hash === retirementTrackerHash) {
+      // oxlint-disable-next-line react/react-compiler -- The initial URL hash is only available after hydration.
       setPage('retiring');
     } else if (window.location.hash === '#watchlist') {
       setPage('watchlist');
@@ -525,7 +526,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 </div>
               </div>
               <div id="new-release-cards" className="product-grid">
-                {newReleases.products.slice(0, releaseLimit).map((p) => (
+                {newReleases.products.slice(0, releaseLimit).map((p: Product) => (
                   <ProductCard
                     key={p.set}
                     p={p}
@@ -605,6 +606,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                     const headingId = `shop-filter-${market.id}-heading`;
                     const listId = `shop-filter-${market.id}-list`;
                     return (
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Label subgroups within the existing Shop fieldset.
                       <div className="shop-filter-market" key={market.id} role="group" aria-labelledby={headingId}>
                         <h4 className="shop-filter-heading" id={headingId}>{market.name}</h4>
                         <div id={listId}>
@@ -843,6 +845,7 @@ function FeaturedCarousel({
   const p = products[index];
   const rrp = currentPriceRows(productPrices(p)).find((row) => row.sourceType === 'official-rrp');
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pause rotation when a child receives focus or the pointer enters the carousel.
     <section
       className="featured-hero"
       aria-label="Featured products"

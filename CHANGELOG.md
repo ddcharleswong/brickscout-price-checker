@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.72 — 2026-12-22
+
+- At Charles’s request, Codex CLI via 馬拉糕 imported 3,692 observations from the updated Hermes `zoebrick-prices.csv` on 2026-12-22. The UK additions cover LEGO UK (12), Argos (851), Smyths Toys (373) and Hamleys (73). Taiwan gained 961 BidBuy4U observations. Hong Kong gained 581 HobbyDigi prices and Carousell asks from BrickDeal (112), toysdotcom (293) and Brick Empire (436). Skipped nine resale observations for three gift-with-purchase sets to keep their cards and detail pages unpriced. Bumped the asset query to `?v=20261222d` and refreshed the Hostinger snapshots. Updated price regression tests and resolved existing lint findings to pass the release checks. [PR #99](https://github.com/ddcharleswong/brickscout-price-checker/pull/99)
+
 ## v2.4.71 — 2026-12-22
 
 - Added original English descriptions and Cloudflare R2 galleries with 426 WebP images for 80 Batch 5 sets, bringing the number of rich set pages from 252 to 332 of 1,806 sets. The new pages give buyers more product details and improve search visibility. Bumped the asset cache version to `?v=20261222c` and refreshed the Hostinger fallback snapshots. 蛋撻 · ZoeBrick 內容 wrote the English copy and 馬拉糕 integrated it via Codex CLI on 2026-12-22. [PR #98](https://github.com/ddcharleswong/brickscout-price-checker/pull/98)
