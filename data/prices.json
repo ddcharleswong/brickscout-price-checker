@@ -81553,4 +81553,655 @@
     "sourceType": "official-rrp",
     "announcedLaunch": "2027-01-01"
   }
+,
+  {
+    "setNumber": "11211",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44650909440&a=3170632&m=1736",
+    "amount": 33.75,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "21596",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44558223221&a=3170632&m=1736",
+    "amount": 64,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "31162",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=40906741362&a=3170632&m=1736",
+    "amount": 14.4,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "42687",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=43381881844&a=3170632&m=1736",
+    "amount": 45,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "42700",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44652986301&a=3170632&m=1736",
+    "amount": 44,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "43024",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=45575695336&a=3170632&m=1736",
+    "amount": 68,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "43282",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44653635656&a=3170632&m=1736",
+    "amount": 13.5,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "43292",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44653635677&a=3170632&m=1736",
+    "amount": 48,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "43297",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44653635682&a=3170632&m=1736",
+    "amount": 72,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "60493",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=43783311810&a=3170632&m=1736",
+    "amount": 32,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "71868",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44653635680&a=3170632&m=1736",
+    "amount": 64,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "72166",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44909207946&a=3170632&m=1736",
+    "amount": 68,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "72306",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=46477221445&a=3170632&m=1736",
+    "amount": 119,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "75436",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=43416906620&a=3170632&m=1736",
+    "amount": 9,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "75440",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=43346487394&a=3170632&m=1736",
+    "amount": 51,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "75443",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=43416906595&a=3170632&m=1736",
+    "amount": 13.5,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "75642",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44430453554&a=3170632&m=1736",
+    "amount": 44,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "75645",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44430453531&a=3170632&m=1736",
+    "amount": 72,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "77057",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=41587188242&a=3170632&m=1736",
+    "amount": 68,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "77059",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44650549297&a=3170632&m=1736",
+    "amount": 44,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "77080",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44568741023&a=3170632&m=1736",
+    "amount": 28,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "In stock"
+  }
+,
+  {
+    "setNumber": "10696",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=40897809524&a=3170632&m=1736",
+    "amount": 25,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "Out of stock"
+  }
+,
+  {
+    "setNumber": "31163",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=40906741375&a=3170632&m=1736",
+    "amount": 20,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "Out of stock"
+  }
+,
+  {
+    "setNumber": "31389",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=44558223261&a=3170632&m=1736",
+    "amount": 65,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "Out of stock"
+  }
+,
+  {
+    "setNumber": "76346",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=46330785892&a=3170632&m=1736",
+    "amount": 90,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "Out of stock"
+  }
+,
+  {
+    "setNumber": "77243",
+    "marketId": "UK",
+    "seller": "The Entertainer",
+    "sellerUrl": "https://www.awin1.com/pclick.php?p=40839016409&a=3170632&m=1736",
+    "amount": 20,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "source": "The Entertainer Awin product feed, 22 Dec 2026",
+    "sourceType": "retailer-ask",
+    "availability": "Out of stock"
+  }
+,
+  {
+    "setNumber": "77239",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 16.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77261",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77255",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "76934",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 20.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£20.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77260",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77262",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77256",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77263",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77251",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77258",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 14.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77243",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 19.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77245",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77250",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 14.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 22.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£22.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "76924",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 44.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£44.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "77264",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 36.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 44.99,
+    "source": "Smyths Toys UK website Speed Champions category page listing, 22 Dec 2026; listing shows 'RRP was£44.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "42228",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 139.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 199.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£199.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "42240",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 159.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 199.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£199.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "42175",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 149.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 169.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£169.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "21061",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 149.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 199.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£199.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "21067",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 219.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 269.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£269.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "43024",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 62.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 79.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£79.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "11507",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 34.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 39.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£39.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "43028",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 22.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 24.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£24.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  },
+  {
+    "setNumber": "43019",
+    "marketId": "UK",
+    "seller": "Smyths Toys",
+    "sellerUrl": "https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107",
+    "amount": 84.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-22",
+    "listAmount": 99.99,
+    "source": "Smyths Toys UK website search results page listing, 22 Dec 2026; listing shows 'RRP was£99.99'",
+    "sourceType": "retailer-ask",
+    "availability": "Listed online; stock not shown"
+  }
 ]
