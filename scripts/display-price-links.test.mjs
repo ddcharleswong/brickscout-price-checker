@@ -710,7 +710,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261222a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261222c"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -731,7 +731,7 @@ test('announced gift-with-purchase sets have conditions without price observatio
   }
 });
 
-test('Smyths in-store shelf prices appear in product comparisons and use the recorded category link', () => {
+test('Current Smyths website prices appear in product comparisons and use the recorded category link', () => {
   for (const set of ['77261', '77255', '77239', '76934', '77260', '77262', '77256', '77263']) {
     const product = products.find((p) => p.set === set);
     assert.ok(product, set);
@@ -743,11 +743,21 @@ test('Smyths in-store shelf prices appear in product comparisons and use the rec
   const smyths = prices.find(({ seller }) => seller === 'Smyths Toys');
   assert.equal(smyths.amount, 16.99);
   assert.equal(smyths.listAmount, 22.99);
-  assert.equal(smyths.checkedDate, '2026-11-21');
+  assert.equal(smyths.checkedDate, '2026-12-22');
   assert.equal(smyths.sellerUrl, 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107');
   const ukRetailPrices = prices.filter(({ marketId, sourceType }) => marketId === 'UK' && sourceType === 'retailer-ask');
-  assert.equal(cheapestOffer(ukRetailPrices, testRates)?.offer, smyths);
+  assert.equal(cheapestOffer(ukRetailPrices, testRates, smyths.checkedDate)?.offer, smyths);
 
+});
+
+test('Smyths shelf checks without a readable RRP expire after day 30', () => {
+  const rows = require('../data/prices.json').filter((row) =>
+    row.seller === 'Smyths Toys' && row.checkedDate === '2026-11-21' && row.listAmount === undefined);
+  assert.deepEqual(rows.map((row) => row.setNumber).sort(), ['42175', '43019', '76917']);
+  for (const row of rows) {
+    assert.equal(isCurrentOffer(row, '2026-12-21'), true);
+    assert.equal(isCurrentOffer(row, '2026-12-22'), false);
+  }
 });
 
 test('the second Smyths shelf-price batch records the exact amounts and readable label references', () => {

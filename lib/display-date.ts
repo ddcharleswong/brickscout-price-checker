@@ -20,7 +20,10 @@ export const displayBuildDate = typeof __ZOEBRICK_BUILD_DATE__ === 'string'
 
 export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
   if (offer.offerEnds) return offer.checkedDate <= asOf && asOf <= offer.offerEnds;
-  if (offer.listAmount === undefined || offer.listAmount <= offer.amount) return true;
+  // A Smyths shelf check expires even when the photo has no readable RRP.
+  const shelfCheck = offer.marketId === 'UK' && offer.seller === 'Smyths Toys' &&
+    offer.source?.startsWith('Smyths Toys UK in-store shelf label');
+  if (!shelfCheck && (offer.listAmount === undefined || offer.listAmount <= offer.amount)) return true;
   const daysSinceCheck = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
   return daysSinceCheck <= STALE_SALE_DAYS;
 }
