@@ -45,11 +45,10 @@ test('normalises aliases and drops every stock value and tracking parameter', ()
   const { next } = run('[]',
     { store: ' LEGO ', in_stock: 'true' },
     { store: 'smyths', in_stock: 'false', source_url: 'https://www.smythstoys.com/uk/en-gb/p/8009431?utm_source=partner#stock' },
-    { store: 'buymybricks', in_stock: 'unknown', source_url: 'https://www.buymybricks.com/products/21034' },
     { store: 'Costco UK', source_url: 'https://www.costco.co.uk/p/123456' },
   );
   const rows = JSON.parse(next);
-  assert.deepEqual(rows.map(({ seller }) => seller), ['LEGO UK', 'Smyths Toys', 'BuyMyBricks', 'Costco UK']);
+  assert.deepEqual(rows.map(({ seller }) => seller), ['LEGO UK', 'Smyths Toys', 'Costco UK']);
   assert.equal(rows[1].sellerUrl, 'https://www.smythstoys.com/uk/en-gb/p/8009431');
   for (const row of rows) {
     assert.equal(row.sourceType, hermesSourceType);
@@ -59,6 +58,15 @@ test('normalises aliases and drops every stock value and tracking parameter', ()
       assert.ok(!Object.hasOwn(row, field), field);
     }
   }
+});
+
+test('skips the shops Charles removed', () => {
+  const { next, counts } = run('[]',
+    { store: 'BuyMyBricks', source_url: 'https://www.buymybricks.com/products/21034' },
+    { store: 'Coolshop', source_url: 'https://www.coolshop.co.uk/product/lego' },
+  );
+  assert.deepEqual(JSON.parse(next), []);
+  assert.equal(counts.unknownStore, 2);
 });
 
 test('counts not-found and Entertainer rows without changing observations', () => {
@@ -216,7 +224,7 @@ test('Shop filter includes Hermes sellers and counts distinct catalogue sets', a
   const { deriveShopGroups, matchesShopFilter } = await loadCatalogueData('lib/shop-filter.ts');
   const johnLewis = { store: 'John Lewis', source_url: 'https://www.johnlewis.com/p/lego' };
   const { next } = run('[]', johnLewis, { ...johnLewis, set_number: '21058' },
-    { store: 'Coolshop', source_url: 'https://www.coolshop.co.uk/product/lego' },
+    { store: 'Disney Store', source_url: 'https://www.disneystore.co.uk/lego' },
     { store: 'Hamleys', in_stock: 'false', source_url: 'https://hamleys.com/lego' });
   const records = JSON.parse(next);
   const products = [...catalogue].map((set) => ({
@@ -226,7 +234,7 @@ test('Shop filter includes Hermes sellers and counts distinct catalogue sets', a
   assert.equal(market.id, 'UK');
   const hermesShops = shops.filter(({ name }) => name !== 'Amazon UK');
   assert.deepEqual(hermesShops.map(({ name, count }) => [name, count]), [
-    ['John Lewis', 2], ['Coolshop', 1], ['Hamleys', 1],
+    ['John Lewis', 2], ['Disney Store', 1], ['Hamleys', 1],
   ]);
   assert.deepEqual(products.filter((product) => matchesShopFilter(product, [hermesShops.find(({ name }) => name === 'Hamleys').id])), [products[0]]);
 });

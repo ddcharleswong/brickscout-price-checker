@@ -1,5 +1,6 @@
 import { observationDate, verifiedObservationDate } from './observation-date.mjs';
 import priceData from '@/data/prices.json';
+import { hiddenSellers } from './hermes-prices.mjs';
 import { markets, selectLatestPrices, latestLinkedPrices, type PriceRecord } from './price-types';
 export { markets, announcedRrpLabel, type Market, type PriceRecord } from './price-types';
 const records: PriceRecord[] = priceData;
@@ -34,7 +35,7 @@ for (const record of records) {
 }
 export function pricesForSet(setNumber: string): PriceRecord[] {
   return records.flatMap((record) => {
-    if (record.setNumber !== setNumber) return [];
+    if (record.setNumber !== setNumber || hiddenSellers.has(record.seller)) return [];
     const checkedDate = verifiedObservationDate(record);
     if (!checkedDate) return [];
     return [checkedDate === record.checkedDate ? record : { ...record, checkedDate }];

@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.77 — 2026-12-23
+
+- At Charles’s request, removed BuyMyBricks and Coolshop from the site because each listed only one set (41131 and 21034). Cards, set pages, price history and the shop filter no longer show them, and the Hermes importer skips them. Their observations stay in `data/prices.json`. Bumped the asset query to `?v=20261223e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-23. [PR #104](https://github.com/ddcharleswong/brickscout-price-checker/pull/104)
+
 ## v2.4.76 — 2026-12-23
 
 - At Charles’s request, fixed the catalogue sidebar filters. Shop counts now follow the search, theme and price range instead of staying at the full-catalogue totals. With shops selected, the price range now uses the selected shops’ own prices instead of the cheapest price anywhere. Each price range shows its count. Options with no matches are dimmed and disabled, “All sets” clears every filter, and the Filters button is hidden on desktop, where the sidebar is always open. The shop counts build on Charles’s uncommitted `fix/sidebar-shop-counts` work. Bumped the asset query to `?v=20261223d` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-23. [PR #103](https://github.com/ddcharleswong/brickscout-price-checker/pull/103)

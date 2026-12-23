@@ -1,6 +1,6 @@
 import { open, readFile, unlink } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { hermesRetailerHomepages, hermesSourceType } from '../lib/hermes-prices.mjs';
+import { hermesRetailerHomepages, hermesSourceType, hiddenSellers } from '../lib/hermes-prices.mjs';
 import { observationDate, verifiedObservationDate } from '../lib/observation-date.mjs';
 import { appendObservations, httpsSellerUrl, replacePriceFile } from './recrawl-prices.mjs';
 import { londonDate, parseCsv } from './sync-rebrickable-catalogue.mjs';
@@ -9,7 +9,8 @@ const pricesFile = new URL('../data/prices.json', import.meta.url);
 const importLock = new URL('hermes-price-import.lock', pricesFile);
 const columns = ['set_number', 'store', 'price', 'currency', 'in_stock', 'source_url', 'checked_at'];
 const aliases = new Map([
-  ...[...hermesRetailerHomepages.keys()].map((seller) => [seller.toLowerCase(), seller]),
+  ...[...hermesRetailerHomepages.keys()].filter((seller) => !hiddenSellers.has(seller))
+    .map((seller) => [seller.toLowerCase(), seller]),
   ['smyths', 'Smyths Toys'],
   ['lego', 'LEGO UK'],
 ]);
