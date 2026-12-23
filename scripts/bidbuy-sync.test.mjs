@@ -14,6 +14,7 @@ const priceTypes = moduleUrl(read('lib/price-types.ts')
   .replace("'./source-url'", JSON.stringify(moduleUrl(read('lib/source-url.ts'))))
   .replace("import marketData from '@/data/markets.json';", `const marketData = ${read('data/markets.json')};`));
 const priceLib = await load(read('lib/price-data.ts')
+  .replace("'./hermes-prices.mjs'", JSON.stringify(new URL('../lib/hermes-prices.mjs', import.meta.url).href))
   .replace("'./observation-date.mjs'", observationDate)
   .replaceAll("'./price-types'", JSON.stringify(priceTypes))
   .replace("import priceData from '@/data/prices.json';", `const priceData = ${JSON.stringify(prices)};`));
