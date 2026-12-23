@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.76 — 2026-12-23
+
+- At Charles’s request, fixed the catalogue sidebar filters. Shop counts now follow the search, theme and price range instead of staying at the full-catalogue totals. With shops selected, the price range now uses the selected shops’ own prices instead of the cheapest price anywhere. Each price range shows its count. Options with no matches are dimmed and disabled, “All sets” clears every filter, and the Filters button is hidden on desktop, where the sidebar is always open. The shop counts build on Charles’s uncommitted `fix/sidebar-shop-counts` work. Bumped the asset query to `?v=20261223d` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-23. [PR #103](https://github.com/ddcharleswong/brickscout-price-checker/pull/103)
+
 ## v2.4.75 — 2026-12-23
 
 - At Charles’s request, imported 535 observations from the 23 December update of the Hermes `zoebrick-prices.csv`: John Lewis (287), HobbyDigi (154), BidBuy4U (53), Smyths Toys (33) and Argos (8). Only new or changed prices were appended. Hamleys prices were unchanged. Left out all 27 LEGO UK sets whose price was new, changed or conflicting because the rows disagree with each other or with other shops, 6 other sets with conflicting prices, John Lewis sets marked out of stock, 3 gift-with-purchase sets, first prices for 3 unreleased sets (11394, 31222 and 42728) and BidBuy4U stock flags that could not be verified. Bumped the asset query to `?v=20261223c` and refreshed the Hostinger snapshots. Version v2.4.74 is reserved by PR #101. Made by Claude Code on 2026-12-23. [PR #102](https://github.com/ddcharleswong/brickscout-price-checker/pull/102)
