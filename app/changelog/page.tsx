@@ -95,6 +95,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-23">23 December 2026</time> · v2.4.75</p>
+        <h2>UK, Hong Kong and Taiwan price update</h2>
+        <p style={bodyStyle}>
+          We added John Lewis prices and updated changed prices from Argos and Smyths Toys
+          in the UK, HobbyDigi in Hong Kong and BidBuy4U in Taiwan.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-23">23 December 2026</time> · v2.4.73</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>
