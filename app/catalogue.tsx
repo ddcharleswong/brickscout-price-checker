@@ -23,7 +23,7 @@ import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
 import { formatPrice } from '@/lib/format-price';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import { currentPriceRows } from '@/lib/display-date';
-import { matchesShopFilter } from '@/lib/shop-filter';
+import { countPriceRanges, facetedShopGroups, matchesShopFilter } from '@/lib/shop-filter';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
@@ -84,19 +84,6 @@ function toggleSelection(list: string[], value: string) {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-function matchesPriceRangeFilter(product: Product, selected: string[]) {
-  if (!selected.length) return true;
-  const gbp = cardPriceSortValue(product);
-  if (!Number.isFinite(gbp)) return false;
-  return selected.some((option) => {
-    if (option === 'Under £50') return gbp < 50;
-    if (option === '£50–£149') return gbp >= 50 && gbp < 150;
-    if (option === '£150–£299') return gbp >= 150 && gbp < 300;
-    if (option === '£300+') return gbp >= 300;
-    return false;
-  });
-}
-
 function pricePerPieceValue(product: Product) {
   const gbp = cardPriceSortValue(product);
   return Number.isFinite(gbp) && product.pieces && product.pieces > 0
@@ -114,13 +101,12 @@ function catalogueFilter(
   return (product: Product) =>
     matchesQuery(product) &&
     matchesCategory(product, theme) &&
-    matchesShopFilter(product, shops) &&
-    matchesPriceRangeFilter(product, priceRanges);
+    matchesShopFilter(product, shops, priceRanges);
 }
 
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
-    total, themes, categoryCounts, popularCategories, shopGroups,
+    total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
     newReleaseMonths, featuredProducts, categoryImages, seasonal,
   } = initial;
   const [releaseMonth, setReleaseMonth] = useState<string>();
@@ -232,8 +218,20 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     );
     return () => { active = false; };
   }, [isCatalogueRequested, fullCatalogue, loadAttempt]);
+  const searchMatches = useMemo(
+    () => products.filter(catalogueFilter(query, theme, [], [])),
+    [products, query, theme],
+  );
+  const shopGroups = useMemo(
+    () => (fullCatalogue ? facetedShopGroups(initialShopGroups, searchMatches, selectedPriceRanges) : initialShopGroups),
+    [fullCatalogue, initialShopGroups, searchMatches, selectedPriceRanges],
+  );
+  const priceRangeCounts = useMemo(
+    () => (fullCatalogue ? countPriceRanges(searchMatches, selectedShops) : initialPriceRangeCounts),
+    [fullCatalogue, initialPriceRangeCounts, searchMatches, selectedShops],
+  );
   const visible = useMemo(() => {
-    let list = products.filter(catalogueFilter(query, theme, selectedShops, selectedPriceRanges));
+    let list = searchMatches.filter((product) => matchesShopFilter(product, selectedShops, selectedPriceRanges));
     if (sort === 'Lowest current price') {
       list = [...list].sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
@@ -250,7 +248,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [products, query, theme, selectedShops, selectedPriceRanges, sort]);
+  }, [searchMatches, selectedShops, selectedPriceRanges, sort]);
   const clearCatalogueFilters = () => {
     setTheme('All themes');
     setQuery('');
@@ -352,8 +350,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             className={page === 'catalogue' ? 'active' : ''}
             onClick={() => {
               setPage('catalogue');
-              setQuery('');
-              setTheme('All themes');
+              clearCatalogueFilters();
             }}
           >
             All sets
@@ -560,6 +557,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <div>
                 <button
                   className="filters-button"
+                  type="button"
+                  aria-expanded={filters}
                   onClick={() => setFilters((open) => !open)}
                 >
                   <SlidersHorizontal size={16} /> Filters
@@ -613,11 +612,13 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                           {shops.map(({ id, name, count }, index) => {
                             const checked = selectedShops.includes(id);
                             if (!expanded && index >= 5 && !checked) return null;
+                            const unavailable = count === 0 && !checked;
                             return (
-                              <label className="check" key={id}>
+                              <label className={unavailable ? 'check check-empty' : 'check'} key={id}>
                                 <input
                                   type="checkbox"
                                   checked={checked}
+                                  disabled={unavailable}
                                   onChange={() => setSelectedShops((prev) => toggleSelection(prev, id))}
                                 />
                                 <span>{name}</span>
@@ -643,7 +644,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 </fieldset>
                 <FilterChecks
                   title="Price range"
-                  labels={['Under £50', '£50–£149', '£150–£299', '£300+']}
+                  options={priceRangeCounts}
                   selected={selectedPriceRanges}
                   onToggle={(value) => setSelectedPriceRanges((prev) => toggleSelection(prev, value))}
                 />
@@ -942,28 +943,34 @@ function FeaturedCarousel({
 }
 function FilterChecks({
   title,
-  labels,
+  options,
   selected,
   onToggle,
 }: {
   title: string;
-  labels: string[];
+  options: { label: string; count: number }[];
   selected: string[];
   onToggle: (label: string) => void;
 }) {
   return (
     <fieldset>
       <legend>{title}</legend>
-      {labels.map((x) => (
-        <label className="check" key={x}>
-          <input
-            type="checkbox"
-            checked={selected.includes(x)}
-            onChange={() => onToggle(x)}
-          />
-          <span>{x}</span>
-        </label>
-      ))}
+      {options.map(({ label, count }) => {
+        const checked = selected.includes(label);
+        const unavailable = count === 0 && !checked;
+        return (
+          <label className={unavailable ? 'check check-empty' : 'check'} key={label}>
+            <input
+              type="checkbox"
+              checked={checked}
+              disabled={unavailable}
+              onChange={() => onToggle(label)}
+            />
+            <span>{label}</span>
+            <span className="shop-filter-count">{count.toLocaleString('en-GB')}</span>
+          </label>
+        );
+      })}
     </fieldset>
   );
 }

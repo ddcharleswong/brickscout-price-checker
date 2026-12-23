@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
-const { deriveShopGroups, matchesShopFilter } = await loadCatalogueData('lib/shop-filter.ts');
+const { countPriceRanges, deriveShopGroups, facetedShopGroups, matchesShopFilter } = await loadCatalogueData('lib/shop-filter.ts');
 
 function row(seller, marketId = 'UK', extra = {}) {
   return {
@@ -52,4 +52,49 @@ test('shop matching uses OR across markets and keeps sellers in different market
   assert.deepEqual(products.filter((item) => matchesShopFilter(item, [ukBrickDeal, hkBrickDeal])),
     [first, second, third, first]);
   assert.ok(matchesShopFilter(unconfirmed, []));
+});
+
+test('faceted shop groups recompute counts on filtered subsets and retain empty base shops', () => {
+  const base = deriveShopGroups(products);
+  const filtered = facetedShopGroups(base, [second]);
+  assert.deepEqual(filtered.map(({ market, shops }) => [
+    market.id, shops.map(({ name, count }) => [name, count]),
+  ]), [
+    ['UK', [['BrickDeal', 1], ['The Entertainer', 1]]],
+    ['HK', [['BrickDeal', 0], ['BrickDeal (Carousell)', 0]]],
+  ]);
+
+  const extra = product('90104', [row('Hamleys', 'UK')]);
+  const withNewShop = facetedShopGroups(base, [second, extra]);
+  assert.deepEqual(withNewShop[0].shops.map(({ name, count }) => [name, count]), [
+    ['BrickDeal', 1],
+    ['Hamleys', 1],
+    ['The Entertainer', 1],
+  ]);
+});
+
+test('price ranges use the selected shops\' own prices and counts match the filtered results', () => {
+  const cheapElsewhere = product('90105', [row('Argos', 'UK', { amount: 70 }), row('Smyths Toys', 'UK', { amount: 48 })]);
+  const cheapAtArgos = product('90106', [row('Argos', 'UK', { amount: 20 })]);
+  const boundary = product('90107', [row('Argos', 'UK', { amount: 50 })]);
+  const list = [cheapElsewhere, cheapAtArgos, boundary, unconfirmed];
+  const [{ shops }] = deriveShopGroups(list);
+  const argos = shops.find(({ name }) => name === 'Argos').id;
+  const matching = (selected, ranges) => list.filter((item) => matchesShopFilter(item, selected, ranges));
+
+  assert.deepEqual(matching([], ['Under £50']), [cheapElsewhere, cheapAtArgos]);
+  assert.deepEqual(matching([argos], ['Under £50']), [cheapAtArgos]);
+  assert.deepEqual(matching([argos], ['£50–£149']), [cheapElsewhere, boundary]);
+  assert.deepEqual(matching([argos], ['Under £50', '£50–£149']), [cheapElsewhere, cheapAtArgos, boundary]);
+
+  for (const selected of [[], [argos]]) {
+    for (const { label, count } of countPriceRanges(list, selected)) {
+      assert.equal(count, matching(selected, [label]).length, label);
+    }
+  }
+  for (const ranges of [[], ['Under £50'], ['£50–£149']]) {
+    for (const { id, count } of facetedShopGroups(deriveShopGroups(list), list, ranges)[0].shops) {
+      assert.equal(count, matching([id], ranges).length, id);
+    }
+  }
 });

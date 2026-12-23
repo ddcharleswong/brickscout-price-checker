@@ -179,18 +179,18 @@ function visibleCardPriceRows(prices: ReturnType<typeof computeCardPrices>, rela
     (related ? showOnRelated : !gift || 'label' in offer));
 }
 
-export function cardShopSellers(product: Product): { marketId: string; seller: string }[] {
+export function cardShopPrices(product: Product): { marketId: string; seller: string; gbp?: number }[] {
   if (product.status === 'Unconfirmed') return [];
   const prices = getCardPrices(product);
   const featured = prices.featured;
   const sellers = visibleCardPriceRows(prices, false, product.status === 'Gift with purchase')
-    .flatMap(({ offer }) => {
-      if ('label' in offer) return [{ marketId: 'UK', seller: 'Amazon UK' }];
+    .flatMap(({ offer, gbp }) => {
+      if ('label' in offer) return [{ marketId: 'UK', seller: 'Amazon UK', gbp }];
       if (offer.sourceType === 'official-rrp') return [];
-      return [{ marketId: offer.country, seller: offer.retailer }];
+      return [{ marketId: offer.country, seller: offer.retailer, gbp }];
     });
   if (featured && featured.sourceType !== 'official-rrp') {
-    sellers.push({ marketId: featured.marketId, seller: featured.seller });
+    sellers.push({ marketId: featured.marketId, seller: featured.seller, gbp: prices.cheapest?.amountGbp });
   }
   return sellers;
 }
