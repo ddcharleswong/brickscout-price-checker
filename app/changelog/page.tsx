@@ -95,6 +95,14 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-23">23 December 2026</time> · v2.4.77</p>
+        <h2>Two shops removed</h2>
+        <p style={bodyStyle}>
+          We removed BuyMyBricks and Coolshop because each had a price for only one set.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-23">23 December 2026</time> · v2.4.75</p>
         <h2>UK, Hong Kong and Taiwan price update</h2>
         <p style={bodyStyle}>
