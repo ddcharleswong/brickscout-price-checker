@@ -296,7 +296,8 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     assert.equal(p.twListPrice, undefined);
     assert.ok(observations.some((row) => row.setNumber === set && row.seller === 'BidBuy4U' && row.listAmount === list));
     assert.equal(offer.price, amount);
-    const setObservations = observations.filter((row) => row.setNumber === set);
+    // Hermes UK checks do not set the product-level checked date.
+    const setObservations = observations.filter((row) => row.setNumber === set && row.sourceType !== 'hermes-uk');
     const latestDate = (rows) => rows.map((row) => row.checkedDate).sort().at(-1);
     assert.equal(p.checked, latestDate(setObservations));
     assert.equal(offer.checked, latestDate(setObservations.filter((row) => row.seller === 'BidBuy4U')));
@@ -712,7 +713,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261223a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261223c"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -748,9 +749,9 @@ test('Current Smyths website prices appear in product comparisons and use the re
   const p = products.find(({ set }) => set === '77239');
   const prices = productPrices(p);
   const smyths = prices.find(({ seller }) => seller === 'Smyths Toys');
-  assert.equal(smyths.amount, 16.99);
-  assert.equal(smyths.listAmount, 22.99);
-  assert.equal(smyths.checkedDate, '2026-12-22');
+  assert.equal(smyths.amount, 19.99);
+  assert.equal(smyths.listAmount, undefined);
+  assert.equal(smyths.checkedDate, '2026-12-23');
   assert.equal(smyths.sellerUrl, 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107');
   const ukRetailPrices = prices.filter(({ marketId, sourceType }) => marketId === 'UK' && sourceType === 'retailer-ask');
   assert.equal(cheapestOffer(ukRetailPrices, testRates, smyths.checkedDate)?.offer, smyths);
