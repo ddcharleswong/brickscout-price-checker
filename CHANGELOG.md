@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.96 — 2026-12-24
+
+- Updated the Amazon UK price for 31218 Japanese Cherry Blossom Landscape from £70.99 to £94.99, from Charles’s screenshot.
+- Removed the Amazon UK price of £26 for 21034 London. Charles’s screenshot shows Amazon has no main offer for it now, only “See All Buying Options”. The product code stays for when a price returns.
+- Rechecked 75453 Offworld Sandcrawler and Mudhorn: Amazon still has no main offer, so it stays off the page.
+- The test for the 14-day Amazon price rule now uses a fixed rival price instead of the live London prices.
+- Bumped the asset query to `?v=20261224s` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #123](https://github.com/ddcharleswong/brickscout-price-checker/pull/123)
+
 ## v2.4.95 — 2026-12-24
 
 - Updated the Amazon UK price for 40815 Birthday Party Cake from £9.99 to £10.00, from Charles’s screenshot, and linked its button straight to the Amazon product.
