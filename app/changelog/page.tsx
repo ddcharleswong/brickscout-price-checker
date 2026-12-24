@@ -47,6 +47,11 @@ const arcadePinballPath = '/icons/11374-arcade-pinball-machine/';
 const shenronPath = '/icons/11390-dragon-ball-shenron-goku/';
 const projectHailMaryPath = '/icons/11389-project-hail-mary/';
 const sandcrawlerPath = '/starwars/75453-offworld-sandcrawlertm-and-mudhorn/';
+const derpyPath = '/kpopdemonhunters/72537-derpy-tiger-and-sussie-bird/';
+const timeMachinePath = '/speedchampions/77256-time-machine-from-back-to-the-future/';
+const tulipPath = '/botanicals/11501-tulip-bouquet/';
+const sunflowerPath = '/botanicals/11502-sunflower-bouquet/';
+const lovelyPlantsPath = '/botanicals/11518-lovely-plants/';
 
 export default function ChangelogPage() {
   const content = (
@@ -93,6 +98,21 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.93</p>
+        <h2>Five Amazon UK prices</h2>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href={derpyPath}>Derpy Tiger and Sussie Bird (72537)</a> was
+          £39.99 at Amazon UK, 33% off the £59.99 RRP.
+          {' '}<a style={sourceLinkStyle} href={timeMachinePath}>Time Machine from Back to the Future (77256)</a> was
+          £15.99, down from £22.99.
+          {' '}<a style={sourceLinkStyle} href={tulipPath}>Tulip Bouquet (11501)</a> was £38.98
+          and <a style={sourceLinkStyle} href={sunflowerPath}>Sunflower Bouquet (11502)</a> was £35.99, both down from £54.99.
+          {' '}<a style={sourceLinkStyle} href={lovelyPlantsPath}>Lovely Plants (11518)</a> was
+          £17.99 to pre-order, for release on 1 January 2027.
+        </p>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.86</p>
