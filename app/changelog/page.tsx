@@ -118,6 +118,9 @@ export default function ChangelogPage() {
           Amazon UK no longer shows a main price for <a style={sourceLinkStyle} href={londonPath}>London (21034)</a>,
           so we removed the £26.00 price from 27 November.
         </p>
+        <p style={bodyStyle}>
+          Older Amazon prices now sit in price order with the other shops instead of at the end of the list.
+        </p>
       </article>
 
       <article style={panelStyle}>
