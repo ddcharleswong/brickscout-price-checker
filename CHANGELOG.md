@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.85 — 2026-12-24
+
+- At Charles’s request, added LEGO’s full price as a line on the price history chart, so visitors can see how far below it the lowest price is. The tooltip and the summary sentence give the difference. The price comes from LEGO’s own store in each market. It is left out when it could be a sale price: the daily UK file does not mark sales, so 43258 at £53.99 would have looked like the full price while John Lewis asks £64.99. Bumped the asset query to `?v=20261224h` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #112](https://github.com/ddcharleswong/brickscout-price-checker/pull/112)
+
 ## v2.4.84 — 2026-12-24
 
 - At Charles’s request, redesigned the price history on set pages so rises and falls are easy to see. The old chart put the UK, Hong Kong and Taiwan on one GBP scale and plotted the cheapest shop checked on each day, so checking a dearer shop looked like a price rise. The new chart shows one market at a time in its own currency. Each market has a button with its lowest price, the shop and the change since the first check. A shop’s price now holds until its next check, so the line moves only when the lowest price does. Sold-out prices, ended offers and announced prices are left out, matching the price list. A dashed line bridges times with no price. Markets with no change show a sentence instead of a flat chart. Date ranges appear only when there is enough history. Also removed the “Chart data” table and the “Observations” list; every check stays in `data/prices.json`. Bumped the asset query to `?v=20261224g` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #111](https://github.com/ddcharleswong/brickscout-price-checker/pull/111)

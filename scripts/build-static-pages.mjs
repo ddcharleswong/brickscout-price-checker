@@ -2,7 +2,7 @@ import { inSeason, seasonalCategoryPath, seasonalClockScript, seasonalCollection
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { marketLowHistory, recordedPriceGroups } from './price-history.mjs';
+import { legoFullPrice, marketLowHistory, recordedPriceGroups } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
@@ -274,7 +274,10 @@ function trendSection(records, product, { asOf, formatPrice, isSoldOut, isSeller
     isSoldOut, isRetired: retirementStatus(product.set) === 'Retired',
   });
   if (!series.length) return '';
-  const payload = series.map(({ marketId, currency, steps }) => ({ marketId, label: marketLabels[marketId][1], currency, steps }));
+  const payload = series.map(({ marketId, currency, steps }) => ({
+    marketId, label: marketLabels[marketId][1], currency, steps,
+    fullPrice: legoFullPrice(observations, marketId, currency, asOf),
+  }));
   const json = JSON.stringify(payload).replaceAll('<', '\\u003c');
   const cards = series.map(({ marketId, currency, steps, lastChecked }) => {
     const shown = steps.findLast(({ amount }) => amount !== null);
@@ -284,7 +287,7 @@ function trendSection(records, product, { asOf, formatPrice, isSoldOut, isSeller
   return `<section><h2>Price history</h2><div class="detail-panel price-trend" data-price-history data-as-of="${asOf}">
 <div class="trend-markets">${cards.join('')}</div>
 <script type="application/json">${json}</script>
-<p class="fx-note">Lowest price at the shops we check.${hasAmazonPrice ? ' Amazon prices aren’t included.' : ''} It can also move when a shop is added, sells out or hasn’t been checked for 30 days.</p>
+<p class="fx-note">Lowest price at the shops we check.${hasAmazonPrice ? ' Amazon prices aren’t included.' : ''} It can also move when a shop is added, sells out or hasn’t been checked for 30 days.${payload.some(({ fullPrice }) => fullPrice) ? ' LEGO’s full price is the highest recorded at its own store in that market.' : ''}</p>
 </div>
 <script src="/price-history.js${assetVersion}" type="module" defer></script></section>`;
 }
