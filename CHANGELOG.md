@@ -9,6 +9,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 - At Charles’s request, the search box is now first on the homepage on every screen, with the deals below it. Its text no longer names three markets. “LEGO” before a name is ignored, so “lego mona lisa” finds 31213; it found nothing before.
 - At Charles’s request, added LEGO’s own product video to 102 new sets, from their pages on LEGO.com. The videos play from LEGO’s site and load only when a visitor presses play. 14 sets have a LEGO page without a video, and 17 have no page yet; no other videos were used in their place.
 - At Charles’s request, the All categories page shows a set photo for each category and no longer lists “All sets”. New photos were chosen for Minecraft, City, Monkie Kid and VIDIYO. 11390 Dragon Ball: Shenron & Goku now also appears under Dragon Ball.
+- At Charles’s request, every page has the same menu in the same order. “Categories” was missing on the homepage; it now opens the All categories page everywhere. “All sets” did nothing on the homepage and stopped at the top of the homepage from other pages; it now goes to the full list.
 - Fixed the photo of the Traditional Chess Set (40719), which showed the PlayStation set.
 - Fixed a crash: typing “dragon” in the homepage’s category search broke the page, because Dragon Ball had no category photo.
 - Bumped the asset query to `?v=20261224k` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #115](https://github.com/ddcharleswong/brickscout-price-checker/pull/115)
