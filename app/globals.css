@@ -645,13 +645,20 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 .trend-plot .trend-gap { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .trend-plot .trend-full { stroke: #b45309; stroke-width: 1.5; }
 .trend-plot .trend-full-label { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.trend-plot .trend-UK { stroke: #1768e5; }
+.trend-plot .trend-HK { stroke: #c2410c; }
+.trend-plot .trend-TW { stroke: #0a8f6a; }
+.trend-plot circle.trend-key { stroke: none; }
+.trend-plot .trend-key.trend-UK { fill: #1768e5; background: #1768e5; }
+.trend-plot .trend-key.trend-HK { fill: #c2410c; background: #c2410c; }
+.trend-plot .trend-key.trend-TW { fill: #0a8f6a; background: #0a8f6a; }
 .trend-plot .trend-area { fill: var(--blue); opacity: .08; }
 .trend-plot .trend-dot { fill: var(--blue); stroke: #fff; stroke-width: 2; }
 .trend-plot .trend-cursor { stroke: var(--muted); }
 .trend-tip {
   position: absolute;
   top: 0;
-  max-width: 190px;
+  max-width: 230px;
   padding: 8px 10px;
   font-size: var(--text-small);
   line-height: 1.35;
@@ -663,9 +670,13 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 }
 .trend-tip strong, .trend-tip span { display: block; }
 .trend-tip span { color: var(--muted); }
+.trend-tip .trend-tip-row { margin-top: 6px; }
+.trend-tip-row b { color: var(--ink); }
+.trend-tip-row i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 .trend-summary { margin: 12px 0 0; }
 @media (max-width: 600px) {
-  .trend-markets { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .trend-markets { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
+  .trend-market.trend-all { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; }
   .trend-market { padding: 10px 8px; }
   .trend-market, .trend-market small { font-size: 13px; }
   .trend-market strong { font-size: 17px; }
