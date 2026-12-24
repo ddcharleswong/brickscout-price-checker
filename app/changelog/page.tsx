@@ -95,6 +95,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.83</p>
+        <h2>More Taiwan prices and a UK update</h2>
+        <p style={bodyStyle}>
+          We added Coupang Taiwan prices, as listed by Yellow Brick DB, and many more prices
+          from LEGO Authorized Store Taiwan (LCSTW). We also updated LEGO UK sale prices,
+          John Lewis, Smyths Toys, Hamleys and Argos, and prices and stock from BidBuy4U.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-23">23 December 2026</time> · v2.4.77</p>
         <h2>Two shops removed</h2>
         <p style={bodyStyle}>
