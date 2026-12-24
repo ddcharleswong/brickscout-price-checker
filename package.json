@@ -1,6 +1,6 @@
 {
   "name": "sites-project",
-  "version": "2.4.81",
+  "version": "2.4.82",
   "private": true,
   "engines": {
     "node": ">=22.19.0"
@@ -44,6 +44,9 @@
   },
   "type": "module",
   "overrides": {
-    "fflate": "0.7.5"
+    "fflate": "0.7.5",
+    "postcss-selector-parser": "7.2.1",
+    "undici@8.13.1": "8.14.1",
+    "ws": "8.23.4"
   }
 }

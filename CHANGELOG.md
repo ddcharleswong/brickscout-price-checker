@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.82 — 2026-12-24
+
+- After Hostinger reported 18 vulnerable dependencies, pinned patched versions through npm overrides: ws 8.23.4 (was 8.23.1), undici 8.14.1 (was 8.13.1) and postcss-selector-parser 7.2.1 (was 7.1.6). Wrangler, Miniflare and the Cloudflare Vite plugin still pin the older ws and undici. These are build and development tools; none is in the pages visitors load. Bumped the asset query to `?v=20261224e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #109](https://github.com/ddcharleswong/brickscout-price-checker/pull/109)
+
 ## v2.4.81 — 2026-12-24
 
 - After Charles asked for a site audit, fixed when a price is called “Cheapest”. The badge could sit on a price recorded as sold out, or on one last checked in October. It now needs a price that is not marked sold out and was checked in the last 30 days. LEGO’s official RRP still counts until Brickset lists the set as retired. Sets with no such price keep their lowest recorded price without the badge, so sorting and price filters still work. Cards leave out sold-out and old prices that look cheaper than the cheapest one. Set pages list those below the price scale, show the check date on every dated price, and say “Out of stock” for every shop, not only The Entertainer. Also replaced a wrong “Minifigures 0” with a dash on 59 DUPLO sets, a mistake from [PR #106](https://github.com/ddcharleswong/brickscout-price-checker/pull/106). Bumped the asset query to `?v=20261224d` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #108](https://github.com/ddcharleswong/brickscout-price-checker/pull/108)
