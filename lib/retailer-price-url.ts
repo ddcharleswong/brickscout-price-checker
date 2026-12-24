@@ -12,6 +12,8 @@ const retailerHomepages = new Map([
   ['Brick Empire (Carousell)', 'https://www.carousell.com.hk/'],
   ['BrickDeal', 'https://www.carousell.com.hk/'],
   ['BrickDeal (Carousell)', 'https://www.carousell.com.hk/'],
+  // Coupang Taiwan prices as listed by Yellow Brick DB, which links on to each Coupang product.
+  ['Coupang Taiwan (Yellow Brick DB)', 'https://www.yellowbrickdb.com/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],
   ['LEGO Authorized Store Taiwan (LCSTW)', 'https://www.lcstw.com.tw/'],
   ['LEGO Certified Store HK (Kidsland)', 'https://lego.kidslandgroup.com/'],
