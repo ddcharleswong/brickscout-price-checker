@@ -59,16 +59,8 @@ test('every category tile has a unique key and label, an accurate count and a ma
     assert.equal(results.length, sets.size, theme);
     assert.equal(categoryCounts[theme], sets.size, theme);
     const image = categoryImages[theme];
-    if (!image) {
-      assert.ok(results.every((product) => product.status === 'Unconfirmed' && product.image === null), theme);
-      continue;
-    }
-    if (image.set === null) {
-      assert.match(image.name, /no local set photo/);
-      assert.ok(results.every(({ set }) => !existsSync(`public/product-images/${set}.jpg`)), theme);
-    } else {
-      assert.ok(sets.has(image.set), theme);
-    }
+    assert.ok(image, theme);
+    assert.ok(sets.has(image.set), theme);
     assert.ok(existsSync('public' + image.path), theme);
   }
   for (const product of products) {
@@ -112,7 +104,9 @@ test('verified English names and themes reach the live catalogue', () => {
   assert.equal(categoryCounts.Seasonal, 154);
   assert.deepEqual(products.filter((product) => product.theme === 'VIDIYO').map(({ set }) => set).sort(),
     ['43103', '43104', '43106']);
-  assert.equal(categoryImages.VIDIYO.set, null);
+  assert.equal(categoryImages.VIDIYO.set, '43106');
+  assert.deepEqual(products.filter((product) => matchesCategory(product, 'Dragon Ball')).map(({ set }) => set).sort(), ['11390', '72365']);
+  assert.equal(bySet.get('11390').theme, 'Icons');
   for (const label of ['Iconic', 'Marvel & DC', 'Minions', 'Editions Sports']) {
     assert.ok(!themes.includes(label), label);
   }
