@@ -107,6 +107,20 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.95</p>
+        <h2>Amazon UK price updates</h2>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href={birthdayPartyCakePath}>Birthday Party Cake (40815)</a> is now £10.00 at Amazon UK, up from £9.99.
+          {' '}<a style={sourceLinkStyle} href={mayorManorPath}>Mayor Manor (11383)</a> is still £60.00.
+          Both, and <a style={sourceLinkStyle} href={timeMachinePath}>Time Machine from Back to the Future (77256)</a>, now link straight to the Amazon product.
+        </p>
+        <p style={bodyStyle}>
+          Amazon UK no longer shows a main price for <a style={sourceLinkStyle} href={sandcrawlerPath}>Offworld Sandcrawler and Mudhorn (75453)</a>,
+          so we removed the £115.00 price from 15 December.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.94</p>
         <h2>Mario Kart Amazon UK price removed</h2>
         <p style={bodyStyle}>
