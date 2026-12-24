@@ -101,6 +101,13 @@ function catalogueFilter(
     matchesShopFilter(product, shops, priceRanges);
 }
 
+// The full list is at the bottom of the homepage.
+function scrollToCatalogue() {
+  window.requestAnimationFrame(() => {
+    document.getElementById('catalogue')?.scrollIntoView({ behavior: 'instant' });
+  });
+}
+
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
@@ -150,6 +157,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       setPage('retiring');
     } else if (window.location.hash === '#watchlist') {
       setPage('watchlist');
+    } else if (window.location.hash === '#catalogue') {
+      // The page returns to the top while it loads, which undoes the browser's own jump.
+      scrollToCatalogue();
     }
   }, []);
   useEffect(() => {
@@ -311,6 +321,15 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   };
+  const showPage = (next: typeof page) => {
+    setPage(next);
+    setMenuOpen(false);
+  };
+  const showAllSets = () => {
+    showPage('catalogue');
+    clearCatalogueFilters();
+    scrollToCatalogue();
+  };
   const toggleWatch = (set: string) =>
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
@@ -347,24 +366,23 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         <nav id="header-nav" className={menuOpen ? 'menu-open' : ''}>
           <button
             className={page === 'catalogue' ? 'active' : ''}
-            onClick={() => {
-              setPage('catalogue');
-              clearCatalogueFilters();
-            }}
+            onClick={showAllSets}
           >
             All sets
           </button>
-          <button
-            className={page === 'retiring' ? 'active' : ''}
-            onClick={() => setPage('retiring')}
-          >
-            {retirementTrackerLabel}
-          </button>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/categories/">Categories</a>
           {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
           <a href="/seasonal/">Seasonal</a>
           <button
+            className={page === 'retiring' ? 'active' : ''}
+            onClick={() => showPage('retiring')}
+          >
+            {retirementTrackerLabel}
+          </button>
+          <button
             className={page === 'watchlist' ? 'active' : ''}
-            onClick={() => setPage('watchlist')}
+            onClick={() => showPage('watchlist')}
           >
             Watchlist <em>{watch.length}</em>
           </button>
