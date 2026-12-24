@@ -444,7 +444,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.deepEqual([...priceBlock.matchAll(/--price-step:(\d+)%/g)].map(([, step]) => Number(step)),
     [0, 20, 40, 60, 80, 100]);
   const offerRows = (html) => [...html.matchAll(
-    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong>(?:<small>Official (?:RRP|store)<\/small>|<small><time[^>]*>[^<]+<\/time><\/small>)?<\/a>/g,
+    /<a[^>]* class="price-offer"[^>]*><span>(?:UK|HK|TW) · ([^<]+)<\/span><strong>([^<]+)<\/strong><\/a>/g,
   )].map(([, seller, amount]) => [seller, amount]);
   assert.deepEqual(offerRows(listed.replace(disclosure[0], '')), remaining10371Offers.slice(0, 2));
   assert.deepEqual(offerRows(disclosure[1]), remaining10371Offers.slice(2));
@@ -455,8 +455,24 @@ test('product card shows the three cheapest prices and keeps the rest in a close
 test('a card with only an announced RRP has no sort banner, scale or border step', () => {
   const p = products.find(({ set }) => set === '71054');
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf: '2026-12-07' }));
-  assert.match(markup, /Official RRP \(announced\)/);
+  assert.match(markup, /<small>UK · LEGO UK<\/small><\/a>/);
   assert.doesNotMatch(markup, /price-sort-heading|price-scale|--price-step|price-rank/);
+});
+
+test('every price row on every card shows only the shop and price', () => {
+  let rows = 0;
+  for (const p of [...products, ...retiringProducts]) {
+    if (p.status === 'Unconfirmed') continue;
+    for (const Card of [ProductCard, RelatedSetCard]) {
+      const card = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
+      const block = card.split('class="price-block"')[1]?.split('class="card-actions"')[0] ?? '';
+      for (const [, row] of block.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
+        rows++;
+        assert.match(row, /^(?:<strong>[^<]+<\/strong><small>[^<]+<\/small>(?:<span class="cheapest-badge">Cheapest<\/span>)?|<span>[^<]+<\/span><strong>[^<]+<\/strong>)$/, p.set);
+      }
+    }
+  }
+  assert.ok(rows > 1000);
 });
 
 test('all cards show their recorded linked LEGO UK official price', () => {
@@ -485,7 +501,7 @@ test('40875 shows the UK sale through its end date and then its linked RRP', () 
       if (asOf === '2026-11-30') {
         assert.match(card, /UK · LEGO UK<\/span><strong>£43\.99<\/strong>/);
       } else {
-        assert.match(card, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><small>Official RRP<\/small>/);
+        assert.match(card, /UK · LEGO UK<\/span><strong>£54\.99<\/strong><\/a>/);
         assert.doesNotMatch(card, /£43\.99/);
       }
       if (Card === RelatedSetCard) {
@@ -705,7 +721,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
     assert.ok(card.includes(`href="${official.sellerUrl}"`));
     assert.match(card, new RegExp(`<strong>£${amount}</strong>`));
     assert.doesNotMatch(card, /Launch |Checked 2026-11-21/);
-    assert.ok(card.includes('Official RRP (announced)'), set);
+    assert.doesNotMatch(card, /Official RRP/, set);
     if (set === '11391') assert.deepEqual(prices, [official]);
     if (set === '71054') {
       assert.deepEqual(prices, [official]);
@@ -713,8 +729,8 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261223e"/);
-      assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><small>Official RRP \(announced\)<\/small>/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224a"/);
+      assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
   }
