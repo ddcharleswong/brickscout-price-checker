@@ -33,5 +33,30 @@
     "amount": 60.00,
     "currency": "GBP",
     "checkedDate": "2026-12-18"
+  },
+  "72537": {
+    "amount": 39.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "11518": {
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "77256": {
+    "amount": 15.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "11501": {
+    "amount": 38.98,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "11502": {
+    "amount": 35.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
   }
 }
