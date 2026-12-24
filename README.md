@@ -51,7 +51,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
-- Product cards use the LEGO UK official price as the prominent benchmark and show captured LEGO UK availability where available; retailer or Hong Kong asking prices retain their market, currency, and check date, and no cross-currency savings are inferred
+- Product cards lead with the cheapest current price and show only the shop, its market and the price in its original currency in each row. Set pages hold check dates, stock and source types. No cross-currency savings are inferred
 - Set pages show one interactive GBP price history chart with a series for each recorded market, native prices and links to recorded checks.
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
