@@ -1,6 +1,7 @@
 import type { PriceRecord } from './price-data';
 import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import { displayBuildDate, isCurrentOffer } from './display-date';
+import { retirementStatus } from './retirement-status';
 import { isSourceUrl, isSellerPriceUrl } from './source-url';
 
 type Rates = Readonly<Record<string, number | undefined>>;
@@ -15,6 +16,20 @@ export function amountInGbp(offer: PriceRecord, rates: Rates) {
   const rate = rates[offer.currency];
   if (rate == null || !Number.isFinite(rate) || rate <= 0) return undefined;
   return offer.amount / rate;
+}
+
+export function isSoldOut(offer: PriceRecord) {
+  return /^(?:sold out|out of stock|(?:currently )?unavailable)\b/i.test(offer.availability?.trim() ?? '');
+}
+
+const maxPriceAgeDays = 30;
+
+// A price can be called the cheapest only if it is not marked sold out and was checked recently.
+// LEGO’s official RRP stays valid until the set retires.
+export function canBeCheapest(offer: PriceRecord, asOf = displayBuildDate) {
+  const age = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
+  const standingRrp = offer.sourceType === 'official-rrp' && age >= 0 && retirementStatus(offer.setNumber) !== 'Retired';
+  return !isSoldOut(offer) && (standingRrp || age <= maxPriceAgeDays);
 }
 
 function marketIndex(market: string) {
@@ -56,18 +71,22 @@ export function displayOfferGbp(offer: PriceRecord, rates: Rates, asOf = display
 
 // Compare current linked prices, including current official RRPs. Skip
 // announced-launch RRPs and currencies without a rate.
+// Sold-out offers and out-of-date prices win only when a set
+// has nothing better. `current` is then false and no Cheapest badge is shown.
 // Within 1% of the minimum GBP amount, prefer confirmed current retail over
-// sold-out and marketplace asks. Then compare amounts, UK/HK/TW market order,
+// marketplace asks. Then compare amounts, UK/HK/TW market order,
 // and finally preserve the caller's seller order for identical ties.
 export function cheapestOffer(
   offers: readonly PriceRecord[], rates: Rates, asOf = displayBuildDate, retailTolerance = 0.01,
 ) {
   const ranked = offers.flatMap((offer) => {
     const amountGbp = comparableOfferGbp(offer, rates, asOf);
-    return amountGbp === undefined ? [] : [{ offer, amountGbp }];
+    return amountGbp === undefined ? [] : [{ offer, amountGbp, current: canBeCheapest(offer, asOf) }];
   });
-  const minimum = Math.min(...ranked.map(({ amountGbp }) => amountGbp));
-  return ranked
+  const current = ranked.filter((row) => row.current);
+  const candidates = current.length ? current : ranked;
+  const minimum = Math.min(...candidates.map(({ amountGbp }) => amountGbp));
+  return candidates
     .filter(({ amountGbp }) => amountGbp <= minimum * (1 + retailTolerance))
     .sort((a, b) =>
       compareCurrentRetail(a.offer, b.offer) ||
