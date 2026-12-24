@@ -24,6 +24,8 @@ const sourceLinkStyle = {
   textDecoration: 'none',
 };
 
+const cherryBlossomPath = '/art/31218-japanese-cherry-blossom-landscape/';
+const londonPath = '/architecture/21034-london/';
 const birthdayPartyCakePath = '/seasonal/40815-birthday-party-cake/';
 const iconsPath = '/category/icons/';
 const speedchampionsPath = '/category/speedchampions/';
@@ -105,6 +107,18 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.96</p>
+        <h2>Two more Amazon UK updates</h2>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href={cherryBlossomPath}>Japanese Cherry Blossom Landscape (31218)</a> is now £94.99 at Amazon UK, up from £70.99.
+        </p>
+        <p style={bodyStyle}>
+          Amazon UK no longer shows a main price for <a style={sourceLinkStyle} href={londonPath}>London (21034)</a>,
+          so we removed the £26.00 price from 27 November.
+        </p>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.95</p>
