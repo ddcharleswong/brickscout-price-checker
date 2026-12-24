@@ -19,7 +19,7 @@ ZoeBrick is a LEGO price-comparison site. It brings together UK, Hong Kong, and 
 - Carousell Hong Kong marketplace asking prices: [BrickDeal](https://www.carousell.com.hk/u/brickdeal_ins145_ins146/). Marketplace asks can be lower than typical retail asking prices. They provide no evidence of completed sales or independent confirmation of current stock.
 - Taiwan prices, categories, and selected product photography: [BidBuy4U](https://www.bidbuy4u.com.tw/pages/sets-category)
 - Taiwan prices from the daily Hermes CSV: LEGO Authorized Store Taiwan ([LCSTW](https://www.lcstw.com.tw/)) and Coupang Taiwan as listed by [Yellow Brick DB](https://www.yellowbrickdb.com/coupang_set_list)
-- Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the dated observations
+- Hong Kong LEGO Certified Store prices: [Kidsland](https://lego.kidslandgroup.com/categories/2026-new), with direct product-page links in the November observations. Later prices come from the daily Hermes CSV, which has the price Kidsland charges (5% off the full price on most sets), not the full price; new sets link to the shop’s product list
 - Taiwan LEGO Authorized Store prices: [LCSTW](https://www.lcstw.com.tw/categories/2026), with direct product-page links in the dated observations
 - LEGO set-theme classifications: [Rebrickable's downloadable LEGO catalog](https://rebrickable.com/downloads) (`sets.csv.gz` and `themes.csv.gz`, checked 8 October 2026)
 - Upcoming 2026 releases: [Jay's Brick Blog](https://jaysbrickblog.com/complete-list-of-upcoming-2026-lego-sets/)
