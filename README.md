@@ -137,20 +137,23 @@ The [Seasonal category](/category/seasonal/) still lists every catalogue set in 
 category. [Seasonal collections](/seasonal/) groups them by holiday using the
 rules in `lib/seasonal.mjs`. Christmas can also match named builds and Advent
 calendars in other themes. Exact set-number overrides record the reasoning for
-crossovers and ambiguous titles. Spring Wreath, Bird's Nest, Spring Animal
-Playground, Bugs Bunny, the general celebration builds and Festival Calendar
-remain unclassified because their catalogue names do not establish a single
-holiday.
+crossovers and ambiguous titles. Sets listed by number follow the holiday named
+in the LEGO.com product text. Sets in the Chinese Traditional Festivals theme go
+to Lunar New Year unless the rules send them elsewhere, so check new ones. Festival
+Calendar is in both Lunar New Year and the Dragon Boat Festival. The birthday
+and gift box builds have no holiday, and Ancient Moon-Gazing Inn has none named
+by LEGO, so they stay out.
 
-The Christmas collection is available year-round and has 120 sets, including
-older Advent Calendars from 1998 through 2025. Its decorative accents
+The Christmas collection is available year-round and has 122 sets, including
+older Advent Calendars from 1998 through 2026. Its decorative accents
 and the featured homepage section follow 1 December through 6 January inclusive
 in Europe/London. The build supplies an initial date and the browser checks the
 London clock before painting, then rechecks while the page is open. Use
 `ZOEBRICK_BUILD_DATE` to verify the prerendered date with JavaScript disabled,
 or freeze the browser clock to preview a different date with JavaScript enabled.
-Other holiday rules are used for classification only until enabled with public
-copy, a seasonal window and accent colours.
+The other holidays have a page and a tile all year, with no homepage section or
+decoration. Add homepage copy, a seasonal window and accent colours to give one
+the same treatment.
 
 ## Daily Rebrickable catalogue sync
 
