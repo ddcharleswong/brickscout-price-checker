@@ -107,6 +107,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.94</p>
+        <h2>Mario Kart Amazon UK price removed</h2>
+        <p style={bodyStyle}>
+          Amazon UK no longer shows a main price for <a style={sourceLinkStyle} href={marioKartPath}>Mario &amp; Standard Kart (72037)</a>,
+          so we removed the £100.00 price from 17 December.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.93</p>
         <h2>13 Amazon UK prices</h2>
         <ul style={bodyStyle}>
