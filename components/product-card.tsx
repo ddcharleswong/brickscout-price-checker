@@ -8,7 +8,7 @@ import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
 import { canBeCheapest, displayOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
-import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
+import { displayBuildDate, displayCheapest, amazonSortGbp } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs';
 import type { PriceRecord } from '@/lib/price-types';
@@ -134,7 +134,7 @@ function computeCardPrices(p: Product, asOf: string) {
     }];
   });
   const rows: CardPriceRow[] = [...offers];
-  if (amazonPrice) rows.push({ offer: amazonPrice, gbp: freshAmazonPrice(amazon, asOf)?.amount, related: true });
+  if (amazonPrice) rows.push({ offer: amazonPrice, gbp: amazonSortGbp(amazon, cheapest, asOf), related: true });
   rows.sort((a, b) => (a.gbp ?? Infinity) - (b.gbp ?? Infinity));
   const discount = (officialUkSale && officialUkSaleDiscount(officialUkSale)) ?? p.discount ?? 0;
   return { rows, cheapest, featured, discount };
