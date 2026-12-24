@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { axisTicks, rangeStart, stepAt, stepsInRange } from '../public/price-history.js';
-import { marketLowHistory } from './price-history.mjs';
+import { againstFull, axisTicks, rangeStart, stepAt, stepsInRange } from '../public/price-history.js';
+import { legoFullPrice, marketLowHistory } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
 const { isSoldOut } = await loadCatalogueData('lib/cheapest-offer.ts');
@@ -78,6 +78,24 @@ test('ended offers, old sales, announced prices and other currencies do not ling
   ]), [['TW', [['2026-12-01', 900, 'Shop']]]]);
 });
 
+test('the LEGO price is the full price, and is left out when it could be a sale price', () => {
+  const full = (rows, market = 'UK') => legoFullPrice(rows, market, currencies[market], '2026-12-24');
+  const rrp = check('2026-10-08', 'LEGO UK', 50, { sourceType: 'official-rrp' });
+  const daily = check('2026-12-24', 'LEGO UK', 35, { sourceType: 'hermes-uk' });
+  assert.equal(full([rrp, daily]), 50);
+  assert.equal(full([daily]), undefined, 'the daily file does not mark sales');
+  assert.equal(full([{ ...daily, listAmount: 50 }]), 50);
+  assert.equal(full([check('2026-12-01', 'Argos', 45, { listAmount: 60 })]), undefined);
+  assert.equal(full([{ ...rrp, checkedDate: '2026-12-25' }]), undefined);
+  const taiwan = (seller, amount, extra) => check('2026-12-24', seller, amount, { marketId: 'TW', currency: 'TWD', ...extra });
+  const store = taiwan('LEGO Authorized Store Taiwan (LCSTW)', 1049, { sourceType: 'official-store' });
+  assert.equal(full([store, taiwan('BidBuy4U', 900, { listAmount: 1050 })], 'TW'), 1049);
+  assert.equal(full([store, taiwan('BidBuy4U', 900, { listAmount: 1399 })], 'TW'), undefined);
+  assert.equal(againstFull(190, 229.99), '17% below LEGO’s full price');
+  assert.equal(againstFull(60, 50), '20% above LEGO’s full price');
+  assert.equal(againstFull(50, 49.99), 'the same as LEGO’s full price');
+});
+
 class Element extends EventTarget {
   attributes = new Map();
   childNodes = [];
@@ -96,7 +114,7 @@ class Element extends EventTarget {
 test('the chart shows one market at a time, follows the pointer and arrow keys, and skips flat prices', () => {
   const step = (date, amount, seller) => ({ date, amount, seller });
   const series = [
-    { marketId: 'UK', label: 'UK', currency: 'GBP', steps: [
+    { marketId: 'UK', label: 'UK', currency: 'GBP', fullPrice: 249.99, steps: [
       step('2026-10-08', 229.99, 'Smyths Toys'), step('2026-11-01', null), step('2026-12-16', 190, 'The Entertainer'),
     ] },
     { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', steps: [step('2026-11-28', 1700, 'HobbyDigi')] },
@@ -130,11 +148,13 @@ test('the chart shows one market at a time, follows the pointer and arrow keys, 
   assert.match(nodes('trend-gap')[0].attributes.get('d'), /^M\S+ \S+H\S+V\S+$/);
   assert.equal(nodes('trend-dot').length, 1);
   assert.equal(nodes('trend-value')[0].textContent, '£190.00');
-  assert.match(summary.textContent, /^Lowest: £190\.00 from 16 Dec at The Entertainer\. Highest: £229\.99 from 8 Oct/);
+  assert.match(summary.textContent, /^Lowest: £190\.00 from 16 Dec at The Entertainer\. Highest: £229\.99 from 8 Oct.* LEGO’s full price is £249\.99; the latest price is 24% below that\.$/);
+  assert.equal(nodes('trend-full').length, 1);
+  assert.equal(nodes('trend-full-label')[0].textContent, 'LEGO full price £249.99');
 
   assert.equal(tip.hidden, true);
   press(svg, 'ArrowLeft');
-  assert.deepEqual(tip.children.map(({ textContent }) => textContent), ['16 Dec 2026', '£190.00', 'The Entertainer']);
+  assert.deepEqual(tip.children.map(({ textContent }) => textContent), ['16 Dec 2026', '£190.00', 'The Entertainer', '24% below LEGO’s full price']);
   press(svg, 'ArrowLeft');
   assert.equal(tip.children[1].textContent, 'No price recorded');
   svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 0 }));

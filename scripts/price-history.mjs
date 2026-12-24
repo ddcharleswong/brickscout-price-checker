@@ -1,3 +1,5 @@
+import { hermesSourceType } from '../lib/hermes-prices.mjs';
+
 // Use the last copy of a dated amount. Reinsert it so same-day ordering
 // still reflects append order when a repeated amount follows a different one.
 export function recordedPriceGroups(series, isSellerPriceUrl) {
@@ -24,6 +26,24 @@ const maxPriceAgeDays = 30;
 const byDate = (a, b) => a.localeCompare(b);
 const isAsk = ({ point }) => point.sourceType === 'marketplace-ask';
 const addDays = (date, days) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+const legoStores = new Map([
+  ['UK', 'LEGO UK'],
+  ['HK', 'LEGO Certified Store HK (Kidsland)'],
+  ['TW', 'LEGO Authorized Store Taiwan (LCSTW)'],
+]);
+
+// LEGO's full price in a market, from LEGO's own store there. Some sale checks do
+// not record the full price, so the highest recorded one is used, not the latest.
+// Returns undefined when the recorded prices could all be sale prices: the daily UK
+// file does not mark sales, and another shop may list a clearly higher full price.
+export function legoFullPrice(observations, marketId, currency, asOf) {
+  const market = observations.filter((row) => row.marketId === marketId && row.currency === currency && row.checkedDate <= asOf);
+  const lego = market.filter(({ seller }) => seller === legoStores.get(marketId));
+  if (!lego.some(({ listAmount, sourceType }) => listAmount || sourceType !== hermesSourceType)) return undefined;
+  const full = Math.max(...lego.map(({ amount, listAmount }) => Math.max(amount, listAmount ?? 0)));
+  return market.some(({ listAmount }) => listAmount > full * 1.03) ? undefined : full;
+}
 
 // The lowest price a buyer could find in each market, as steps.
 // A shop's price holds until its next check, so checking different shops on
