@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261224f/);
+  assert.match(home, /og-zoebrick\.png\?v=20261224g/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -72,8 +72,7 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
   }
   const bookshop = detail('11379');
   const bookshopCard = cardFor(cards(home), '11379');
-  assert.match(bookshop.split('id="price-observations"')[1],
-    /2026-11-29[^\n]*<a href="https:\/\/www\.amazon\.co\.uk\/">Amazon UK<\/a> · UK · <strong>£108\.00 GBP/);
+  assert.match(bookshop, /\{"date":"2026-11-29","amount":108,"seller":"Amazon UK"\}/);
   if (past) {
     const uk = priceRows(bookshop).filter((row) => row.includes('> UK</span>'));
     assert.ok(uk.every((row) => !row.includes('>Amazon UK</a>')));
@@ -89,7 +88,9 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     !row.includes('<small>Official store</small>'));
   const currentMrsClaus = assertLegoUkPrice(mrsClausPrice, '40875', 54.99);
   if (past) assert.ok(cardFor(cards(home), '40875').includes(currentMrsClaus));
-  assert.match(mrsClaus.split('id="price-observations"')[1], /2026-11-28[^\n]*LEGO UK<\/a> · UK · <strong>£43\.99 GBP/);
+  assert.match(mrsClaus, /\{"date":"2026-11-28","amount":43\.99,"seller":"LEGO UK"\}/);
+  // The Entertainer’s £65 price sold out on 22 December, so the next shop takes over.
+  assert.match(detail('31389'), /\{"date":"2026-12-22","amount":69\.99,"seller":"Costco UK"\}/);
   const london = detail('21034');
   const londonRows = priceRows(london);
   const londonAmazon = londonRows.find((row) => row.includes('Amazon UK'));

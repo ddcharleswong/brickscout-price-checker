@@ -2,96 +2,112 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { pointsInRange, rangeStart } from '../public/price-history.js';
-import { marketPriceHistory, recordedPriceGroups } from './price-history.mjs';
+import { axisTicks, rangeStart, stepAt, stepsInRange } from '../public/price-history.js';
+import { marketLowHistory } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
-import { trendChartForSet } from '../lib/price-trend.ts';
-import { isSellerPriceUrl } from '../lib/source-url.ts';
 
-const { amountInGbp } = await loadCatalogueData('lib/cheapest-offer.ts');
+const { isSoldOut } = await loadCatalogueData('lib/cheapest-offer.ts');
 
-test('calendar windows use the latest set check and include the cutoff day', () => {
-  const points = ['2026-10-08', '2026-10-21', '2026-11-21'].map((date) => ({ date }));
-  const latest = '2026-11-21';
+const currencies = { UK: 'GBP', HK: 'HKD', TW: 'TWD' };
+const check = (checkedDate, seller, amount, extra) => ({
+  checkedDate, seller, amount, marketId: 'UK', currency: 'GBP', sourceType: 'retailer-ask', ...extra,
+});
+const steps = (rows, asOf = '2026-12-24', isRetired = false) =>
+  marketLowHistory(rows, currencies, asOf, { isSoldOut, isRetired })
+    .map(({ marketId, steps }) => [marketId, steps.map(({ date, amount, seller }) => [date, amount, seller])]);
+
+test('date ranges open with the price already in effect', () => {
   for (const [months, start] of [
     [1, '2026-10-21'], [3, '2026-08-21'], [6, '2026-05-21'], [12, '2025-11-21'], [0, ''],
-  ]) {
-    assert.equal(rangeStart(latest, months), start);
-    assert.deepEqual(pointsInRange(points, start), months === 1 ? points.slice(1) : points);
-  }
+  ]) assert.equal(rangeStart('2026-11-21', months), start);
   assert.equal(rangeStart('2024-03-31', 1), '2024-02-29');
-  assert.deepEqual(pointsInRange(points.slice(0, 1), rangeStart(latest, 1)), []);
+  const history = [{ date: '2026-10-08', amount: 5 }, { date: '2026-11-01', amount: 4 }, { date: '2026-11-20', amount: 3 }];
+  assert.deepEqual(stepsInRange(history, ''), history);
+  assert.deepEqual(stepsInRange(history, '2026-11-10'), [{ date: '2026-11-10', amount: 4 }, history[2]]);
+  assert.equal(stepAt(history, '2026-11-19').amount, 4);
 });
 
-test('market lows use linked verified checks, with official prices and marketplace asks eligible', () => {
-  const row = {
-    setNumber: '12345', seller: 'Retailer', currency: 'TWD', marketId: 'TW',
-    sourceType: 'retailer-ask', source: 'Fixture',
-  };
-  const check = (checkedDate, amount, path, overrides) => ({
-    ...row, checkedDate, amount, sellerUrl: 'https://example.org/' + path, ...overrides,
-  });
-  const records = [
-    check('2026-10-08', 2400, 'initial', { seller: 'Official', sourceType: 'official-store' }),
-    check('2026-11-11', 500, 'tied-ask', { seller: 'Marketplace', sourceType: 'marketplace-ask' }),
-    check('2026-11-11', 500, 'duplicate'),
-    check('2026-11-11', 500, 'latest-copy'),
-    check('2026-11-11', 500, 'tied-retailer', { seller: 'Other retailer' }),
-    check('2026-11-21', 2000, 'retail'),
-    check('2026-11-21', 450, 'winning-ask', { seller: 'Marketplace', sourceType: 'marketplace-ask' }),
-    check('2026-11-21', 20, 'cross-currency', { currency: 'GBP' }),
-    check('2026-11-22', 1, '', { sellerUrl: 'http://example.org/insecure' }),
-    check('2026-11-22', 2, '', { sellerUrl: 'https://' }),
-    check('2026-11-22', 9000, 'undated', { dateUnverified: true }),
-    check('2026-11-23', 100, 'no-rate', { marketId: 'HK', currency: 'HKD' }),
-    check('2026-11-24', 50, 'rrp', { marketId: 'UK', currency: 'GBP', sourceType: 'official-rrp' }),
-  ];
-  const { series } = trendChartForSet(records, row.setNumber, {});
-  const observations = [...recordedPriceGroups(series, isSellerPriceUrl).values()].flat(2).flatMap(({ points }) => points);
-  assert.equal(observations.length, 9);
-  assert.ok(observations.some(({ sellerUrl }) => sellerUrl.endsWith('/retail')));
-  const history = marketPriceHistory(observations, ['UK', 'HK', 'TW'], { GBP: 1, TWD: 40 }, amountInGbp);
-  assert.deepEqual(history.map(({ marketId, points }) => [
-    marketId,
-    points.map(({ checkedDate, amount, gbp, sellerUrl }) => [checkedDate, amount, gbp, new URL(sellerUrl).pathname]),
-  ]), [
-    ['UK', [['2026-11-24', 50, 50, '/rrp']]],
-    ['TW', [
-      ['2026-10-08', 2400, 60, '/initial'],
-      ['2026-11-11', 500, 12.5, '/latest-copy'],
-      ['2026-11-21', 450, 11.25, '/winning-ask'],
-    ]],
-  ]);
-  const tie = observations.filter(({ checkedDate }) => checkedDate === '2026-11-11').reverse();
-  assert.equal(marketPriceHistory(tie, ['TW'], { TWD: 40 }, amountInGbp)[0].points[0].seller, 'Other retailer');
-  const askFirst = tie.sort((a, b) => Number(b.marketplace) - Number(a.marketplace));
-  assert.equal(marketPriceHistory(askFirst, ['TW'], { TWD: 40 }, amountInGbp)[0].points[0].seller, 'Other retailer');
-});
-
-test('the SVG renders a lone market as a focusable marker and connects actual checks only', () => {
-  class Element extends EventTarget {
-    attributes = new Map();
-    children = [];
-    style = {};
-    setAttribute(name, value) { this.attributes.set(name, String(value)); }
-    toggleAttribute(name, force) { if (force) this.attributes.set(name, ''); else this.attributes.delete(name); }
-    append(...nodes) { this.children.push(...nodes); }
-    prepend(...nodes) { this.children.unshift(...nodes); }
-    replaceChildren() { this.children = []; }
-    constructor(name) { super(); this.name = name; }
+test('axis values are round, cover the prices and keep a tiny change small', () => {
+  assert.deepEqual(axisTicks(190, 229.99), [180, 200, 220, 240]);
+  for (const [low, high] of [[190, 229.99], [44.99, 45], [2.5, 3], [7040, 10999], [100, 100]]) {
+    const ticks = axisTicks(low, high);
+    assert.ok(ticks[0] <= low && ticks.at(-1) >= high, `${low} to ${high}`);
+    assert.ok(ticks.length >= 2 && ticks.length <= 5, `${low} to ${high}: ${ticks.join(', ')}`);
+    assert.ok(ticks.at(-1) - ticks[0] >= high * 0.1, `${low} to ${high}`);
   }
-  const point = (date, seller, nativePrice, gbp) => ({ date, seller, nativePrice, gbp });
+});
+
+test('checking a dearer shop on another day is not a price change', () => {
+  assert.deepEqual(steps([
+    check('2026-12-01', 'Smyths Toys', 220), check('2026-12-08', 'LEGO UK', 270),
+    check('2026-12-16', 'The Entertainer', 190), check('2026-12-22', 'LEGO UK', 270),
+  ]), [['UK', [['2026-12-01', 220, 'Smyths Toys'], ['2026-12-16', 190, 'The Entertainer']]]]);
+});
+
+test('a sold-out price ends and the next cheapest shop takes over', () => {
+  assert.deepEqual(steps([
+    check('2026-12-01', 'Costco UK', 70), check('2026-12-10', 'The Entertainer', 65),
+    check('2026-12-20', 'The Entertainer', 65, { availability: 'Out of stock' }),
+  ]), [['UK', [['2026-12-01', 70, 'Costco UK'], ['2026-12-10', 65, 'The Entertainer'], ['2026-12-20', 70, 'Costco UK']]]]);
+  assert.deepEqual(steps([
+    check('2026-12-01', 'Costco UK', 70), check('2026-12-10', 'Costco UK', 70, { availability: 'Sold out' }),
+  ]), [['UK', [['2026-12-01', 70, 'Costco UK'], ['2026-12-10', null, undefined]]]]);
+});
+
+test('a price older than 30 days gives way to a newer one but is kept when it is all there is', () => {
+  const old = check('2026-10-08', 'LEGO UK', 50);
+  assert.deepEqual(steps([old]), [['UK', [['2026-10-08', 50, 'LEGO UK']]]]);
+  assert.equal(marketLowHistory([old], currencies, '2026-12-24', { isSoldOut })[0].lastChecked, '2026-10-08');
+  assert.deepEqual(steps([old, check('2026-12-01', 'Argos', 55)])[0][1].at(-1), ['2026-12-01', 55, 'Argos']);
+  // LEGO's own RRP stands until the set retires.
+  const rrp = { ...old, sourceType: 'official-rrp' };
+  assert.deepEqual(steps([rrp, check('2026-12-01', 'Argos', 55)]), [['UK', [['2026-10-08', 50, 'LEGO UK']]]]);
+  assert.deepEqual(steps([rrp, check('2026-12-01', 'Argos', 55)], '2026-12-24', true)[0][1].at(-1), ['2026-12-01', 55, 'Argos']);
+});
+
+test('ended offers, old sales, announced prices and other currencies do not linger', () => {
+  assert.deepEqual(steps([
+    check('2026-11-01', 'LEGO UK', 55, { sourceType: 'official-rrp' }),
+    check('2026-11-28', 'LEGO UK', 44, { offerEnds: '2026-11-30' }),
+  ]), [['UK', [['2026-11-01', 55, 'LEGO UK'], ['2026-11-28', 44, 'LEGO UK'], ['2026-12-01', 55, 'LEGO UK']]]]);
+  assert.deepEqual(steps([check('2026-11-01', 'Shop', 40, { listAmount: 50 })])[0][1].at(-1), ['2026-12-02', null, undefined]);
+  assert.deepEqual(steps([check('2026-12-01', 'LEGO UK', 9, { announcedLaunch: '2027-01-01' })]), []);
+  assert.deepEqual(steps([
+    check('2026-12-01', 'Shop', 900, { marketId: 'TW', currency: 'TWD' }), check('2026-12-02', 'Shop', 20, { marketId: 'TW' }),
+    check('2026-12-25', 'Later', 1),
+  ]), [['TW', [['2026-12-01', 900, 'Shop']]]]);
+});
+
+class Element extends EventTarget {
+  attributes = new Map();
+  childNodes = [];
+  style = {};
+  offsetWidth = 100;
+  clientWidth = 640;
+  constructor(name) { super(); this.name = name; }
+  get children() { return this.childNodes; }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  append(...nodes) { this.childNodes.push(...nodes); }
+  after(...nodes) { this.added = nodes; }
+  replaceChildren(...nodes) { this.childNodes = nodes; }
+  getBoundingClientRect() { return { left: 0 }; }
+}
+
+test('the chart shows one market at a time, follows the pointer and arrow keys, and skips flat prices', () => {
+  const step = (date, amount, seller) => ({ date, amount, seller });
   const series = [
-    { marketId: 'UK', label: 'UK', flag: '🇬🇧', points: [point('2026-10-08', 'LEGO UK', '£69.99 GBP', 69.99)] },
-    { marketId: 'TW', label: 'Taiwan', flag: '🇹🇼', points: [
-      point('2026-11-11', 'BidBuy4U', 'NT$2,400 TWD', 55.38),
-      point('2026-11-21', 'BidBuy4U', 'NT$1,799 TWD', 41.52),
+    { marketId: 'UK', label: 'UK', currency: 'GBP', steps: [
+      step('2026-10-08', 229.99, 'Smyths Toys'), step('2026-11-01', null), step('2026-12-16', 190, 'The Entertainer'),
     ] },
+    { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', steps: [step('2026-11-28', 1700, 'HobbyDigi')] },
   ];
+  const list = new Element('div');
+  list.append(...series.map(() => new Element('div')));
+  const data = new Element('script');
+  data.textContent = JSON.stringify(series);
   const chart = new Element('div');
-  chart.dataset = { latest: '2026-11-21' };
-  chart.querySelector = () => ({ textContent: JSON.stringify(series) });
-  chart.clientWidth = 318;
+  chart.dataset = { asOf: '2026-12-24' };
+  chart.querySelector = (selector) => selector === 'script' ? data : list;
   let resize;
   const document = {
     createElement: (name) => new Element(name),
@@ -102,22 +118,38 @@ test('the SVG renders a lone market as a focusable marker and connects actual ch
   runInNewContext(source.replaceAll('export function ', 'function '), {
     document, ResizeObserver: class { constructor(draw) { resize = draw; } observe() {} },
   });
-  const [ranges, legend, svg, detail] = chart.children;
-  assert.equal(svg.attributes.get('viewBox'), '0 0 318 178');
-  const lines = svg.children.filter(({ name }) => name === 'polyline');
-  assert.equal(lines.length, 1);
-  assert.equal(lines[0].attributes.get('points').split(' ').length, 2);
-  const markers = svg.children.filter(({ name }) => name === 'g');
-  assert.equal(markers.length, 3);
-  assert.equal(markers[0].attributes.get('tabindex'), '0');
-  markers[1].dispatchEvent(new Event('focus'));
-  assert.equal(detail.textContent, '2026-11-11 · Taiwan · BidBuy4U · NT$2,400 TWD · £55.38 GBP equivalent');
-  assert.equal(legend.children[1].textContent, 'Taiwan');
-  assert.equal(legend.children[1].children[1].textContent.trim(), '🇹🇼');
-  assert.equal(legend.children[1].children[1].attributes.get('aria-hidden'), 'true');
-  chart.clientWidth = 1140;
+  const [ranges, plot, summary] = data.added;
+  const [svg, tip] = plot.children;
+  const [uk, hk] = list.children;
+  const nodes = (className) => svg.children.filter(({ attributes }) => attributes.get('class') === className);
+  const press = (node, key) => node.dispatchEvent(Object.assign(new Event('keydown'), { key }));
+
+  assert.equal(uk.attributes.get('aria-pressed'), 'true');
+  assert.deepEqual(ranges.children.map(({ textContent }) => textContent), ['1 month', 'All']);
+  assert.equal(nodes('trend-line')[0].attributes.get('d').match(/M/g).length, 2, 'no solid line across the gap');
+  assert.match(nodes('trend-gap')[0].attributes.get('d'), /^M\S+ \S+H\S+V\S+$/);
+  assert.equal(nodes('trend-dot').length, 1);
+  assert.equal(nodes('trend-value')[0].textContent, '£190.00');
+  assert.match(summary.textContent, /^Lowest: £190\.00 from 16 Dec at The Entertainer\. Highest: £229\.99 from 8 Oct/);
+
+  assert.equal(tip.hidden, true);
+  press(svg, 'ArrowLeft');
+  assert.deepEqual(tip.children.map(({ textContent }) => textContent), ['16 Dec 2026', '£190.00', 'The Entertainer']);
+  press(svg, 'ArrowLeft');
+  assert.equal(tip.children[1].textContent, 'No price recorded');
+  svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 0 }));
+  assert.equal(tip.children[1].textContent, '£229.99');
+  svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 9999 }));
+  assert.equal(tip.children[0].textContent, '24 Dec 2026');
+  svg.dispatchEvent(new Event('pointerleave'));
+  assert.equal(tip.hidden, true);
+
+  plot.clientWidth = 300;
   resize();
-  assert.equal(svg.attributes.get('viewBox'), '0 0 1140 178');
-  ranges.children[0].dispatchEvent(new Event('click'));
-  assert.equal(svg.children.filter(({ name }) => name === 'g').length, 2);
+  assert.equal(svg.attributes.get('viewBox'), '0 0 300 220');
+  hk.dispatchEvent(new Event('click'));
+  assert.equal(uk.attributes.get('aria-pressed'), 'false');
+  assert.equal(plot.hidden, true);
+  assert.equal(ranges.hidden, true);
+  assert.equal(summary.textContent, 'No change recorded since 28 Nov 2026. Lowest price: HK$1,700 at HobbyDigi.');
 });
