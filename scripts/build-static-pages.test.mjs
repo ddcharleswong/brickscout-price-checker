@@ -1138,6 +1138,14 @@ test('the detail Amazon UK row displays only approved owner-supplied prices', ()
     ['11518', ['/botanicals/11518-lovely-plants/', 'B0HJ5MX8HD', '£17.99']],
     ['11501', ['/botanicals/11501-tulip-bouquet/', 'B01MZFEP7W', '£38.98']],
     ['11502', ['/botanicals/11502-sunflower-bouquet/', 'B0FPXGD4DQ', '£35.99']],
+    ['31220', ['/art/31220-claude-monet-bridge-over-a-pond-of-water-lilies/', 'B0FPXG24C9', '£125.00']],
+    ['76330', ['/dc/76330-batman-logo/', 'B0FPXD2Y9T', '£54.95']],
+    ['67006', ['/marvel/67006-the-marvel-skyline/', 'B0HJ5SJBSK', '£82.99']],
+    ['43018', ['/editions/43018-lionel-messi-celebration/', 'B0FTFTDTGR', '£68.95']],
+    ['21067', ['/architecture/21067-tower-bridge/', 'B0GGPD67DQ', '£190.00']],
+    ['67012', ['/art/67012-the-joker-wall-art-comic-cover/', 'B0HJ5VQB9C', '£140.99']],
+    ['40824', ['/seasonal/40824-sweetheart-tweety-bird/', 'B0DSBG4T65', '£14.99']],
+    ['72154', ['/pokemon/72154-iconic-trainer-moments-poke-ball/', 'B0GGSVDK17', '£149.98']],
   ]);
   for (const { set, status } of products) {
     if (status === 'Unconfirmed') continue;
@@ -1925,7 +1933,7 @@ test('owner-supplied Amazon amounts stay out of price history, and the page says
     assert.doesNotMatch(history, /Amazon UK|zoebrick-21/i, set);
     assert.match(history, /Amazon prices aren’t included/, set);
   }
-  assert.doesNotMatch(historySection(setDocument('21067')), /Amazon/);
+  assert.doesNotMatch(historySection(setDocument('10214')), /Amazon/);
 });
 
 test('price history sits between prices and related sets, and set sources follow related sets', () => {
