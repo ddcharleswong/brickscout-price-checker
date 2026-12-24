@@ -653,9 +653,10 @@ test('a different seller at the winning amount stays in the list', () => {
 
 test('a sole sold-out offer keeps its prominent card price and recorded availability', () => {
   const original = products.find(({ set }) => set === '21067');
-  const { amount, seller, sellerUrl, availability, checkedDate } = productPrices(original).find(
-    ({ seller }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)',
+  const { amount, seller, sellerUrl, availability, checkedDate } = original.observations.find(
+    ({ seller, checkedDate }) => seller === 'LEGO Authorized Store Taiwan (LCSTW)' && checkedDate === '2026-11-14',
   );
+  assert.match(availability, /^Sold out/);
   const p = {
     ...original,
     set: 'sold-out-fixture',
@@ -747,7 +748,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224d"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224f"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
