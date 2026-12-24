@@ -179,6 +179,11 @@ is not known yet, as with 2027 sets that have no inventory.
 least 500 pixels wide or tall. The build keeps those JPEGs for the photo viewer.
 Sets with a gallery use their Cloudflare R2 photos instead.
 
+`data/set-r2-photos.json` lists the sets that had only a 400-pixel photo. Their
+large versions are in the `zoebrick-media` R2 bucket at `large/{set}.webp`. They
+come from the image links in Rebrickable’s public sets CSV, matched by exact set
+number, resized to at most 1,400 pixels and compared with the card photo.
+
 ## Brickset retirement dates
 
 On the box, export `BRICKSET_API_KEY` into your shell from the private credential
