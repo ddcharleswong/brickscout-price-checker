@@ -643,6 +643,8 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 .trend-plot .trend-grid { stroke: var(--line); }
 .trend-plot .trend-line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
 .trend-plot .trend-gap { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.trend-plot .trend-full { stroke: #b45309; stroke-width: 1.5; }
+.trend-plot .trend-full-label { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
 .trend-plot .trend-area { fill: var(--blue); opacity: .08; }
 .trend-plot .trend-dot { fill: var(--blue); stroke: #fff; stroke-width: 2; }
 .trend-plot .trend-cursor { stroke: var(--muted); }
