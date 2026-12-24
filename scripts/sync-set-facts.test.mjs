@@ -9,11 +9,12 @@ test('set facts count minifigures by exact set number and leave unlisted sets un
   const facts = setFacts([
     product('100'), product('101'), product('102'), product('103', { theme: 'Collectible Minifigures', pieces: null }),
     product('104', { pieces: null, age: 'Not verified' }), product('10'),
+    product('105', { theme: 'DUPLO' }),
   ], {
     sets: [
       { set_num: '100-1', year: '2026', num_parts: '50' }, { set_num: '101-1', year: '2025', num_parts: '20' },
       { set_num: '102-1', year: '2027', num_parts: '0' }, { set_num: '103-1', year: '2026', num_parts: '7' },
-      { set_num: '104-1', year: '2024', num_parts: '88' },
+      { set_num: '104-1', year: '2024', num_parts: '88' }, { set_num: '105-1', year: '2025', num_parts: '19' },
     ],
     inventories: [
       { id: '2', version: '2', set_num: '100-1' }, { id: '1', version: '1', set_num: '100-1' },
@@ -27,6 +28,7 @@ test('set facts count minifigures by exact set number and leave unlisted sets un
   assert.deepEqual(facts, {
     100: { year: 2026, minifigs: 3 }, 101: { year: 2025, minifigs: 0 }, 102: { year: 2027 },
     103: { year: 2026, minifigs: 1 }, 104: { year: 2024, minifigs: 0, pieces: 88, age: '7+' },
+    105: { year: 2025 },
   });
 });
 

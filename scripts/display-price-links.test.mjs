@@ -326,14 +326,17 @@ test('dated pay-today amounts and availability flow into offer records', () => {
   assert.deepEqual(fallback, []);
 });
 
-const { cheapestOffer, sortOffersByPrice } = load('lib/cheapest-offer.ts');
+const { canBeCheapest, cheapestOffer, sortOffersByPrice } = load('lib/cheapest-offer.ts');
+const { displayCheapest } = load('lib/display-cheapest.ts');
+const { retirementStatus } = load('lib/retirement-status.ts');
+const { displayBuildDate: ratedDate } = load('lib/display-date.ts');
 const testRates = { GBP: 1, HKD: 10, TWD: 40 };
 
 function offer(marketId, currency, amount, overrides = {}) {
   return {
     marketId, currency, amount, seller: marketId,
     sellerUrl: 'https://example.com/',
-    sourceType: 'retailer-ask', availability: 'In stock',
+    sourceType: 'retailer-ask', availability: 'In stock', checkedDate: ratedDate,
     ...overrides,
   };
 }
@@ -342,7 +345,7 @@ test('price ranking compares GBP, HKD and TWD and keeps the original offer', () 
   const hk = offer('HK', 'HKD', 800);
   const tw = offer('TW', 'TWD', 3240);
   const uk = offer('UK', 'GBP', 90);
-  assert.deepEqual(cheapestOffer([uk, tw, hk], testRates), { offer: hk, amountGbp: 80 });
+  assert.deepEqual(cheapestOffer([uk, tw, hk], testRates), { offer: hk, amountGbp: 80, current: true });
   assert.equal(cheapestOffer([uk, hk, { ...tw, amount: 3100 }], testRates).offer.currency, 'TWD');
 });
 
@@ -368,17 +371,29 @@ test('unlinked prices, missing rates and announced RRPs are skipped', () => {
 test('a current UK official RRP of £19.99 beats a linked £45.99 retailer ask', () => {
   const rrp = offer('UK', 'GBP', 19.99, { sourceType: 'official-rrp', availability: undefined });
   const resale = offer('UK', 'GBP', 45.99);
-  assert.deepEqual(cheapestOffer([resale, rrp], testRates), { offer: rrp, amountGbp: 19.99 });
+  assert.deepEqual(cheapestOffer([resale, rrp], testRates), { offer: rrp, amountGbp: 19.99, current: true });
 });
 
-test('current retail wins within 1% of the minimum and cheaper asks or sold-out offers can win', () => {
+test('current retail wins within 1% of the minimum and cheaper asks can win', () => {
   const uk = offer('UK', 'GBP', 80.75);
-  const soldOut = offer('TW', 'TWD', 3200, { availability: 'Sold out' });
   const ask = offer('HK', 'HKD', 800, { sourceType: 'marketplace-ask' });
-  for (const recorded of [soldOut, ask]) {
-    assert.equal(cheapestOffer([recorded, uk], testRates).offer, uk);
-    assert.equal(cheapestOffer([recorded, uk], testRates, undefined, 0).offer, recorded);
-    assert.equal(cheapestOffer([recorded, { ...uk, amount: 81 }], testRates).offer, recorded);
+  assert.equal(cheapestOffer([ask, uk], testRates).offer, uk);
+  assert.equal(cheapestOffer([ask, uk], testRates, undefined, 0).offer, ask);
+  assert.equal(cheapestOffer([ask, { ...uk, amount: 81 }], testRates).offer, ask);
+});
+
+test('sold-out, undated and month-old prices win only without a current price, and never as the cheapest', () => {
+  const asOf = '2026-12-24';
+  const uk = offer('UK', 'GBP', 90, { checkedDate: '2026-11-24' });
+  const cheaper = (overrides) => offer('HK', 'HKD', 100, { checkedDate: asOf, ...overrides });
+  assert.equal(cheapestOffer([cheaper(), uk], testRates, asOf).offer.marketId, 'HK');
+  for (const overrides of [
+    { availability: 'Sold out' }, { availability: 'Sold out (store listing)' }, { availability: 'Out of stock' },
+    { checkedDate: '2026-11-23' }, { checkedDate: '' },
+  ]) {
+    assert.equal(cheapestOffer([cheaper(overrides), uk], testRates, asOf).offer, uk);
+    assert.equal(cheapestOffer([cheaper(overrides), uk], testRates, asOf).current, true);
+    assert.equal(cheapestOffer([cheaper(overrides)], testRates, asOf).current, false);
   }
 });
 
@@ -432,7 +447,7 @@ test('product card shows the three cheapest prices and keeps the rest in a close
   assert.match(prominent, /class="cheapest-badge">Cheapest<\/span>/);
   assert.doesNotMatch(priceBlock, /about\s*£|converted/i);
   const { rates } = load('data/exchange-rates.json');
-  const { offer: winner, amountGbp } = cheapestOffer(productPrices(p, fixtureDate), rates);
+  const { offer: winner, amountGbp } = cheapestOffer(productPrices(p, fixtureDate), rates, fixtureDate);
   assert.equal(cardPriceSortValue(p, fixtureDate), amountGbp);
   const winnerLink = `href="${winner.sellerUrl.replaceAll('&', '&amp;')}"`;
   assert.ok(prominent.includes(winnerLink));
@@ -488,7 +503,11 @@ test('all cards show their recorded linked LEGO UK official price', () => {
     const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
     const link = `href="${official.sellerUrl.replaceAll('&', '&amp;')}"`;
-    assert.equal(priceBlock.split(link).length - 1, 1, p.set);
+    const winner = displayCheapest(p.set, prices, undefined, 0);
+    // The last price of a retired set would look cheaper than any shop that still sells it.
+    const outdated = winner?.current && !canBeCheapest(official) && official.amount < winner.amountGbp;
+    if (outdated) assert.equal(retirementStatus(p.set), 'Retired', p.set);
+    assert.equal(priceBlock.split(link).length - 1, outdated ? 0 : 1, p.set);
   }
   assert.ok(eligible > 0);
 });
@@ -658,7 +677,6 @@ test('Costco member price flows through linked catalogue and cards', () => {
     setNumber: p.set,
     seller: 'Costco UK',
     sellerUrl: 'https://www.costco.co.uk/p/test-fixture',
-    checkedDate: '2026-11-21',
     source: 'Test fixture',
     availability: 'Member price',
   });
@@ -672,7 +690,7 @@ test('Costco member price flows through linked catalogue and cards', () => {
     const render = (component) => renderToStaticMarkup(React.createElement(component, { p }));
     const card = render(ProductCard);
     assert.match(card, /<strong>£5\.00<\/strong><small>UK · Costco UK<\/small>/);
-    assert.doesNotMatch(card, /Member price|2026-11-21/);
+    assert.doesNotMatch(card, /Member price|<time/);
     assert.ok(card.includes(`href="${costco.sellerUrl}"`));
   } finally {
     records.pop();
@@ -729,7 +747,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224d"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

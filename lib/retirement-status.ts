@@ -1,4 +1,4 @@
-import bricksetRetiringData from '@/data/retiring-soon.json';
+import bricksetRetiringData from '../data/retiring-soon.json';
 
 type RetirementLists = {
   retiringSoon: readonly { set: string }[];
