@@ -165,6 +165,20 @@ When names or themes change, regenerate the set URL map and Apache redirects
 with `node scripts/build-static-pages.mjs --write-url-map`, then refresh the
 [Hostinger fallback snapshots](scripts/hostinger-fallback/README.md).
 
+## Set page facts and photos
+
+Every set page lists Theme, Pieces, Age, Release and Minifigures. Facts missing
+from the catalogue come from `data/set-facts.json`. Regenerate it after adding
+sets with `node scripts/sync-set-facts.mjs`, which reads Rebrickable’s public
+CSVs by exact set number and takes ages from ZoeBrick’s own set guides. A
+minifigure count of 0 means the listed inventory has none. A dash means the fact
+is not known yet, as with 2027 sets that have no inventory.
+
+`data/set-large-photos.json` lists the sets whose original
+`public/product-images/{set}.jpg` shows the same photo as the card and is at
+least 500 pixels wide or tall. The build keeps those JPEGs for the photo viewer.
+Sets with a gallery use their Cloudflare R2 photos instead.
+
 ## Brickset retirement dates
 
 On the box, export `BRICKSET_API_KEY` into your shell from the private credential
