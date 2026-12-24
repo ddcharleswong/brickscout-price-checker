@@ -432,7 +432,7 @@ function setPage({
   if ((gift || unconfirmed) && product.checked) facts.push(['Last checked', product.checked]);
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
   const status = publicSetStatus(product.status, product.release, asOf);
-  const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
+  const related = relatedItems(category.items, product.set);
   const review = setReviews[product.set];
   const offers = currentPrices.filter(({ announcedLaunch }) => product.status !== 'Announced' || !announcedLaunch)
     .map(({ amount, currency, seller, sellerUrl, marketId, availability }) => ({
@@ -508,6 +508,13 @@ function redirectPage(path, css) {
 
 const redirectsBlock = /(# BEGIN generated set redirects[^\n]*\n)[\s\S]*?(  # END generated set redirects)/;
 const htaccessFile = new URL('../public/.htaccess', import.meta.url);
+
+// Take the sets that follow this one in its category, going back to the start at the end.
+// Taking the first six on every page left most sets without a link from any other set.
+function relatedItems(items, set) {
+  const index = items.findIndex(({ product }) => product.set === set);
+  return [...items.slice(index + 1), ...items.slice(0, index)].slice(0, 6);
+}
 
 function redirectFiles(products, setRoute) {
   const setNumbers = products.map(({ set }) => set);

@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.89 — 2026-12-24
+
+- At Charles’s request, spread the links between set pages evenly. “Related sets” showed the first six sets of the category on every page, so 1,321 of 1,806 set pages had one link from the rest of the site, and Google had found 1,187 pages without indexing them. Each page now shows the next six sets in its category, so every set in a category of seven or more gets six links from other sets. Bumped the asset query to `?v=20261224l` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #116](https://github.com/ddcharleswong/brickscout-price-checker/pull/116)
+
 ## v2.4.88 — 2026-12-24
 
 - At Charles’s request, replaced the homepage’s featured carousel with “Best LEGO deals right now”. The carousel showed the same five hand-picked sets since 24 November, showed “Price unverified” for the first one, cropped the photos and was hidden on phones. The new section shows four sets at once, with the price, the shop, the discount and LEGO’s full price, and also appears on phones, below the search box and themes. The sets are chosen automatically at each build: the biggest UK discounts on LEGO’s full price among prices checked in the last 7 days, one per theme. Sold-out prices, Costco’s member prices and sets with a full price below £50 are left out. A deal hides itself once its price check is over 7 days old, even without a new build. Added `data/clean-photos.json` so the large deal uses an uncropped photo on a white background.
