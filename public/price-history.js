@@ -42,6 +42,13 @@ function priceText(amount, currency) {
   return (currency === 'HKD' ? 'HK$' : 'NT$') + amount.toLocaleString('en-GB');
 }
 
+// How a price compares with LEGO's full price.
+export function againstFull(amount, fullPrice) {
+  const percent = Math.round(100 * Math.abs(fullPrice - amount) / fullPrice);
+  if (!percent) return 'the same as LEGO’s full price';
+  return `${percent}% ${amount < fullPrice ? 'below' : 'above'} LEGO’s full price`;
+}
+
 function dateText(date, year) {
   return new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: year ? 'numeric' : undefined, timeZone: 'UTC',
@@ -88,12 +95,14 @@ function enhance(chart) {
   let view;
 
   function draw() {
-    const { currency, label } = market;
+    const { currency, label, fullPrice } = market;
     const steps = stepsInRange(market.steps, rangeStart(asOf, months));
     const priced = steps.filter(({ amount }) => amount !== null);
     const amounts = priced.map(({ amount }) => amount);
     const low = Math.min(...amounts);
     const high = Math.max(...amounts);
+    const now = steps.at(-1);
+    const compared = !fullPrice ? '' : ` LEGO’s full price is ${priceText(fullPrice, currency)}${now.amount === null ? '' : `; the latest price is ${againstFull(now.amount, fullPrice).replace('LEGO’s full price', 'that')}`}.`;
     view = undefined;
     tip.hidden = true;
     svg.replaceChildren();
@@ -103,6 +112,7 @@ function enhance(chart) {
       summary.textContent = priced.length
         ? `No ${low === high ? '' : 'real '}change recorded since ${dateText(steps[0].date, true)}. Lowest price: ${priceText(priced.at(-1).amount, currency)} at ${priced.at(-1).seller}.`
         : 'No price recorded in this range.';
+      summary.textContent += compared;
       return;
     }
     const lowest = priced.findLast(({ amount }) => amount === low);
@@ -110,9 +120,10 @@ function enhance(chart) {
     summary.textContent = low === high
       ? `The only price in this range is ${priceText(low, currency)}.`
       : `Lowest: ${priceText(low, currency)} from ${dateText(lowest.date)} at ${lowest.seller}. Highest: ${priceText(high, currency)} from ${dateText(highest.date)} at ${highest.seller}.`;
+    summary.textContent += compared;
 
     width = Math.max(1, plot.clientWidth);
-    const ticks = axisTicks(low, high);
+    const ticks = axisTicks(Math.min(low, fullPrice ?? low), Math.max(high, fullPrice ?? high));
     const tickText = (amount) => ticks.every(Number.isInteger) ? priceText(amount, currency).replace('.00', '') : priceText(amount, currency);
     const left = Math.max(...ticks.map((tick) => tickText(tick).length)) * 8 + 10;
     const right = width - 12;
@@ -153,12 +164,20 @@ function enhance(chart) {
       end = `${to} ${y(amount)}`;
       area += `M${from} ${bottom}V${y(amount)}H${to}V${bottom}Z`;
     }
-    svg.append(svgNode('path', { d: area, class: 'trend-area' }), svgNode('path', { d: gap, class: 'trend-gap' }), svgNode('path', { d: path, class: 'trend-line' }));
+    svg.append(svgNode('path', { d: area, class: 'trend-area' }), svgNode('path', { d: gap, class: 'trend-gap' }));
+    if (fullPrice) {
+      svg.append(svgNode('line', { x1: left, x2: right, y1: y(fullPrice), y2: y(fullPrice), class: 'trend-full' }));
+    }
+    svg.append(svgNode('path', { d: path, class: 'trend-line' }));
     const changes = steps.filter(({ amount }, index) => amount !== null && index && amount !== steps[index - 1].amount);
     for (const { date, amount } of changes) {
       svg.append(svgNode('circle', { cx: x(date), cy: y(amount), r: 5, class: 'trend-dot' }));
     }
-    const now = steps.at(-1);
+    if (fullPrice) {
+      // Keep the label on the side of the line away from the first price.
+      const below = priced[0].amount > fullPrice * 1.005;
+      svg.append(svgNode('text', { x: left + 4, y: y(fullPrice) + (below ? 17 : -8), class: 'trend-full-label' }, `LEGO full price ${priceText(fullPrice, currency)}`));
+    }
     if (now.amount !== null) {
       svg.append(svgNode('text', { x: right, y: y(now.amount) - 10, 'text-anchor': 'end', class: 'trend-value' }, priceText(now.amount, currency)));
     }
@@ -178,6 +197,7 @@ function enhance(chart) {
       html('strong', '', step.amount === null ? 'No price recorded' : priceText(step.amount, market.currency)),
       html('span', '', step.seller ?? ''),
     );
+    if (step.amount !== null && market.fullPrice) tip.append(html('span', '', againstFull(step.amount, market.fullPrice)));
     tip.hidden = false;
     tip.style.left = Math.max(0, at > width / 2 ? at - tip.offsetWidth - 10 : at + 10) + 'px';
   }
