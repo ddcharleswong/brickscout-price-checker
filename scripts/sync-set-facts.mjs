@@ -41,7 +41,8 @@ export function setFacts(products, { sets, inventories, inventory_minifigs: figu
     const facts = {
       year: row && Number(row.year),
       // An empty inventory means nobody has listed the set yet, not that it has no minifigures.
-      minifigs: parts || minifigs ? minifigs : undefined,
+      // DUPLO figures are not catalogued as minifigures, so their count of 0 is not reliable.
+      minifigs: minifigs || (parts && product.theme !== 'DUPLO') ? minifigs : undefined,
       // Boxes with several variants have no single piece count.
       pieces: !product.pieces && parts && !blindBox ? parts : undefined,
       age: !/\d/.test(product.age ?? '') ? statedAge(guides[product.set]) : undefined,

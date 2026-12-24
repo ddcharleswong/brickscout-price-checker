@@ -3,11 +3,12 @@ import test from 'node:test';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
 const { countPriceRanges, deriveShopGroups, facetedShopGroups, matchesShopFilter } = await loadCatalogueData('lib/shop-filter.ts');
+const { displayBuildDate } = await loadCatalogueData('lib/display-date.ts');
 
 function row(seller, marketId = 'UK', extra = {}) {
   return {
     seller, marketId, currency: marketId === 'UK' ? 'GBP' : 'HKD',
-    amount: 50, checkedDate: '2020-01-01', sourceType: 'retailer-ask',
+    amount: 50, checkedDate: displayBuildDate, sourceType: 'retailer-ask',
     sellerUrl: 'https://example.com/products/lego-set',
     source: 'https://example.com/products/lego-set',
     ...extra,

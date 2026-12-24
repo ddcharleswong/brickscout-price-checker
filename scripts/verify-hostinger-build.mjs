@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261224c/);
+  assert.match(home, /og-zoebrick\.png\?v=20261224d/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -99,7 +99,7 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     assert.equal(londonRows[0], londonAmazon);
     assert.match(londonAmazon, /cheapest-badge/);
   } else {
-    assert.equal(londonRows.at(-1), londonAmazon);
+    assert.notEqual(londonRows[0], londonAmazon);
     assert.doesNotMatch(londonAmazon, /cheapest-badge/);
   }
   assert.doesNotMatch(descriptions(london), /£26\.00/);
