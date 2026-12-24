@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.92 — 2026-12-24
+
+- At Charles’s request, set pages now list only shops with a recorded price. Rows reading “See price on Amazon” or “Price unavailable” are gone, for example Amazon UK and BidBuy4U on 21323 Grand Piano. Amazon UK stays on the sets where Charles supplied a price. Shops with a price but no stock still show “Out of stock”. Sets with no price at all say “No dated prices recorded”. Bumped the asset query to `?v=20261224o` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #119](https://github.com/ddcharleswong/brickscout-price-checker/pull/119)
+
 ## v2.4.91 — 2026-12-24
 
 - Charles reported that the three-line menu button disappeared on phones on the Seasonal and Categories pages. Only the homepage had it; every other page spread the links over two lines under the logo. All pages now have the same button and menu as the homepage on phones, and the header is shorter. Wider screens are unchanged. Bumped the asset query to `?v=20261224n` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #118](https://github.com/ddcharleswong/brickscout-price-checker/pull/118)
