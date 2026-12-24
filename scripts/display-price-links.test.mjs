@@ -751,16 +751,24 @@ test('Costco member price flows through linked catalogue and cards', () => {
   }
 });
 
-test('15 December Amazon UK deals are visible once on listing and related cards', () => {
-  for (const [set, amount] of [['40815', '£9.99'], ['75453', '£115.00']]) {
+test('a current Amazon UK price is visible once on listing and related cards', () => {
+  const p = products.find((product) => product.set === '40815');
+  for (const Card of [ProductCard, RelatedSetCard]) {
+    const card = renderToStaticMarkup(React.createElement(Card, { p, asOf: '2026-12-24' }));
+    const visible = card.split('<details')[0];
+    assert.equal(card.match(/UK · Amazon UK/g)?.length, 1);
+    assert.ok(visible.includes('UK · Amazon UK'));
+    assert.ok(visible.includes('<strong>£10.00</strong>'));
+    assert.ok(visible.includes('https://www.amazon.co.uk/dp/B0FHKYPTQB?tag=zoebrick-21'));
+  }
+});
+
+test('sets whose Amazon UK main price is gone show no Amazon offer, even with a product code', () => {
+  for (const set of ['72037', '75453']) {
     const p = products.find((product) => product.set === set);
     for (const Card of [ProductCard, RelatedSetCard]) {
-      const card = renderToStaticMarkup(React.createElement(Card, { p, asOf: '2026-12-15' }));
-      const visible = card.split('<details')[0];
-      assert.equal(card.match(/UK · Amazon UK/g)?.length, 1);
-      assert.ok(visible.includes('UK · Amazon UK'));
-      assert.ok(visible.includes(`<strong>${amount}</strong>`));
-      assert.ok(visible.includes(`https://www.amazon.co.uk/s?k=LEGO+${set}&amp;tag=zoebrick-21`));
+      const card = renderToStaticMarkup(React.createElement(Card, { p, asOf: '2026-12-24' }));
+      assert.doesNotMatch(card, /UK · Amazon UK/, set);
     }
   }
 });
@@ -801,7 +809,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224q"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224r"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
