@@ -36,11 +36,13 @@ const legoStores = new Map([
 // LEGO's full price in a market, from LEGO's own store there. Some sale checks do
 // not record the full price, so the highest recorded one is used, not the latest.
 // Returns undefined when the recorded prices could all be sale prices: the daily UK
-// file does not mark sales, and another shop may list a clearly higher full price.
+// file does not mark sales, Kidsland charges 5% less than the full price on most sets
+// and the daily Hong Kong file has only that price, and another shop may list a clearly higher full price.
 export function legoFullPrice(observations, marketId, currency, asOf) {
   const market = observations.filter((row) => row.marketId === marketId && row.currency === currency && row.checkedDate <= asOf);
   const lego = market.filter(({ seller }) => seller === legoStores.get(marketId));
-  if (!lego.some(({ listAmount, sourceType }) => listAmount || sourceType !== hermesSourceType)) return undefined;
+  const known = ({ listAmount, sourceType }) => listAmount || (marketId !== 'HK' && sourceType !== hermesSourceType);
+  if (!lego.some(known)) return undefined;
   const full = Math.max(...lego.map(({ amount, listAmount }) => Math.max(amount, listAmount ?? 0)));
   return market.some(({ listAmount }) => listAmount > full * 1.03) ? undefined : full;
 }

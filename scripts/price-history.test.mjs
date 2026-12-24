@@ -91,6 +91,9 @@ test('the LEGO price is the full price, and is left out when it could be a sale 
   const store = taiwan('LEGO Authorized Store Taiwan (LCSTW)', 1049, { sourceType: 'official-store' });
   assert.equal(full([store, taiwan('BidBuy4U', 900, { listAmount: 1050 })], 'TW'), 1049);
   assert.equal(full([store, taiwan('BidBuy4U', 900, { listAmount: 1399 })], 'TW'), undefined);
+  const kidsland = check('2026-12-24', 'LEGO Certified Store HK (Kidsland)', 170, { marketId: 'HK', currency: 'HKD', sourceType: 'official-store' });
+  assert.equal(full([kidsland], 'HK'), undefined, 'the daily Hong Kong file has the price after 5% off');
+  assert.equal(full([{ ...kidsland, checkedDate: '2026-11-14', listAmount: 179 }, kidsland], 'HK'), 179);
   assert.equal(againstFull(190, 229.99), '17% below LEGO’s full price');
   assert.equal(againstFull(60, 50), '20% above LEGO’s full price');
   assert.equal(againstFull(50, 49.99), 'the same as LEGO’s full price');
