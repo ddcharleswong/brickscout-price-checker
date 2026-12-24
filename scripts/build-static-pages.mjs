@@ -33,6 +33,8 @@ const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
   version: packageInfo.version,
   staticPage: true,
 }));
+// Same button as the homepage's header, whose styles it shares.
+const menuButton = `<div class="cat-actions"><button type="button" class="mobile-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="header-nav" onclick="this.setAttribute('aria-expanded',document.getElementById('header-nav').classList.toggle('menu-open'))"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path></svg></button></div>`;
 const homeLogo = `<a class="cat-brand" href="/" aria-label="ZoeBrick home"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>`;
 const largePhotoSets = new Set(largePhotos);
 const r2PhotoSets = new Set(r2Photos);
@@ -93,7 +95,7 @@ ${jsonLd({
 ${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav></header>
+<nav id="header-nav" aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav>${menuButton}</header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>
