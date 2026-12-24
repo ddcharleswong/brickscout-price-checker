@@ -256,12 +256,16 @@ or check dates. Rows with missing or invalid dates stay in the source file and a
 
 Price history combines verified, dated, HTTPS-linked checks from the price file,
 catalogue offers and the LEGO UK official snapshot. Duplicate copies of the
-same dated amount count once per seller and market. Each market plots its
-lowest linked recorded price per date in GBP, including official prices and
-marketplace asks. Retailers win ties with marketplace asks. Date ranges count
-back from the latest plotted date for the set, and a single check plots as a
-marker. The chart data table identifies the seller and original price for each
-point. The table and Observations remain readable without JavaScript.
+same dated amount count once per seller and market.
+
+Set pages show one market at a time, in its own currency. The line is the lowest
+price a buyer could find: each shop's price holds until its next check, so checking
+different shops on different days does not look like a price change. A last check
+older than 30 days counts only when the market has nothing newer. LEGO's official
+RRP stands until the set retires. Sold-out prices, ended offers, old sales and
+announced prices are left out. Retailers win ties with marketplace asks. The rules
+are in `marketLowHistory` in `scripts/price-history.mjs`. The market summaries
+remain readable without JavaScript. Individual checks stay in `data/prices.json`.
 Owner-supplied Amazon UK prices stay out of history.
 
 ## Append-only price recrawl

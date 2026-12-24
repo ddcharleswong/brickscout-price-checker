@@ -20,20 +20,59 @@ export function recordedPriceGroups(series, isSellerPriceUrl) {
   return currencies;
 }
 
-export function marketPriceHistory(observations, marketIds, rates, amountInGbp) {
-  const markets = new Map(marketIds.map((marketId) => [marketId, new Map()]));
-  for (const point of observations) {
-    const days = markets.get(point.marketId);
-    const gbp = amountInGbp(point, rates);
-    if (!days || !Number.isFinite(gbp)) continue;
-    const previous = days.get(point.checkedDate);
-    if (!previous || gbp < previous.gbp ||
-      (gbp === previous.gbp && previous.marketplace && !point.marketplace)) {
-      days.set(point.checkedDate, { ...point, gbp });
+const maxPriceAgeDays = 30;
+const byDate = (a, b) => a.localeCompare(b);
+const isAsk = ({ point }) => point.sourceType === 'marketplace-ask';
+const addDays = (date, days) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+// The lowest price a buyer could find in each market, as steps.
+// A shop's price holds until its next check, so checking different shops on
+// different days does not look like a price change. A last check older than 30 days
+// counts only when the market has nothing newer.
+// Sold-out prices, ended offers and announced prices are left out, as on the price list.
+export function marketLowHistory(observations, currencies, asOf, { isSoldOut, isRetired }) {
+  return Object.entries(currencies).flatMap(([marketId, currency]) => {
+    const shops = new Map();
+    for (const point of observations) {
+      if (point.marketId !== marketId || point.currency !== currency || point.checkedDate > asOf) continue;
+      const key = JSON.stringify([point.seller.trim().toLowerCase(), point.offerEnds ?? null]);
+      if (!shops.has(key)) shops.set(key, new Map());
+      shops.get(key).set(point.checkedDate, point);
     }
-  }
-  return [...markets].filter(([, days]) => days.size).map(([marketId, days]) => ({
-    marketId,
-    points: [...days.values()].sort((a, b) => a.time - b.time),
-  }));
+    const spans = [];
+    for (const days of shops.values()) {
+      const checks = [...days.values()].sort((a, b) => a.checkedDate.localeCompare(b.checkedDate));
+      for (const [index, point] of checks.entries()) {
+        if (isSoldOut(point) || point.announcedLaunch) continue;
+        const next = checks[index + 1]?.checkedDate;
+        const standingRrp = point.sourceType === 'official-rrp' && !isRetired;
+        const old = addDays(point.checkedDate, maxPriceAgeDays + 1);
+        const { offerEnds, listAmount } = point;
+        const end = [next, offerEnds && addDays(offerEnds, 1), !next && listAmount > point.amount && old]
+          .filter(Boolean).sort(byDate)[0] ?? addDays(asOf, 1);
+        spans.push({ point, start: point.checkedDate, end, fresh: next || standingRrp ? end : old });
+      }
+    }
+    const dates = [...new Set(spans.flatMap(({ start, end, fresh }) => [start, end, fresh]))].filter((date) => date <= asOf).sort(byDate);
+    const steps = [];
+    let checked;
+    for (const date of dates) {
+      const previous = steps.at(-1);
+      const active = spans.filter(({ start, end }) => start <= date && date < end);
+      const fresh = active.filter((span) => date < span.fresh);
+      const sameShop = ({ point }) => point.seller === previous?.seller;
+      // With nothing newer, keep the shop already shown.
+      const candidates = fresh.length ? fresh : active.some(sameShop) ? active.filter(sameShop) : active;
+      const lowest = candidates.sort((a, b) => a.point.amount - b.point.amount ||
+        Number(sameShop(b)) - Number(sameShop(a)) ||
+        Number(isAsk(a)) - Number(isAsk(b)))[0]?.point;
+      checked = fresh.length ? undefined : lowest?.checkedDate;
+      if (previous && previous.amount === (lowest?.amount ?? null) && previous.seller === lowest?.seller) continue;
+      steps.push({ date, amount: lowest?.amount ?? null, seller: lowest?.seller });
+    }
+    // A set that is only announced has no price to follow yet.
+    const announced = steps.at(-1)?.amount === null &&
+      [...shops.values()].some((days) => [...days.values()].some(({ announcedLaunch }) => announcedLaunch));
+    return steps.length && !announced ? [{ marketId, currency, steps, lastChecked: checked }] : [];
+  });
 }

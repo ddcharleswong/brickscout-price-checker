@@ -2,7 +2,7 @@ import { inSeason, seasonalCategoryPath, seasonalClockScript, seasonalCollection
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { marketPriceHistory, recordedPriceGroups } from './price-history.mjs';
+import { marketLowHistory, recordedPriceGroups } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 import { analyticsSnippet } from '../lib/analytics-snippet.mjs';
 import { getSiteUrl } from '../lib/site-url.mjs';
@@ -250,42 +250,42 @@ ${priceList}</section>`,
   };
 }
 
-function observationDate(date) {
-  return `<time datetime="${escape(date)}">${escape(date)}</time>`;
+const marketCurrencies = { UK: 'GBP', HK: 'HKD', TW: 'TWD' };
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+function trendChange(steps) {
+  const first = steps[0];
+  const last = steps.at(-1);
+  const since = 'since ' + dayMonth.format(new Date(first.date));
+  if (last.amount === null) return '<span>No current price</span>';
+  const percent = Math.abs(last.amount - first.amount) / first.amount * 100;
+  if (percent < 1) return `<span>${percent ? 'Little' : 'No'} change <span class="trend-since">${since}</span></span>`;
+  const [name, arrow, word] = last.amount < first.amount ? ['down', '▼', 'Down'] : ['up', '▲', 'Up'];
+  return `<span class="trend-${name}"><span aria-hidden="true">${arrow}</span> ${word} ${Math.round(percent)}%</span> <span class="trend-since">${since}</span>`;
 }
 
-function trendSection(groups, priceLabel, formatPrice, amountInGbp) {
-  if (!groups.size) return '';
-  const observations = [...groups.values()].flat(2).flatMap(({ points }) => points);
-  const { date, rates, source } = exchangeRates;
-  const series = marketPriceHistory(observations, Object.keys(marketLabels), rates, amountInGbp);
-  const plotted = series.flatMap(({ points }) => points).sort((a, b) => b.time - a.time);
-  const payload = series.map(({ marketId, points }) => ({
-    marketId,
-    flag: marketLabels[marketId][0],
-    label: marketLabels[marketId][1],
-    points: points.map(({ checkedDate, seller, amount, currency, gbp }) => ({
-      date: checkedDate, seller, amount, currency, gbp,
-      nativePrice: formatPrice(amount, currency) + ' ' + currency,
-    })),
-  }));
-  const json = JSON.stringify(payload).replaceAll('<', '\\u003c');
-  const pointRows = plotted.map((point) =>
-    `<tr><td>${observationDate(point.checkedDate)}</td><td>${marketLabel(point.marketId)}</td><td>${link(point.sellerUrl, point.seller)}</td><td>${priceLabel(point)}</td><td>${priceLabel({ amount: point.gbp, currency: 'GBP' })}</td></tr>`);
-  const chart = plotted.length ? `<div class="detail-panel static-history-group">
-<p>Lowest recorded linked price per market on each date, including official prices and marketplace asks.</p>
-<div data-price-history="GBP" data-latest="${plotted[0].checkedDate}" hidden><script type="application/json">${json}</script></div>
-<p class="fx-note">Converted to GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))}. Equivalents are approximate.</p>
-<details><summary>Chart data</summary>
-<div class="static-history-table" role="region" aria-label="Plotted price observations" tabindex="0"><table><caption>Lowest recorded linked price by market and date</caption>
-<thead><tr><th scope="col">Date</th><th scope="col">Market</th><th scope="col">Seller</th><th scope="col">Native price</th><th scope="col">GBP equivalent</th></tr></thead><tbody>${pointRows.join('')}</tbody></table></div></details>
-</div>` : '';
-  const rows = observations.sort((a, b) => b.time - a.time).map((point) => {
-    const { checkedDate, seller, marketId, sellerUrl } = point;
-    return `<li>${observationDate(checkedDate)} · ${link(sellerUrl, seller)} · ${escape(marketId)} · <strong>${priceLabel(point)}</strong></li>`;
+function trendSection(records, product, { asOf, formatPrice, isSoldOut, isSellerPriceUrl, isSourceUrl, retirementStatus }, hasAmazonPrice) {
+  const observations = records.flatMap((row) => {
+    const checkedDate = verifiedObservationDate(row);
+    const linked = isSellerPriceUrl(row.sellerUrl) || (row.offerEnds && isSourceUrl(row.source));
+    return checkedDate && linked ? [{ ...row, checkedDate }] : [];
   });
-  return `<section><h2>Price history</h2>${chart}
-<details id="price-observations" class="detail-panel static-observations"><summary>Observations (${rows.length})</summary><ul>${rows.join('')}</ul></details>
+  const series = marketLowHistory(observations, marketCurrencies, asOf, {
+    isSoldOut, isRetired: retirementStatus(product.set) === 'Retired',
+  });
+  if (!series.length) return '';
+  const payload = series.map(({ marketId, currency, steps }) => ({ marketId, label: marketLabels[marketId][1], currency, steps }));
+  const json = JSON.stringify(payload).replaceAll('<', '\\u003c');
+  const cards = series.map(({ marketId, currency, steps, lastChecked }) => {
+    const shown = steps.findLast(({ amount }) => amount !== null);
+    const current = steps.at(-1).amount !== null;
+    return `<div class="trend-market"><span>${marketLabel(marketId)}</span><strong>${escape(formatPrice(shown.amount, currency))}</strong><small class="trend-shop">${current ? '' : 'Last price · '}${escape(shown.seller)}</small><small>${trendChange(steps)}</small>${lastChecked ? `<small>Last checked ${dayMonth.format(new Date(lastChecked))}</small>` : ''}</div>`;
+  });
+  return `<section><h2>Price history</h2><div class="detail-panel price-trend" data-price-history data-as-of="${asOf}">
+<div class="trend-markets">${cards.join('')}</div>
+<script type="application/json">${json}</script>
+<p class="fx-note">Lowest price at the shops we check.${hasAmazonPrice ? ' Amazon prices aren’t included.' : ''} It can also move when a shop is added, sells out or hasn’t been checked for 30 days.</p>
+</div>
 <script src="/price-history.js${assetVersion}" type="module" defer></script></section>`;
 }
 
@@ -397,7 +397,7 @@ function buyerTitle(identity) {
 }
 
 function setPage({
-  RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
+  RelatedSetCard, item, category, css, priceLabel, trends, records, offerDetails,
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName, rich,
 }) {
   const { product, image, prices } = item;
@@ -482,7 +482,7 @@ ${marketPrices}
 ${review ? `<section><h2>Reviews</h2><p><a href="${escape(review.url)}" target="_blank" rel="noopener">${escape(review.title)}</a> by ${escape(review.publisher)}</p></section>` : ''}
 ${rich ? buyerContent(rich, communityPosts(rich, legacyVideos)) : ''}
 ${product.set === '71054' ? series30Gallery(product.announcementSource) : ''}
-${trendSection(trends, priceLabel, offerDetails.formatPrice, offerDetails.amountInGbp)}
+${trendSection(records, product, offerDetails, Boolean(amazonUkOffer(product.set).price))}
 ${related.length ? `<section><h2>Related sets</h2>${cards(RelatedSetCard, related, undefined, offerDetails.asOf)}</section>` : ''}
 ${sourceSection(product, [...prices, ...recordedSources], isSourceUrl)}
 ${footnote}`,
@@ -543,10 +543,10 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, freshAmazonPrice }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     announcedRrpLabel,
@@ -554,6 +554,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     currentPriceRows,
     publicOfferAvailability,
     isSellerPriceUrl,
+    isSourceUrl,
     carousellSellerProfile,
     displayCheapest,
     freshAmazonPrice,
@@ -561,6 +562,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     displayOfferGbp,
     canBeCheapest,
     isSoldOut,
+    retirementStatus,
     formatPrice,
     asOf: asOf ?? displayBuildDate,
   };
@@ -682,9 +684,8 @@ ${decoration}
       ...(product.observations ?? []),
       ...item.prices,
     ];
-    const trends = recordedPriceGroups(
-      trendChartForSet(retailerPriceRows(linkedPriceObservations(history)), product.set, {})?.series ?? [], isSellerPriceUrl,
-    );
+    const records = retailerPriceRows(linkedPriceObservations(history));
+    const trends = recordedPriceGroups(trendChartForSet(records, product.set, {})?.series ?? [], isSellerPriceUrl);
     const { path, old } = routesBySet.get(product.set);
     const rich = richSetContent[product.set];
     const dates = history.map(verifiedObservationDate);
@@ -698,7 +699,7 @@ ${decoration}
       historicalProductPrices(product),
     );
     save(path, setPage({
-      RelatedSetCard, item, category, css, priceLabel, trends, offerDetails,
+      RelatedSetCard, item, category, css, priceLabel, trends, records, offerDetails,
       path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName, rich,
     }));
     save(old, redirectPage(path, css), false);
