@@ -275,7 +275,7 @@ function trendSection(records, product, { asOf, formatPrice, isSoldOut, isSeller
   });
   if (!series.length) return '';
   const payload = series.map(({ marketId, currency, steps }) => ({
-    marketId, label: marketLabels[marketId][1], currency, steps,
+    marketId, label: marketLabels[marketId][1], currency, rate: exchangeRates.rates[currency], steps,
     fullPrice: legoFullPrice(observations, marketId, currency, asOf),
   }));
   const json = JSON.stringify(payload).replaceAll('<', '\\u003c');
@@ -284,7 +284,7 @@ function trendSection(records, product, { asOf, formatPrice, isSoldOut, isSeller
     const current = steps.at(-1).amount !== null;
     return `<div class="trend-market"><span>${marketLabel(marketId)}</span><strong>${escape(formatPrice(shown.amount, currency))}</strong><small class="trend-shop">${current ? '' : 'Last price · '}${escape(shown.seller)}</small><small>${trendChange(steps)}</small>${lastChecked ? `<small>Last checked ${dayMonth.format(new Date(lastChecked))}</small>` : ''}</div>`;
   });
-  return `<section><h2>Price history</h2><div class="detail-panel price-trend" data-price-history data-as-of="${asOf}">
+  return `<section><h2>Price history</h2><div class="detail-panel price-trend" data-price-history data-as-of="${asOf}" data-rates-date="${exchangeRates.date}">
 <div class="trend-markets">${cards.join('')}</div>
 <script type="application/json">${json}</script>
 <p class="fx-note">Lowest price at the shops we check.${hasAmazonPrice ? ' Amazon prices aren’t included.' : ''} It can also move when a shop is added, sells out or hasn’t been checked for 30 days.${payload.some(({ fullPrice }) => fullPrice) ? ' LEGO’s full price is the highest recorded at its own store in that market.' : ''}</p>
