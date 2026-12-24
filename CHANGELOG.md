@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.91 — 2026-12-24
+
+- Charles reported that the three-line menu button disappeared on phones on the Seasonal and Categories pages. Only the homepage had it; every other page spread the links over two lines under the logo. All pages now have the same button and menu as the homepage on phones, and the header is shorter. Wider screens are unchanged. Bumped the asset query to `?v=20261224n` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #118](https://github.com/ddcharleswong/brickscout-price-checker/pull/118)
+
 ## v2.4.90 — 2026-12-24
 
 - At Charles’s request, added six holidays to the Seasonal page: Lunar New Year (29 sets), Valentine’s Day (11), Easter (12), Dragon Boat Festival (2), Halloween (5) and Day of the Dead (3). The page showed only Christmas. Each holiday has its own page, tile and icon. Sets were matched by name or by the holiday in LEGO’s product text. Ancient Moon-Gazing Inn stays out because LEGO does not link it to the Mid-Autumn Festival. Made by Claude Code on 2026-12-24. [PR #117](https://github.com/ddcharleswong/brickscout-price-checker/pull/117)
