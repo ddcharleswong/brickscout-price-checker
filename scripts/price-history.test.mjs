@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { againstFull, axisTicks, rangeStart, stepAt, stepsInRange } from '../public/price-history.js';
+import { againstFull, axisTicks, rangeStart, stepAt, stepsInRange, spreadLabels } from '../public/price-history.js';
 import { legoFullPrice, marketLowHistory } from './price-history.mjs';
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
@@ -114,20 +114,13 @@ class Element extends EventTarget {
   getBoundingClientRect() { return { left: 0 }; }
 }
 
-test('the chart shows one market at a time, follows the pointer and arrow keys, and skips flat prices', () => {
-  const step = (date, amount, seller) => ({ date, amount, seller });
-  const series = [
-    { marketId: 'UK', label: 'UK', currency: 'GBP', fullPrice: 249.99, steps: [
-      step('2026-10-08', 229.99, 'Smyths Toys'), step('2026-11-01', null), step('2026-12-16', 190, 'The Entertainer'),
-    ] },
-    { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', steps: [step('2026-11-28', 1700, 'HobbyDigi')] },
-  ];
+function openChart(series) {
   const list = new Element('div');
   list.append(...series.map(() => new Element('div')));
   const data = new Element('script');
   data.textContent = JSON.stringify(series);
   const chart = new Element('div');
-  chart.dataset = { asOf: '2026-12-24' };
+  chart.dataset = { asOf: '2026-12-24', ratesDate: '2026-11-20' };
   chart.querySelector = (selector) => selector === 'script' ? data : list;
   let resize;
   const document = {
@@ -141,9 +134,26 @@ test('the chart shows one market at a time, follows the pointer and arrow keys, 
   });
   const [ranges, plot, summary] = data.added;
   const [svg, tip] = plot.children;
-  const [uk, hk] = list.children;
-  const nodes = (className) => svg.children.filter(({ attributes }) => attributes.get('class') === className);
-  const press = (node, key) => node.dispatchEvent(Object.assign(new Event('keydown'), { key }));
+  return {
+    ranges, plot, summary, svg, tip, list, resize: () => resize(),
+    nodes: (className) => svg.children.filter(({ attributes }) => attributes.get('class') === className),
+  };
+}
+
+const press = (node, key) => node.dispatchEvent(Object.assign(new Event('keydown'), { key }));
+
+test('the chart shows one market at a time, follows the pointer and arrow keys, and skips flat prices', () => {
+  const step = (date, amount, seller) => ({ date, amount, seller });
+  const series = [
+    { marketId: 'UK', label: 'UK', currency: 'GBP', rate: 1, fullPrice: 249.99, steps: [
+      step('2026-10-08', 229.99, 'Smyths Toys'), step('2026-11-01', null), step('2026-12-16', 190, 'The Entertainer'),
+    ] },
+    { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', rate: 10, steps: [step('2026-11-28', 1700, 'HobbyDigi')] },
+  ];
+  const { ranges, plot, summary, svg, tip, list, resize, nodes } = openChart(series);
+  const [all, uk, hk] = list.children;
+  assert.equal(all.attributes.get('aria-pressed'), 'true');
+  uk.dispatchEvent(new Event('click'));
 
   assert.equal(uk.attributes.get('aria-pressed'), 'true');
   assert.deepEqual(ranges.children.map(({ textContent }) => textContent), ['1 month', 'All']);
@@ -175,4 +185,34 @@ test('the chart shows one market at a time, follows the pointer and arrow keys, 
   assert.equal(plot.hidden, true);
   assert.equal(ranges.hidden, true);
   assert.equal(summary.textContent, 'No change recorded since 28 Nov 2026. Lowest price: HK$1,700 at HobbyDigi.');
+});
+
+test('the all-markets view compares every market in pounds', () => {
+  const step = (date, amount, seller) => ({ date, amount, seller });
+  const { ranges, plot, summary, svg, tip, list, resize, nodes } = openChart([
+    { marketId: 'UK', label: 'UK', currency: 'GBP', rate: 1, steps: [step('2026-10-08', 200, 'LEGO UK')] },
+    { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', rate: 10, steps: [step('2026-11-14', 1900, 'HobbyDigi'), step('2026-12-22', 1600, 'Kidsland')] },
+    { marketId: 'TW', label: 'Taiwan', currency: 'TWD', rate: 40, steps: [step('2026-11-21', 6000, 'BidBuy4U'), step('2026-12-24', null)] },
+  ]);
+  assert.deepEqual(list.children[0].children.map(({ textContent }) => textContent), ['All markets', '£160.00', 'Lowest now: Hong Kong']);
+  assert.equal(plot.hidden, false, 'a flat price still counts next to another market');
+  for (const market of ['UK', 'HK', 'TW']) assert.equal(nodes(`trend-line trend-${market}`).length, 1);
+  assert.deepEqual(nodes('trend-value').map(({ textContent }) => textContent), ['UK £200.00', 'Hong Kong £160.00']);
+  assert.deepEqual(nodes('trend-none').map(({ textContent }) => textContent), ['Taiwan no price']);
+  assert.equal(nodes('trend-full').length, 0);
+  assert.equal(summary.textContent, 'Lowest now: Hong Kong, HK$1,600 (about £160.00) at Kidsland. UK is 25% higher. Prices are converted to pounds at the rates of 20 Nov 2026, without shipping or import tax.');
+  assert.deepEqual(ranges.children.map(({ textContent }) => textContent), ['1 month', 'All']);
+  svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 0 }));
+  const rows = () => tip.children.slice(1).map((row) => row.children[1].textContent);
+  assert.deepEqual(rows(), ['UK £200.00', 'Hong Kong no price', 'Taiwan no price']);
+  press(svg, 'ArrowLeft');
+  assert.deepEqual(rows(), ['UK £200.00', 'Hong Kong £160.00 (HK$1,600)', 'Taiwan no price']);
+  plot.clientWidth = 300;
+  resize();
+  assert.deepEqual(nodes('trend-value').map(({ textContent }) => textContent), ['UK £200.00', 'HK £160.00']);
+});
+
+test('end labels never overlap or leave the plot', () => {
+  assert.deepEqual(spreadLabels([100, 40, 101], 17, 26, 190), [100, 40, 117]);
+  assert.deepEqual(spreadLabels([190, 189, 26], 17, 26, 190), [190, 173, 26]);
 });

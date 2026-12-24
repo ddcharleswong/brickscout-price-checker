@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.87 — 2026-12-24
+
+- At Charles’s request, the price history opens on a new “All markets” view with the UK, Hong Kong and Taiwan together. Each market has its own line, labelled at the end with its price. Prices are converted to pounds at one fixed set of rates, so a change in the exchange rate never looks like a price change. The tooltip shows both currencies. A sentence says which market is lowest now and how much higher the others are, before shipping and import tax. The buttons still open one market in its own currency, with LEGO’s full price. Sets sold in one market keep the single chart. Bumped the asset query to `?v=20261224j` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #114](https://github.com/ddcharleswong/brickscout-price-checker/pull/114)
+
 ## v2.4.86 — 2026-12-24
 
 - At Charles’s request, imported 1,283 Hong Kong prices from Kidsland, the LEGO Certified Store, from the 24 December update of the Hermes `zoebrick-prices.csv`. 1,173 sets had no Kidsland price before; the other 110 replace checks from 14 November, all at the same price. 558 are recorded as sold out, following the CSV. The CSV has the price Kidsland charges, which is 5% off the full price on most sets, so `legoFullPrice` no longer takes a Kidsland price as LEGO’s full price unless a full price was recorded with it. Kidsland’s site refused automated requests, so stock was not checked against it, and sets without a recorded product page link to its product list. Left out 574 set numbers that are not in the catalogue. Bumped the asset query to `?v=20261224i` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #113](https://github.com/ddcharleswong/brickscout-price-checker/pull/113)
