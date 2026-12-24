@@ -10,6 +10,7 @@ import { canBeCheapest, displayOfferGbp, sortOffersByPrice } from '@/lib/cheapes
 import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
 import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
+import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs';
 import type { PriceRecord } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/format-price';
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
@@ -33,7 +34,7 @@ type CardImage = { primary?: string; fallback?: string };
 export function ProductArt({
   product, image, loading = 'lazy', fetchPriority,
 }: {
-  product: Product;
+  product: Pick<Product, 'set' | 'name' | 'color' | 'image'>;
   image?: CardImage;
   loading?: ComponentProps<'img'>['loading'];
   fetchPriority?: ComponentProps<'img'>['fetchPriority'];
@@ -196,7 +197,8 @@ export function cardShopPrices(product: Product): { marketId: string; seller: st
   return sellers;
 }
 
-function CardPrices({ prices, related = false, gift = false }: {
+function CardPrices({ prices, related = false, gift = false, noPrice = 'Price unavailable' }: {
+  noPrice?: string;
   prices: ReturnType<typeof computeCardPrices>;
   related?: boolean;
   gift?: boolean;
@@ -249,7 +251,7 @@ function CardPrices({ prices, related = false, gift = false }: {
         </div>
       ) : (
         <>
-          {benchmark || (!gift && !rows.length && <strong>Price unavailable</strong>)}
+          {benchmark || (!gift && !rows.length && <strong>{noPrice}</strong>)}
           <ProductOfferList offers={visibleOffers} />
           {morePrices}
         </>
@@ -258,14 +260,21 @@ function CardPrices({ prices, related = false, gift = false }: {
   );
 }
 
+function releaseLabel(product: Product) {
+  const release = recordedRelease(product);
+  if (!release) return '';
+  return (release.day ? release.day + ' ' : '') + releaseMonthHeading(release.month);
+}
+
 export function ProductCard({
   p,
   heading: Heading = 'h3',
   asOf,
   retirementNote,
   noLongerSoldByLegoUk,
+  release,
   ...actions
-}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean } & CardActions) {
+}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean; release?: { released: boolean } } & CardActions) {
   const prices = getCardPrices(p, asOf);
   const { discount } = prices;
   const unconfirmed = p.status === 'Unconfirmed';
@@ -293,11 +302,12 @@ export function ProductCard({
         {retirementNote && <p className="retirement-source-note">{retirementNote}</p>}
         {noLongerSoldByLegoUk && <p className="retirement-source-note">No longer sold by LEGO UK</p>}
         <CardSpecs product={p} />
-        {p.status === 'Announced' && (
+        {release && <p className="release-date">{release.released ? 'Released' : 'Coming'} {releaseLabel(p)}</p>}
+        {!release && p.status === 'Announced' && (
           <p>{p.release}{p.age && p.age !== '—' && ` · Ages ${p.age}`}</p>
         )}
         {unconfirmed && <p>Unconfirmed · <SourceLink href={p.source}>Reported {p.checked}</SourceLink></p>}
-        {!unconfirmed && <CardPrices prices={prices} gift={gift} />}
+        {!unconfirmed && <CardPrices prices={prices} gift={gift} noPrice={release && !release.released ? 'No price yet' : undefined} />}
         <div className="card-actions">
           {detailsPath && (
             <a className="card-details-link" href={detailsPath}>
