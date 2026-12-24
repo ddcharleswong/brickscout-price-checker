@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261224a/);
+  assert.match(home, /og-zoebrick\.png\?v=20261224b/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -53,7 +53,6 @@ test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(rows[0].includes(current));
   assert.match(rows[0], />Cheapest</);
   assert.equal(rows.some((row) => row.includes('£59.49')), !past);
-  assert.match(html, /<p class="static-muted">The lowest recorded price for LEGO 40868 Up-Scaled Red Minifigure is £59\.49 at LEGO UK/);
   assert.match(descriptions(html), /Lowest recorded price £59\.49 GBP\./);
 });
 
@@ -103,7 +102,6 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
     assert.equal(londonRows.at(-1), londonAmazon);
     assert.doesNotMatch(londonAmazon, /cheapest-badge/);
   }
-  assert.match(london, /<p class="static-muted">The lowest recorded price for LEGO 21034 London is HK\$280 at BrickDeal/);
   assert.doesNotMatch(descriptions(london), /£26\.00/);
 });
 

@@ -67,11 +67,13 @@ if (!refresh && existsSync(distImagesDir)) {
       .filter((row) => row.localPath && existsSync(join('dist/client', row.localPath.replace(/^\//, ''))))
       .map((row) => `/product-images/${row.setNumber}.jpg`),
   ]);
+  // Set pages open these JPEGs when a shopper enlarges the photo.
+  const largePhotos = new Set(JSON.parse(readFileSync('data/set-large-photos.json', 'utf8')).map((set) => `/product-images/${set}.jpg`));
   let pruned = 0;
   for (const file of readdirSync(distImagesDir)) {
     if (!file.endsWith('.jpg')) continue;
     const relPath = `/product-images/${file}`;
-    if (hasWebp.has(relPath) && !catalogueText.includes(`"${relPath}"`)) {
+    if (hasWebp.has(relPath) && !largePhotos.has(relPath) && !catalogueText.includes(`"${relPath}"`)) {
       rmSync(join(distImagesDir, file));
       pruned += 1;
     }
