@@ -17,6 +17,7 @@ import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 import largePhotos from '../data/set-large-photos.json' with { type: 'json' };
+import r2Photos from '../data/set-r2-photos.json' with { type: 'json' };
 import setFacts from '../data/set-facts.json' with { type: 'json' };
 
 const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
@@ -33,6 +34,8 @@ const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
 }));
 const homeLogo = `<a class="cat-brand" href="/" aria-label="ZoeBrick home"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>`;
 const largePhotoSets = new Set(largePhotos);
+const r2PhotoSets = new Set(r2Photos);
+const r2Origin = 'https://pub-65d467cdd2d949f789ca2a093096b2d1.r2.dev';
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -339,7 +342,8 @@ function zoomLink(href, content) {
 function setPhoto(item) {
   const { product: { set }, image } = item;
   if (!image.primary) return art(item, true);
-  const large = largePhotoSets.has(set) ? `/product-images/${set}.jpg${assetVersion}` : image.primary;
+  const large = r2PhotoSets.has(set) ? `${r2Origin}/large/${set}.webp${assetVersion}`
+    : largePhotoSets.has(set) ? `/product-images/${set}.jpg${assetVersion}` : image.primary;
   return `<div class="set-photo">${zoomLink(large, art(item, true))}</div>`;
 }
 
