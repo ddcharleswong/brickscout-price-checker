@@ -54,7 +54,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Product detail views with source links and price evidence
 - “Cheapest” means the lowest price in GBP that is not marked sold out and was checked in the last 30 days. LEGO’s official RRP counts until Brickset lists the set as retired. A set with no such price still shows its lowest recorded price, without the badge. Cards leave out sold-out and old prices that look cheaper than the cheapest one; set pages list them below the price scale
 - Product cards lead with the cheapest current price and show only the shop, its market and the price in its original currency in each row. Set pages hold check dates, stock and source types. No cross-currency savings are inferred
-- Set pages show one interactive GBP price history chart with a series for each recorded market, native prices and links to recorded checks.
+- Set pages show an interactive price history chart of the lowest price in one market at a time, in its own currency, with LEGO's full price for comparison.
 - Browser-local watchlist and demo price alerts
 - Responsive desktop and mobile layouts
 
@@ -257,6 +257,10 @@ or check dates. Rows with missing or invalid dates stay in the source file and a
 Price history combines verified, dated, HTTPS-linked checks from the price file,
 catalogue offers and the LEGO UK official snapshot. Duplicate copies of the
 same dated amount count once per seller and market.
+
+A line marks LEGO's full price, taken from LEGO's own store in that market. It is
+left out when every recorded LEGO price could be a sale price: only the unmarked
+daily UK file has one, or another shop lists a full price over 3% higher.
 
 Set pages show one market at a time, in its own currency. The line is the lowest
 price a buyer could find: each shop's price holds until its next check, so checking
