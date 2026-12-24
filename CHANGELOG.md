@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.97 — 2026-12-24
+
+- Updated the Amazon UK price for 31215 Vincent van Gogh – Sunflowers from £117.99 to £114.99, from Charles’s screenshot. Bumped the asset query to `?v=20261224t` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #124](https://github.com/ddcharleswong/brickscout-price-checker/pull/124)
+
 ## v2.4.96 — 2026-12-24
 
 - Updated the Amazon UK price for 31218 Japanese Cherry Blossom Landscape from £70.99 to £94.99, from Charles’s screenshot.
