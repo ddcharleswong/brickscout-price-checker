@@ -58,5 +58,45 @@
     "amount": 35.99,
     "currency": "GBP",
     "checkedDate": "2026-12-24"
+  },
+  "31220": {
+    "amount": 125.00,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "76330": {
+    "amount": 54.95,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "67006": {
+    "amount": 82.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "43018": {
+    "amount": 68.95,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "21067": {
+    "amount": 190.00,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "67012": {
+    "amount": 140.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "40824": {
+    "amount": 14.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
+  },
+  "72154": {
+    "amount": 149.98,
+    "currency": "GBP",
+    "checkedDate": "2026-12-24"
   }
 }
