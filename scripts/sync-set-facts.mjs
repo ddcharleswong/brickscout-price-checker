@@ -44,7 +44,7 @@ export function setFacts(products, { sets, inventories, inventory_minifigs: figu
       minifigs: parts || minifigs ? minifigs : undefined,
       // Boxes with several variants have no single piece count.
       pieces: !product.pieces && parts && !blindBox ? parts : undefined,
-      age: !product.age || product.age === '—' ? statedAge(guides[product.set]) : undefined,
+      age: !/\d/.test(product.age ?? '') ? statedAge(guides[product.set]) : undefined,
     };
     const known = Object.fromEntries(Object.entries(facts).filter(([, value]) => value !== undefined));
     return Object.keys(known).length ? [[product.set, known]] : [];

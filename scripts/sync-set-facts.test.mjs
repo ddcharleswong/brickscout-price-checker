@@ -8,7 +8,7 @@ test('set facts count minifigures by exact set number and leave unlisted sets un
   const product = (set, extra) => ({ set, theme: 'City', pieces: 10, age: '5+', ...extra });
   const facts = setFacts([
     product('100'), product('101'), product('102'), product('103', { theme: 'Collectible Minifigures', pieces: null }),
-    product('104', { pieces: null, age: '—' }), product('10'),
+    product('104', { pieces: null, age: 'Not verified' }), product('10'),
   ], {
     sets: [
       { set_num: '100-1', year: '2026', num_parts: '50' }, { set_num: '101-1', year: '2025', num_parts: '20' },
