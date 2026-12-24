@@ -171,18 +171,13 @@ function priceRowAttributes(winning, amazon = false) {
   return classes.length ? ` class="${classes.join(' ')}"` : '';
 }
 
-function priceSections(item, priceLabel, details, hasRecordedAmazonPrice) {
-  const { announcedRrpLabel, offerSourceLabel, publicOfferAvailability, isSellerPriceUrl, carousellSellerProfile,
+function priceSections(item, priceLabel, details) {
+  const { announcedRrpLabel, offerSourceLabel, isSellerPriceUrl, carousellSellerProfile,
     displayCheapest, freshAmazonPrice, amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut, formatPrice, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
   const amazon = amazonUkOffer(product.set);
   const fresh = freshAmazonPrice(amazon, asOf);
-  const catalogueOffers = [
-    { market: 'HK', source: product.hkSource, availability: product.hkAvailability, host: 'hobbydigi.com', seller: 'HobbyDigi' },
-    { market: 'TW', source: product.twSource, availability: product.twAvailability, host: 'bidbuy4u.com.tw', seller: 'BidBuy4U' },
-  ].filter(({ source, host }) => isSellerPriceUrl(source) &&
-    new URL(source).hostname.replace(/^www\./, '') === host);
   const rows = prices.map((price) => {
     const winning = winner?.offer === price;
     const gbp = amountInGbp(price, exchangeRates.rates);
@@ -209,23 +204,20 @@ ${price.checkedDate ? `<small>${checkedTime(price.checkedDate)}</small>` : ''}
 ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>` : ''}</li>` };
   });
   if (product.status === 'Announced' && prices.length === 1 && prices[0].announcedLaunch &&
-      prices[0].sourceType === 'official-rrp' && !amazon.price && !catalogueOffers.length) {
+      prices[0].sourceType === 'official-rrp' && !amazon.price) {
     return { section: `<section><h2>Announced price</h2><ul class="detail-panel static-prices">${rows[0].html}</ul></section>` };
   }
   const amazonWins = Boolean(winner?.amazon);
-  if (amazon.price || !hasRecordedAmazonPrice) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: Boolean(amazon.price), displayGbp: fresh?.amount,
-    html: `<li${priceRowAttributes(amazonWins, true)}><strong>${amazon.price ? priceLabel(amazon.price) : 'See price on Amazon'}</strong>
+  // Only shops with a recorded price get a row.
+  if (amazon.price) rows.push({ winning: amazonWins, gbp: fresh?.amount, priced: true, displayGbp: fresh?.amount,
+    html: `<li${priceRowAttributes(amazonWins, true)}><strong>${priceLabel(amazon.price)}</strong>
 ${marketLabel('UK')} · Amazon UK
 ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 <div>${amazonButton(amazon)}</div></li>`,
   });
 
-  // Some catalogue records have sourced stock information without a dated price.
-  for (const { market, source, availability: rawStatus, seller } of catalogueOffers) {
-    const availability = publicOfferAvailability(rawStatus);
-    if (!availability || prices.some((price) => price.marketId === market &&
-      (price.seller === seller || price.sellerUrl === source))) continue;
-    rows.push({ html: `<li><strong>Price unavailable</strong>${marketLabel(market)} · ${link(source, seller)}</li>` });
+  if (!rows.length) {
+    return { section: '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>' };
   }
 
   // The shared comparison can prefer confirmed retail within 1%.
@@ -248,7 +240,7 @@ ${unpriced.length ? plainList(unpriced) : ''}`
     : plainList(rows);
   const { date, rates, source } = exchangeRates;
   return {
-    section: `<section><h2>Prices by market<sup class="fx-ref"><a href="#fx-note" aria-label="Exchange rate note">*</a></sup></h2>${prices.length ? '' : '<p>No dated prices recorded</p>'}
+    section: `<section><h2>Prices by market<sup class="fx-ref"><a href="#fx-note" aria-label="Exchange rate note">*</a></sup></h2>
 ${priceList}</section>`,
     footnote: `<p class="fx-note fx-footnote" id="fx-note">* Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p>`,
   };
@@ -445,8 +437,7 @@ function setPage({
     }));
   const { section: marketPrices, footnote = '' } = unconfirmed
     ? { section: `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` }
-    : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails,
-      prices.some(({ seller }) => seller === 'Amazon UK'));
+    : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails);
   const videos = setVideos(product);
   const legacyVideos = productVideos(videos,
     rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich));
