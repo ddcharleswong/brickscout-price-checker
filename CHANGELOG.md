@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.83 — 2026-12-24
+
+- At Charles’s request, imported 1,462 observations from the 24 December update of the Hermes `zoebrick-prices.csv` and added two Taiwan sources. LCS TW is recorded under its existing name, LEGO Authorized Store Taiwan (LCSTW), with 452 rows. Yellow Brick DB lists Coupang Taiwan’s prices, so its 384 rows are labelled “Coupang Taiwan (Yellow Brick DB)” and link to the set’s page there. The other rows are BidBuy4U (411), LEGO UK (121), John Lewis (64), Smyths Toys (23), Hamleys (5) and Argos (2). Only new or changed prices and stock were appended. LEGO UK sale prices were checked against LEGO’s sale page, or recorded as sold out when the CSV marked the set unavailable. BidBuy4U, LCSTW and John Lewis stock flags are used because spot checks matched the shops. Left out every HobbyDigi row because the prices match the regular prices recorded in November, not the special prices. Also left out new prices for sets that launch in 2027, Argos stock flags (pre-orders are marked out of stock), 5 Coupang prices no longer on the Yellow Brick DB list, 2 unconfirmed LEGO UK changes (10474 and 42199) and 2 LCSTW prices (75367 and 76337). Bumped the asset query to `?v=20261224f` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #110](https://github.com/ddcharleswong/brickscout-price-checker/pull/110)
+
 ## v2.4.82 — 2026-12-24
 
 - After Hostinger reported 18 vulnerable dependencies, pinned patched versions through npm overrides: ws 8.23.4 (was 8.23.1), undici 8.14.1 (was 8.13.1) and postcss-selector-parser 7.2.1 (was 7.1.6). Wrangler, Miniflare and the Cloudflare Vite plugin still pin the older ws and undici. These are build and development tools; none is in the pages visitors load. Bumped the asset query to `?v=20261224e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #109](https://github.com/ddcharleswong/brickscout-price-checker/pull/109)
