@@ -6,7 +6,7 @@ import { retirementStatus } from '@/lib/retirement-status';
 import { setPath } from '@/app/set-path';
 import { assetVersion } from '@/app/catalogue-config';
 import exchangeRates from '@/data/exchange-rates.json';
-import { displayOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
+import { canBeCheapest, displayOfferGbp, sortOffersByPrice } from '@/lib/cheapest-offer';
 import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
 import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
@@ -119,12 +119,15 @@ function computeCardPrices(p: Product, asOf: string) {
   const amazonPrice = amazon.price && !cheapest?.amazon
     ? { ...amazon, price: amazon.price }
     : undefined;
+  // Leave out sold-out and old prices that would look cheaper than the cheapest current one.
   const offers = deduplicatePrices(prices, featured).flatMap((row) => {
+    const gbp = displayOfferGbp(row, exchangeRates.rates, asOf);
+    if (cheapest?.current && gbp !== undefined && gbp < cheapest.amountGbp && !canBeCheapest(row, asOf)) return [];
     const url = row.sellerUrl ?? (row.offerEnds ? row.source : undefined);
     if (!isSellerPriceUrl(url) && !(row.offerEnds && isSourceUrl(url))) return [];
     return [{
       offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds) },
-      gbp: displayOfferGbp(row, exchangeRates.rates, asOf),
+      gbp,
       related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale ||
         isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability)),
     }];
@@ -216,7 +219,7 @@ function CardPrices({ prices, related = false, gift = false }: {
       <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)}>
         <strong>{formatPrice(featured.amount, featured.currency)}</strong>
         <small>{featured.marketId} · {featured.seller}</small>
-        {cheapest && <span className="cheapest-badge">Cheapest</span>}
+        {cheapest?.current && <span className="cheapest-badge">Cheapest</span>}
       </SourceLink>
     </div>
   );
