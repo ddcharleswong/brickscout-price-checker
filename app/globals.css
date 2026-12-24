@@ -527,6 +527,22 @@ small, sub, sup { font-size: var(--text-small); }
 .static-pagination [aria-current] { background: var(--blue); border-color: var(--blue); color: white; }
 .static-set-intro { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 28px; align-items: center; margin-block: 24px; }
 .static-set-intro .product-art { height: clamp(220px, 35vw, 360px); border-radius: var(--radius-panel); }
+/* Set photos open in a full-size viewer. */
+.set-photo, .set-photo-zoom { position: relative; }
+.set-photo-zoom { display: block; width: 100%; height: 100%; min-height: 0; cursor: zoom-in; }
+.set-photo-hint { position: absolute; right: 10px; bottom: 10px; padding: 5px 9px; border-radius: var(--radius-inset); background: rgb(20 33 61 / 85%); color: white; font-size: var(--text-small); font-weight: 700; }
+.set-photo-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 56px 16px; border: 0; background: transparent; }
+.set-photo-dialog[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.set-photo-dialog::backdrop { background: rgb(10 14 24 / 90%); }
+.set-photo-dialog img { width: 100%; height: 100%; object-fit: contain; }
+.set-photo-dialog button { position: absolute; width: 44px; height: 44px; border: 0; border-radius: 50%; background: white; color: #14213d; font-size: 28px; line-height: 1; }
+.set-photo-dialog button:focus-visible { outline: 3px solid #7ab8ff; outline-offset: 2px; }
+.set-photo-dialog [hidden] { display: none; }
+.set-photo-close { top: 8px; right: 12px; }
+.set-photo-previous { left: 12px; top: calc(50% - 22px); }
+.set-photo-next { right: 12px; top: calc(50% - 22px); }
+.set-photo-count { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; color: white; text-align: center; pointer-events: none; }
+html:has(.set-photo-dialog[open]) { overflow: hidden; }
 .static-art { --theme: #dbe6f5; height: 100%; }
 .static-art img { background-position: center; background-repeat: no-repeat; background-size: contain; }
 .static-page .static-art .missing-art { inset: 0; width: auto; height: auto; padding: 10px; color: var(--muted); font-size: var(--text-small); box-shadow: none; }
@@ -620,7 +636,7 @@ small, sub, sup { font-size: var(--text-small); }
 
 
 @media (max-width: 620px) {
-  .static-set-intro { grid-template-columns: 1fr; gap: 10px; }
+  .static-set-intro { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 
 /* Cookie controls shared by React and the static pages */

@@ -789,7 +789,7 @@ const baseProducts: Product[] = [
     name: 'Lego 72154 Iconic Trainer Moments Poké Ball',
     theme: 'Pokémon',
     pieces: null,
-    age: '—',
+    age: '18+',
     rrp: 229.99,
     price: 229.99,
     retailer: 'Reported UK RRP',
