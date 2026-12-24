@@ -51,6 +51,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
+- “Cheapest” means the lowest price in GBP that is not marked sold out and was checked in the last 30 days. LEGO’s official RRP counts until Brickset lists the set as retired. A set with no such price still shows its lowest recorded price, without the badge. Cards leave out sold-out and old prices that look cheaper than the cheapest one; set pages list them below the price scale
 - Product cards lead with the cheapest current price and show only the shop, its market and the price in its original currency in each row. Set pages hold check dates, stock and source types. No cross-currency savings are inferred
 - Set pages show one interactive GBP price history chart with a series for each recorded market, native prices and links to recorded checks.
 - Browser-local watchlist and demo price alerts
@@ -171,7 +172,8 @@ Every set page lists Theme, Pieces, Age, Release and Minifigures. Facts missing
 from the catalogue come from `data/set-facts.json`. Regenerate it after adding
 sets with `node scripts/sync-set-facts.mjs`, which reads Rebrickable’s public
 CSVs by exact set number and takes ages from ZoeBrick’s own set guides. A
-minifigure count of 0 means the listed inventory has none. A dash means the fact
+minifigure count of 0 means the listed inventory has none. DUPLO
+figures are not counted there, so a DUPLO count of 0 is left out. A dash means the fact
 is not known yet, as with 2027 sets that have no inventory.
 
 `data/set-large-photos.json` lists the sets whose original
