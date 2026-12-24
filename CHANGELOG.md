@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.95 — 2026-12-24
+
+- Updated the Amazon UK price for 40815 Birthday Party Cake from £9.99 to £10.00, from Charles’s screenshot, and linked its button straight to the Amazon product.
+- Rechecked the Amazon UK price of 11383 Mayor Manor, still £60.00, and linked its button straight to the Amazon product.
+- Linked the 77256 Time Machine from Back to the Future button straight to the Amazon product. Every set with an Amazon price now has a direct link.
+- Removed the Amazon UK price of £115 for 75453 Offworld Sandcrawler and Mudhorn. Charles’s screenshot shows Amazon has no main offer for it now, only “See All Buying Options”. Recorded the product code for when a price returns.
+- Bumped the asset query to `?v=20261224r` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #122](https://github.com/ddcharleswong/brickscout-price-checker/pull/122)
+
 ## v2.4.94 — 2026-12-24
 
 - Removed the Amazon UK price of £100 for 72037 Mario & Standard Kart. Charles’s screenshot shows Amazon has no main offer for it now, only “See All Buying Options”, but the site still marked it Cheapest. HobbyDigi is now the cheapest shop. Recorded the Amazon product code for when a price returns. Bumped the asset query to `?v=20261224q` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #121](https://github.com/ddcharleswong/brickscout-price-checker/pull/121)
