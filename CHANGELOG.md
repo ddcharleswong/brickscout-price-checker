@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.86 — 2026-12-24
+
+- At Charles’s request, imported 1,283 Hong Kong prices from Kidsland, the LEGO Certified Store, from the 24 December update of the Hermes `zoebrick-prices.csv`. 1,173 sets had no Kidsland price before; the other 110 replace checks from 14 November, all at the same price. 558 are recorded as sold out, following the CSV. The CSV has the price Kidsland charges, which is 5% off the full price on most sets, so `legoFullPrice` no longer takes a Kidsland price as LEGO’s full price unless a full price was recorded with it. Kidsland’s site refused automated requests, so stock was not checked against it, and sets without a recorded product page link to its product list. Left out 574 set numbers that are not in the catalogue. Bumped the asset query to `?v=20261224i` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #113](https://github.com/ddcharleswong/brickscout-price-checker/pull/113)
+
 ## v2.4.85 — 2026-12-24
 
 - At Charles’s request, added LEGO’s full price as a line on the price history chart, so visitors can see how far below it the lowest price is. The tooltip and the summary sentence give the difference. The price comes from LEGO’s own store in each market. It is left out when it could be a sale price: the daily UK file does not mark sales, so 43258 at £53.99 would have looked like the full price while John Lewis asks £64.99. Bumped the asset query to `?v=20261224h` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #112](https://github.com/ddcharleswong/brickscout-price-checker/pull/112)

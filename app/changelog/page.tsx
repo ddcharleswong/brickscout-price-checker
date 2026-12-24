@@ -95,6 +95,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.86</p>
+        <h2>More Hong Kong prices from Kidsland</h2>
+        <p style={bodyStyle}>
+          We added or updated prices for 1,283 sets from Kidsland, the LEGO Certified Store
+          in Hong Kong. Sets it lists as sold out are marked.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.83</p>
         <h2>More Taiwan prices and a UK update</h2>
         <p style={bodyStyle}>
