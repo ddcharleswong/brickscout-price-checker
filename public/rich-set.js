@@ -10,6 +10,7 @@ gallery.addEventListener('click', (event) => {
   main.width = preview.width;
   main.height = preview.height;
   main.src = thumbnail.href;
+  gallery.querySelector('.set-photo-zoom').href = thumbnail.href;
   gallery.querySelector('[aria-current]')?.removeAttribute('aria-current');
   thumbnail.setAttribute('aria-current', 'true');
 });

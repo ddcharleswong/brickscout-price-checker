@@ -16,6 +16,8 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
+import largePhotos from '../data/set-large-photos.json' with { type: 'json' };
+import setFacts from '../data/set-facts.json' with { type: 'json' };
 
 const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
 const site = getSiteUrl();
@@ -30,6 +32,7 @@ const staticFooter = renderToStaticMarkup(createElement(SiteFooter, {
   staticPage: true,
 }));
 const homeLogo = `<a class="cat-brand" href="/" aria-label="ZoeBrick home"><img src="/zoebrick-logo.png${assetVersion}" width="144" height="43" alt="ZoeBrick"></a>`;
+const largePhotoSets = new Set(largePhotos);
 const pageSize = 48;
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
@@ -329,9 +332,20 @@ function galleryImage({ src, width, height, alt }, loading) {
   return `<img src="${escape(src + assetVersion)}" width="${width}" height="${height}" alt="${escape(alt)}" loading="${loading}">`;
 }
 
+function zoomLink(href, content) {
+  return `<a class="set-photo-zoom" href="${escape(href)}" title="Enlarge photo">${content}<span class="set-photo-hint" aria-hidden="true">Enlarge</span></a>`;
+}
+
+function setPhoto(item) {
+  const { product: { set }, image } = item;
+  if (!image.primary) return art(item, true);
+  const large = largePhotoSets.has(set) ? `/product-images/${set}.jpg${assetVersion}` : image.primary;
+  return `<div class="set-photo">${zoomLink(large, art(item, true))}</div>`;
+}
+
 function setGallery(images) {
   return `<section class="set-gallery" aria-label="Set photos">
-<div class="set-gallery-main">${galleryImage(images[0], 'eager')}</div>
+<div class="set-gallery-main">${zoomLink(images[0].src + assetVersion, galleryImage(images[0], 'eager'))}</div>
 <div class="set-gallery-thumbnails">${images.map((image, index) =>
     `<a href="${escape(image.src + assetVersion)}"${index === 0 ? ' aria-current="true"' : ''}>${galleryImage(image, 'lazy')}</a>`,
   ).join('')}</div></section>`;
@@ -382,13 +396,14 @@ function setPage({
   path, metadata, recordedRelease, recordedFact, publicSetStatus, isSourceUrl, setName, rich,
 }) {
   const { product, image, prices } = item;
-  const { formatPrice, publicOfferAvailability, currentPriceRows, asOf } = offerDetails;
+  const { publicOfferAvailability, currentPriceRows, asOf } = offerDetails;
   const currentPrices = currentPriceRows(prices, asOf);
   const unconfirmed = product.status === 'Unconfirmed';
   const recordedSources = [...trends.values()].flat(2).flatMap(({ points }) => points);
   const gift = product.status === 'Gift with purchase';
   const theme = recordedFact(product.theme);
-  const pieces = product.pieces?.toLocaleString('en-GB');
+  const recorded = setFacts[product.set] ?? {};
+  const pieces = (product.pieces || recorded.pieces)?.toLocaleString('en-GB');
   const name = recordedFact(setName(product));
   const identity = ['LEGO', product.set, name].filter(Boolean).join(' ');
   const description = [
@@ -396,27 +411,17 @@ function setPage({
     theme && `The theme is ${theme}.`,
     pieces && `Piece count is ${pieces}.`,
   ].filter(Boolean).join(' ');
-  const { lowest } = metadata;
-  const checkedDate = lowest && verifiedObservationDate(lowest);
-  const priceKind = lowest?.sourceType === 'official-rrp' ? 'list price' : 'price';
-  const lowestAmount = lowest && formatPrice(lowest.amount, lowest.currency);
-  const summaryPrice = lowest?.announcedLaunch && isSourceUrl(lowest.sellerUrl)
-    ? link(lowest.sellerUrl, lowestAmount)
-    : escape(lowestAmount ?? '');
-  const summary = lowest
-    ? `The lowest recorded ${priceKind} for ${escape(identity)} is ${summaryPrice} at ${escape(lowest.seller)}${checkedDate ? ` (checked ${checkedTime(checkedDate)})` : ''}.`
-    : `No recorded price is currently available for ${escape(identity)}.`;
   const facts = [
     ['Theme', theme],
     ['Pieces', pieces],
-    ['Age', recordedFact(product.age)],
-    ['Release', recordedRelease(product.release)],
-    ['Minifigures', product.minifigs],
-    ['Official exclusive', product.exclusive === true ? 'Yes' : undefined],
-    ['Last checked', gift || unconfirmed ? product.checked : undefined],
-  ];
+    ['Age', recordedFact(product.age) ?? recorded.age],
+    ['Release', recordedRelease(product.release) ?? recorded.year],
+    ['Minifigures', product.minifigs ?? recorded.minifigs],
+  ].map(([label, value]) => [label, value ?? '—']);
+  if (product.exclusive === true) facts.push(['Official exclusive', 'Yes']);
+  if ((gift || unconfirmed) && product.checked) facts.push(['Last checked', product.checked]);
   const notes = typeof product.notes === 'string' ? product.notes.trim() : '';
-  const status = publicSetStatus(product.status);
+  const status = publicSetStatus(product.status, product.release, asOf);
   const related = category.items.filter(({ product: other }) => other.set !== product.set).slice(0, 6);
   const review = setReviews[product.set];
   const offers = currentPrices.filter(({ announcedLaunch }) => product.status !== 'Announced' || !announcedLaunch)
@@ -460,12 +465,11 @@ ${jsonLd({
 ${legacyYoutube.concat(rich.youtubeVideos).map(({ title, videoId }) => jsonLd({
     '@type': 'VideoObject', name: title, thumbnailUrl: videoThumbnail(videoId), embedUrl: videoEmbed(videoId),
   })).join('')}` : '',
-    body: `<div class="static-set-intro">${rich ? setGallery(rich.images) : art(item, true)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
-${unconfirmed ? '' : `<p class="static-muted">${summary}</p>`}
+    body: `<div class="static-set-intro">${rich ? setGallery(rich.images) : setPhoto(item)}<div><p class="static-set-kicker">Set #${product.set} · ${escape(product.theme)}</p><h1>${escape(product.name)}</h1>
 ${status ? `<div class="detail-badges"><span>${escape(status)}</span></div>` : ''}
-<dl class="detail-panel static-facts">${facts.filter(([, value]) => value != null && value !== '').map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+<dl class="detail-panel static-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
 <button class="static-watchlist" type="button" data-watchlist-set="${escape(product.set)}" aria-pressed="false" disabled>Add to watchlist</button>
-<script src="/set-watchlist.js${assetVersion}" defer></script></div></div>
+<script src="/set-watchlist.js${assetVersion}" defer></script>${rich || image.primary ? `<script src="/set-photos.js${assetVersion}" defer></script>` : ''}</div></div>
 ${!rich && legacyVideos ? `<section><h2>Product videos</h2><div class="static-videos">${legacyVideos}</div></section>` : ''}
 ${gift && notes ? `<section><h2>Purchase conditions</h2><p>${escape(notes)}</p></section>` : ''}
 ${product.status === 'Announced' && notes ? `<section><h2>Announcement details</h2><p>${escape(notes)} ${isSourceUrl(product.source) ? link(product.source, 'Product and price source') : ''}</p></section>` : ''}

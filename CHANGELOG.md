@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.79 — 2026-12-24
+
+- At Charles’s request, tidied the set pages. Removed the “lowest recorded price” sentence under the title. “Upcoming”, “Coming soon”, “Pre-order” and “Announced” badges now disappear once the recorded release date arrives; they were typed in by hand and never checked against the date. Every page lists Theme, Pieces, Age, Release and Minifigures, with a dash when a fact is unknown and the year when no exact release date is recorded. Release years, minifigure counts for 1,680 sets and 15 missing piece counts come from Rebrickable, and 73 ages from ZoeBrick’s own set guides (`data/set-facts.json`). Clicking a photo opens a full-screen viewer. It uses the Cloudflare gallery photos for 332 sets and the original JPEGs, which the build now keeps, for 1,038 more. Added the 18+ age printed on the 72154 box, and stopped set pages with a gallery from running wider than a phone screen. Bumped the asset query to `?v=20261224b` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #106](https://github.com/ddcharleswong/brickscout-price-checker/pull/106)
+
 ## v2.4.78 — 2026-12-24
 
 - At Charles’s request, product and related-set cards show only the shop and price in each row again, as set in [PR #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19). Removed the check dates, “Official RRP”, “Official store” and “Out of stock” labels that later changes had added. Set pages still show them. A new test checks every price row on every card. Bumped the asset query to `?v=20261224a` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #105](https://github.com/ddcharleswong/brickscout-price-checker/pull/105)
