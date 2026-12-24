@@ -764,7 +764,7 @@ test('a current Amazon UK price is visible once on listing and related cards', (
 });
 
 test('sets whose Amazon UK main price is gone show no Amazon offer, even with a product code', () => {
-  for (const set of ['72037', '75453']) {
+  for (const set of ['21034', '72037', '75453']) {
     const p = products.find((product) => product.set === set);
     for (const Card of [ProductCard, RelatedSetCard]) {
       const card = renderToStaticMarkup(React.createElement(Card, { p, asOf: '2026-12-24' }));
@@ -809,7 +809,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224r"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224s"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

@@ -41,7 +41,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261224r/);
+  assert.match(home, /og-zoebrick\.png\?v=20261224s/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -91,19 +91,12 @@ test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclu
   assert.match(mrsClaus, /\{"date":"2026-11-28","amount":43\.99,"seller":"LEGO UK"\}/);
   // The Entertainer’s £65 price sold out on 22 December, so the next shop takes over.
   assert.match(detail('31389'), /\{"date":"2026-12-22","amount":69\.99,"seller":"Costco UK"\}/);
-  const london = detail('21034');
-  const londonRows = priceRows(london);
-  const londonAmazon = londonRows.find((row) => row.includes('Amazon UK'));
-  const amazonAge = (timestamp - Date.parse(ownerPrices['21034'].checkedDate)) / 86_400_000;
-  assert.ok(londonAmazon?.includes('£26.00 GBP'));
-  if (amazonAge <= 14) {
-    assert.equal(londonRows[0], londonAmazon);
-    assert.match(londonAmazon, /cheapest-badge/);
-  } else {
-    assert.notEqual(londonRows[0], londonAmazon);
-    assert.doesNotMatch(londonAmazon, /cheapest-badge/);
-  }
-  assert.doesNotMatch(descriptions(london), /£26\.00/);
+  // Amazon has no main price for London, so its page must not list Amazon.
+  assert.ok(priceRows(detail('21034')).every((row) => !row.includes('Amazon UK')));
+  const landscapeAmazon = priceRows(detail('31218')).find((row) => row.includes('Amazon UK'));
+  assert.ok(landscapeAmazon?.includes('£94.99 GBP'));
+  const amazonAge = (timestamp - Date.parse(ownerPrices['31218'].checkedDate)) / 86_400_000;
+  if (amazonAge > 14) assert.doesNotMatch(landscapeAmazon, /cheapest-badge/);
 });
 
 test('the shipped homepage renders the shop filters before JavaScript runs', () => {

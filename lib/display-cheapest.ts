@@ -15,6 +15,17 @@ export function freshAmazonPrice(amazon: ReturnType<typeof amazonUkOffer>, asOf 
     : undefined;
 }
 
+// An Amazon price over 14 days old cannot win, but it keeps its place by amount.
+// It has no place if it would look cheaper than the current cheapest price.
+export function amazonSortGbp(
+  amazon: ReturnType<typeof amazonUkOffer>, cheapest: { amountGbp: number; current: boolean } | undefined, asOf = displayBuildDate,
+) {
+  const fresh = freshAmazonPrice(amazon, asOf);
+  if (fresh) return fresh.amount;
+  const amount = amazon.price?.currency === 'GBP' ? amazon.price.amount : undefined;
+  return amount !== undefined && cheapest?.current && amount >= cheapest.amountGbp ? amount : undefined;
+}
+
 export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate, retailTolerance?: number) {
   const amazon = amazonUkOffer(set);
   const price = freshAmazonPrice(amazon, asOf);
