@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { londonCalendarDate, recordedRelease, upcomingReleaseGroups } from '../lib/monthly-releases.mjs';
+import { isReleased, londonCalendarDate, newReleases, recordedRelease } from '../lib/monthly-releases.mjs';
 import bricksetMonthly from '../data/brickset-monthly-releases.json' with { type: 'json' };
 import { loadCatalogueData } from './catalogue-assets.mjs';
 
@@ -21,47 +21,32 @@ test('London midnight rolls over even when the UTC calendar day has not changed'
   assert.equal(londonCalendarDate(new Date('2027-05-31T23:00:00Z')), '2027-06-01');
 });
 
-test('December releases sort by day and set number and retain January for rollover', () => {
+test('sets still to come are listed soonest first, then the last 30 days of releases', () => {
+  const set = (id, release, month = '') => ({ set: id, release, month });
   const products = [
-    { set: '8', release: 'December 2026', month: '' },
-    { set: '10', release: '2 Dec 2026', month: '' },
-    { set: '9', release: 'Ships by 2 Dec 2026', month: '' },
-    { set: '11', release: '1 Dec 2026', month: '' },
-    { set: '12', release: '1 January 2027', month: '' },
+    set('later', '1 March 2027'), set('month-only', 'January 2027'), set('soon-a', '1 January 2027'), set('soon-b', '1 Jan 2027'),
+    set('out-first', '2 Dec 2026'), set('out-last', '23 Dec 2026'), set('old', '23 Nov 2026'), set('edge', '24 Nov 2026'),
+    set('undated', '2026'),
   ];
-  const december = upcomingReleaseGroups(products, '2026-12');
-  assert.deepEqual(december.map(({ heading }) => heading), ['December 2026', 'January 2027']);
-  assert.deepEqual(december[0].products.map(({ set }) => set), ['11', '9', '10', '8']);
-  assert.deepEqual(upcomingReleaseGroups(products, '2027-01'), december.slice(1));
+  const ids = (asOf) => newReleases(products, asOf).map((product) => product.set);
+  assert.deepEqual(ids('2026-12-24'), ['soon-a', 'soon-b', 'month-only', 'later', 'out-last', 'out-first', 'edge']);
+  assert.deepEqual(ids('2027-01-01'), ['month-only', 'later', 'soon-a', 'soon-b', 'out-last', 'out-first']);
+  assert.deepEqual(ids('2027-04-01'), []);
+  assert.equal(isReleased(set('x', 'January 2027'), '2027-01-31'), false);
+  assert.equal(isReleased(set('x', 'January 2027'), '2027-02-01'), true);
+  assert.equal(isReleased(set('x', 'December 2026'), '2027-01-01'), true);
 });
 
-test('the bundled catalogue selects November, December and January on the London calendar', async () => {
+test('the homepage lists every announced set in the catalogue, whatever its month', async () => {
   const { catalogueBootstrap } = await loadCatalogueData('app/catalogue-bootstrap.ts');
-  const november = catalogueBootstrap('2026-11-30').newReleaseMonths;
-  assert.equal(november[0].heading, 'November 2026');
-  for (const set of ['11390', '21065', '43267', '76338', '76343', '21375']) {
-    assert.ok(november[0].products.some((product) => product.set === set), set);
-  }
-  const december = catalogueBootstrap('2026-12-01').newReleaseMonths;
-  assert.deepEqual(december, catalogueBootstrap('2026-12-02').newReleaseMonths);
-  assert.equal(december[0].heading, 'December 2026');
-  assert.deepEqual(december[0].products.map(({ set }) => set), ['40903', '6695501', '40904', '50028']);
-  assert.deepEqual(november.slice(1), december);
-  const january = catalogueBootstrap('2027-01-01').newReleaseMonths;
-  assert.equal(january[0].heading, 'January 2027');
-  const januarySets = january[0].products.map(({ set }) => set);
-  assert.equal(januarySets.length, 128);
+  const { releases } = catalogueBootstrap('2026-12-24');
+  const sets = releases.map(({ set }) => set);
   const bricksetJanuary = bricksetMonthly.releases.filter(({ launchDate }) => launchDate.startsWith('2027-01-'));
   assert.equal(bricksetJanuary.length, 125);
-  for (const { set } of bricksetJanuary) assert.ok(januarySets.includes(set), set);
-  for (const announced of ['71054', '11227', '42728']) {
-    assert.ok(januarySets.includes(announced), announced);
-    assert.ok(!bricksetJanuary.some(({ set }) => set === announced), announced);
-  }
-  assert.ok(december.every(({ products }) => products.every(({ status }) => status !== 'Unconfirmed')));
-  assert.ok(!december.some(({ products }) => products.some(({ set }) => set === '72365')));
-  const march = catalogueBootstrap('2027-03-01').newReleaseMonths;
-  assert.deepEqual(march.find(({ month }) => month === '2027-03').products
-    .filter(({ set }) => set === '67021').map(({ status }) => status), ['Announced']);
-  assert.deepEqual(december.filter(({ month }) => month >= '2027-01'), january);
+  for (const { set } of bricksetJanuary) assert.ok(sets.includes(set), set);
+  for (const set of ['71054', '11227', '42728', '67021', '40903', '6695501']) assert.ok(sets.includes(set), set);
+  assert.ok(!sets.includes('72365'), 'unconfirmed sets are left out');
+  assert.ok(sets.indexOf('67021') > sets.indexOf('42728') && sets.indexOf('40903') > sets.indexOf('67021'));
+  assert.ok(sets.indexOf('30739') > sets.indexOf('42728'), 'priced sets come first on the same date');
+  assert.deepEqual(newReleases(releases, '2026-12-24'), releases);
 });

@@ -52,6 +52,7 @@ const products = data.products.map(serializeProduct);
 const retiringProducts = data.retiringProducts.map(serializeProduct);
 const { setPath } = load('app/set-path.ts');
 const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts');
+const { bestDeals } = load('lib/best-deals.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 const { isCurrentOffer, currentPriceRows } = load('lib/display-date.ts');
@@ -241,7 +242,7 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
   assert.ok(!sets.has('10326'));
   const home = renderToStaticMarkup(React.createElement(Catalogue, { initial }));
   const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.match(nav, />All sets<\/button>.*>Retirement Tracker<\/button><a href="\/seasonal\/">Seasonal<\/a>.*>Watchlist <em>/);
+  assert.match(nav, />All sets<\/button><a href="\/categories\/">Categories<\/a><a href="\/seasonal\/">Seasonal<\/a>.*>Retirement Tracker<\/button>.*>Watchlist <em>/);
 
   const onWatch = () => {};
   const markup = renderToStaticMarkup(React.createElement(RetiringTab, {
@@ -595,7 +596,7 @@ test('long and short Carousell URLs for listing 1472242148 produce one BrickDeal
   }
 });
 
-test('the rendered homepage has the navigation controls and featured picks in order', () => {
+test('the rendered homepage has the navigation controls and sections', () => {
   const markup = renderToStaticMarkup(React.createElement(Catalogue, { initial: catalogueBootstrap() }));
   const header = markup.match(/<header\b[\s\S]*?<\/header>/)?.[0];
   assert.ok(header);
@@ -604,17 +605,69 @@ test('the rendered homepage has the navigation controls and featured picks in or
   assert.match(header, /aria-label="Toggle navigation"/);
   assert.match(header, /Retirement Tracker/);
   assert.match(header, /Watchlist/);
-  assert.match(markup, /<h1>Compare LEGO set prices<\/h1><p>Find prices from sellers in the UK, Hong Kong and Taiwan\.<\/p>/);
+  assert.match(markup, /<h1>Compare LEGO set prices<\/h1><p>Search by set number or name to compare prices from different sellers\.<\/p>/);
   assert.match(markup, /aria-label="Search catalogue"/);
+  assert.ok(markup.indexOf('aria-label="Search catalogue"') < markup.indexOf('class="best-deals"'));
   assert.match(markup, /<h2>Browse categories<\/h2>/);
   assert.match(markup, /<h2 id="new-releases-heading">New releases<\/h2>/);
   assert.match(markup, /<h2>All LEGO sets<\/h2>/);
   assert.match(markup, /aria-label="Sort products"/);
   assert.doesNotMatch(markup, /MARKET INTELLIGENCE|with the evidence attached|catalogue-stats|DATA UPDATE SUMMARY|What this catalogue contains|Taiwan category directory|2026 release source|How we verify data|Asking prices,|Confirmed on LEGO UK|data-source-link|featured-subtitle|SHOP BY LEGO SERIES|>CATALOGUE</);
-  const dots = markup.match(/<div class="featured-dots"[^>]*>([\s\S]*?)<\/div>/)?.[1];
-  assert.ok(dots);
-  assert.deepEqual([...dots.matchAll(/aria-label="Show Lego (\d+) /g)].map(([, set]) => set),
-    ['11390', '10307', '21323', '21375', '67006']);
+});
+
+test('the homepage deals are current UK prices well below LEGO’s full price', () => {
+  const asOf = '2026-12-24';
+  const { deals } = catalogueBootstrap(asOf);
+  assert.equal(deals.length, 4);
+  assert.equal(new Set(deals.map(({ product }) => product.theme)).size, 4);
+  const cleanPhotos = require('../data/clean-photos.json');
+  assert.ok(cleanPhotos.includes(deals[0].product.image));
+  for (const { product, amount, fullPrice, seller, checked, until } of deals) {
+    assert.ok(amount <= fullPrice * 0.8 && fullPrice >= 50, product.set);
+    assert.ok(checked >= '2026-12-17' && checked <= asOf && until >= asOf, product.set);
+    assert.ok(productPrices(products.find(({ set }) => set === product.set), asOf).some((row) =>
+      row.marketId === 'UK' && row.seller === seller && row.amount === amount), product.set);
+  }
+});
+
+test('deals leave out old, sold-out, member-only, small and unpriced offers', () => {
+  const asOf = '2026-12-24';
+  const row = (set, seller, amount, extra = {}) => ({
+    setNumber: set, marketId: 'UK', seller, sellerUrl: `https://www.${seller === 'LEGO UK' ? 'lego.com' : 'johnlewis.com'}/${set}`,
+    amount, currency: 'GBP', checkedDate: '2026-12-23', sourceType: 'retailer-ask', source: 'Test', ...extra,
+  });
+  const deal = (set, theme, amount, extra, full = 100) => ({
+    set, name: `Lego ${set} Test`, theme, color: '#000', image: null, rrp: null, price: null, offers: [],
+    observations: [
+      ...(full ? [row(set, 'LEGO UK', full, { sourceType: 'official-rrp', checkedDate: '2026-12-20' })] : []),
+      row(set, 'John Lewis', amount, extra),
+    ],
+  });
+  const pick = (list, clean = () => false) => bestDeals(list, asOf, clean).map(({ product }) => product.set);
+  const good = deal('900001', 'A', 60);
+  assert.deepEqual(pick([
+    good,
+    deal('900002', 'B', 50, { checkedDate: '2026-12-16' }),
+    deal('900003', 'C', 50, { availability: 'Sold out' }),
+    deal('900004', 'D', 50, { seller: 'Costco UK' }),
+    deal('900005', 'E', 10, {}, 20),
+    deal('900006', 'F', 50, {}, 0),
+    deal('900007', 'G', 81),
+    { ...deal('900008', 'H', 50), status: 'Unconfirmed' },
+  ]), ['900001']);
+  const better = deal('900009', 'A', 40);
+  const other = deal('900010', 'B', 55);
+  assert.deepEqual(pick([good, better, other]), ['900009', '900010']);
+  assert.deepEqual(pick([good, better, other], ({ set }) => set === '900010'), ['900010', '900009']);
+  assert.deepEqual(bestDeals([good], '2026-12-30', () => false).length, 1);
+  assert.deepEqual(bestDeals([good], '2026-12-31', () => false).length, 0);
+  const [timed] = bestDeals([deal('900011', 'A', 60, { offerEnds: '2026-12-26' })], asOf, () => false);
+  assert.equal(timed.until, '2026-12-26');
+});
+
+test('deals disappear when none are current', () => {
+  const markup = renderToStaticMarkup(React.createElement(Catalogue, { initial: { ...catalogueBootstrap(), deals: [] } }));
+  assert.doesNotMatch(markup, /best-deals/);
 });
 
 test('the Eiffel Tower product card links its recorded LEGO UK RRP', () => {
@@ -748,7 +801,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224j"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224k"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

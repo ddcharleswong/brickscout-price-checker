@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   Bell,
-  ChevronLeft,
   ChevronRight,
   ExternalLink,
   Info,
@@ -11,18 +10,16 @@ import {
   PackageSearch,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { ChristmasPageSnow, SeasonalDecoration } from '@/components/seasonal-decoration';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
-import { ProductCard, ProductArt, SourceLink, cardDiscount, cardPriceSortValue } from '@/components/product-card';
+import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
 import { seasonalAccentStyle } from '@/lib/seasonal.mjs';
-import { londonCalendarDate } from '@/lib/monthly-releases.mjs';
+import { isReleased, londonCalendarDate, newReleases } from '@/lib/monthly-releases.mjs';
+import { discountPercent } from '@/lib/deal-discount';
 import { formatPrice } from '@/lib/format-price';
-import { productPrices } from '@/lib/catalogue-price-observations';
-import { currentPriceRows } from '@/lib/display-date';
 import { countPriceRanges, facetedShopGroups, matchesShopFilter } from '@/lib/shop-filter';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
@@ -104,15 +101,22 @@ function catalogueFilter(
     matchesShopFilter(product, shops, priceRanges);
 }
 
+// The full list is at the bottom of the homepage.
+function scrollToCatalogue() {
+  window.requestAnimationFrame(() => {
+    document.getElementById('catalogue')?.scrollIntoView({ behavior: 'instant' });
+  });
+}
+
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
-    newReleaseMonths, featuredProducts, categoryImages, seasonal,
+    deals, categoryImages, seasonal,
   } = initial;
-  const [releaseMonth, setReleaseMonth] = useState<string>();
-  const [releasePage, setReleasePage] = useState({ month: '', limit: newReleasePageSize });
+  const [today, setToday] = useState<string>();
+  const [releaseLimit, setReleaseLimit] = useState(newReleasePageSize);
   useEffect(() => {
-    const update = () => setReleaseMonth(londonCalendarDate().slice(0, 7));
+    const update = () => setToday(londonCalendarDate());
     update();
     const timer = window.setInterval(update, 60_000);
     window.addEventListener('focus', update);
@@ -121,8 +125,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       window.removeEventListener('focus', update);
     };
   }, []);
-  const newReleases = newReleaseMonths.find(({ month }) => !releaseMonth || month >= releaseMonth);
-  const releaseLimit = newReleases?.month === releasePage.month ? releasePage.limit : newReleasePageSize;
+  const releases = useMemo(() => newReleases(initial.releases, today ?? initial.asOf), [initial.releases, initial.asOf, today]);
   const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -154,6 +157,9 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       setPage('retiring');
     } else if (window.location.hash === '#watchlist') {
       setPage('watchlist');
+    } else if (window.location.hash === '#catalogue') {
+      // The page returns to the top while it loads, which undoes the browser's own jump.
+      scrollToCatalogue();
     }
   }, []);
   useEffect(() => {
@@ -315,6 +321,15 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   };
+  const showPage = (next: typeof page) => {
+    setPage(next);
+    setMenuOpen(false);
+  };
+  const showAllSets = () => {
+    showPage('catalogue');
+    clearCatalogueFilters();
+    scrollToCatalogue();
+  };
   const toggleWatch = (set: string) =>
     setWatch((w) =>
       w.includes(set) ? w.filter((x) => x !== set) : [...w, set],
@@ -325,14 +340,17 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     : popularCategories;
   const categoryTile = (category: string, index: number) => {
     const prioritize = !isCategorySearch && index === 0;
-    const image = categoryImages[category];
+    // A new theme has no thumbnail until the category images are rebuilt.
+    const image = Object.hasOwn(categoryImages, category) ? categoryImages[category] : undefined;
     return (
       <a key={category} href={categoryHref(category)}>
-        {/* Thumbnails are already resized and encoded as static WebP assets. */}
-        {/* oxlint-disable-next-line next/no-img-element */}
-        <img src={image.path + assetVersion} alt={image.name}
-          width={image.width} height={image.height}
-          loading={prioritize ? "eager" : "lazy"} fetchPriority={prioritize ? "high" : undefined} />
+        {image && (
+          // Thumbnails are already resized and encoded as static WebP assets.
+          // oxlint-disable-next-line next/no-img-element
+          <img src={image.path + assetVersion} alt={image.name}
+            width={image.width} height={image.height}
+            loading={prioritize ? "eager" : "lazy"} fetchPriority={prioritize ? "high" : undefined} />
+        )}
         <span>{categoryLabel(category)}</span>
         <b>{categoryCounts[category]}</b>
       </a>
@@ -348,24 +366,23 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         <nav id="header-nav" className={menuOpen ? 'menu-open' : ''}>
           <button
             className={page === 'catalogue' ? 'active' : ''}
-            onClick={() => {
-              setPage('catalogue');
-              clearCatalogueFilters();
-            }}
+            onClick={showAllSets}
           >
             All sets
           </button>
-          <button
-            className={page === 'retiring' ? 'active' : ''}
-            onClick={() => setPage('retiring')}
-          >
-            {retirementTrackerLabel}
-          </button>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/categories/">Categories</a>
           {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
           <a href="/seasonal/">Seasonal</a>
           <button
+            className={page === 'retiring' ? 'active' : ''}
+            onClick={() => showPage('retiring')}
+          >
+            {retirementTrackerLabel}
+          </button>
+          <button
             className={page === 'watchlist' ? 'active' : ''}
-            onClick={() => setPage('watchlist')}
+            onClick={() => showPage('watchlist')}
           >
             Watchlist <em>{watch.length}</em>
           </button>
@@ -403,33 +420,19 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           </div>
         )}
       </header>
-      {page === 'catalogue' && !catalogueFiltering && (
-        <FeaturedCarousel
-          products={featuredProducts}
-          decoration={seasonal.map(({ id, active, accents }) => (
-            <SeasonalDecoration key={id} id={id} active={active} accents={accents} />
-          ))}
-          onBrowse={() => {
-            setQuery('');
-            document
-              .querySelector('.catalogue-shell')
-              ?.scrollIntoView();
-          }}
-        />
-      )}
       {page === 'catalogue' && (
         <>
           <section className="catalogue-hero">
             <div className="shell">
               <h1>Compare LEGO set prices</h1>
-              <p>Find prices from sellers in the UK, Hong Kong and Taiwan.</p>
+              <p>Search by set number or name to compare prices from different sellers.</p>
               <form onSubmit={(e) => e.preventDefault()}>
                 <Search size={20} />
                 <input
                   ref={searchInputRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search set number, product or theme"
+                  placeholder="Set number or name, e.g. Mona Lisa"
                   aria-label="Search catalogue"
                 />
                 <kbd>⌘ K</kbd>
@@ -462,6 +465,15 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 </li>
               </ul>
             </nav>
+          )}
+          {!catalogueFiltering && (
+            <BestDeals
+              deals={deals}
+              today={today}
+              decoration={seasonal.map(({ id, active, accents }) => (
+                <SeasonalDecoration key={id} id={id} active={active} accents={accents} />
+              ))}
+            />
           )}
           {!catalogueFiltering && seasonal.map(({ id, title, active, accents, copy, path, count, products }) => (
             <section key={id} className="seasonal-feature shell" aria-labelledby={id + '-feature-heading'}
@@ -511,33 +523,34 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 {categoryTiles.map(categoryTile)}
               </div>
               {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
-              <a className="all-categories-link" href="/categories/">All categories ({themes.length})</a>
+              <a className="all-categories-link" href="/categories/">All categories ({themes.length - 1})</a>
             </section>
           )}
-          {!catalogueFiltering && newReleases && (
+          {!catalogueFiltering && releases.length > 0 && (
             <section className="new-releases shell" aria-labelledby="new-releases-heading">
               <div className="category-heading">
                 <div>
-                  <span className="cat-kicker">{newReleases.heading.toUpperCase()}</span>
                   <h2 id="new-releases-heading">New releases</h2>
+                  <p>{releases.length} announced and just-released sets, coming soonest first.</p>
                 </div>
               </div>
               <div id="new-release-cards" className="product-grid">
-                {newReleases.products.slice(0, releaseLimit).map((p: Product) => (
+                {releases.slice(0, releaseLimit).map((p: Product) => (
                   <ProductCard
                     key={p.set}
                     p={p}
+                    release={{ released: isReleased(p, today ?? initial.asOf) }}
                     watched={watch.includes(p.set)}
                     onWatch={() => toggleWatch(p.set)}
                   />
                 ))}
               </div>
-              {releaseLimit < newReleases.products.length && (
+              {releaseLimit < releases.length && (
                 <button
                   className="clear new-releases-show-more"
                   type="button"
                   aria-controls="new-release-cards"
-                  onClick={() => setReleasePage({ month: newReleases.month, limit: releaseLimit + newReleasePageSize })}
+                  onClick={() => setReleaseLimit((limit) => limit + newReleasePageSize)}
                 >
                   Show more
                 </button>
@@ -823,120 +836,61 @@ function BricksetRetirement({
   ));
 }
 
-function FeaturedCarousel({
-  products,
-  decoration,
-  onBrowse,
-}: {
-  products: Product[];
+const dealDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// Intl's formatRange uses different spaces in Node and browsers, which breaks hydration.
+function checkedDates(deals: { checked: string }[]) {
+  const days = deals.map(({ checked }) => checked).sort((a, b) => a.localeCompare(b));
+  const first = days[0];
+  const last = days[days.length - 1];
+  const end = dealDay.format(new Date(last));
+  if (first === last) return end;
+  return first.slice(0, 7) === last.slice(0, 7)
+    ? `${Number(first.slice(8))}–${end}`
+    : `${dealDay.format(new Date(first))} – ${end}`;
+}
+
+function BestDeals({ deals, today, decoration }: {
+  deals: CatalogueBootstrap['deals'];
+  today?: string;
   decoration: ReactNode;
-  onBrowse: () => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (products.length < 2 || paused) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const timer = window.setInterval(() => {
-      if (!reducedMotion.matches) setIndex((i) => (i + 1) % products.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [products.length, paused]);
-  if (!products.length) return null;
-  const p = products[index];
-  const rrp = currentPriceRows(productPrices(p)).find((row) => row.sourceType === 'official-rrp');
+  // Hide a deal once its price check is a week old, even if the site was not rebuilt.
+  const current = deals.filter(({ until }) => !today || today <= until);
+  if (!current.length) return null;
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pause rotation when a child receives focus or the pointer enters the carousel.
-    <section
-      className="featured-hero"
-      aria-label="Featured products"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-          setPaused(false);
-      }}
-    >
+    <section className="best-deals" aria-labelledby="best-deals-heading">
       {decoration}
-      <div className="shell featured-inner">
-        <div className="featured-copy">
-          <span className="featured-kicker">
-            <Sparkles size={14} /> THIS WEEK’S FEATURED PICK
-          </span>
-          <div className="featured-slide" key={p.set}>
-            <p className="featured-theme">
-              {p.theme} · SET #{p.set}
-            </p>
-            <h2>{p.name}</h2>
-            <div className="featured-price">
-              <span>{rrp ? <SourceLink href={rrp.sellerUrl} target="_blank" rel="noreferrer">LEGO UK official price</SourceLink> : 'LEGO UK official price'}</span>
-              <strong>
-                {rrp
-                  ? formatPrice(rrp.amount, rrp.currency)
-                  : 'Price unverified'}
-              </strong>
-            </div>
-          </div>
-          <div className="featured-actions">
-            <a className="featured-primary" href={setPath(p)}>
-              View product <ChevronRight size={16} />
-            </a>
-            <button className="featured-secondary" onClick={onBrowse}>
-              Browse catalogue
-            </button>
-          </div>
-          <div className="featured-controls">
-            <button
-              aria-label="Previous featured product"
-              onClick={() =>
-                setIndex((i) => (i - 1 + products.length) % products.length)
-              }
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <div
-              className="featured-dots"
-              aria-label={`Slide ${index + 1} of ${products.length}`}
-            >
-              {products.map((item, i) => (
-                <button
-                  key={item.set}
-                  className={i === index ? 'active' : ''}
-                  aria-label={`Show ${item.name}`}
-                  aria-current={i === index ? 'true' : undefined}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-            <button
-              aria-label="Next featured product"
-              onClick={() => setIndex((i) => (i + 1) % products.length)}
-            >
-              <ChevronRight size={17} />
-            </button>
-            <span>
-              {String(index + 1).padStart(2, '0')} /{' '}
-              {String(products.length).padStart(2, '0')}
-            </span>
-          </div>
+      <div className="shell">
+        <div className="best-deals-heading">
+          <h2 id="best-deals-heading">Best LEGO deals right now</h2>
+          <p>Biggest UK savings on LEGO’s full price · checked {checkedDates(current)}</p>
         </div>
-        <a
-          className="featured-art"
-          href={setPath(p)}
-          aria-label={`View ${p.name}`}
-        >
-          <div className="featured-slide featured-image" key={p.set}>
-            <ProductArt
-              product={p}
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : undefined}
-            />
-          </div>
-          <span className="featured-art-label">
-            FEATURED SET <b>#{p.set}</b>
-          </span>
-        </a>
+        <ul className={current.length === 1 ? 'best-deals-single' : undefined}>
+          {current.map(({ product, amount, fullPrice, seller }, index) => {
+            const percent = discountPercent({ amount, fullPrice });
+            return (
+              <li key={product.set}>
+                <a href={setPath(product)}>
+                  <ProductArt product={product} loading="eager" fetchPriority={index === 0 ? 'high' : undefined} />
+                  <div className="best-deal-copy">
+                    <span className="best-deal-discount">{percent}% off</span>
+                    <h3>{product.name.replace(/^Lego \d+ /, '')}</h3>
+                    <p className="best-deal-set">{product.theme} · {product.set}</p>
+                    <p className="best-deal-price">
+                      <strong>{formatPrice(amount, 'GBP')}</strong>
+                      <span>at {seller}</span>
+                    </p>
+                    <p className="best-deal-saving">
+                      LEGO’s full price {formatPrice(fullPrice, 'GBP')} · save {formatPrice(fullPrice - amount, 'GBP')}
+                    </p>
+                    <span className="best-deal-action">Compare prices <ChevronRight size={16} /></span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

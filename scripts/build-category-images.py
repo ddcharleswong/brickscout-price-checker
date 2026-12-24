@@ -13,7 +13,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 30_000
-REPRESENTATIVES = {"Art": "31218"}
+REPRESENTATIVES = {
+    "Art": "31218", "Minecraft": "21276", "City": "60473", "Monkie Kid": "80066",
+    "VIDIYO": "43106", "Dragon Ball": "11390",
+}
 QUERY = """
 import { loadCatalogueData } from './scripts/catalogue-assets.mjs';
 const [{ products }, { catalogueThemes, matchesCategory, f1MatchedTerm }] = await Promise.all([
@@ -72,8 +75,14 @@ def main():
     counts = {}
     for theme, members in catalogue["categories"].items():
         counts[theme] = len(members)
+        def photo(number):
+            jpg = source / f"{number}.jpg"
+            if jpg.is_file() or theme not in REPRESENTATIVES:
+                return jpg
+            return next(iter(sorted(source.glob(f"{number}-*.webp"))), jpg)
+
         product = max(
-            (p for p in members if (source / f"{p['set']}.jpg").is_file()
+            (p for p in members if photo(p["set"]).is_file()
              and p["set"] == REPRESENTATIVES.get(theme, p["set"])),
             key=lambda p: (p["pieces"] or 0, int(p["set"])),
             default=None,
@@ -83,7 +92,7 @@ def main():
         if product:
             number = product["set"]
             name = product["name"]
-            width, height = thumbnail(source / f"{number}.jpg", destination)
+            width, height = thumbnail(photo(number), destination)
         else:
             number = None
             name = f"{theme} — no local set photo"

@@ -2,6 +2,18 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.88 — 2026-12-24
+
+- At Charles’s request, replaced the homepage’s featured carousel with “Best LEGO deals right now”. The carousel showed the same five hand-picked sets since 24 November, showed “Price unverified” for the first one, cropped the photos and was hidden on phones. The new section shows four sets at once, with the price, the shop, the discount and LEGO’s full price, and also appears on phones, below the search box and themes. The sets are chosen automatically at each build: the biggest UK discounts on LEGO’s full price among prices checked in the last 7 days, one per theme. Sold-out prices, Costco’s member prices and sets with a full price below £50 are left out. A deal hides itself once its price check is over 7 days old, even without a new build. Added `data/clean-photos.json` so the large deal uses an uncropped photo on a white background.
+- At Charles’s request, “New releases” no longer shows one month at a time. It lists every announced set in the catalogue, soonest first, then the sets released in the last 30 days: 137 sets instead of 4. Each card shows its release date, and sets without a price say “No price yet”. Unconfirmed sets are still left out.
+- At Charles’s request, the search box is now first on the homepage on every screen, with the deals below it. Its text no longer names three markets. “LEGO” before a name is ignored, so “lego mona lisa” finds 31213; it found nothing before.
+- At Charles’s request, added LEGO’s own product video to 102 new sets, from their pages on LEGO.com. The videos play from LEGO’s site and load only when a visitor presses play. 14 sets have a LEGO page without a video, and 17 have no page yet; no other videos were used in their place.
+- At Charles’s request, the All categories page shows a set photo for each category and no longer lists “All sets”. New photos were chosen for Minecraft, City, Monkie Kid and VIDIYO. 11390 Dragon Ball: Shenron & Goku now also appears under Dragon Ball.
+- At Charles’s request, every page has the same menu in the same order. “Categories” was missing on the homepage; it now opens the All categories page everywhere. “All sets” did nothing on the homepage and stopped at the top of the homepage from other pages; it now goes to the full list.
+- Fixed the photo of the Traditional Chess Set (40719), which showed the PlayStation set.
+- Fixed a crash: typing “dragon” in the homepage’s category search broke the page, because Dragon Ball had no category photo.
+- Bumped the asset query to `?v=20261224k` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #115](https://github.com/ddcharleswong/brickscout-price-checker/pull/115)
+
 ## v2.4.87 — 2026-12-24
 
 - At Charles’s request, the price history opens on a new “All markets” view with the UK, Hong Kong and Taiwan together. Each market has its own line, labelled at the end with its price. Prices are converted to pounds at one fixed set of rates, so a change in the exchange rate never looks like a price change. The tooltip shows both currencies. A sentence says which market is lowest now and how much higher the others are, before shipping and import tax. The buttons still open one market in its own currency, with LEGO’s full price. Sets sold in one market keep the single chart. Bumped the asset query to `?v=20261224j` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #114](https://github.com/ddcharleswong/brickscout-price-checker/pull/114)

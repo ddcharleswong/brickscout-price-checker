@@ -18,6 +18,9 @@ test('catalogue search preserves set-number, name and theme matches', () => {
   assert.ok(matchingSets('Iconic Trainer Moments').includes('72154'));
   assert.ok(matchingSets('star wars').includes(products.find(({ theme }) => theme === 'Star Wars').set));
   assert.deepEqual(matchingSets('Poke Train'), []);
+  for (const query of ['31213', 'Mona Lisa', 'mona lisa', 'LEGO Mona Lisa', 'lego 31213', 'Lego 31213 Mona Lisa']) {
+    assert.deepEqual(matchingSets(query), ['31213'], query);
+  }
   assert.equal(catalogueQueryMatcher('   ')(products[0]), true);
   assert.deepEqual(matchingSets('!!!'), []);
 });

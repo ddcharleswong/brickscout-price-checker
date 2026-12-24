@@ -15,6 +15,8 @@ import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
+import { setVideos } from '../lib/set-videos.mjs';
+import categoryImages from '../data/category-images.json' with { type: 'json' };
 import largePhotos from '../data/set-large-photos.json' with { type: 'json' };
 import r2Photos from '../data/set-r2-photos.json' with { type: 'json' };
 import setFacts from '../data/set-facts.json' with { type: 'json' };
@@ -91,7 +93,7 @@ ${jsonLd({
 ${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/#categories', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav></header>
+<nav aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>
@@ -443,9 +445,10 @@ function setPage({
     ? { section: `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` }
     : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails,
       prices.some(({ seller }) => seller === 'Amazon UK'));
-  const legacyVideos = productVideos(product.videos,
+  const videos = setVideos(product);
+  const legacyVideos = productVideos(videos,
     rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich));
-  const legacyYoutube = (product.videos ?? []).filter(({ mediaType }) => mediaType === 'youtube')
+  const legacyYoutube = videos.filter(({ mediaType }) => mediaType === 'youtube')
     .map(({ title, youtubeId }) => ({ title, videoId: youtubeId }));
   return layout({
     ...metadata,
@@ -708,9 +711,7 @@ ${decoration}
     save(old, redirectPage(path, css), false);
   }
 
-  const allSets = themes[0];
   const directoryThemes = [
-    allSets,
     ...themes.slice(1).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB')),
   ];
   copyFileSync(new URL('../public/price-history.js', import.meta.url), join(outDir, 'price-history.js'));
@@ -729,8 +730,10 @@ ${decoration}
 <p role="status"></p>
 </form>
 <ul class="category-chips" id="directory-category-results">${directoryThemes.map((theme) => {
-    const count = categories.get(categorySlug(theme))?.items.length ?? items.length;
-    return `<li data-category-terms="${escape(categorySearchTerms(theme).join(' '))}"><a href="${escape(categoryHref(theme))}"><span>${escape(categoryLabel(theme))}</span><b>${count}</b></a></li>`;
+    const count = categories.get(categorySlug(theme)).items.length;
+    const image = categoryImages[theme];
+    const photo = image ? `<img src="${escape(image.path + assetVersion)}" width="${image.width}" height="${image.height}" alt="" loading="lazy">` : '';
+    return `<li data-category-terms="${escape(categorySearchTerms(theme).join(' '))}"><a href="${escape(categoryHref(theme))}">${photo}<span>${escape(categoryLabel(theme))}</span><b>${count}</b></a></li>`;
   }).join('')}</ul>
 <script type="module">
 import { initializeCategorySearch } from '/category-search.js${assetVersion}';

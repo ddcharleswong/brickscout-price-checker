@@ -47,7 +47,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Search by set number, product name, or theme
 - Browse LEGO categories and sets
 - Retirement Tracker tab lists upcoming and past Brickset exit dates for tracked sets
-- Home-page featured carousel for curated product picks, with Dragon Ball: Shenron & Goku first in the rotation
+- Home-page “Best LEGO deals right now” section, chosen automatically from the recorded UK prices
 - Switch between UK, Hong Kong, and Taiwan prices
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
@@ -70,7 +70,7 @@ The LEGO UK “New LEGO Sets and Toys” page listed 137 products when checked o
 
 Catalogue prices are currently maintained as checked product records; this repository does **not** yet run an automatic weekly retailer-price refresh or an unattended new-release sync. Record an `offerEnds` date when the sale end is known. Daily builds use the London date to remove expired sales from current prices, while the recorded check date and amount stay in price history. Sales without a known end date stay current for up to 30 calendar days after their check. Retailer-labelled links use the retailer’s own domain, with exact recorded product links preferred. To refresh current prices, re-run the [append-only price recrawl](#append-only-price-recrawl). Missing or unverified offers are labelled as such. Price-history charts use only dated observations; the November 2026 HK/TW store snapshot supplies history for matched products, while coverage still varies by product, market, and seller. Retailer asking prices are not sold-price evidence.
 
-The homepage featured carousel is a manually curated rotation, currently led by Dragon Ball: Shenron & Goku (11390); its six-second rotation is not an automated popularity ranking.
+The homepage deals are chosen at build time by `lib/best-deals.ts`: the four biggest UK discounts on LEGO’s full price, one per theme. A set needs a full price of at least £50, a discount of at least 20%, and a price checked in the last 7 days that is not marked sold out. Sets whose lowest UK price is at Costco, which is for members, are left out. The large deal is the best one with an uncropped photo on a white background, listed in `data/clean-photos.json`; run `node scripts/update-clean-photos.mjs` after adding photos. Each deal also hides itself in the browser 7 days after its price check, or when the offer ends, so an old build does not show old deals. The section disappears when nothing qualifies.
 
 ## Development
 
@@ -353,6 +353,11 @@ content first. Each entry has `kind` (`official-product` or `designer-interview`
 plain source links, and label third-party interviews truthfully. Adding future
 KOL / unboxing videos requires consent; none are included now.
 
+`data/lego-videos.json` lists the video on LEGO’s own UK product page for 102 new sets,
+read on 24 December 2026. A file is used only when its name has the exact set number.
+It plays from LEGO’s site and loads only when a visitor presses play. `videos` on the
+product takes priority. Sets whose LEGO page has no video have none here.
+
 Run `node scripts/check-product-videos.mjs` for focused checks of the recorded videos and players on the static set page.
 
 
@@ -389,9 +394,13 @@ fallback from a successful prerender with `node scripts/hostinger-static.mjs
 
 ## Monthly new releases
 
-The homepage selects recorded release dates using the Europe/London calendar.
-An empty month falls forward to the next populated month. The static payload
-includes upcoming months so the homepage can roll over before the next deploy.
+The homepage lists every set in the catalogue with a recorded release date still
+to come, whatever its month, soonest first. Sets released in the last 30 days
+follow, newest first. Sets that share a date are ordered with priced sets first.
+Sets with the status `Unconfirmed` are left out. Each card shows its release date,
+and sets without a price say “No price yet”. Dates use the Europe/London calendar
+and are checked again in the browser, so a set moves on its release day without a
+new deploy.
 
 The bundled [Brickset snapshot](data/brickset-monthly-releases.json) records the
 London fetch date in `fetchedAt` and the months covered by the most recent

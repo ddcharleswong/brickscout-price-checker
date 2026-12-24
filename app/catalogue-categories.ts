@@ -88,6 +88,8 @@ export function matchesCategory(product: Pick<Product, 'theme' | 'name'>, catego
   const key = categoryKey(category);
   if (key === 'allthemes') return true;
   if (key === 'f1') return Boolean(f1MatchedTerm(product.name));
+  // LEGO files its Dragon Ball sets under Icons, so they appear in both.
+  if (key === 'dragonball' && /\bDragon Ball\b/i.test(product.name)) return true;
   return categoryKey(product.theme) === key;
 }
 

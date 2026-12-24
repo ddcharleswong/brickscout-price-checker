@@ -15,9 +15,9 @@
   },
   "City": {
     "path": "/category-images/city.webp",
-    "set": "60445",
-    "name": "Lego 60445 F1 Truck with RB20 & AMR24 F1 Cars",
-    "width": 200,
+    "set": "60473",
+    "name": "Lego 60473 The City Tower",
+    "width": 194,
     "height": 200
   },
   "F1": {
@@ -141,10 +141,10 @@
   },
   "Minecraft": {
     "path": "/category-images/minecraft.webp",
-    "set": "21589",
-    "name": "Lego 21589 Mini Biomes",
-    "width": 320,
-    "height": 185
+    "set": "21276",
+    "name": "Lego 21276 The Creeper",
+    "width": 168,
+    "height": 200
   },
   "Speed Champions": {
     "path": "/category-images/speed-champions.webp",
@@ -365,16 +365,16 @@
   },
   "Monkie Kid": {
     "path": "/category-images/monkie-kid.webp",
-    "set": "30562",
-    "name": "Lego 30562 Monkie Kid's Underwater Journey",
-    "width": 267,
+    "set": "80066",
+    "name": "Lego 80066 Mythical Creature Qilin",
+    "width": 208,
     "height": 200
   },
   "VIDIYO": {
     "path": "/category-images/vidiyo.webp",
-    "set": null,
-    "name": "VIDIYO — no local set photo",
-    "width": 320,
+    "set": "43106",
+    "name": "Lego 43106 Unicorn DJ BeatBox",
+    "width": 267,
     "height": 200
   },
   "Teenage Mutant Ninja Turtles": {
@@ -395,7 +395,14 @@
     "path": "/category-images/games.webp",
     "set": "40719",
     "name": "Lego 40719 Traditional Chess Set",
-    "width": 200,
+    "width": 267,
+    "height": 200
+  },
+  "Dragon Ball": {
+    "path": "/category-images/dragon-ball.webp",
+    "set": "11390",
+    "name": "Lego 11390 Dragon Ball: Shenron & Goku",
+    "width": 156,
     "height": 200
   }
 }

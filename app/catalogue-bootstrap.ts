@@ -2,10 +2,13 @@ import { inSeason, seasonalCollections, seasonalPath, seasonalProducts } from '@
 import { retirementStatus } from '@/lib/retirement-status';
 import { displayBuildDate } from '@/lib/display-date';
 import { countPriceRanges, deriveShopGroups } from '@/lib/shop-filter';
-import { upcomingReleaseGroups } from '@/lib/monthly-releases.mjs';
+import { productPrices } from '@/lib/catalogue-price-observations';
+import { newReleases } from '@/lib/monthly-releases.mjs';
 import type { Product } from './catalogue-types';
 import { products, serializeProduct } from './catalogue-data';
 import { catalogueThemes, categoryLabel, matchesCategory } from './catalogue-categories';
+import { bestDeals } from '@/lib/best-deals';
+import cleanPhotos from '@/data/clean-photos.json';
 import categoryImages from '@/data/category-images.json';
 import bricksetRetiringData from '@/data/retiring-soon.json';
 
@@ -38,6 +41,15 @@ export function collectionProducts(
   return seasonalProducts(catalogue, collection, (product: Product) => matchesCategory(product, 'Seasonal'), isSeasonallyRetired);
 }
 
+const cleanPhotoPaths = new Set(cleanPhotos);
+
+// The card needs only the photo and names, so leave the price records out of the page.
+function homepageDeals(asOf: string) {
+  return bestDeals(serializedProducts, asOf, (product) => cleanPhotoPaths.has(product.image ?? ''))
+    .map(({ product: { set, name, theme, color, image: photo }, ...deal }) => (
+      { ...deal, product: { set, name, theme, color, image: photo } }));
+}
+
 const themes = catalogueThemes(products);
 const serializedProducts = products.map(serializeProduct);
 const shopGroups = deriveShopGroups(serializedProducts);
@@ -52,9 +64,10 @@ const popularCategories = ['All themes', ...themes.filter((theme) => theme !== '
   .slice(0, 6)];
 
 export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
-  const newReleaseMonths = upcomingReleaseGroups(products.filter(({ status }) => status !== 'Unconfirmed'), asOf.slice(0, 7)).map((group) => ({
-    ...group, products: group.products.map(serializeProduct),
-  }));
+  // Sets with a price come first among those that share a release date.
+  const hasPrice = (product: Product) => Number(productPrices(product, asOf).length > 0);
+  const releases = newReleases(serializedProducts.filter(({ status }) => status !== 'Unconfirmed')
+    .sort((a, b) => hasPrice(b) - hasPrice(a) || a.set.localeCompare(b.set, 'en-GB', { numeric: true })), asOf);
   return {
     products: products.slice(0, 60).map(serializeProduct),
     total: products.length,
@@ -64,7 +77,8 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
     priceRangeCounts,
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
-    newReleaseMonths,
+    asOf,
+    releases,
     seasonal: seasonalCollections.flatMap((collection) => {
       if (!collection.enabled || !collection.homepage || !collection.window) return [];
       const matched = collectionProducts(products, collection);
@@ -82,10 +96,7 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
         products: featured.map(serializeProduct),
       }];
     }),
-    featuredProducts: ['11390', '10307', '21323', '21375', '67006'].flatMap((set) => {
-      const product = products.find((p) => p.set === set);
-      return product ? [serializeProduct(product)] : [];
-    }),
+    deals: homepageDeals(asOf),
   };
 }
 
