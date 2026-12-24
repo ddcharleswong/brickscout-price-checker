@@ -2,6 +2,12 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.90 — 2026-12-24
+
+- At Charles’s request, added six holidays to the Seasonal page: Lunar New Year (29 sets), Valentine’s Day (11), Easter (12), Dragon Boat Festival (2), Halloween (5) and Day of the Dead (3). The page showed only Christmas. Each holiday has its own page, tile and icon. Sets were matched by name or by the holiday in LEGO’s product text. Ancient Moon-Gazing Inn stays out because LEGO does not link it to the Mid-Autumn Festival. Made by Claude Code on 2026-12-24. [PR #117](https://github.com/ddcharleswong/brickscout-price-checker/pull/117)
+- Charles reported that the logo turned into patches on a phone in dark mode. The logo file had a solid white background, which showed when a browser darkened the page. The background is now transparent with a thin white edge, so the name stays readable on dark and looks the same on white. Phones can still darken the site. Made by Claude Code on 2026-12-24. [PR #117](https://github.com/ddcharleswong/brickscout-price-checker/pull/117)
+- At Charles’s request, checked the 121 Christmas sets. None was wrong, and 21330 Home Alone was missing, so the collection now has 122. Holiday pages now have titles such as “LEGO Christmas sets”. Bumped the asset query to `?v=20261224m` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #117](https://github.com/ddcharleswong/brickscout-price-checker/pull/117)
+
 ## v2.4.89 — 2026-12-24
 
 - At Charles’s request, spread the links between set pages evenly. “Related sets” showed the first six sets of the category on every page, so 1,321 of 1,806 set pages had one link from the rest of the site, and Google had found 1,187 pages without indexing them. Each page now shows the next six sets in its category, so every set in a category of seven or more gets six links from other sets. Bumped the asset query to `?v=20261224l` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #116](https://github.com/ddcharleswong/brickscout-price-checker/pull/116)

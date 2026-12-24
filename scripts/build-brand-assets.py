@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
@@ -24,6 +24,17 @@ def clean_white_background(image):
     return Image.composite(image, Image.new("RGB", image.size, "white"), mask)
 
 
+def white_edge(image, radius=4):
+    """Make the background transparent, keeping a white edge for dark pages."""
+    red, green, blue = image.split()
+    darkest = ImageChops.darker(ImageChops.darker(red, green), blue)
+    ink = darkest.point([255 if value < 235 else 0 for value in range(256)])
+    alpha = ink.filter(ImageFilter.MaxFilter(radius * 2 + 1)).filter(ImageFilter.GaussianBlur(1))
+    result = image.convert("RGBA")
+    result.putalpha(ImageChops.lighter(alpha, ink))
+    return result
+
+
 def save_png(image, filename):
     image.quantize(colors=192, dither=Image.Dither.NONE).save(
         PUBLIC / filename, optimize=True
@@ -35,7 +46,9 @@ def main():
         artwork = clean_white_background(source.convert("RGB"))
 
     logo = artwork.crop(LOGO_BOX)
-    save_png(logo.resize((288, 86), RESAMPLE), "zoebrick-logo.png")
+    white_edge(logo.resize((288, 86), RESAMPLE)).save(
+        PUBLIC / "zoebrick-logo.png", optimize=True
+    )
 
     brick = artwork.crop(BRICK_BOX)
     for size in (32, 180, 192, 512):

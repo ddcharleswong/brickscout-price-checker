@@ -23,7 +23,7 @@ test('Christmas follows the inclusive London window across New Year', () => {
     const [bootstrap] = catalogueBootstrap(date).seasonal;
     assert.equal(bootstrap.active, active, date);
     assert.equal(bootstrap.products.length, 6);
-    assert.equal(bootstrap.count, 121);
+    assert.equal(bootstrap.count, 122);
   }
   assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-05'), true);
   assert.equal(inSeason({ start: '04-01', end: '04-05' }, '2027-04-06'), false);
@@ -64,7 +64,7 @@ test('Christmas draws from Seasonal and exact-name matches across the catalogue'
   assert.equal(match({ name: 'Adventurer Winter Soldier', theme: 'Marvel' }), false);
   assert.equal(match({ name: 'Mystery build', theme: 'Icons', subtheme: 'Winter Village' }), true);
   const matched = collectionProducts(products, christmas);
-  assert.equal(matched.length, 121);
+  assert.equal(matched.length, 122);
   assert.equal(matched.filter(isSeasonal).length, 114);
   const calendars = products.filter(({ name }) => /\badvent calendars?\b/i.test(name));
   assert.equal(calendars.length, 82);
@@ -80,15 +80,23 @@ test('Christmas draws from Seasonal and exact-name matches across the catalogue'
   }
 });
 
-test('the Seasonal category split is exclusive and keeps ambiguous titles unclassified', () => {
-  const split = new Map(seasonalCollections.map(({ id }) => [id, 0]));
-  const unclassified = [];
-  for (const product of products.filter(isSeasonal)) {
-    const matches = seasonalCollections.filter((collection) => matchesSeasonalCollection(product, collection, isSeasonal));
-    assert.ok(matches.length <= 1, product.name);
-    if (!matches.length) unclassified.push(product.set);
-    for (const { id } of matches) split.set(id, split.get(id) + 1);
-  }
-  assert.deepEqual([...split.values()], [114, 8, 4, 5, 11, 1]);
-  assert.deepEqual(unclassified.sort((a, b) => a.localeCompare(b)), ['40639', '40678', '40709', '40780', '40807', '40815', '40871', '40920', '40957', '40977', '50028']);
+test('each holiday lists its sets, and only Festival Calendar is in two', () => {
+  const sets = Object.fromEntries(seasonalCollections.map((collection) =>
+    [collection.id, collectionProducts(products, collection).map(({ set }) => set).sort((a, b) => a - b)]));
+  assert.equal(sets.christmas.length, 122);
+  assert.deepEqual({ ...sets, christmas: undefined }, {
+    christmas: undefined,
+    'lunar-new-year': ['40234', '40355', '40417', '40466', '40491', '40575', '40611', '40648', '40673', '40678', '40707',
+      '40756', '40779', '40813', '40864', '40915', '40976', '50028', '80104', '80106', '80108', '80112', '80116', '80117',
+      '80118', '80119', '80120', '80122', '80123'],
+    valentines: ['10328', '10374', '21365', '31214', '40460', '40638', '40711', '40821', '40824', '40867', '40977'],
+    easter: ['30579', '40371', '40523', '40527', '40639', '40709', '40764', '40808', '40816', '40863', '40920', '40957'],
+    'dragon-boat-festival': ['40678', '80103'],
+    halloween: ['21351', '40721', '40822', '40825', '40900'],
+    'day-of-the-dead': ['21372', '40492', '40811'],
+  });
+  const all = Object.values(sets).flat();
+  assert.deepEqual(all.filter((set, index) => all.indexOf(set) !== index), ['40678']);
+  const unclassified = products.filter((product) => isSeasonal(product) && !all.includes(product.set)).map(({ set }) => set);
+  assert.deepEqual(unclassified.sort(), ['40780', '40807', '40815', '40871']);
 });

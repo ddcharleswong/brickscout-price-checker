@@ -509,6 +509,17 @@ function redirectPage(path, css) {
 const redirectsBlock = /(# BEGIN generated set redirects[^\n]*\n)[\s\S]*?(  # END generated set redirects)/;
 const htaccessFile = new URL('../public/.htaccess', import.meta.url);
 
+// Icons for the holiday tiles on /seasonal/, drawn on a 64 by 64 grid.
+const seasonalIcons = {
+  christmas: '<path fill="#28594a" d="M32 12 17 31h7L11 47h18v8h6v-8h18L40 31h7Z"/><path fill="#bc934d" d="m32 3 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z"/><circle fill="#a04c50" cx="32" cy="37" r="3"/>',
+  'lunar-new-year': '<path stroke="#bc934d" stroke-width="3" d="M32 4v8M32 48v12M26 50v7M38 50v7"/><ellipse fill="#b8323a" cx="32" cy="30" rx="22" ry="17"/><path fill="none" stroke="#e7b95c" stroke-width="2" d="M32 13c-14 8-14 26 0 34M32 13c14 8 14 26 0 34"/><path fill="#bc934d" d="M23 10h18v5H23zM23 45h18v5H23z"/>',
+  valentines: '<path fill="#c2405f" d="M32 56C10 40 6 30 6 22 6 8 25 5 32 18 39 5 58 8 58 22c0 8-4 18-26 34Z"/><path fill="none" stroke="#f3b6c4" stroke-width="3" stroke-linecap="round" d="M14 23c0-6 4-8 8-8"/>',
+  easter: '<path fill="#8a6bb0" d="M32 5c11 0 19 18 19 31a19 21 0 0 1-38 0C13 23 21 5 32 5Z"/><path fill="none" stroke="#f6d77a" stroke-width="4" d="m14 32 6-5 6 5 6-5 6 5 6-5 6 5"/><g fill="#fff"><circle cx="22" cy="43" r="3"/><circle cx="32" cy="46" r="3"/><circle cx="42" cy="43" r="3"/></g>',
+  'dragon-boat-festival': '<path fill="#1f7a78" d="M4 36h45c4 0 6-4 5-9l6-3-4-7-9 1c-4 2-5 8-6 12H4Z"/><circle fill="#fff" cx="52" cy="22" r="2"/><path stroke="#bc934d" stroke-width="3" stroke-linecap="round" d="m14 24-5 24M25 24l-5 24M36 24l-5 24"/><path fill="none" stroke="#6bb3c9" stroke-width="3" d="M4 53c5-5 9-5 14 0s9 5 14 0 9-5 14 0 9 5 14 0"/>',
+  halloween: '<path fill="#5a7a3a" d="M29 16c0-6 2-9 7-11l3 4c-4 1-4 4-4 7Z"/><path fill="#d9732b" d="M32 17c6-5 26-3 26 18S42 58 32 55C22 58 6 56 6 35s20-23 26-18Z"/><path fill="#3a2416" d="m16 34 6-9 6 9ZM36 34l6-9 6 9ZM15 41h34c-3 8-9 11-17 11s-14-3-17-11Z"/><path fill="#d9732b" d="M27 41h5v4h-5zM36 48h5v5h-5z"/>',
+  'day-of-the-dead': '<path fill="#fff" stroke="#7a3d86" stroke-width="2" d="M32 6c15 0 24 10 24 23 0 8-4 12-9 15v12H17V44c-5-3-9-7-9-15C8 16 17 6 32 6Z"/><g fill="#d9732b"><circle cx="22" cy="30" r="7"/><circle cx="42" cy="30" r="7"/></g><g fill="#3a2416"><circle cx="22" cy="30" r="4"/><circle cx="42" cy="30" r="4"/><path d="m32 37-3 6h6Z"/></g><path stroke="#7a3d86" stroke-width="2" d="M24 48v8M32 48v8M40 48v8"/><path fill="#c2405f" d="m32 9 3 4-3 4-3-4Z"/>',
+};
+
 // Take the sets that follow this one in its category, going back to the start at the end.
 // Taking the first six on every page left most sets without a link from any other set.
 function relatedItems(items, set) {
@@ -650,7 +661,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
 
   save('/seasonal/', layout({
     title: 'Seasonal collections',
-    description: 'Browse holiday collections from the ZoeBrick catalogue.',
+    description: 'Browse LEGO sets for Christmas, Lunar New Year, Valentine’s Day, Easter, Halloween and more, with recorded prices on ZoeBrick.',
     path: '/seasonal/',
     crumbs: [['Home', '/'], ['Seasonal collections', '/seasonal/']],
     css,
@@ -658,22 +669,20 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
 <p>${link(seasonalCategoryPath, 'All seasonal sets')}</p>
 <ul class="seasonal-tiles">${seasonal.map(({ collection, path, items }) =>
     `<li><a class="seasonal-tile" href="${escape(path)}" data-collection="${escape(collection.id)}">
-<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${collection.id === 'christmas'
-    ? '<path fill="#28594a" d="M32 12 17 31h7L11 47h18v8h6v-8h18L40 31h7Z"/><path fill="#bc934d" d="m32 3 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z"/><circle fill="#a04c50" cx="32" cy="37" r="3"/>'
-    : '<path fill="currentColor" d="M32 5 38 26 59 32 38 38 32 59 26 38 5 32 26 26Z"/>'}</svg>
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${seasonalIcons[collection.id]}</svg>
 <strong>${escape(collection.title)}</strong><span>${items.length} ${items.length === 1 ? 'set' : 'sets'}</span></a></li>`,
   ).join('')}</ul>`,
   }));
 
   for (const { collection, path, items: collectionItems } of seasonal) {
-    const { title, description = `Browse the ${collection.title} collection in the ZoeBrick catalogue.`, window, id, accents } = collection;
+    const { title, description, window, id, accents } = collection;
     const active = window && inSeason(window, offerDetails.asOf);
     const decoration = window && accents
       ? renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents })) : '';
     const snow = id === 'christmas' && window
       ? renderToStaticMarkup(createElement(ChristmasPageSnow, { active })) : '';
     save(path, layout({
-      title, description, path, css,
+      title: `LEGO ${title} sets`, description, path, css,
       crumbs: [['Home', '/'], ['All seasonal sets', seasonalCategoryPath], [title, path]],
       head: window ? `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>` : '',
       body: `${snow}<div class="static-category-intro seasonal-archive-intro">

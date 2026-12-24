@@ -1202,6 +1202,7 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
   gap: 16px;
   list-style: none;
+  margin: 18px 0;
   padding: 0;
   max-width: 840px;
 }
@@ -1225,6 +1226,42 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
   color: #28594a;
   border-color: #cbdcd2;
   background: radial-gradient(circle at 50% 34%, #fff 0, #edf6ef 75%);
+}
+
+.seasonal-tile[data-collection="lunar-new-year"] {
+  color: #93262d;
+  border-color: #ecccc9;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #fdeeea 75%);
+}
+
+.seasonal-tile[data-collection="valentines"] {
+  color: #9c2f4b;
+  border-color: #efcdd6;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #fdeef2 75%);
+}
+
+.seasonal-tile[data-collection="easter"] {
+  color: #64498a;
+  border-color: #d9cee6;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #f4effa 75%);
+}
+
+.seasonal-tile[data-collection="dragon-boat-festival"] {
+  color: #1c6361;
+  border-color: #c5dedd;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #eaf6f5 75%);
+}
+
+.seasonal-tile[data-collection="halloween"] {
+  color: #974710;
+  border-color: #f0d3bd;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #fdf1e7 75%);
+}
+
+.seasonal-tile[data-collection="day-of-the-dead"] {
+  color: #6c3577;
+  border-color: #dfcbe3;
+  background: radial-gradient(circle at 50% 34%, #fff 0, #f8eefa 75%);
 }
 
 .seasonal-tile:hover strong { text-decoration: underline; }
