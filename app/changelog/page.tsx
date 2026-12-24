@@ -47,6 +47,18 @@ const arcadePinballPath = '/icons/11374-arcade-pinball-machine/';
 const shenronPath = '/icons/11390-dragon-ball-shenron-goku/';
 const projectHailMaryPath = '/icons/11389-project-hail-mary/';
 const sandcrawlerPath = '/starwars/75453-offworld-sandcrawlertm-and-mudhorn/';
+const derpyPath = '/kpopdemonhunters/72537-derpy-tiger-and-sussie-bird/';
+const timeMachinePath = '/speedchampions/77256-time-machine-from-back-to-the-future/';
+const tulipPath = '/botanicals/11501-tulip-bouquet/';
+const sunflowerPath = '/botanicals/11502-sunflower-bouquet/';
+const lovelyPlantsPath = '/botanicals/11518-lovely-plants/';
+const monetPath = '/art/31220-claude-monet-bridge-over-a-pond-of-water-lilies/';
+const batmanLogoPath = '/dc/76330-batman-logo/';
+const messiPath = '/editions/43018-lionel-messi-celebration/';
+const towerBridgePath = '/architecture/21067-tower-bridge/';
+const tweetyPath = '/seasonal/40824-sweetheart-tweety-bird/';
+const pokeBallPath = '/pokemon/72154-iconic-trainer-moments-poke-ball/';
+const jokerPath = '/art/67012-the-joker-wall-art-comic-cover/';
 
 export default function ChangelogPage() {
   const content = (
@@ -93,6 +105,26 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.93</p>
+        <h2>13 Amazon UK prices</h2>
+        <ul style={bodyStyle}>
+          <li><a style={sourceLinkStyle} href={derpyPath}>Derpy Tiger and Sussie Bird (72537)</a>: £39.99, down from £59.99</li>
+          <li><a style={sourceLinkStyle} href={timeMachinePath}>Time Machine from Back to the Future (77256)</a>: £15.99, down from £22.99</li>
+          <li><a style={sourceLinkStyle} href={tulipPath}>Tulip Bouquet (11501)</a>: £38.98, down from £54.99</li>
+          <li><a style={sourceLinkStyle} href={sunflowerPath}>Sunflower Bouquet (11502)</a>: £35.99, down from £54.99</li>
+          <li><a style={sourceLinkStyle} href={monetPath}>Claude Monet – Bridge over a Pond of Water Lilies (31220)</a>: £125, down from £179.99</li>
+          <li><a style={sourceLinkStyle} href={batmanLogoPath}>Batman Logo (76330)</a>: £54.95, down from £69.99</li>
+          <li><a style={sourceLinkStyle} href={messiPath}>Lionel Messi – Celebration (43018)</a>: £68.95 from an Amazon marketplace seller, down from £159.99</li>
+          <li><a style={sourceLinkStyle} href={towerBridgePath}>Tower Bridge (21067)</a>: £190, down from £269.99</li>
+          <li><a style={sourceLinkStyle} href={tweetyPath}>Sweetheart Tweety Bird (40824)</a>: £14.99, down from £29.99</li>
+          <li><a style={sourceLinkStyle} href={pokeBallPath}>Iconic Trainer Moments Poké Ball (72154)</a>: £149.98, down from £229.99</li>
+          <li><a style={sourceLinkStyle} href={lovelyPlantsPath}>Lovely Plants (11518)</a>: £17.99 to pre-order, released 1 January 2027</li>
+          <li><a style={sourceLinkStyle} href={marvelSkylinePath}>The Marvel Skyline (67006)</a>: £82.99 to pre-order, down from £89.99, released 1 January 2027</li>
+          <li><a style={sourceLinkStyle} href={jokerPath}>The Joker Wall Art Comic Cover (67012)</a>: £140.99 to pre-order, down from £149.99, released 1 January 2027</li>
+        </ul>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.86</p>
