@@ -1,4 +1,3 @@
-import { hermesSourceType } from '@/lib/hermes-prices.mjs';
 import { useState, type ComponentProps, type CSSProperties, type ReactElement } from 'react';
 import { ChevronDown, Heart } from 'lucide-react';
 import type { PriceOffer, Product } from '@/app/catalogue-types';
@@ -12,7 +11,6 @@ import { currentPriceRows, isCurrentOffer } from '@/lib/display-date';
 import { displayBuildDate, displayCheapest, freshAmazonPrice } from '@/lib/display-cheapest';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import type { PriceRecord } from '@/lib/price-types';
-import { announcedRrpLabel, offerSourceLabel } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/format-price';
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
@@ -218,8 +216,6 @@ function CardPrices({ prices, related = false, gift = false }: {
       <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)}>
         <strong>{formatPrice(featured.amount, featured.currency)}</strong>
         <small>{featured.marketId} · {featured.seller}</small>
-        {featured.sourceType === hermesSourceType && <HermesCheckedDate date={featured.checkedDate} />}
-        {officialPriceLabel(featured) && <small>{officialPriceLabel(featured)}</small>}
         {cheapest && <span className="cheapest-badge">Cheapest</span>}
       </SourceLink>
     </div>
@@ -257,11 +253,6 @@ function CardPrices({ prices, related = false, gift = false }: {
       )}
     </div>
   );
-}
-
-function officialPriceLabel({ sourceType, announcedLaunch }: Pick<PriceRecord, 'sourceType' | 'announcedLaunch'>) {
-  if (sourceType === 'official-rrp') return announcedLaunch ? announcedRrpLabel : 'Official RRP';
-  if (sourceType === 'official-store') return offerSourceLabel(sourceType);
 }
 
 export function ProductCard({
@@ -394,10 +385,7 @@ function AmazonPriceLink({ offer }: { offer: AmazonCardOffer }) {
   );
 }
 
-function HermesCheckedDate({ date }: { date: string }) {
-  return <small><time dateTime={date}>{date}</time></small>;
-}
-
+// Charles wants only the shop and price in each row. Dates, stock and source types belong on the set page.
 function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
   offers: CardOffer[];
   start?: number;
@@ -417,9 +405,6 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
     >
       <span>{offer.country} · {offer.retailer}</span>
       <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>
-      {offer.sourceType === hermesSourceType && offer.checked && <HermesCheckedDate date={offer.checked} />}
-      {officialPriceLabel(offer) && <small>{officialPriceLabel(offer)}</small>}
-      {isUnavailableEntertainerOffer(offer.retailer, offer.country, offer.availability) && <small>Out of stock</small>}
     </SourceLink>
   ));
   if (lastPriceIndex === undefined) return <div className="price-offers">{links}</div>;

@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.78 — 2026-12-24
+
+- At Charles’s request, product and related-set cards show only the shop and price in each row again, as set in [PR #19](https://github.com/ddcharleswong/brickscout-price-checker/pull/19). Removed the check dates, “Official RRP”, “Official store” and “Out of stock” labels that later changes had added. Set pages still show them. A new test checks every price row on every card. Bumped the asset query to `?v=20261224a` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #105](https://github.com/ddcharleswong/brickscout-price-checker/pull/105)
+
 ## v2.4.77 — 2026-12-23
 
 - At Charles’s request, removed BuyMyBricks and Coolshop from the site because each listed only one set (41131 and 21034). Cards, set pages, price history and the shop filter no longer show them, and the Hermes importer skips them. Their observations stay in `data/prices.json`. Bumped the asset query to `?v=20261223e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-23. [PR #104](https://github.com/ddcharleswong/brickscout-price-checker/pull/104)
