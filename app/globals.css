@@ -485,14 +485,16 @@ small, sub, sup { font-size: var(--text-small); }
 .static-page { padding-block: 24px 56px; }
 .static-header { gap: clamp(12px, 4vw, 45px); }
 .static-header .cat-brand { flex: none; }
-.catalogue-header.static-header nav {
-  position: static;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px clamp(10px, 3vw, 26px);
-  border: 0;
-  overflow: visible;
+@media (min-width: 761px) {
+  .catalogue-header.static-header nav {
+    position: static;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px clamp(10px, 3vw, 26px);
+    border: 0;
+    overflow: visible;
+  }
 }
 .static-header nav a { color: var(--muted); font-size: var(--text-small); font-weight: 750; text-decoration: none; }
 .static-header nav a:hover, .static-header nav a:focus-visible { color: var(--blue); text-decoration: underline; }
@@ -1142,17 +1144,11 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 
   .catalogue-app #header-nav > a { flex: none; padding-inline: 8px; }
   .catalogue-app #header-nav > button { padding-inline: 8px; }
-  .catalogue-header.static-header {
-    height: auto;
-    flex-wrap: wrap;
-    padding-block: 10px;
-    row-gap: 8px;
-  }
-  .catalogue-header.static-header nav {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    white-space: normal;
+  .static-header nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
   }
 }
 
