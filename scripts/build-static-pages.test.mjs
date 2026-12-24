@@ -151,6 +151,16 @@ test('the active homepage nav tab uses darker, heavier text without a tab underl
   assert.ok(Number(active.match(/font-weight:\s*(\d+)/)[1]) > Number(base.match(/font-weight:\s*(\d+)/)[1]));
 });
 
+test('every page has the same menu in the same order', () => {
+  const labels = (html) => [...html.match(/<nav [^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/<(?:a|button)[^>]*>([A-Za-z ]+)/g)]
+    .map(([, label]) => label.trim());
+  const expected = ['All sets', 'Categories', 'Seasonal', 'Retirement Tracker', 'Watchlist'];
+  for (const html of [snapshot('index.html').replaceAll('<!-- -->', ''), document('/categories/'), document('/seasonal/'), setDocument('42228')]) {
+    assert.deepEqual(labels(html), expected);
+    assert.match(html, /<a href="\/categories\/">Categories<\/a>/);
+  }
+});
+
 test('generated headers link to the Retirement Tracker tab on the homepage', () => {
   for (const html of [document('/categories/'), setDocument('42228')]) {
     const nav = html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1];

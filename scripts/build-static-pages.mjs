@@ -93,7 +93,7 @@ ${jsonLd({
 ${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/#categories', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav></header>
+<nav aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav></header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>

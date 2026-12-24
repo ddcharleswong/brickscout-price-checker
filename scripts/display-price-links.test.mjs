@@ -242,7 +242,7 @@ test('the Retirement Tracker tab uses only Brickset sections and counts unique s
   assert.ok(!sets.has('10326'));
   const home = renderToStaticMarkup(React.createElement(Catalogue, { initial }));
   const nav = home.match(/<nav id="header-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.match(nav, />All sets<\/button>.*>Retirement Tracker<\/button><a href="\/seasonal\/">Seasonal<\/a>.*>Watchlist <em>/);
+  assert.match(nav, />All sets<\/button><a href="\/categories\/">Categories<\/a><a href="\/seasonal\/">Seasonal<\/a>.*>Retirement Tracker<\/button>.*>Watchlist <em>/);
 
   const onWatch = () => {};
   const markup = renderToStaticMarkup(React.createElement(RetiringTab, {
