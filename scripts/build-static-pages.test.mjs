@@ -2512,11 +2512,7 @@ test('GWP pages retain Brickset thresholds and link the final-day report', () =>
   }
 });
 
-test('pages ask browsers not to darken them, and the logo has a transparent background', () => {
-  const tag = /<meta name="color-scheme" content="only light"\/?>/g;
-  for (const html of [snapshot('index.html'), document('/seasonal/'), setDocument('42228'), readFileSync(join(outDir, '404.html'), 'utf8')]) {
-    assert.equal(html.match(tag)?.length, 1);
-  }
+test('the logo has a transparent background for dark pages', () => {
   assert.equal(readFileSync('public/zoebrick-logo.png')[25], 6); // PNG colour type 6 has an alpha channel.
 });
 

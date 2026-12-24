@@ -87,7 +87,7 @@ ${jsonLd({
     index === crumbs.length - 1 ? `<li aria-current="page">${escape(label)}</li>` : `<li>${link(url, label)}</li>`,
   ).join('')}</ol></nav>` : '';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading}</title><meta name="description" content="${escape(description)}">
 <link rel="stylesheet" href="${escape(css)}"><link rel="icon" href="/favicon.ico${assetVersion}">
 ${seo}${head}</head><body>
@@ -498,7 +498,7 @@ ${footnote}`,
 function redirectPage(path, css) {
   const canonical = escape(absolute(path));
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light"><title>Set page moved | ZoeBrick</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Set page moved | ZoeBrick</title>
 <link rel="stylesheet" href="${escape(css)}">
 <link rel="canonical" href="${canonical}"><meta http-equiv="refresh" content="0; url=${canonical}">
 <script>location.replace(${JSON.stringify(path)} + location.search + location.hash)</script>
