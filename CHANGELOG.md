@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.93 — 2026-12-24
+
+- Added five Amazon UK prices from Charles’s screenshots and links: 72537 Derpy Tiger and Sussie Bird at £39.99, 11518 Lovely Plants at £17.99 on pre-order, 77256 Time Machine from Back to the Future at £15.99, 11501 Tulip Bouquet at £38.98 and 11502 Sunflower Bouquet at £35.99. Four link straight to the Amazon product; 77256 links to an Amazon search because no product link was supplied. Bumped the asset query to `?v=20261224p` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #120](https://github.com/ddcharleswong/brickscout-price-checker/pull/120)
+
 ## v2.4.92 — 2026-12-24
 
 - At Charles’s request, set pages now list only shops with a recorded price. Rows reading “See price on Amazon” or “Price unavailable” are gone, for example Amazon UK and BidBuy4U on 21323 Grand Piano. Amazon UK stays on the sets where Charles supplied a price. Shops with a price but no stock still show “Out of stock”. Sets with no price at all say “No dated prices recorded”. Bumped the asset query to `?v=20261224o` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #119](https://github.com/ddcharleswong/brickscout-price-checker/pull/119)
