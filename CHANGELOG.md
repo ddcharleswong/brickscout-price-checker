@@ -7,6 +7,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 - Updated the Amazon UK price for 31218 Japanese Cherry Blossom Landscape from £70.99 to £94.99, from Charles’s screenshot.
 - Removed the Amazon UK price of £26 for 21034 London. Charles’s screenshot shows Amazon has no main offer for it now, only “See All Buying Options”. The product code stays for when a price returns.
 - Rechecked 75453 Offworld Sandcrawler and Mudhorn: Amazon still has no main offer, so it stays off the page.
+- Charles reported that 31215 Sunflowers listed its £117.99 Amazon price after dearer shops. Amazon prices over 14 days old went to the end of the list. They now keep their place by amount, on cards and set pages, and still cannot be marked Cheapest.
 - The test for the 14-day Amazon price rule now uses a fixed rival price instead of the live London prices.
 - Bumped the asset query to `?v=20261224s` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #123](https://github.com/ddcharleswong/brickscout-price-checker/pull/123)
 
