@@ -86,12 +86,12 @@ test('BrickDeal profile snapshot rows stay dated and explicitly unverified', () 
     assert.match(row.availability, /profile capture is partial/);
     assert.ok(row.condition);
   }
-  assert.equal(brickDealRows.length, 1133);
+  assert.equal(brickDealRows.length, 1135);
   const original = brickDealRows.filter((row) => row.checkedDate < '2026-12-22');
   assert.equal(original.length, 1021);
   assert.equal(new Set(original.map((row) => row.setNumber)).size, 1011);
   for (const row of brickDealRows) {
-    if (row.checkedDate === '2026-12-22') {
+    if (row.checkedDate >= '2026-12-22') {
       assert.equal(row.source, 'Hermes HK price CSV');
       assert.equal(row.sourceType, 'marketplace-ask');
       assert.match(row.availability, /stock not independently confirmed/);
