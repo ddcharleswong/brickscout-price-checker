@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.7.0 — 2026-12-25
+
+- Added `/compare-prices/`, which lists every set with a current shop price in the UK, Hong Kong and Taiwan, compared in pounds with the biggest difference first. It leaves out marketplace asking prices, member-only shops, sold-out prices and prices checked more than 30 days ago, and says that delivery and import charges are not included. The footer, the deals page and `llms.txt` link to it.
+- Bumped the asset query to `?v=20261225e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #129](https://github.com/ddcharleswong/brickscout-price-checker/pull/129)
+
 ## v2.6.0 — 2026-12-25
 
 - Added three pages for common searches: `/deals/` (UK prices at least 20% below LEGO's full price), `/new-releases/` and `/retiring-soon/`. The homepage, the footer and `llms.txt` link to them. Each deal hides itself once its price check is more than seven days old.
