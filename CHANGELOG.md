@@ -2,6 +2,13 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.99 — 2026-12-25
+
+- At Charles’s request, Argos now shows only its full price. Sale prices and coupon codes are ignored, because they change too fast. Updated 158 Argos prices: 90 from the Hermes `zoebrick-prices.csv`, and 68 sets on sale where the CSV holds the sale price, so the full price printed on the Argos LEGO pages is used instead.
+- All 16 Argos LEGO pages were read on 25 December, and every Argos price on the site that is listed there matches its full price.
+- Charles confirmed that HobbyDigi’s higher prices in the CSV are right (60510 is HK$199), so imported 528 HobbyDigi prices: 523 changed and 5 new. Left out 11390, 31208 and 10295, which have two different prices in the CSV, and sets that launch in 2027.
+- Bumped the asset query to `?v=20261225b` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #126](https://github.com/ddcharleswong/brickscout-price-checker/pull/126)
+
 ## v2.4.98 — 2026-12-25
 
 - Charles reported that cards for new releases had no LOW to HIGH price scale. LEGO’s announced price for a set not out yet had no place in the order, so it went last and hid the scale. It now sits by amount, and every card with two or more prices shows the scale.
