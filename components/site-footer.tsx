@@ -5,6 +5,9 @@ export function SiteFooter({ version, staticPage = false }: { version: string; s
         <b className="footer-brand">ZoeBrick</b>
         <div className="footer-links">
           {/* oxlint-disable next/no-html-link-for-pages -- These routes are generated as standalone HTML. */}
+          <a className="cookie-footer-link" href="/deals/">UK deals</a>
+          <a className="cookie-footer-link" href="/new-releases/">New releases</a>
+          <a className="cookie-footer-link" href="/retiring-soon/">Retiring soon</a>
           <a className="cookie-footer-link" href="/privacy/">Privacy</a>
           <a className="cookie-footer-link" href="/contact/">Contact</a>
           <a className="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>
