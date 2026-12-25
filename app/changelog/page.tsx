@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.4.98</p>
+        <h2>Low to high prices on new releases</h2>
+        <p style={bodyStyle}>
+          Cards for sets that are not out yet now show the low to high price scale, with LEGO’s announced price in its place by amount.
+          Set pages now always mark the lowest price as Cheapest, the same as the cards.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.97</p>
         <h2>Sunflowers price at Amazon UK</h2>
         <p style={bodyStyle}>
