@@ -26,7 +26,7 @@ export function amazonSortGbp(
   return amount !== undefined && cheapest?.current && amount >= cheapest.amountGbp ? amount : undefined;
 }
 
-export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate, retailTolerance?: number) {
+export function displayCheapest(set: string, prices: readonly PriceRecord[], asOf = displayBuildDate, retailTolerance = 0) {
   const amazon = amazonUkOffer(set);
   const price = freshAmazonPrice(amazon, asOf);
   const amazonRecord: PriceRecord | undefined = price
