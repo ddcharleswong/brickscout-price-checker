@@ -7,6 +7,8 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { addPriceChecks } from '../lib/price-checks.mjs';
+import priceChecks from '../data/price-checks.json' with { type: 'json' };
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -52,7 +54,7 @@ const products = data.products.map(serializeProduct);
 const retiringProducts = data.retiringProducts.map(serializeProduct);
 const { setPath } = load('app/set-path.ts');
 const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts');
-const { bestDeals } = load('lib/best-deals.ts');
+const { bestDeals, ukDiscount } = load('lib/best-deals.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 const { isCurrentOffer, currentPriceRows } = load('lib/display-date.ts');
@@ -191,6 +193,32 @@ test('Brickset retirement status uses exact set numbers and gives upcoming exits
   assert.equal(status('21323-1'), undefined);
 });
 
+test('a set moves to the retired list once its Brickset exit date has passed', () => {
+  const { datedRetirementLists } = load('lib/retirement-status.ts');
+  const lists = {
+    retiringSoon: [{ set: '1', exitDate: '2026-11-29' }, { set: '2', exitDate: '2026-12-31' }],
+    alreadyRetired: [{ set: '3', exitDate: '2026-07-31' }],
+  };
+  const sets = (asOf) => Object.values(datedRetirementLists(lists, asOf)).map((rows) => rows.map(({ set }) => set));
+  assert.deepEqual(sets('2026-11-29'), [['1', '2'], ['3']]);
+  assert.deepEqual(sets('2026-12-31'), [['2'], ['1', '3']]);
+  assert.deepEqual(sets('2027-01-01'), [[], ['2', '1', '3']]);
+});
+
+test('an unchanged daily price counts as checked, without hiding a later price change', () => {
+  const row = { setNumber: '1', seller: 'LEGO UK', amount: 50, checkedDate: '2026-12-08', sourceType: 'hermes-uk' };
+  const checks = { 'LEGO UK': { 1: [50, '2026-12-25'] } };
+  assert.deepEqual(addPriceChecks([row], '1', checks), [row, { ...row, checkedDate: '2026-12-25' }]);
+  for (const rows of [
+    [{ ...row, amount: 40 }],
+    [row, { ...row, amount: 40, checkedDate: '2026-12-20' }],
+    [{ ...row, checkedDate: '2026-12-25' }],
+    [{ ...row, seller: 'Argos' }],
+    [{ ...row, offerEnds: '2026-12-26' }],
+  ]) assert.equal(addPriceChecks(rows, '1', checks), rows);
+  assert.deepEqual(addPriceChecks([row], '2', checks), [row]);
+});
+
 test('listing and related cards show only the Brickset retirement badge for each set', () => {
   for (const [set, expected] of [
     ['21323', ['Retiring soon']],
@@ -298,7 +326,8 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     assert.ok(observations.some((row) => row.setNumber === set && row.seller === 'BidBuy4U' && row.listAmount === list));
     assert.equal(offer.price, amount);
     // Hermes UK checks do not set the product-level checked date.
-    const setObservations = observations.filter((row) => row.setNumber === set && row.sourceType !== 'hermes-uk');
+    const setObservations = addPriceChecks(observations.filter((row) => row.setNumber === set), set, priceChecks)
+      .filter((row) => row.sourceType !== 'hermes-uk');
     const latestDate = (rows) => rows.map((row) => row.checkedDate).sort().at(-1);
     assert.equal(p.checked, latestDate(setObservations));
     assert.equal(offer.checked, latestDate(setObservations.filter((row) => row.seller === 'BidBuy4U')));
@@ -674,6 +703,9 @@ test('deals leave out old, sold-out, member-only, small and unpriced offers', ()
   assert.deepEqual(pick([good, better, other]), ['900009', '900010']);
   assert.deepEqual(pick([good, better, other], ({ set }) => set === '900010'), ['900010', '900009']);
   assert.deepEqual(bestDeals([good], '2026-12-30', () => false).length, 1);
+  // The Highest discount order counts every UK shop, and savings too small for the homepage.
+  assert.deepEqual([good, better, deal('900007', 'G', 81), deal('900012', 'I', 100), deal('900013', 'J', 50, {}, 0)]
+    .map((product) => ukDiscount(product, asOf)), [40, 60, 19, 0, 0]);
   assert.deepEqual(bestDeals([good], '2026-12-31', () => false).length, 0);
   const [timed] = bestDeals([deal('900011', 'A', 60, { offerEnds: '2026-12-26' })], asOf, () => false);
   assert.equal(timed.until, '2026-12-26');
@@ -823,7 +855,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225b"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225c"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -861,7 +893,7 @@ test('Current Smyths website prices appear in product comparisons and use the re
   const smyths = prices.find(({ seller }) => seller === 'Smyths Toys');
   assert.equal(smyths.amount, 19.99);
   assert.equal(smyths.listAmount, undefined);
-  assert.equal(smyths.checkedDate, '2026-12-23');
+  assert.ok(smyths.checkedDate >= '2026-12-23');
   assert.equal(smyths.sellerUrl, 'https://www.smythstoys.com/uk/en-gb/toys/lego-and-bricks/c/SM060107');
   const ukRetailPrices = prices.filter(({ marketId, sourceType }) => marketId === 'UK' && sourceType === 'retailer-ask');
   assert.equal(cheapestOffer(ukRetailPrices, testRates, smyths.checkedDate)?.offer, smyths);

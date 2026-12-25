@@ -1,3 +1,5 @@
+import { addPriceChecks } from '../lib/price-checks.mjs';
+import priceChecks from '../data/price-checks.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -149,7 +151,8 @@ test('new Rebrickable Modular Buildings records join the category without fabric
     assert.equal(product.age, '');
     assert.equal(product.rrp, null);
     assert.equal(product.price, null);
-    const recorded = JSON.parse(readFileSync('data/prices.json', 'utf8')).filter((row) => row.setNumber === set);
+    const recorded = addPriceChecks(JSON.parse(readFileSync('data/prices.json', 'utf8'))
+      .filter((row) => row.setNumber === set), set, priceChecks);
     assert.deepEqual(product.observations, recorded);
     assert.equal(product.checked, recorded.map((row) => row.checkedDate).sort().at(-1));
     assert.equal(product.officialHistory.length, 0);

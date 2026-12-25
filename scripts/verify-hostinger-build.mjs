@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { addPriceChecks } from '../lib/price-checks.mjs';
+import priceChecks from '../data/price-checks.json' with { type: 'json' };
 import ownerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import observations from '../data/prices.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
@@ -26,8 +28,8 @@ const priceRows = (html) => [...html.split(/<h2>Prices by market<sup[^]*?<\/h2>/
 const descriptions = (html) => html.match(/<meta name="description" content="([^"]+)">/)?.[1];
 
 function assertLegoUkPrice(row, set, rrp) {
-  const check = observations.filter((entry) => entry.setNumber === set &&
-    entry.seller === 'LEGO UK' && entry.sourceType === 'hermes-uk' && entry.checkedDate <= date)
+  const check = addPriceChecks(observations.filter((entry) => entry.setNumber === set), set, priceChecks)
+    .filter((entry) => entry.seller === 'LEGO UK' && entry.sourceType === 'hermes-uk' && entry.checkedDate <= date)
     .sort((a, b) => b.checkedDate.localeCompare(a.checkedDate))[0];
   const amount = `£${(check?.amount ?? rrp).toFixed(2)}`;
   assert.ok(row?.includes(`${amount} GBP`), set);
@@ -41,7 +43,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261225b/);
+  assert.match(home, /og-zoebrick\.png\?v=20261225c/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
