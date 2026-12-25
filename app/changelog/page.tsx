@@ -110,6 +110,18 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.5.0</p>
+        <h2>Fresher price dates and better discount sorting</h2>
+        <p style={bodyStyle}>
+          Prices that we check again and find unchanged now show the date of the latest check.
+          “Highest discount” now compares every UK shop we track with LEGO’s full price.
+        </p>
+        <p style={bodyStyle}>
+          Sets now move to Retired in the Retirement Tracker once their Brickset exit date has passed.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.4.99</p>
         <h2>Argos and HobbyDigi prices updated</h2>
         <p style={bodyStyle}>
