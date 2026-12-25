@@ -224,6 +224,14 @@ unlisted sets have no image badge.
 
 ZoeBrick is an independent price-comparison site and is not affiliated with the LEGO Group or any retailer.
 
+## Unchanged daily prices
+
+`data/prices.json` gets a row only when a price or its stock changes. When the daily
+CSV finds the same price again, the importer records the set, amount and date in
+`data/price-checks.json` instead. The site then treats that price as checked on that
+date, so it can still be marked Cheapest and stay in the deals. A check is ignored once
+the shop's latest recorded price has a different amount.
+
 ## Multi-market price observations
 
 `data/markets.json` defines market ids, names and currencies. To add a market,

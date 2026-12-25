@@ -1,5 +1,5 @@
 import { inSeason, seasonalCollections, seasonalPath, seasonalProducts } from '@/lib/seasonal.mjs';
-import { retirementStatus } from '@/lib/retirement-status';
+import { retirementLists, retirementStatus } from '@/lib/retirement-status';
 import { displayBuildDate } from '@/lib/display-date';
 import { countPriceRanges, deriveShopGroups } from '@/lib/shop-filter';
 import { productPrices } from '@/lib/catalogue-price-observations';
@@ -19,8 +19,8 @@ function matchBricksetDates(dates: { set: string; exitDate: string; ukLastAvaila
   });
 }
 
-const bricksetUpcoming = matchBricksetDates(bricksetRetiringData.retiringSoon);
-const bricksetPast = matchBricksetDates(bricksetRetiringData.alreadyRetired);
+const bricksetUpcoming = matchBricksetDates(retirementLists.retiringSoon);
+const bricksetPast = matchBricksetDates(retirementLists.alreadyRetired);
 
 function serializeBricksetCards(matches: typeof bricksetUpcoming) {
   return matches.map(({ product, exitDate, ukLastAvailable }) => ({

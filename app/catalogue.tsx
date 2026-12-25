@@ -19,6 +19,8 @@ import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/com
 import { seasonalAccentStyle } from '@/lib/seasonal.mjs';
 import { isReleased, londonCalendarDate, newReleases } from '@/lib/monthly-releases.mjs';
 import { discountPercent } from '@/lib/deal-discount';
+import { ukDiscount } from '@/lib/best-deals';
+import { displayBuildDate } from '@/lib/display-date';
 import { formatPrice } from '@/lib/format-price';
 import { countPriceRanges, facetedShopGroups, matchesShopFilter } from '@/lib/shop-filter';
 import type { Product } from './catalogue-types';
@@ -77,8 +79,22 @@ function loadCatalogue() {
   return catalogueRequest;
 }
 
+function productCount(count: number) {
+  return `${count} ${count === 1 ? 'product' : 'products'}`;
+}
+
 function toggleSelection(list: string[], value: string) {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
+// LEGO UK's own sale or the best current UK price against LEGO's full price, whichever is larger.
+const bestDiscounts = new WeakMap<Product, number>();
+function bestDiscount(product: Product) {
+  const known = bestDiscounts.get(product);
+  if (known !== undefined) return known;
+  const discount = Math.max(cardDiscount(product), ukDiscount(product, displayBuildDate));
+  bestDiscounts.set(product, discount);
+  return discount;
 }
 
 function pricePerPieceValue(product: Product) {
@@ -242,7 +258,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       list = [...list].sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
     }
     if (sort === 'Highest discount')
-      list = [...list].sort((a, b) => cardDiscount(b) - cardDiscount(a));
+      list = [...list].sort((a, b) => bestDiscount(b) - bestDiscount(a));
     if (sort === 'Most pieces')
       list = [...list].sort((a, b) => (b.pieces ?? 0) - (a.pieces ?? 0));
     if (sort === 'Best price per piece')
@@ -565,7 +581,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
             <div className="catalogue-top">
               <div>
                 <h2>All LEGO sets</h2>
-                <p>{!fullCatalogue && needsFull ? 'Full catalogue' : `${visibleCount ?? visible.length} products`}</p>
+                <p>{!fullCatalogue && needsFull ? 'Full catalogue' : productCount(visibleCount ?? visible.length)}</p>
               </div>
               <div>
                 <button
@@ -681,6 +697,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                         <ProductCard
                           key={p.set}
                           p={p}
+                          discount={sort === 'Highest discount' ? bestDiscount(p) : undefined}
                           watched={watch.includes(p.set)}
                           onWatch={() => toggleWatch(p.set)}
                         />
@@ -715,7 +732,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           <div className="page-heading">
             <span className="cat-kicker">SAVED SETS</span>
             <h1>Your watchlist</h1>
-            <p>{watch.length} sets with price movement and release status.</p>
+            <p>{watch.length} {watch.length === 1 ? 'set' : 'sets'} with price movement and release status.</p>
           </div>
           {!fullCatalogue ? (loadFailed ? <ErrorState retry={retry} /> : <LoadingState />) : (
           <div className="product-grid">

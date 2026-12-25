@@ -17,6 +17,8 @@ const priceLib = await load(read('lib/price-data.ts')
   .replace("'./hermes-prices.mjs'", JSON.stringify(new URL('../lib/hermes-prices.mjs', import.meta.url).href))
   .replace("'./observation-date.mjs'", observationDate)
   .replaceAll("'./price-types'", JSON.stringify(priceTypes))
+  .replace("'./price-checks.mjs'", JSON.stringify(new URL('../lib/price-checks.mjs', import.meta.url).href))
+  .replace("import priceChecks from '@/data/price-checks.json';", 'const priceChecks = {};')
   .replace("import priceData from '@/data/prices.json';", `const priceData = ${JSON.stringify(prices)};`));
 test('boxed coverage and dated selling observations', () => {
   assert.equal(taiwanProducts.length,1154);

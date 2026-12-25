@@ -29,7 +29,8 @@ function addDays(date: string, days: number) {
   return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-function ukDeal(product: Product, asOf: string): Deal | undefined {
+// The cheapest current UK price against LEGO's full price.
+function ukSaving(product: Product, asOf: string) {
   if (product.status === 'Unconfirmed' || product.status === 'Gift with purchase') return undefined;
   if (recordedRelease(product) && !isReleased(product, asOf)) return undefined;
   const prices = currentPriceRows(productPrices(product, asOf), asOf).filter(({ marketId }) => marketId === 'UK');
@@ -43,7 +44,20 @@ function ukDeal(product: Product, asOf: string): Deal | undefined {
     return checkedDate ? [{ ...row, checkedDate }] : [];
   });
   const fullPrice = legoFullPrice(history, 'UK', 'GBP', asOf);
-  if (!fullPrice || fullPrice < minimumFullPrice || amount > fullPrice * (1 - minimumDiscount)) return undefined;
+  if (!fullPrice || amount >= fullPrice) return undefined;
+  return { amount, seller, offerEnds, checked, fullPrice };
+}
+
+export function ukDiscount(product: Product, asOf: string) {
+  const saving = ukSaving(product, asOf);
+  return saving ? discountPercent(saving) : 0;
+}
+
+function ukDeal(product: Product, asOf: string): Deal | undefined {
+  const saving = ukSaving(product, asOf);
+  if (!saving) return undefined;
+  const { amount, seller, offerEnds, checked, fullPrice } = saving;
+  if (fullPrice < minimumFullPrice || amount > fullPrice * (1 - minimumDiscount)) return undefined;
   const until = [addDays(checked, dealMaxAgeDays), offerEnds ?? '9999-12-31'].sort((a, b) => a.localeCompare(b))[0];
   return until < asOf ? undefined : { product, amount, fullPrice, seller, checked, until };
 }

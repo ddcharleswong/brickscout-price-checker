@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.5.0 — 2026-12-25
+
+- The daily price file confirms thousands of prices that have not changed, but the site kept showing the date they last changed. Homepage deals would have dropped off from 30 December, and LEGO UK prices could not be marked Cheapest from 8 January. Unchanged prices are now recorded in `data/price-checks.json` and count as checked that day: 6,083 prices from the 25 December file. Prices the file lists as out of stock, with no sold-out note on the site, are left out.
+- Sets now move from Retiring soon to Retired when their Brickset exit date has passed, on badges and in the Retirement Tracker. The lists used to stay as they were on the day of the last sync.
+- “Highest discount” now counts the best current price at every UK shop against LEGO’s full price, not only LEGO UK’s own sales, and the card shows that percentage.
+- Fixed “1 products” and “1 sets”.
+- Bumped the asset query to `?v=20261225c` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #127](https://github.com/ddcharleswong/brickscout-price-checker/pull/127)
+
 ## v2.4.99 — 2026-12-25
 
 - At Charles’s request, Argos now shows only its full price. Sale prices and coupon codes are ignored, because they change too fast. Updated 158 Argos prices: 90 from the Hermes `zoebrick-prices.csv`, and 68 sets on sale where the CSV holds the sale price, so the full price printed on the Argos LEGO pages is used instead.
