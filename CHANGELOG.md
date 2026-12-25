@@ -2,6 +2,15 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.4.98 — 2026-12-25
+
+- Charles reported that cards for new releases had no LOW to HIGH price scale. LEGO’s announced price for a set not out yet had no place in the order, so it went last and hid the scale. It now sits by amount, and every card with two or more prices shows the scale.
+- An announced LEGO price can now be marked Cheapest, but only when it is lower than another shop’s price. This changes 31222 Almond Blossom and 42728, where LEGO is 1p below Argos.
+- Set pages now always mark the lowest price as Cheapest, as cards do. They used to prefer an in-stock shop within 1% of the lowest price, which hid the scale and could name a different shop from the card.
+- At Charles’s request, imported 215 observations from the 25 December update of the Hermes `zoebrick-prices.csv`: Coupang Taiwan (107), John Lewis (60), LCSTW (19), BidBuy4U (9), Kidsland (6), Smyths Toys (4), Brick Empire (3), BrickDeal (2), toysdotcom (2), Hamleys (2) and LEGO UK (1). Only new or changed prices and stock were appended. Coupang prices were matched to the live Yellow Brick DB list, and the LEGO UK sale and three John Lewis prices to the shops’ own pages.
+- Left out 90 Argos prices because the CSV now has the crossed-out full price, not the sale price: six checked on the Argos site were still on sale at the recorded price. Left out every HobbyDigi row because the prices match the regular prices already rejected on 24 December. Also left out new prices for sets that launch in 2027, 11 Coupang prices that differ from the live list and 2 unconfirmed LEGO UK changes (10474 and 42199).
+- Bumped the asset query to `?v=20261225a` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #125](https://github.com/ddcharleswong/brickscout-price-checker/pull/125)
+
 ## v2.4.97 — 2026-12-24
 
 - Updated the Amazon UK price for 31215 Vincent van Gogh – Sunflowers from £117.99 to £114.99, from Charles’s screenshot. Bumped the asset query to `?v=20261224t` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-24. [PR #124](https://github.com/ddcharleswong/brickscout-price-checker/pull/124)

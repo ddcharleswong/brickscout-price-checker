@@ -54,23 +54,32 @@ export function sortOffersByPrice(offers: readonly PriceRecord[], rates: Rates) 
     .map(({ offer }) => offer);
 }
 
-export function comparableOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
+function isAnnouncedRrp(offer: PriceRecord) {
+  return offer.sourceType === 'official-rrp' && Boolean(offer.announcedLaunch);
+}
+
+function linkedOfferGbp(offer: PriceRecord, rates: Rates, asOf: string) {
   if (isUnavailableEntertainerOffer(offer.seller, offer.marketId, offer.availability) ||
       !isCurrentOffer(offer, asOf) ||
-      !(isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source))) ||
-      (offer.sourceType === 'official-rrp' && offer.announcedLaunch)) return undefined;
+      !(isSellerPriceUrl(offer.sellerUrl) || (offer.offerEnds && isSourceUrl(offer.source)))) return undefined;
   return amountInGbp(offer, rates);
 }
 
+export function comparableOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
+  return isAnnouncedRrp(offer) ? undefined : linkedOfferGbp(offer, rates, asOf);
+}
+
+// Announced RRPs take their place by amount in price lists.
 export function displayOfferGbp(offer: PriceRecord, rates: Rates, asOf = displayBuildDate) {
   if (isUnavailableEntertainerOffer(offer.seller, offer.marketId, offer.availability)) {
     return amountInGbp(offer, rates);
   }
-  return comparableOfferGbp(offer, rates, asOf);
+  return linkedOfferGbp(offer, rates, asOf);
 }
 
 // Compare current linked prices, including current official RRPs. Skip
-// announced-launch RRPs and currencies without a rate.
+// currencies without a rate. An announced-launch RRP wins only when another
+// shop already has a price and the RRP is lower.
 // Sold-out offers and out-of-date prices win only when a set
 // has nothing better. `current` is then false and no Cheapest badge is shown.
 // Within 1% of the minimum GBP amount, prefer confirmed current retail over
@@ -86,11 +95,16 @@ export function cheapestOffer(
   const current = ranked.filter((row) => row.current);
   const candidates = current.length ? current : ranked;
   const minimum = Math.min(...candidates.map(({ amountGbp }) => amountGbp));
-  return candidates
+  const winner = candidates
     .filter(({ amountGbp }) => amountGbp <= minimum * (1 + retailTolerance))
     .sort((a, b) =>
       compareCurrentRetail(a.offer, b.offer) ||
       a.amountGbp - b.amountGbp ||
       marketIndex(a.offer.marketId) - marketIndex(b.offer.marketId),
     )[0];
+  const announced = winner && offers.find((offer) => isAnnouncedRrp(offer) &&
+    (linkedOfferGbp(offer, rates, asOf) ?? Infinity) < winner.amountGbp);
+  return announced
+    ? { offer: announced, amountGbp: linkedOfferGbp(announced, rates, asOf)!, current: true }
+    : winner;
 }
