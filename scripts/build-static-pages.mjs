@@ -25,7 +25,7 @@ import largePhotos from '../data/set-large-photos.json' with { type: 'json' };
 import r2Photos from '../data/set-r2-photos.json' with { type: 'json' };
 import setFacts from '../data/set-facts.json' with { type: 'json' };
 
-const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
+const { assetVersion, comparePricesLabel, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
@@ -100,7 +100,7 @@ ${jsonLd({
 ${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav id="header-nav" aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav>${menuButton}</header>
+<nav id="header-nav" aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/compare-prices/', comparePricesLabel)}${link('/#watchlist', 'Watchlist')}</nav>${menuButton}</header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>

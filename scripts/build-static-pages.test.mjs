@@ -154,10 +154,11 @@ test('the active homepage nav tab uses darker, heavier text without a tab underl
 test('every page has the same menu in the same order', () => {
   const labels = (html) => [...html.match(/<nav [^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/<(?:a|button)[^>]*>([A-Za-z ]+)/g)]
     .map(([, label]) => label.trim());
-  const expected = ['All sets', 'Categories', 'Seasonal', 'Retirement Tracker', 'Watchlist'];
+  const expected = ['All sets', 'Categories', 'Seasonal', 'Retirement Tracker', 'UK vs HK vs Taiwan', 'Watchlist'];
   for (const html of [snapshot('index.html').replaceAll('<!-- -->', ''), document('/categories/'), document('/seasonal/'), setDocument('42228')]) {
     assert.deepEqual(labels(html), expected);
     assert.match(html, /<a href="\/categories\/">Categories<\/a>/);
+    assert.match(html, /<a href="\/compare-prices\/">UK vs HK vs Taiwan<\/a>/);
   }
 });
 
