@@ -273,10 +273,11 @@ export function ProductCard({
   retirementNote,
   noLongerSoldByLegoUk,
   release,
+  discount: shownDiscount,
   ...actions
-}: { p: Product; asOf?: string; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean; release?: { released: boolean } } & CardActions) {
+}: { p: Product; asOf?: string; discount?: number; heading?: 'h2' | 'h3'; retirementNote?: string; noLongerSoldByLegoUk?: boolean; release?: { released: boolean } } & CardActions) {
   const prices = getCardPrices(p, asOf);
-  const { discount } = prices;
+  const discount = shownDiscount ?? prices.discount;
   const unconfirmed = p.status === 'Unconfirmed';
   const gift = p.status === 'Gift with purchase';
   const detailsProduct = 'image' in actions || actions.detailsProduct === undefined ? p : actions.detailsProduct;
