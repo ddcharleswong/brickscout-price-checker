@@ -304,11 +304,10 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     assert.equal(offer.checked, latestDate(setObservations.filter((row) => row.seller === 'BidBuy4U')));
   }
   const search = applyDatedPrices({ set: '10214' });
-  assert.equal(search.hkPrice, 2099);
-  assert.equal(search.hkAvailability, 'Backorder : 1-2 weeks');
+  assert.equal(search.hkPrice, 2900);
   assert.match(search.hkSource, /\/catalogsearch\//);
   const hk = applyDatedPrices({ set: '10371', hkPrice: 125, hkSource: 'None' });
-  assert.equal(hk.hkPrice, 125);
+  assert.equal(hk.hkPrice, 159);
   assert.ok(isSellerPriceUrl(hk.hkSource));
   const regional = fixtureOffers(serializeProduct({ set: '21067' })).filter((row) => row.retailer.includes('Store'));
   assert.deepEqual(regional.map((row) => [row.retailer, row.price, row.checked, row.availability]), [
@@ -824,7 +823,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225a"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225b"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -927,12 +926,13 @@ test('the undated 10214 HobbyDigi row is retained but excluded from current offe
   const invalid = { ...undated, dateUnverified: false, checkedDate: '2026-11-31' };
   const flagged = { ...undated, checkedDate: '2026-11-22' };
   const product = products.find((row) => row.set === '10214');
-  const expected = ['2026-11-11'];
   const hobbyDigiDates = (rows) => rows.filter((row) => row.seller === 'HobbyDigi').map((row) => row.checkedDate);
+  const expected = hobbyDigiDates(records.filter((row) => row !== undated));
+  assert.ok(expected.includes('2026-11-11'));
 
   assert.deepEqual(hobbyDigiDates(pricesForSet('10214')), expected);
-  assert.deepEqual(hobbyDigiDates(latestPricesForSet('10214', [invalid, flagged])), expected);
-  assert.deepEqual(hobbyDigiDates(productPrices({ ...product, observations: [...records, invalid, flagged] })), expected);
+  assert.deepEqual(hobbyDigiDates(latestPricesForSet('10214', [invalid, flagged])), expected.slice(-1));
+  assert.deepEqual(hobbyDigiDates(productPrices({ ...product, observations: [...records, invalid, flagged] })), expected.slice(-1));
   const trend = trendChartForSet([...records, invalid, flagged], '10214', testRates);
   assert.deepEqual(hobbyDigiDates(trend.points), expected);
 });

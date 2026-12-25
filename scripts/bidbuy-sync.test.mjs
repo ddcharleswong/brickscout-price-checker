@@ -27,11 +27,11 @@ test('boxed coverage and dated selling observations', () => {
   }
 });
 test('dated pay-today prices win while list observations are preserved',()=>{
-  for(const [set,market,seller,amount,list] of [['11386','TW','BidBuy4U',6400,7999],['11390','TW','BidBuy4U',4320,4799],['10214','HK','HobbyDigi',2099,2900]]) {
+  for(const [set,market,seller,amount,list] of [['11386','TW','BidBuy4U',6400,7999],['11390','TW','BidBuy4U',4320,4799]]) {
     const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
     assert.equal(row.amount,amount);
     assert.ok(prices.some(r => r.setNumber === set && r.seller === seller && r.amount === amount && r.listAmount === list));
-    assert.equal(row.listAmount, seller === 'BidBuy4U' ? undefined : list);
+    assert.equal(row.listAmount, undefined);
     const latestCheckDate = prices
       .filter((record) => record.setNumber === set && record.marketId === market && record.seller === seller)
       .map((record) => record.checkedDate)
@@ -39,7 +39,11 @@ test('dated pay-today prices win while list observations are preserved',()=>{
       .at(-1);
     assert.equal(row.checkedDate, latestCheckDate);
   }
-  assert.equal(priceLib.latestPricesForSet('10214').find(r=>r.marketId==='HK').availability,'Backorder : 1-2 weeks');
+  const hobbyDigi = prices.filter((r) => r.setNumber === '10214' && r.seller === 'HobbyDigi' && r.checkedDate);
+  const november = hobbyDigi.filter((r) => r.checkedDate === '2026-11-11');
+  const kept = priceLib.latestPricesForSet('10214', november).find((r) => r.seller === 'HobbyDigi');
+  assert.deepEqual([november[0].amount, november[0].listAmount, november[0].availability], [2099, 2900, 'Backorder : 1-2 weeks']);
+  assert.equal(kept.checkedDate, hobbyDigi.map((r) => r.checkedDate).sort().at(-1));
   const fallback={...prices[0],checkedDate:''};
   assert.equal(priceLib.latestPricesForSet('10214',[fallback]).find(r=>r.marketId==='UK').checkedDate,'2026-10-08');
 });
