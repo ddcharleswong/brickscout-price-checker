@@ -53,21 +53,26 @@ export function ukDiscount(product: Product, asOf: string) {
   return saving ? discountPercent(saving) : 0;
 }
 
-function ukDeal(product: Product, asOf: string): Deal | undefined {
+function ukDeal(product: Product, asOf: string, minimumPrice = minimumFullPrice): Deal | undefined {
   const saving = ukSaving(product, asOf);
   if (!saving) return undefined;
   const { amount, seller, offerEnds, checked, fullPrice } = saving;
-  if (fullPrice < minimumFullPrice || amount > fullPrice * (1 - minimumDiscount)) return undefined;
+  if (fullPrice < minimumPrice || amount > fullPrice * (1 - minimumDiscount)) return undefined;
   const until = [addDays(checked, dealMaxAgeDays), offerEnds ?? '9999-12-31'].sort((a, b) => a.localeCompare(b))[0];
   return until < asOf ? undefined : { product, amount, fullPrice, seller, checked, until };
+}
+
+// Every set at least 20% below LEGO's full price in the UK, biggest discount first.
+export function ukDeals(products: readonly Product[], asOf: string, minimumPrice = 0): Deal[] {
+  return products.flatMap((product) => ukDeal(product, asOf, minimumPrice) ?? [])
+    .sort((a, b) => discountPercent(b) - discountPercent(a) ||
+      (b.fullPrice - b.amount) - (a.fullPrice - a.amount) || a.product.set.localeCompare(b.product.set));
 }
 
 // The biggest UK savings on LEGO's full price, one set per theme. The first deal
 // is shown large, so it is the best one whose photo has a clean background.
 export function bestDeals(products: readonly Product[], asOf: string, hasCleanPhoto: (product: Product) => boolean): Deal[] {
-  const ranked = products.flatMap((product) => ukDeal(product, asOf) ?? [])
-    .sort((a, b) => discountPercent(b) - discountPercent(a) ||
-      (b.fullPrice - b.amount) - (a.fullPrice - a.amount) || a.product.set.localeCompare(b.product.set));
+  const ranked = ukDeals(products, asOf, minimumFullPrice);
   const lead = ranked.find(({ product }) => hasCleanPhoto(product)) ?? ranked[0];
   const deals: Deal[] = [];
   const themes = new Set<string>();

@@ -11,6 +11,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { entertainerAwinRel, isEntertainerAwinUrl, isUnavailableEntertainerOffer } from '../lib/entertainer-awin.mjs';
 import { amazonUkOffer } from '../lib/amazon-uk-offer.mjs';
 import { verifiedObservationDate } from '../lib/observation-date.mjs';
+import { isReleased, recentReleaseDays, recordedRelease as releaseDate } from '../lib/monthly-releases.mjs';
+import { confirmedInStock, lastPriceChange } from '../lib/price-checks.mjs';
+import priceChecks from '../data/price-checks.json' with { type: 'json' };
+import bricksetRetiring from '../data/retiring-soon.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
@@ -40,6 +44,7 @@ const largePhotoSets = new Set(largePhotos);
 const r2PhotoSets = new Set(r2Photos);
 const r2Origin = 'https://pub-65d467cdd2d949f789ca2a093096b2d1.r2.dev';
 const pageSize = 48;
+const later = (a, b) => (b > a ? b : a);
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 const absolute = (path) => new URL(path, site).href;
@@ -124,9 +129,9 @@ function art({ product, image }, eager = false) {
 }
 
 function cards(ProductCard, items, heading, asOf) {
-  const html = items.map(({ product, image }) =>
+  const html = items.map(({ product, image, cardProps }) =>
     renderToStaticMarkup(createElement(ProductCard, {
-      p: product, image, heading, asOf,
+      p: product, image, heading, asOf, ...cardProps,
     })),
   );
   return `<div class="product-grid">${html.join('')}</div>`;
@@ -247,6 +252,7 @@ ${priceList}</section>`,
 }
 
 const marketCurrencies = { UK: 'GBP', HK: 'HKD', TW: 'TWD' };
+const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function trendChange(steps) {
@@ -433,7 +439,8 @@ function setPage({
       '@type': 'Offer', price: amount, priceCurrency: currency, url: sellerUrl,
       seller: seller ? { '@type': 'Organization', name: seller } : undefined,
       availability: isUnavailableEntertainerOffer(seller, marketId, availability)
-        ? schemaAvailability['Sold out'] : schemaAvailability[publicOfferAvailability(availability)],
+        ? schemaAvailability['Sold out'] : schemaAvailability[publicOfferAvailability(availability) ??
+          (confirmedInStock({ seller, amount }, product.set, asOf, priceChecks) ? 'In stock' : '')],
     }));
   const { section: marketPrices, footnote = '' } = unconfirmed
     ? { section: `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` }
@@ -559,11 +566,11 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   const cssFiles = readdirSync(join(outDir, cssDir)).filter((file) => /^(?:index\.)?[\w-]+\.css$/.test(file));
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
-  const [{ fullCatalogue, collectionProducts }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus }] =
+  const [{ fullCatalogue, collectionProducts, homepageReleases }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus, datedRetirementLists }, { ukDeals }, { discountPercent }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts', 'lib/best-deals.ts', 'lib/deal-discount.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     announcedRrpLabel,
@@ -597,11 +604,22 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   }
   writeFileSync(join(outDir, '.htaccess'), htaccess);
 
-  const items = products.map((product) => ({
-    product,
-    prices: productPrices(product, asOf),
-    image: imagePaths(product, outDir, localWebp),
-  }));
+  const items = products.map((product) => {
+    const prices = productPrices(product, asOf);
+    // The display price may already be overlaid with a newer file observation.
+    const history = [
+      ...cataloguePriceObservations(product, product.offers ?? []),
+      ...(product.officialHistory ?? []),
+      ...(product.observations ?? []),
+      ...prices,
+    ];
+    const updated = [
+      lastPriceChange(history.map((row) => ({ ...row, checkedDate: verifiedObservationDate(row) })), offerDetails.asOf),
+      richSetContent[product.set]?.updated,
+    ].filter((date) => date && date <= offerDetails.asOf).reduce(later, '') || offerDetails.asOf;
+    return { product, prices, history, updated, image: imagePaths(product, outDir, localWebp) };
+  });
+  const itemsBySet = new Map(items.map((item) => [item.product.set, item]));
   const categories = new Map(themes.filter((theme) => categorySlug(theme) !== 'all').map((theme) =>
     [categorySlug(theme), {
       label: categoryLabel(theme),
@@ -611,21 +629,25 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   ));
 
   const seasonal = seasonalCollections.filter(({ enabled }) => enabled).map((collection) => {
-    const bySet = new Map(items.map((item) => [item.product.set, item]));
     return {
       collection,
       path: seasonalPath(collection),
-      items: collectionProducts(products, collection).map(({ set }) => bySet.get(set)),
+      items: collectionProducts(products, collection).map(({ set }) => itemsBySet.get(set)),
     };
   }).filter(({ items }) => items.length);
 
   // Remove generated category pages and legacy redirects before writing the current inventory.
-  for (const dir of ['category', 'set']) rmSync(join(outDir, dir), { recursive: true, force: true });
+  for (const dir of ['category', 'set', 'deals', 'new-releases', 'retiring-soon']) rmSync(join(outDir, dir), { recursive: true, force: true });
   for (const collection of seasonalCollections) {
     rmSync(join(outDir, seasonalPath(collection)), { recursive: true, force: true });
   }
   const routes = ['/'];
-  const setLastModified = new Map();
+  const lastModified = new Map();
+  // A page of cards changes when any of its sets does.
+  const saveItems = (path, pageItems, html) => {
+    lastModified.set(path, pageItems.map((item) => item.updated).reduce(later, ''));
+    save(path, html);
+  };
   const save = (path, html, indexable = path.endsWith('/')) => {
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
     mkdirSync(dirname(file), { recursive: true });
@@ -640,17 +662,100 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
       const title = page === 1 ? label : `${label} – Page ${page}`;
       const crumbs = [['Home', '/'], [label, path]];
       if (page > 1) crumbs.push(['Page ' + page, route]);
-      save(route, layout({
+      const pageItems = categoryItems.slice((page - 1) * pageSize, page * pageSize);
+      saveItems(route, pageItems, layout({
         title,
         description: `Browse ${categoryItems.length} LEGO sets in ${label}${page === 1 ? '' : `, page ${page} of ${total}`}. Find set details and recorded prices on ZoeBrick.`,
         path: route, crumbs, css,
         body: `<div class="static-category-intro"><h1>${escape(title)}</h1><p class="static-muted">${categoryItems.length} ${categoryItems.length === 1 ? 'set' : 'sets'}</p>${route === seasonalCategoryPath && seasonal.length
           ? `<ul class="seasonal-category-links">${seasonal.map(({ collection, path }) => `<li>${link(path, collection.title + ' collection')}</li>`).join('')}</ul>`
           : ''}</div>
-${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize), 'h2', offerDetails.asOf)}${pagination(path, page, total)}`,
+${cards(ProductCard, pageItems, 'h2', offerDetails.asOf)}${pagination(path, page, total)}`,
       }));
     }
   }
+
+  lastModified.set('/', items.map(({ updated }) => updated).reduce(later, ''));
+
+  // Landing pages for what people search for: retiring sets, UK deals and new releases.
+  const { asOf: today } = offerDetails;
+  const retiring = datedRetirementLists(bricksetRetiring, today).retiringSoon.flatMap((row) => {
+    const item = itemsBySet.get(row.set);
+    return item ? [{ ...item, exitDate: row.exitDate, cardProps: {
+      retirementNote: `Retiring: ${monthYear.format(new Date(row.exitDate))} (Brickset)`,
+      noLongerSoldByLegoUk: Boolean(row.ukLastAvailable && row.ukLastAvailable < today),
+    } }] : [];
+  });
+  const exitYears = [...new Set(retiring.map(({ exitDate }) => exitDate.slice(0, 4)))].join(' and ');
+  const retiringTotal = Math.max(1, Math.ceil(retiring.length / pageSize));
+  for (let page = 1; page <= retiringTotal; page++) {
+    const path = '/retiring-soon/';
+    const route = categoryPagePath(path, page);
+    const suffix = page === 1 ? '' : ` – Page ${page}`;
+    const crumbs = [['Home', '/'], ['Retiring soon', path]];
+    if (page > 1) crumbs.push(['Page ' + page, route]);
+    const pageItems = retiring.slice((page - 1) * pageSize, page * pageSize);
+    saveItems(route, pageItems, layout({
+      title: `LEGO sets retiring soon${exitYears && page === 1 ? ' in ' + exitYears : suffix}`,
+      description: `${retiring.length} LEGO sets expected to retire${exitYears ? ' in ' + exitYears : ' soon'}, soonest first${page === 1 ? '' : `, page ${page} of ${retiringTotal}`}. Compare UK, Hong Kong and Taiwan prices before they go.`,
+      path: route, crumbs, css,
+      body: `<div class="static-category-intro"><h1>LEGO sets retiring soon${suffix}</h1>
+${page === 1 ? `<p>These sets are expected to leave LEGO’s range soon, with the earliest first. Dates are Brickset’s estimates as of ${checkedTime(bricksetRetiring.fetchedAt)}, and LEGO may change them.</p>
+<p>${link('/' + retirementTrackerHash, 'See sets that have already retired')}</p>` : ''}
+<p class="static-muted">${retiring.length} ${retiring.length === 1 ? 'set' : 'sets'}</p></div>
+${cards(ProductCard, pageItems, 'h2', today)}${pagination(path, page, retiringTotal)}`,
+    }));
+  }
+
+  const deals = ukDeals(products, today).map((deal) => ({ ...itemsBySet.get(deal.product.set), deal, cardProps: {
+    discount: discountPercent(deal),
+    retirementNote: `${formatPrice(deal.amount, 'GBP')} at ${deal.seller} · LEGO’s full price ${formatPrice(deal.fullPrice, 'GBP')}`,
+  } }));
+  const checks = deals.map(({ deal }) => deal.checked).sort((a, b) => a.localeCompare(b));
+  const dealsTotal = Math.max(1, Math.ceil(deals.length / pageSize));
+  for (let page = 1; page <= dealsTotal; page++) {
+    const path = '/deals/';
+    const route = categoryPagePath(path, page);
+    const suffix = page === 1 ? '' : ` – Page ${page}`;
+    const crumbs = [['Home', '/'], ['UK deals', path]];
+    if (page > 1) crumbs.push(['Page ' + page, route]);
+    const pageItems = deals.slice((page - 1) * pageSize, page * pageSize);
+    saveItems(route, pageItems.length ? pageItems : items, layout({
+      title: page === 1 ? 'LEGO deals UK: best prices today' : `LEGO deals UK${suffix}`,
+      description: `LEGO sets at least 20% below LEGO’s full UK price, biggest discount first${page === 1 ? '. Compare Argos, Smyths Toys, John Lewis, LEGO UK and more.' : `, page ${page} of ${dealsTotal}.`}`,
+      path: route, crumbs, css,
+      body: `<div class="static-category-intro"><h1>LEGO deals in the UK${suffix}</h1>
+${page === 1 ? '<p>Sets at least 20% below LEGO’s full UK price, biggest discount first. Prices needing a store membership are left out.</p>' : ''}
+${deals.length ? `<p class="static-muted">${deals.length} ${deals.length === 1 ? 'set' : 'sets'} · prices checked ${checks[0] === checks.at(-1) ? '' : checkedTime(checks[0]) + ' to '}${checkedTime(checks.at(-1))}</p>` : ''}
+<p id="no-deals"${deals.length ? ' hidden' : ''}>There are no current deals to show here. ${link('/#catalogue', 'Browse all sets')}</p></div>
+<div id="deal-cards">${cards(ProductCard, pageItems, 'h2', today)}</div>${pagination(path, page, dealsTotal)}
+<script>(() => {
+  // Hide each deal once its price check is too old, as the homepage does.
+  const until = ${JSON.stringify(pageItems.map(({ deal }) => deal.until))};
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  const cards = document.querySelectorAll('#deal-cards .product-card');
+  cards.forEach((card, index) => { if (until[index] < today) card.style.display = 'none'; });
+  if (until.every((date) => date < today)) document.getElementById('no-deals').hidden = false;
+})();</script>`,
+    }));
+  }
+
+  const releases = homepageReleases(today).map(({ set }) => {
+    const item = itemsBySet.get(set);
+    return { ...item, cardProps: { release: { released: isReleased(item.product, today) } } };
+  });
+  const coming = releases.filter(({ cardProps }) => !cardProps.release.released);
+  const released = releases.filter(({ cardProps }) => cardProps.release.released);
+  const releaseYear = coming.length ? releaseDate(coming[0].product).month.slice(0, 4) : today.slice(0, 4);
+  saveItems('/new-releases/', releases.length ? releases : items, layout({
+    title: `New LEGO sets ${releaseYear}: release dates`,
+    description: `${coming.length} upcoming LEGO sets with release dates, plus sets released in the last ${recentReleaseDays} days. Compare prices in the UK, Hong Kong and Taiwan.`,
+    path: '/new-releases/', crumbs: [['Home', '/'], ['New releases', '/new-releases/']], css,
+    body: `<div class="static-category-intro"><h1>New LEGO sets</h1>
+<p>Announced sets with a release date, soonest first, then sets released in the last ${recentReleaseDays} days. Release dates can change.</p></div>
+${[['Coming soon', coming], ['Just released', released]].filter(([, list]) => list.length).map(([heading, list]) =>
+    `<section><h2>${escape(heading)} (${list.length})</h2>${cards(ProductCard, list, 'h3', today)}</section>`).join('')}`,
+  }));
 
   save('/seasonal/', layout({
     title: 'Seasonal collections',
@@ -674,7 +779,7 @@ ${cards(ProductCard, categoryItems.slice((page - 1) * pageSize, page * pageSize)
       ? renderToStaticMarkup(createElement(SeasonalDecoration, { id, active, accents })) : '';
     const snow = id === 'christmas' && window
       ? renderToStaticMarkup(createElement(ChristmasPageSnow, { active })) : '';
-    save(path, layout({
+    saveItems(path, collectionItems, layout({
       title: `LEGO ${title} sets`, description, path, css,
       crumbs: [['Home', '/'], ['All seasonal sets', seasonalCategoryPath], [title, path]],
       head: window ? `<style>${seasonalGateCss([collection])}</style><script>${seasonalClockScript([collection])}</script>` : '',
@@ -692,21 +797,11 @@ ${decoration}
     const { product } = item;
     const category = categories.get(categorySlug(product.theme));
     if (!category) throw new Error('No category for set ' + product.set);
-    // The display price may already be overlaid with a newer file observation.
-    const history = [
-      ...cataloguePriceObservations(product, product.offers ?? []),
-      ...(product.officialHistory ?? []),
-      ...(product.observations ?? []),
-      ...item.prices,
-    ];
-    const records = retailerPriceRows(linkedPriceObservations(history));
+    const records = retailerPriceRows(linkedPriceObservations(item.history));
     const trends = recordedPriceGroups(trendChartForSet(records, product.set, {})?.series ?? [], isSellerPriceUrl);
     const { path, old } = routesBySet.get(product.set);
     const rich = richSetContent[product.set];
-    const dates = history.map(verifiedObservationDate);
-    if (rich) dates.push(rich.updated);
-    const latest = dates.filter((date) => date && date <= offerDetails.asOf).sort().at(-1);
-    setLastModified.set(path, latest ?? offerDetails.asOf);
+    lastModified.set(path, item.updated);
     const metadata = setMetadata(
       product,
       currentPriceRows(item.prices, offerDetails.asOf),
@@ -815,13 +910,13 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...routes.map((route) => {
-      const lastmod = setLastModified.get(route);
+      const lastmod = lastModified.get(route);
       return `  <url><loc>${escape(absolute(route))}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ''}</url>`;
     }),
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - seasonal.length - 6} category pages, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - seasonal.length - retiringTotal - dealsTotal - 7} category pages, ${retiringTotal} retiring-soon pages, ${dealsTotal} deals pages, a new releases page, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

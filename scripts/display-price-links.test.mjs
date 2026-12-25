@@ -7,7 +7,7 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
-import { addPriceChecks } from '../lib/price-checks.mjs';
+import { addPriceChecks, confirmedInStock, lastPriceChange } from '../lib/price-checks.mjs';
 import priceChecks from '../data/price-checks.json' with { type: 'json' };
 
 const require = createRequire(import.meta.url);
@@ -54,7 +54,7 @@ const products = data.products.map(serializeProduct);
 const retiringProducts = data.retiringProducts.map(serializeProduct);
 const { setPath } = load('app/set-path.ts');
 const { catalogueBootstrap, fullCatalogue } = load('app/catalogue-bootstrap.ts');
-const { bestDeals, ukDiscount } = load('lib/best-deals.ts');
+const { bestDeals, ukDeals, ukDiscount } = load('lib/best-deals.ts');
 const { isSellerPriceUrl, isSourceUrl } = load('lib/source-url.ts');
 const { latestLinkedPricesForSet } = load('lib/price-data.ts');
 const { isCurrentOffer, currentPriceRows } = load('lib/display-date.ts');
@@ -217,6 +217,26 @@ test('an unchanged daily price counts as checked, without hiding a later price c
     [{ ...row, offerEnds: '2026-12-26' }],
   ]) assert.equal(addPriceChecks(rows, '1', checks), rows);
   assert.deepEqual(addPriceChecks([row], '2', checks), [row]);
+});
+
+test('stock from the daily file counts for a week at the checked price', () => {
+  const checks = { 'LEGO UK': { 1: [50, '2026-12-25', 'In stock'], 2: [50, '2026-12-25'] } };
+  const offer = { seller: 'LEGO UK', amount: 50 };
+  assert.equal(confirmedInStock(offer, '1', '2027-01-01', checks), true);
+  assert.equal(confirmedInStock(offer, '1', '2027-01-02', checks), false);
+  assert.equal(confirmedInStock(offer, '1', '2026-12-24', checks), false);
+  assert.equal(confirmedInStock({ ...offer, amount: 45 }, '1', '2026-12-25', checks), false);
+  assert.equal(confirmedInStock({ ...offer, seller: 'Argos' }, '1', '2026-12-25', checks), false);
+  assert.equal(confirmedInStock(offer, '2', '2026-12-25', checks), false);
+});
+
+test('a repeat check of the same price does not count as a page update', () => {
+  const row = (checkedDate, amount, extra) => ({ seller: 'LEGO UK', checkedDate, amount, ...extra });
+  assert.equal(lastPriceChange([row('2026-12-01', 50), row('2026-12-25', 50)], '2026-12-25'), '2026-12-01');
+  assert.equal(lastPriceChange([row('2026-12-01', 50), row('2026-12-10', 40), row('2026-12-20', 50)], '2026-12-25'), '2026-12-20');
+  assert.equal(lastPriceChange([row('2026-12-01', 50), row('2026-12-10', 50, { availability: 'Sold out' })], '2026-12-25'), '2026-12-10');
+  assert.equal(lastPriceChange([row('2026-12-01', 50), row('2026-12-30', 40)], '2026-12-25'), '2026-12-01');
+  assert.equal(lastPriceChange([], '2026-12-25'), undefined);
 });
 
 test('listing and related cards show only the Brickset retirement badge for each set', () => {
@@ -703,6 +723,9 @@ test('deals leave out old, sold-out, member-only, small and unpriced offers', ()
   assert.deepEqual(pick([good, better, other]), ['900009', '900010']);
   assert.deepEqual(pick([good, better, other], ({ set }) => set === '900010'), ['900010', '900009']);
   assert.deepEqual(bestDeals([good], '2026-12-30', () => false).length, 1);
+  // The deals page also lists small sets, but no saving under 20%.
+  assert.deepEqual(ukDeals([deal('900005', 'E', 10, {}, 20), good, better, deal('900007', 'G', 81)], asOf)
+    .map(({ product }) => product.set), ['900009', '900005', '900001']);
   // The Highest discount order counts every UK shop, and savings too small for the homepage.
   assert.deepEqual([good, better, deal('900007', 'G', 81), deal('900012', 'I', 100), deal('900013', 'J', 50, {}, 0)]
     .map((product) => ukDiscount(product, asOf)), [40, 60, 19, 0, 0]);
@@ -855,7 +878,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225d"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -993,6 +1016,9 @@ test('homepage and changelog render the simplified footer with the cookie settin
     assert.equal(footer, [
       `<footer data-site-version="${version}"><div class="shell footer-layout">`,
       '<b class="footer-brand">ZoeBrick</b><div class="footer-links">',
+      '<a class="cookie-footer-link" href="/deals/">UK deals</a>',
+      '<a class="cookie-footer-link" href="/new-releases/">New releases</a>',
+      '<a class="cookie-footer-link" href="/retiring-soon/">Retiring soon</a>',
       '<a class="cookie-footer-link" href="/privacy/">Privacy</a>',
       '<a class="cookie-footer-link" href="/contact/">Contact</a>',
       '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',

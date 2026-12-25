@@ -63,11 +63,15 @@ const popularCategories = ['All themes', ...themes.filter((theme) => theme !== '
     categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB'))
   .slice(0, 6)];
 
-export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
+// The homepage and /new-releases/ share this list.
+export function homepageReleases(asOf: string) {
   // Sets with a price come first among those that share a release date.
   const hasPrice = (product: Product) => Number(productPrices(product, asOf).length > 0);
-  const releases = newReleases(serializedProducts.filter(({ status }) => status !== 'Unconfirmed')
+  return newReleases(serializedProducts.filter(({ status }) => status !== 'Unconfirmed')
     .sort((a, b) => hasPrice(b) - hasPrice(a) || a.set.localeCompare(b.set, 'en-GB', { numeric: true })), asOf);
+}
+
+export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
   return {
     products: products.slice(0, 60).map(serializeProduct),
     total: products.length,
@@ -78,7 +82,7 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
     asOf,
-    releases,
+    releases: homepageReleases(asOf),
     seasonal: seasonalCollections.flatMap((collection) => {
       if (!collection.enabled || !collection.homepage || !collection.window) return [];
       const matched = collectionProducts(products, collection);
