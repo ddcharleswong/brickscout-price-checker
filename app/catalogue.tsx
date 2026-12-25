@@ -29,7 +29,7 @@ import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
-import { assetVersion, catalogueUrl, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
+import { assetVersion, catalogueUrl, comparePricesLabel, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
 
 const newReleasePageSize = 24;
 const mobileThemes = [
@@ -396,6 +396,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           >
             {retirementTrackerLabel}
           </button>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/compare-prices/">{comparePricesLabel}</a>
           <button
             className={page === 'watchlist' ? 'active' : ''}
             onClick={() => showPage('watchlist')}

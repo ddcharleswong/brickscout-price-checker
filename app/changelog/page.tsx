@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.7.0</p>
+        <h2>Compare prices in the UK, Hong Kong and Taiwan</h2>
+        <p style={bodyStyle}>
+          A new page shows where each set is cheapest, with every price also shown in pounds.
+          Find it in the menu under “UK vs HK vs Taiwan”.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.6.0</p>
         <h2>New pages for deals, new releases and retiring sets</h2>
         <p style={bodyStyle}>

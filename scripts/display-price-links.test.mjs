@@ -878,7 +878,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225d"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225e"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -1019,6 +1019,7 @@ test('homepage and changelog render the simplified footer with the cookie settin
       '<a class="cookie-footer-link" href="/deals/">UK deals</a>',
       '<a class="cookie-footer-link" href="/new-releases/">New releases</a>',
       '<a class="cookie-footer-link" href="/retiring-soon/">Retiring soon</a>',
+      '<a class="cookie-footer-link" href="/compare-prices/">UK, HK and Taiwan prices</a>',
       '<a class="cookie-footer-link" href="/privacy/">Privacy</a>',
       '<a class="cookie-footer-link" href="/contact/">Contact</a>',
       '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',

@@ -1383,3 +1383,33 @@ body:has(.static-page) > .static-page { flex: 1; width: min(1220px, calc(100% - 
   .best-deal-action { justify-content: center; width: 100%; margin-top: 16px; }
 }
 .product-content .release-date { margin: 6px 0 0; color: var(--blue); font-size: var(--text-small); font-weight: 750; }
+
+/* UK, Hong Kong and Taiwan price comparison. */
+.market-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.market-table :is(th, td) { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.market-table thead th { color: var(--muted); font-size: var(--text-small); }
+.market-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.market-table th a { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.market-table img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.market-table td small { color: var(--muted); font-size: var(--text-small); }
+.market-table td :is(.market-seller, .cheapest-badge) { display: block; }
+.market-table td .cheapest-badge { margin-inline: 0; padding-inline: 0; }
+.market-table .market-cheapest { background: #eef6f2; }
+
+@media (max-width: 760px) {
+  .market-table, .market-table tbody { display: block; }
+  .market-table { background: none; border: 0; }
+  .market-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .market-table tr { display: block; margin-bottom: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; }
+  .market-table tbody th { display: block; }
+  .market-table td { display: grid; grid-template-columns: 96px 1fr; column-gap: 10px; }
+  .market-table td > * { grid-column: 2; }
+  .market-table td::before { content: attr(data-market); grid-column: 1; grid-row: 1; color: var(--muted); font-size: var(--text-small); }
+  .market-table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+}
+
+/* Tablets: the homepage menu wraps onto two lines, as it does on the other pages. */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .catalogue-app #header-nav { flex: 1; flex-wrap: wrap; align-content: center; }
+  .catalogue-app #header-nav > :is(a, button) { height: auto; min-height: 32px; padding: 4px 10px; }
+}

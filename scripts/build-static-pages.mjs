@@ -25,7 +25,7 @@ import largePhotos from '../data/set-large-photos.json' with { type: 'json' };
 import r2Photos from '../data/set-r2-photos.json' with { type: 'json' };
 import setFacts from '../data/set-facts.json' with { type: 'json' };
 
-const { assetVersion, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
+const { assetVersion, comparePricesLabel, retirementTrackerHash, retirementTrackerLabel } = await loadCatalogueData('app/catalogue-config.ts');
 const site = getSiteUrl();
 const socialImage = '/og-zoebrick.png' + assetVersion;
 const amazonDisclosure = 'As an Amazon Associate I earn from qualifying purchases.';
@@ -100,7 +100,7 @@ ${jsonLd({
 ${seo}${head}</head><body>
 <div>${analyticsSnippet}</div>
 <header class="catalogue-header static-header">${homeLogo}
-<nav id="header-nav" aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/#watchlist', 'Watchlist')}</nav>${menuButton}</header>
+<nav id="header-nav" aria-label="Main navigation">${link('/#catalogue', 'All sets')}${link('/categories/', 'Categories')}${link('/seasonal/', 'Seasonal')}${link('/' + retirementTrackerHash, retirementTrackerLabel)}${link('/compare-prices/', comparePricesLabel)}${link('/#watchlist', 'Watchlist')}</nav>${menuButton}</header>
 <main class="shell static-page">${breadcrumbs}${body}</main>
 ${staticFooter}
 </body></html>
@@ -249,6 +249,28 @@ ${unpriced.length ? plainList(unpriced) : ''}`
 ${priceList}</section>`,
     footnote: `<p class="fx-note fx-footnote" id="fx-note">* Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p>`,
   };
+}
+
+const marketNames = { UK: 'the UK', HK: 'Hong Kong', TW: 'Taiwan' };
+
+function typicalSentence(difference, market) {
+  if (Math.abs(difference) < 3) return `about the same in ${marketNames[market]}`;
+  return `about ${Math.abs(difference)}% ${difference < 0 ? 'less' : 'more'} in ${marketNames[market]}`;
+}
+
+function comparisonTable(rows, formatPrice) {
+  const cell = ({ prices, cheapest }, market) => {
+    const { amount, currency, gbp, seller } = prices[market];
+    const converted = currency === 'GBP' ? '' : ` <small>≈ ${escape(formatPrice(gbp, 'GBP'))}</small>`;
+    return `<td data-market="${escape(marketLabels[market][1])}"${cheapest === market ? ' class="market-cheapest"' : ''}><strong>${escape(formatPrice(amount, currency))}</strong>${converted}
+<small class="market-seller">${escape(seller)}</small>${cheapest === market ? '<span class="cheapest-badge">Cheapest</span>' : ''}</td>`;
+  };
+  return `<table class="market-table"><thead><tr><th scope="col">Set</th>${Object.values(marketLabels).map(([flag, label]) =>
+    `<th scope="col"><span aria-hidden="true">${flag}</span> ${escape(label)}</th>`).join('')}<th scope="col">Difference</th></tr></thead>
+<tbody>${rows.map((row) => `<tr><th scope="row"><a href="${escape(row.path)}">${row.image.primary
+    ? `<img src="${escape(row.image.primary)}" alt="" width="64" height="64" loading="lazy">` : ''}<span>${escape(row.product.name)}</span></a></th>
+${Object.keys(marketLabels).map((market) => cell(row, market)).join('')}
+<td data-market="Difference"><strong>${escape(formatPrice(row.gap, 'GBP'))}</strong></td></tr>`).join('')}</tbody></table>`;
 }
 
 const marketCurrencies = { UK: 'GBP', HK: 'HKD', TW: 'TWD' };
@@ -567,10 +589,10 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts, homepageReleases }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus, datedRetirementLists }, { ukDeals }, { discountPercent }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus, datedRetirementLists }, { ukDeals }, { discountPercent }, { marketComparisons, typicalDifference }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
-      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts', 'lib/best-deals.ts', 'lib/deal-discount.ts',
+      'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts', 'lib/best-deals.ts', 'lib/deal-discount.ts', 'lib/market-prices.ts',
     ].map(loadCatalogueData));
   const offerDetails = {
     announcedRrpLabel,
@@ -637,7 +659,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   }).filter(({ items }) => items.length);
 
   // Remove generated category pages and legacy redirects before writing the current inventory.
-  for (const dir of ['category', 'set', 'deals', 'new-releases', 'retiring-soon']) rmSync(join(outDir, dir), { recursive: true, force: true });
+  for (const dir of ['category', 'set', 'deals', 'new-releases', 'retiring-soon', 'compare-prices']) rmSync(join(outDir, dir), { recursive: true, force: true });
   for (const collection of seasonalCollections) {
     rmSync(join(outDir, seasonalPath(collection)), { recursive: true, force: true });
   }
@@ -725,7 +747,7 @@ ${cards(ProductCard, pageItems, 'h2', today)}${pagination(path, page, retiringTo
       description: `LEGO sets at least 20% below LEGO’s full UK price, biggest discount first${page === 1 ? '. Compare Argos, Smyths Toys, John Lewis, LEGO UK and more.' : `, page ${page} of ${dealsTotal}.`}`,
       path: route, crumbs, css,
       body: `<div class="static-category-intro"><h1>LEGO deals in the UK${suffix}</h1>
-${page === 1 ? '<p>Sets at least 20% below LEGO’s full UK price, biggest discount first. Prices needing a store membership are left out.</p>' : ''}
+${page === 1 ? '<p>Sets at least 20% below LEGO’s full UK price, biggest discount first. Prices needing a store membership are left out.</p>\n<p><a href="/compare-prices/">See whether a set is cheaper in Hong Kong or Taiwan</a></p>' : ''}
 ${deals.length ? `<p class="static-muted">${deals.length} ${deals.length === 1 ? 'set' : 'sets'} · prices checked ${checks[0] === checks.at(-1) ? '' : checkedTime(checks[0]) + ' to '}${checkedTime(checks.at(-1))}</p>` : ''}
 <p id="no-deals"${deals.length ? ' hidden' : ''}>There are no current deals to show here. ${link('/#catalogue', 'Browse all sets')}</p></div>
 <div id="deal-cards">${cards(ProductCard, pageItems, 'h2', today)}</div>${pagination(path, page, dealsTotal)}
@@ -737,6 +759,34 @@ ${deals.length ? `<p class="static-muted">${deals.length} ${deals.length === 1 ?
   cards.forEach((card, index) => { if (until[index] < today) card.style.display = 'none'; });
   if (until.every((date) => date < today)) document.getElementById('no-deals').hidden = false;
 })();</script>`,
+    }));
+  }
+
+  const comparisons = marketComparisons(products, today).map((row) => ({
+    ...row, ...itemsBySet.get(row.product.set), prices: row.prices, path: routesBySet.get(row.product.set).path,
+  }));
+  const cheapestCount = (market) => comparisons.filter(({ cheapest }) => cheapest === market).length;
+  const comparisonDates = comparisons.flatMap(({ prices }) => Object.values(prices).map(({ checked }) => checked));
+  const comparisonsTotal = Math.max(1, Math.ceil(comparisons.length / pageSize));
+  for (let page = 1; page <= comparisonsTotal; page++) {
+    const path = '/compare-prices/';
+    const route = categoryPagePath(path, page);
+    const suffix = page === 1 ? '' : ` – Page ${page}`;
+    const crumbs = [['Home', '/'], ['UK, Hong Kong and Taiwan prices', path]];
+    if (page > 1) crumbs.push(['Page ' + page, route]);
+    const pageItems = comparisons.slice((page - 1) * pageSize, page * pageSize);
+    const { date, rates, source } = exchangeRates;
+    saveItems(route, pageItems.length ? pageItems : items, layout({
+      title: `LEGO prices: UK vs Hong Kong vs Taiwan${page === 1 ? '' : ` (${page})`}`,
+      description: `See where ${comparisons.length} LEGO sets are cheapest: the UK, Hong Kong or Taiwan. Shop prices compared in pounds${page === 1 ? ', biggest difference first.' : `, page ${page} of ${comparisonsTotal}.`}`,
+      path: route, crumbs, css,
+      body: `<div class="static-category-intro"><h1>LEGO prices: UK, Hong Kong and Taiwan${suffix}</h1>
+${page === 1 && comparisons.length ? `<p>${comparisons.length} sets have a current shop price in all three markets. Taiwan is cheapest for ${cheapestCount('TW')}, the UK for ${cheapestCount('UK')} and Hong Kong for ${cheapestCount('HK')}.</p>
+<p>Compared with the UK, a typical set costs ${typicalSentence(typicalDifference(comparisons, 'TW'), 'TW')} and ${typicalSentence(typicalDifference(comparisons, 'HK'), 'HK')}.</p>
+<p>Prices do not include delivery, import tax or customs charges, so buying from abroad can cost more than the difference shown. Marketplace sellers and member-only shops are left out.</p>` : ''}
+${comparisons.length ? `<p class="static-muted">Biggest difference first · prices checked ${checkedTime(comparisonDates.reduce((a, b) => (b < a ? b : a)))} to ${checkedTime(comparisonDates.reduce(later))}</p>` : '<p>No set has a current price in all three markets.</p>'}</div>
+${pageItems.length ? comparisonTable(pageItems, formatPrice) : ''}${pagination(path, page, comparisonsTotal)}
+<p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Check stock and the final price with the shop.</p>`,
     }));
   }
 
@@ -916,7 +966,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - seasonal.length - retiringTotal - dealsTotal - 7} category pages, ${retiringTotal} retiring-soon pages, ${dealsTotal} deals pages, a new releases page, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - seasonal.length - retiringTotal - dealsTotal - comparisonsTotal - 7} category pages, ${comparisonsTotal} price comparison pages, ${retiringTotal} retiring-soon pages, ${dealsTotal} deals pages, a new releases page, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

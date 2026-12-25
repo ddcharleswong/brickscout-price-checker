@@ -1,6 +1,7 @@
-export const assetVersion = "?v=20261225d";
+export const assetVersion = "?v=20261225e";
 export const catalogueUrl = "/catalogue.json" + assetVersion;
 export const retirementTrackerLabel = 'Retirement Tracker';
+export const comparePricesLabel = 'UK vs HK vs Taiwan';
 export const retirementTrackerHash = '#retirement-tracker';
 export const legoRetiring = 'https://www.lego.com/en-gb/categories/last-chance-to-buy';
 export const retirementChecked = '7 Oct 2026';
