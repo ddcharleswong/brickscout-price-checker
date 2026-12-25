@@ -360,12 +360,13 @@ test('ties use current retail, then UK/HK/TW market order, then seller order', (
   assert.equal(cheapestOffer([tw, hk, { ...uk, availability: 'Sold out' }], testRates).offer, hk);
 });
 
-test('unlinked prices, missing rates and announced RRPs are skipped', () => {
+test('unlinked prices and missing rates are skipped, and an announced RRP wins only below another price', () => {
   const hk = offer('HK', 'HKD', 1);
   const uk = offer('UK', 'GBP', 90);
   const announced = offer('UK', 'GBP', 40, { sourceType: 'official-rrp', announcedLaunch: '27 November 2026' });
   const unlinked = { ...uk, amount: 1, sellerUrl: 'http://example.com/' };
-  assert.equal(cheapestOffer([announced, unlinked, hk, uk], { GBP: 1 }).offer, uk);
+  assert.equal(cheapestOffer([announced, unlinked, hk, uk], { GBP: 1 }).offer, announced);
+  assert.equal(cheapestOffer([{ ...announced, amount: 90 }, unlinked, hk, uk], { GBP: 1 }).offer, uk);
   assert.equal(cheapestOffer([announced, unlinked, hk], { GBP: 1 }), undefined);
 });
 
@@ -473,6 +474,20 @@ test('a card with only an announced RRP has no sort banner, scale or border step
   const markup = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf: '2026-12-07' }));
   assert.match(markup, /<small>UK · LEGO UK<\/small><\/a>/);
   assert.doesNotMatch(markup, /price-sort-heading|price-scale|--price-step|price-rank/);
+});
+
+test('every card with two or more prices shows them low to high on the price scale', () => {
+  let scaled = 0;
+  for (const p of [...products, ...retiringProducts]) {
+    if (p.status === 'Unconfirmed') continue;
+    for (const Card of [ProductCard, RelatedSetCard]) {
+      const card = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
+      if ((card.match(/class="price-(?:offer|benchmark)"/g) ?? []).length < 2) continue;
+      scaled++;
+      assert.match(card, /class="price-scale"/, p.set);
+    }
+  }
+  assert.ok(scaled > 1000);
 });
 
 test('every price row on every card shows only the shop and price', () => {
@@ -809,7 +824,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261224t"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
