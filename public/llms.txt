@@ -7,6 +7,9 @@
 - [Homepage and catalogue](https://zoebrick.com/)
 - [Category directory](https://zoebrick.com/categories/): Browse category pages by LEGO theme and follow links to individual set pages.
 - [Sitemap](https://zoebrick.com/sitemap.xml): Find individual set pages and other catalogue pages.
+- [UK deals](https://zoebrick.com/deals/): LEGO sets at least 20% below LEGO's full UK price.
+- [New releases](https://zoebrick.com/new-releases/): Announced and just-released sets with release dates.
+- [Retiring soon](https://zoebrick.com/retiring-soon/): Sets expected to retire, using Brickset exit dates.
 - [Retirement Tracker](https://zoebrick.com/#retirement-tracker)
 - [Privacy](https://zoebrick.com/privacy/)
 - [Contact](https://zoebrick.com/contact/)
