@@ -13,7 +13,7 @@ const minimumDiscount = 0.2;
 // Percentages on small sets are large but save little.
 const minimumFullPrice = 50;
 // Costco's prices are for members only.
-const memberShops = new Set(['Costco UK']);
+export const memberShops = new Set(['Costco UK']);
 
 export type Deal<P = Product> = {
   product: P;
