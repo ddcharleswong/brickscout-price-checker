@@ -26,6 +26,7 @@ const sourceLinkStyle = {
 
 const cherryBlossomPath = '/art/31218-japanese-cherry-blossom-landscape/';
 const londonPath = '/architecture/21034-london/';
+const sunflowersPath = '/art/31215-vincent-van-gogh-sunflowers/';
 const birthdayPartyCakePath = '/seasonal/40815-birthday-party-cake/';
 const iconsPath = '/category/icons/';
 const speedchampionsPath = '/category/speedchampions/';
@@ -107,6 +108,14 @@ export default function ChangelogPage() {
           evidence or independent confirmation of current stock.
         </p>
       </header>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.97</p>
+        <h2>Sunflowers price at Amazon UK</h2>
+        <p style={bodyStyle}>
+          <a style={sourceLinkStyle} href={sunflowersPath}>Vincent van Gogh – Sunflowers (31215)</a> is now £114.99 at Amazon UK, down from £117.99.
+        </p>
+      </article>
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-24">24 December 2026</time> · v2.4.96</p>
