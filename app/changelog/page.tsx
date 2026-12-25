@@ -116,6 +116,9 @@ export default function ChangelogPage() {
           Cards for sets that are not out yet now show the low to high price scale, with LEGO’s announced price in its place by amount.
           Set pages now always mark the lowest price as Cheapest, the same as the cards.
         </p>
+        <p style={bodyStyle}>
+          We also added 215 price and stock updates from 25 December, mostly from Coupang Taiwan and John Lewis.
+        </p>
       </article>
 
       <article style={panelStyle}>
