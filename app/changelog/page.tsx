@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.6.0</p>
+        <h2>New pages for deals, new releases and retiring sets</h2>
+        <p style={bodyStyle}>
+          You can now see every current UK deal, every upcoming release and every set expected to retire,
+          each on its own page. Find them on the homepage and in the footer.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.5.0</p>
         <h2>Fresher price dates and better discount sorting</h2>
         <p style={bodyStyle}>
