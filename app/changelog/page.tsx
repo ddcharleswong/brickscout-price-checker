@@ -110,6 +110,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.4.99</p>
+        <h2>Argos and HobbyDigi prices updated</h2>
+        <p style={bodyStyle}>
+          Argos now shows its full price only, without sale prices or coupon codes, so 158 Argos prices changed. Check Argos for current offers.
+        </p>
+        <p style={bodyStyle}>
+          We also updated 528 HobbyDigi prices in Hong Kong.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.4.98</p>
         <h2>Low to high prices on new releases</h2>
         <p style={bodyStyle}>
