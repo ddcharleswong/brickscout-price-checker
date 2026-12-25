@@ -4,7 +4,8 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.7.0 — 2026-12-25
 
-- Added `/compare-prices/`, which lists every set with a current shop price in the UK, Hong Kong and Taiwan, compared in pounds with the biggest difference first. It leaves out marketplace asking prices, member-only shops, sold-out prices and prices checked more than 30 days ago, and says that delivery and import charges are not included. The footer, the deals page and `llms.txt` link to it.
+- Added `/compare-prices/`, which lists every set with a current shop price in the UK, Hong Kong and Taiwan, compared in pounds with the biggest difference first. It leaves out marketplace asking prices, member-only shops, sold-out prices and prices checked more than 30 days ago, and says that delivery and import charges are not included. The main menu ("UK vs HK vs Taiwan"), the footer, the deals page and `llms.txt` link to it.
+- Wrapped the homepage menu onto two lines on tablets, where the last items ran off the screen.
 - Bumped the asset query to `?v=20261225e` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #129](https://github.com/ddcharleswong/brickscout-price-checker/pull/129)
 
 ## v2.6.0 — 2026-12-25
