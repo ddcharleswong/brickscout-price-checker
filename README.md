@@ -232,6 +232,10 @@ CSV finds the same price again, the importer records the set, amount and date in
 date, so it can still be marked Cheapest and stay in the deals. A check is ignored once
 the shop's latest recorded price has a different amount.
 
+A third value, `In stock`, is kept only for LEGO UK, John Lewis, Argos and BidBuy4U,
+where the file's stock column tells in-stock and sold-out prices apart. It fills offer
+availability in the structured data for a week and is not shown on the page.
+
 ## Multi-market price observations
 
 `data/markets.json` defines market ids, names and currencies. To add a market,

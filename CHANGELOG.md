@@ -2,6 +2,13 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.6.0 — 2026-12-25
+
+- Added three pages for common searches: `/deals/` (UK prices at least 20% below LEGO's full price), `/new-releases/` and `/retiring-soon/`. The homepage, the footer and `llms.txt` link to them. Each deal hides itself once its price check is more than seven days old.
+- Structured data now marks an offer as in stock when the daily file confirms it at LEGO UK, John Lewis, Argos or BidBuy4U. Other shops are left without a stock state because the file does not tell their in-stock and sold-out prices apart, or the source does not verify stock.
+- The sitemap now dates the homepage, category, seasonal and landing pages as well as set pages. A repeat check of the same price no longer counts as an update.
+- Bumped the asset query to `?v=20261225d` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-25. [PR #128](https://github.com/ddcharleswong/brickscout-price-checker/pull/128)
+
 ## v2.5.0 — 2026-12-25
 
 - The daily price file confirms thousands of prices that have not changed, but the site kept showing the date they last changed. Homepage deals would have dropped off from 30 December, and LEGO UK prices could not be marked Cheapest from 8 January. Unchanged prices are now recorded in `data/price-checks.json` and count as checked that day: 6,083 prices from the 25 December file. Prices the file lists as out of stock, with no sold-out note on the site, are left out.
