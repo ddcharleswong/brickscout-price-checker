@@ -548,6 +548,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 <div>
                   <h2 id="new-releases-heading">New releases</h2>
                   <p>{releases.length} announced and just-released sets, coming soonest first.</p>
+                  {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+                  <a href="/new-releases/">See all new releases <span aria-hidden="true">→</span></a>
                 </div>
               </div>
               <div id="new-release-cards" className="product-grid">
@@ -882,6 +884,8 @@ function BestDeals({ deals, today, decoration }: {
         <div className="best-deals-heading">
           <h2 id="best-deals-heading">Best LEGO deals right now</h2>
           <p>Biggest UK savings on LEGO’s full price · checked {checkedDates(current)}</p>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
+          <a href="/deals/">See all UK deals <span aria-hidden="true">→</span></a>
         </div>
         <ul className={current.length === 1 ? 'best-deals-single' : undefined}>
           {current.map(({ product, amount, fullPrice, seller }, index) => {
