@@ -10,6 +10,7 @@
 - [UK deals](https://zoebrick.com/deals/): LEGO sets at least 20% below LEGO's full UK price.
 - [New releases](https://zoebrick.com/new-releases/): Announced and just-released sets with release dates.
 - [Retiring soon](https://zoebrick.com/retiring-soon/): Sets expected to retire, using Brickset exit dates.
+- [UK, Hong Kong and Taiwan prices](https://zoebrick.com/compare-prices/): Sets with a current shop price in all three markets, compared in pounds.
 - [Retirement Tracker](https://zoebrick.com/#retirement-tracker)
 - [Privacy](https://zoebrick.com/privacy/)
 - [Contact](https://zoebrick.com/contact/)
