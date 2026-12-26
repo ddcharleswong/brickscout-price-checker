@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.2 — 2026-12-26
 
-- Replaced the row of shop buttons under the search bar with one picture of a brick toy shop: the first tile in the phone category row ("In a shop?"), and beside the heading on wider screens. Both open a list of UK shops, each with a photo from its best buys, how many it has and its biggest discount. The shop chosen last time comes first, which is remembered only in the visitor's browser. The privacy page says so. Links such as `/#best-at-smyths-toys` still work.
+- Replaced the row of shop buttons under the search bar with one picture of a brick toy shop: the first tile in the phone category row ("In a shop?"), and beside the heading on wider screens. Both open a list of UK shops, each with its logo (plain bricks for LEGO UK), how many it has and its biggest discount. The shop chosen last time comes first, which is remembered only in the visitor's browser. The privacy page says so. Links such as `/#best-at-smyths-toys` still work.
 - Bumped the asset query to `?v=20261226c` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-26. [PR #132](https://github.com/ddcharleswong/brickscout-price-checker/pull/132)
 
 ## v2.8.1 — 2026-12-26
