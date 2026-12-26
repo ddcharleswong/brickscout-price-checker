@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { ChristmasPageSnow, SeasonalDecoration } from '@/components/seasonal-decoration';
+import { ShopPicker } from '@/components/shop-picker';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHomeLink } from '@/components/site-home-link';
 import { ProductCard, ProductArt, cardDiscount, cardPriceSortValue } from '@/components/product-card';
@@ -170,6 +171,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [watchLoaded, setWatchLoaded] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pickingShop, setPickingShop] = useState(false);
   useEffect(() => {
     if (window.location.hash === retirementTrackerHash) {
       // oxlint-disable-next-line react/react-compiler -- The initial URL hash is only available after hydration.
@@ -490,11 +492,29 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 />
                 <kbd>⌘ K</kbd>
               </form>
+              {bestBuyShops.length > 0 && (
+                <button type="button" className="hero-shop" aria-haspopup="dialog" onClick={() => setPickingShop(true)}>
+                  <picture>
+                    <source media="(max-width: 760px)" srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                    {/* oxlint-disable-next-line next/no-img-element -- Static WebP that phones do not download. */}
+                    <img src={`/category-images/shop-hero.webp${assetVersion}`} alt="" width={640} height={443} decoding="async" />
+                  </picture>
+                  <span>In a shop? Find its best buys</span>
+                </button>
+              )}
             </div>
           </section>
           {!catalogueFiltering && (
             <nav className="mobile-theme-nav" aria-label="Themes">
               <ul>
+                {bestBuyShops.length > 0 && (
+                  <li>
+                    <button type="button" aria-haspopup="dialog" onClick={() => setPickingShop(true)}>
+                      {mobileThemeImage('in-a-shop', 'eager')}
+                      <span>In a shop?</span>
+                    </button>
+                  </li>
+                )}
                 {mobileThemes.map(({ category, thumbnail }, index) => (
                   <li key={category}>
                     <a href={categoryHref(category)}>
@@ -519,28 +539,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </ul>
             </nav>
           )}
-          {!catalogueFiltering && bestBuyShops.length > 0 && (
-            <nav className="shop-best-buys shell" aria-labelledby="shop-best-buys-heading">
-              <h2 id="shop-best-buys-heading">In a shop now? See its best buys</h2>
-              <ul>
-                {bestBuyShops.map(({ id, name, count }) => (
-                  <li key={id}>
-                    <a
-                      href={shopBestBuysHash(name)}
-                      aria-current={bestShopId === id ? 'true' : undefined}
-                      onClick={(event) => {
-                        // The address keeps the shop, so the page can be bookmarked or added to a home screen.
-                        event.preventDefault();
-                        window.history.replaceState(window.history.state, '', shopBestBuysHash(name));
-                        showBestBuys(id);
-                      }}
-                    >
-                      {name} <b>{count}</b>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          {pickingShop && (
+            <ShopPicker shops={bestBuyShops} onChoose={showBestBuys} onClose={() => setPickingShop(false)} />
           )}
           {!catalogueFiltering && (
             <BestDeals
