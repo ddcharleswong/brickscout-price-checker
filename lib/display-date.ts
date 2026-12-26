@@ -19,6 +19,7 @@ export const displayBuildDate = typeof __ZOEBRICK_BUILD_DATE__ === 'string'
   : londonDate();
 
 export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
+  if (offer.endedOn && asOf >= offer.endedOn) return false;
   if (offer.offerEnds) return offer.checkedDate <= asOf && asOf <= offer.offerEnds;
   // A Smyths shelf check expires even when the photo has no readable RRP.
   const shelfCheck = offer.marketId === 'UK' && offer.seller === 'Smyths Toys' &&

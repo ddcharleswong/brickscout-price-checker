@@ -69,8 +69,8 @@ export function marketLowHistory(observations, currencies, asOf, { isSoldOut, is
         const next = checks[index + 1]?.checkedDate;
         const standingRrp = point.sourceType === 'official-rrp' && !isRetired;
         const old = addDays(point.checkedDate, maxPriceAgeDays + 1);
-        const { offerEnds, listAmount } = point;
-        const end = [next, offerEnds && addDays(offerEnds, 1), !next && listAmount > point.amount && old]
+        const { offerEnds, endedOn, listAmount } = point;
+        const end = [next, endedOn, offerEnds && addDays(offerEnds, 1), !next && listAmount > point.amount && old]
           .filter(Boolean).sort(byDate)[0] ?? addDays(asOf, 1);
         spans.push({ point, start: point.checkedDate, end, fresh: next || standingRrp ? end : old });
       }

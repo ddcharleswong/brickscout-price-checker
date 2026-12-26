@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.1 — 2026-12-26
+
+- Stopped showing Coupang prices as current once they leave the Yellow Brick DB list. They used to stay for up to 30 days, so 67 of 420 sets showed a Coupang price that the latest list no longer confirmed, including the Death Star (75419) at NT$25,379. The price history keeps them and ends them on the first list without them. Other shops are not affected.
+- Bumped the asset query to `?v=20261226b` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-26. [PR #131](https://github.com/ddcharleswong/brickscout-price-checker/pull/131)
+
 ## v2.8.0 — 2026-12-26
 
 - Added "In a shop now? See its best buys" near the top of the homepage. One tap on a UK shop lists the sets it sells below LEGO's full price where no other UK shop we track is cheaper, biggest discount first, with the next lowest price on each card. The address keeps the shop (such as `/#best-at-smyths-toys`), so it can be bookmarked. The same button appears after choosing any single shop in the filters. Shop prices checked more than seven days ago, sold-out prices, marketplace asks and member-only prices do not count.

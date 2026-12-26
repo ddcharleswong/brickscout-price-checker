@@ -1,7 +1,7 @@
 import { observationDate, verifiedObservationDate } from './observation-date.mjs';
 import priceData from '@/data/prices.json';
 import priceChecks from '@/data/price-checks.json';
-import { addPriceChecks } from './price-checks.mjs';
+import { addPriceChecks, fullListDates, markEndedOffers } from './price-checks.mjs';
 import { hiddenSellers } from './hermes-prices.mjs';
 import { markets, selectLatestPrices, latestLinkedPrices, type PriceRecord } from './price-types';
 export { markets, announcedRrpLabel, type Market, type PriceRecord } from './price-types';
@@ -35,6 +35,7 @@ for (const record of records) {
     );
   }
 }
+const listDates = fullListDates(records, priceChecks);
 export function pricesForSet(setNumber: string): PriceRecord[] {
   const rows = records.flatMap((record) => {
     if (record.setNumber !== setNumber || hiddenSellers.has(record.seller)) return [];
@@ -42,7 +43,7 @@ export function pricesForSet(setNumber: string): PriceRecord[] {
     if (!checkedDate) return [];
     return [checkedDate === record.checkedDate ? record : { ...record, checkedDate }];
   });
-  return addPriceChecks(rows, setNumber, priceChecks) as PriceRecord[];
+  return markEndedOffers(addPriceChecks(rows, setNumber, priceChecks), listDates) as PriceRecord[];
 }
 export function latestPricesForSet(
   setNumber: string,
