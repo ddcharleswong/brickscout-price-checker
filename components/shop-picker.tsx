@@ -8,6 +8,17 @@ import { shopBestBuysHash } from '@/lib/shop-best-buys';
 
 const lastShopKey = 'zoebrick.lastShop';
 
+// Each shop's own logo, unchanged. LEGO UK gets plain bricks, because LEGO does not allow its logo on unofficial sites.
+const shopPictures: Record<string, string> = {
+  'Smyths Toys': 'smyths-toys',
+  'LEGO UK': 'lego-uk',
+  'John Lewis': 'john-lewis',
+  Argos: 'argos',
+  'Costco UK': 'costco-uk',
+  'The Entertainer': 'the-entertainer',
+  Hamleys: 'hamleys',
+};
+
 // Lists the UK shops a visitor could be standing in. The shop chosen last time comes first.
 export function ShopPicker({ shops, onChoose, onClose }: {
   shops: CatalogueBootstrap['bestBuyShops'];
@@ -32,7 +43,7 @@ export function ShopPicker({ shops, onChoose, onClose }: {
         </button>
         <p>See the sets no other UK shop we track sells for less.</p>
         <ul>
-          {ordered.map(({ id, name, count, discount, image }) => (
+          {ordered.map(({ id, name, count, discount }) => (
             <li key={id}>
               <a href={shopBestBuysHash(name)} onClick={(event) => {
                 // The address keeps the shop, so the page can be bookmarked or added to a home screen.
@@ -42,9 +53,11 @@ export function ShopPicker({ shops, onChoose, onClose }: {
                 dialogRef.current?.close();
                 onChoose(id);
               }}>
-                <span className="shop-picker-photo">
-                  {/* oxlint-disable-next-line next/no-img-element -- Static WebP product photo. */}
-                  {image && <img src={image + assetVersion} alt="" width={160} height={110} loading="lazy" decoding="async" />}
+                <span className="shop-picker-logo">
+                  {Object.hasOwn(shopPictures, name) && (
+                    // oxlint-disable-next-line next/no-img-element -- Static WebP logo.
+                    <img src={`/category-images/shop-${shopPictures[name]}.webp${assetVersion}`} alt="" width={320} height={176} decoding="async" />
+                  )}
                 </span>
                 <strong>{name}</strong>
                 <span>{count} best {count === 1 ? 'buy' : 'buys'}</span>
