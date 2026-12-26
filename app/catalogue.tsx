@@ -23,6 +23,7 @@ import { ukDiscount } from '@/lib/best-deals';
 import { displayBuildDate } from '@/lib/display-date';
 import { formatPrice } from '@/lib/format-price';
 import { countPriceRanges, facetedShopGroups, matchesShopFilter } from '@/lib/shop-filter';
+import { shopBestBuys, shopBestBuysHash, type ShopBestBuy } from '@/lib/shop-best-buys';
 import type { Product } from './catalogue-types';
 import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
 import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
@@ -127,7 +128,7 @@ function scrollToCatalogue() {
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
-    deals, categoryImages, seasonal,
+    deals, categoryImages, seasonal, bestBuyShops,
   } = initial;
   const [today, setToday] = useState<string>();
   const [releaseLimit, setReleaseLimit] = useState(newReleasePageSize);
@@ -161,6 +162,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
   const [showAll, setShowAll] = useState(false);
   const [filters, setFilters] = useState(false);
   const [selectedShops, setSelectedShops] = useState<string[]>([]);
+  // Only the sets the one selected shop sells for the lowest price in its market.
+  const [bestOnly, setBestOnly] = useState(false);
   const [expandedMarkets, setExpandedMarkets] = useState<string[]>([]);
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<string[]>([]);
   const [watch, setWatch] = useState<string[]>([]);
@@ -176,8 +179,15 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     } else if (window.location.hash === '#catalogue') {
       // The page returns to the top while it loads, which undoes the browser's own jump.
       scrollToCatalogue();
+    } else {
+      const shop = bestBuyShops.find(({ name }) => shopBestBuysHash(name) === window.location.hash);
+      if (!shop) return;
+      setSelectedShops([shop.id]);
+      setBestOnly(true);
+      setSort('Highest discount');
+      scrollToCatalogue();
     }
-  }, []);
+  }, [bestBuyShops]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
@@ -252,12 +262,28 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     () => (fullCatalogue ? countPriceRanges(searchMatches, selectedShops) : initialPriceRangeCounts),
     [fullCatalogue, initialPriceRangeCounts, searchMatches, selectedShops],
   );
+  const bestShop = selectedShops.length === 1
+    ? shopGroups.flatMap(({ market, shops }) => shops.map((shop) => ({ ...shop, market: market.id === 'UK' ? 'UK' : market.name })))
+      .find(({ id }) => id === selectedShops[0])
+    : undefined;
+  const bestShopId = bestOnly ? bestShop?.id : undefined;
+  const bestBuys = useMemo(
+    () => (bestShopId && fullCatalogue
+      ? new Map(shopBestBuys(searchMatches, bestShopId, displayBuildDate, today).map((buy) => [buy.product.set, buy]))
+      : undefined),
+    [bestShopId, fullCatalogue, searchMatches, today],
+  );
   const visible = useMemo(() => {
     let list = searchMatches.filter((product) => matchesShopFilter(product, selectedShops, selectedPriceRanges));
+    if (bestBuys) list = list.filter(({ set }) => bestBuys.has(set));
     if (sort === 'Lowest current price') {
-      list = [...list].sort((a, b) => cardPriceSortValue(a) - cardPriceSortValue(b));
+      const price = (product: Product) => bestBuys?.get(product.set)?.amount ?? cardPriceSortValue(product);
+      list = [...list].sort((a, b) => price(a) - price(b));
     }
-    if (sort === 'Highest discount')
+    if (sort === 'Highest discount' && bestBuys) {
+      const order = new Map([...bestBuys.keys()].map((set, index) => [set, index]));
+      list = [...list].sort((a, b) => order.get(a.set)! - order.get(b.set)!);
+    } else if (sort === 'Highest discount')
       list = [...list].sort((a, b) => bestDiscount(b) - bestDiscount(a));
     if (sort === 'Most pieces')
       list = [...list].sort((a, b) => (b.pieces ?? 0) - (a.pieces ?? 0));
@@ -270,12 +296,21 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           (a.official ? 2 : a.quality === 'Cross-checked' ? 1 : 0),
       );
     return list;
-  }, [searchMatches, selectedShops, selectedPriceRanges, sort]);
+  }, [searchMatches, selectedShops, selectedPriceRanges, sort, bestBuys]);
   const clearCatalogueFilters = () => {
     setTheme('All themes');
     setQuery('');
     setSelectedShops([]);
     setSelectedPriceRanges([]);
+    setBestOnly(false);
+  };
+  const showBestBuys = (id: string) => {
+    clearCatalogueFilters();
+    setSelectedShops([id]);
+    setBestOnly(true);
+    setSort('Highest discount');
+    setShowAll(false);
+    scrollToCatalogue();
   };
   const watchedDeals = useMemo(
     () => products.filter((product) => watch.includes(product.set) && cardDiscount(product) > 0),
@@ -484,6 +519,29 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               </ul>
             </nav>
           )}
+          {!catalogueFiltering && bestBuyShops.length > 0 && (
+            <nav className="shop-best-buys shell" aria-labelledby="shop-best-buys-heading">
+              <h2 id="shop-best-buys-heading">In a shop now? See its best buys</h2>
+              <ul>
+                {bestBuyShops.map(({ id, name, count }) => (
+                  <li key={id}>
+                    <a
+                      href={shopBestBuysHash(name)}
+                      aria-current={bestShopId === id ? 'true' : undefined}
+                      onClick={(event) => {
+                        // The address keeps the shop, so the page can be bookmarked or added to a home screen.
+                        event.preventDefault();
+                        window.history.replaceState(window.history.state, '', shopBestBuysHash(name));
+                        showBestBuys(id);
+                      }}
+                    >
+                      {name} <b>{count}</b>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           {!catalogueFiltering && (
             <BestDeals
               deals={deals}
@@ -584,7 +642,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           <section className="catalogue-shell shell" id="catalogue">
             <div className="catalogue-top">
               <div>
-                <h2>All LEGO sets</h2>
+                <h2>{bestShopId && bestShop ? `Best buys at ${bestShop.name}` : 'All LEGO sets'}</h2>
                 <p>{!fullCatalogue && needsFull ? 'Full catalogue' : productCount(visibleCount ?? visible.length)}</p>
               </div>
               <div>
@@ -610,6 +668,19 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                 </select>
               </div>
             </div>
+            {bestShop && (
+              <div className="shop-best-toggle">
+                <button type="button" aria-pressed={bestOnly} onClick={() => {
+                  setBestOnly(!bestOnly);
+                  setSort(bestOnly ? 'Newest release' : 'Highest discount');
+                }}>
+                  {bestOnly ? `Show everything at ${bestShop.name}` : `Show only the best buys at ${bestShop.name}`}
+                </button>
+                {bestOnly && (
+                  <p>Sets below LEGO’s full price where no other {bestShop.market} shop we track is cheaper. Prices in store can differ, so check the shelf price and stock.</p>
+                )}
+              </div>
+            )}
             <div className="catalogue-body">
               <aside className={filters ? 'open' : ''}>
                 <button
@@ -701,7 +772,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                         <ProductCard
                           key={p.set}
                           p={p}
-                          discount={sort === 'Highest discount' ? bestDiscount(p) : undefined}
+                          discount={bestBuys?.get(p.set)?.discount ?? (sort === 'Highest discount' ? bestDiscount(p) : undefined)}
+                          retirementNote={bestBuyNote(bestBuys?.get(p.set))}
                           watched={watch.includes(p.set)}
                           onWatch={() => toggleWatch(p.set)}
                         />
@@ -760,6 +832,14 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
       <SiteFooter version={version} />
     </main>
   );
+}
+
+function bestBuyNote(buy?: ShopBestBuy) {
+  if (!buy) return undefined;
+  const { amount, currency, fullPrice, next } = buy;
+  const other = !next ? '' : next.amount === amount
+    ? ` · Same price at ${next.seller}` : ` · Next: ${formatPrice(next.amount, next.currency)} at ${next.seller}`;
+  return `${formatPrice(amount, currency)} here · LEGO’s full price ${formatPrice(fullPrice, currency)}${other}`;
 }
 
 function RetiringTab(props: Parameters<typeof BricksetRetirement>[0]) {
