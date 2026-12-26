@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.3 — 2026-12-26
 
-- On 2026-12-26, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 1,011 WebP images for 176 sets, bringing rich set pages from 332 to 508 of 1,806. This daily ZoeBrick gallery and introduction expansion combines the unmerged Batch 6 from PR #101 (80 sets, 470 images) with today's Batch 7 (80 sets, 456 images) and Batch 7b (16 sets, 85 images). Set 60494 currently has only its main image. The other 11 images will be added later. Bumped the asset cache to `?v=20261226d` and refreshed the Hostinger fallback snapshots. PR_URL_TBD
+- On 2026-12-26, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 1,011 WebP images for 176 sets, bringing rich set pages from 332 to 508 of 1,806. This daily ZoeBrick gallery and introduction expansion combines the unmerged Batch 6 from PR #101 (80 sets, 470 images) with today's Batch 7 (80 sets, 456 images) and Batch 7b (16 sets, 85 images). Set 60494 currently has only its main image. The other 11 images will be added later. Bumped the asset cache to `?v=20261226d` and refreshed the Hostinger fallback snapshots. [PR #133](https://github.com/ddcharleswong/brickscout-price-checker/pull/133)
 
 ## v2.8.2 — 2026-12-26
 
