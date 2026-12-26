@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.1</p>
+        <h2>Ended Coupang offers no longer count as current</h2>
+        <p style={bodyStyle}>
+          When a Coupang price in Taiwan is no longer listed, we now stop showing it as a price you can buy at.
+          It stays in the price history.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.0</p>
         <h2>See the best buys at the shop you are in</h2>
         <p style={bodyStyle}>
