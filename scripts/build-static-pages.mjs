@@ -907,6 +907,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <h2>What we collect and why</h2>
 <p>Google Analytics runs only after you accept analytics cookies. It collects information such as which pages you view and their URLs, your approximate location, your device and browser type, the site that referred you, and similar information about how you use ZoeBrick. We use this to understand how people use the site and improve it. We do not use this data for advertising.</p>
 <p>Analytics data is kept as configured in Google Analytics.</p>
+<p>Your watchlist and the last shop you chose are saved in your browser only. We do not receive them.</p>
 <h2>How to change your choice</h2>
 <p>Use Cookie settings in the footer at any time and choose Reject to withdraw consent. You can also delete ZoeBrick’s site data in your browser settings.</p>
 <p>For privacy questions, see the <a href="/contact/">Contact Us page</a>.</p>
