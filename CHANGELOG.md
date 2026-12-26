@@ -2,6 +2,11 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.2 — 2026-12-26
+
+- Replaced the row of shop buttons under the search bar with one picture of a brick toy shop: the first tile in the phone category row ("In a shop?"), and beside the heading on wider screens. Both open a list of UK shops, each with a photo from its best buys, how many it has and its biggest discount. The shop chosen last time comes first, which is remembered only in the visitor's browser. The privacy page says so. Links such as `/#best-at-smyths-toys` still work.
+- Bumped the asset query to `?v=20261226c` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-26. [PR #132](https://github.com/ddcharleswong/brickscout-price-checker/pull/132)
+
 ## v2.8.1 — 2026-12-26
 
 - Stopped showing Coupang prices as current once they leave the Yellow Brick DB list. They used to stay for up to 30 days, so 67 of 420 sets showed a Coupang price that the latest list no longer confirmed, including the Death Star (75419) at NT$25,379. The price history keeps them and ends them on the first list without them. Other shops are not affected.
