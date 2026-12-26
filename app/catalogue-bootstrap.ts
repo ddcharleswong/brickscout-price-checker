@@ -2,6 +2,7 @@ import { inSeason, seasonalCollections, seasonalPath, seasonalProducts } from '@
 import { retirementLists, retirementStatus } from '@/lib/retirement-status';
 import { displayBuildDate } from '@/lib/display-date';
 import { countPriceRanges, deriveShopGroups } from '@/lib/shop-filter';
+import { shopBestBuys } from '@/lib/shop-best-buys';
 import { productPrices } from '@/lib/catalogue-price-observations';
 import { newReleases } from '@/lib/monthly-releases.mjs';
 import type { Product } from './catalogue-types';
@@ -48,6 +49,15 @@ function homepageDeals(asOf: string) {
   return bestDeals(serializedProducts, asOf, (product) => cleanPhotoPaths.has(product.image ?? ''))
     .map(({ product: { set, name, theme, color, image: photo }, ...deal }) => (
       { ...deal, product: { set, name, theme, color, image: photo } }));
+}
+
+// UK shops a visitor can walk into, with how many sets each one sells for the lowest UK price.
+function bestBuyShops(asOf: string) {
+  return shopGroups.filter(({ market }) => market.id === 'UK').flatMap(({ shops }) => shops)
+    .filter(({ name }) => name !== 'Amazon UK')
+    .map(({ id, name }) => ({ id, name, count: shopBestBuys(serializedProducts, id, asOf).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en-GB'));
 }
 
 const themes = catalogueThemes(products);
@@ -101,6 +111,7 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
       }];
     }),
     deals: homepageDeals(asOf),
+    bestBuyShops: bestBuyShops(asOf),
   };
 }
 

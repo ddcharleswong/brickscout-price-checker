@@ -3,7 +3,7 @@ import type { Product } from './catalogue-types';
 
 type SetIdentity = Pick<Product, 'set' | 'name' | 'theme'>;
 const reserved = new Map(
-  ['category', 'categories', 'privacy', 'contact', 'affiliate-disclosure', 'changelog', 'set']
+  ['category', 'categories', 'privacy', 'about', 'contact', 'affiliate-disclosure', 'changelog', 'set']
     .map((path) => [categorySlug(path), path]),
 );
 
