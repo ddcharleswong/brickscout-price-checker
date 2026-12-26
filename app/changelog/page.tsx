@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.2</p>
+        <h2>A better way to pick the shop you are in</h2>
+        <p style={bodyStyle}>
+          Tap the little toy shop on the homepage, then choose a shop to see its best buys.
+          We show the shop you chose last time first.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.1</p>
         <h2>Ended Coupang offers no longer count as current</h2>
         <p style={bodyStyle}>

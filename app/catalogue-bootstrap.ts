@@ -51,12 +51,14 @@ function homepageDeals(asOf: string) {
       { ...deal, product: { set, name, theme, color, image: photo } }));
 }
 
-// UK shops a visitor can walk into, with how many sets each one sells for the lowest UK price.
+// UK shops a visitor can walk into, with how many sets each one sells for the lowest UK price and its biggest discount.
 function bestBuyShops(asOf: string) {
   return shopGroups.filter(({ market }) => market.id === 'UK').flatMap(({ shops }) => shops)
     .filter(({ name }) => name !== 'Amazon UK')
-    .map(({ id, name }) => ({ id, name, count: shopBestBuys(serializedProducts, id, asOf).length }))
-    .filter(({ count }) => count > 0)
+    .flatMap(({ id, name }) => {
+      const buys = shopBestBuys(serializedProducts, id, asOf);
+      return buys.length ? [{ id, name, count: buys.length, discount: buys[0].discount }] : [];
+    })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en-GB'));
 }
 
