@@ -2,6 +2,15 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.0 — 2026-12-26
+
+- Added "In a shop now? See its best buys" near the top of the homepage. One tap on a UK shop lists the sets it sells below LEGO's full price where no other UK shop we track is cheaper, biggest discount first, with the next lowest price on each card. The address keeps the shop (such as `/#best-at-smyths-toys`), so it can be bookmarked. The same button appears after choosing any single shop in the filters. Shop prices checked more than seven days ago, sold-out prices, marketplace asks and member-only prices do not count.
+- Added a notice to every page's footer: prices are a guide, and the price the shop charges when you buy is the final price.
+- Added `/about/`, linked from the footer.
+- Imported 103 prices from the 26 December Hermes `zoebrick-prices.csv`: 47 Coupang Taiwan, 35 John Lewis, 11 BidBuy4U, 5 Brick Empire, 4 Kidsland and 1 LEGO Taiwan. The site now shows 6,019 prices as checked that day. All 16 Argos LEGO pages were read again and no full price has changed.
+- Left out 10 Coupang prices that did not match the Yellow Brick DB list, three HobbyDigi sets with two prices each, and sets that launch in 2027.
+- Bumped the asset query to `?v=20261226a` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-26. [PR #130](https://github.com/ddcharleswong/brickscout-price-checker/pull/130)
+
 ## v2.7.0 — 2026-12-25
 
 - Added `/compare-prices/`, which lists every set with a current shop price in the UK, Hong Kong and Taiwan, compared in pounds with the biggest difference first. It leaves out marketplace asking prices, member-only shops, sold-out prices and prices checked more than 30 days ago, and says that delivery and import charges are not included. The main menu ("UK vs HK vs Taiwan"), the footer, the deals page and `llms.txt` link to it.

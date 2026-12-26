@@ -2,7 +2,7 @@ import type { Product } from '@/app/catalogue-types';
 import { cardPriceSortValue, cardShopPrices } from '@/components/product-card';
 import { markets } from './price-types';
 
-function shopIdentity(seller: { marketId: string; seller: string }) {
+export function shopIdentity(seller: { marketId: string; seller: string }) {
   const name = seller.seller.trim().replace(/\s+/g, ' ');
   return { id: JSON.stringify([seller.marketId, name.toLowerCase()]), name };
 }

@@ -559,7 +559,7 @@ function redirectFiles(products, setRoute) {
   })).sort((a, b) => Number(a.set) - Number(b.set));
   if (new Set(mapping.map(({ path }) => path)).size !== mapping.length ||
       mapping.some(({ path }) => !/^\/[a-z0-9-]+\/\d+(?:-[a-z0-9-]+)?\/$/.test(path) ||
-        /^\/(?:category|categories|privacy|contact|affiliate-disclosure|changelog|set)\//.test(path))) {
+        /^\/(?:category|categories|privacy|about|contact|affiliate-disclosure|changelog|set)\//.test(path))) {
     throw new Error('Invalid, duplicate or reserved set path');
   }
   const rules = mapping.map(({ set, path }) => `  RewriteRule ^set/${set}/?$ ${path} [R=301,L]
@@ -913,6 +913,34 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 </div>`,
   }));
 
+  save('/about/', layout({
+    title: 'About us',
+    description: 'What ZoeBrick does, where its LEGO prices come from, and why the shop’s own price is always the final one.',
+    path: '/about/',
+    crumbs: [['Home', '/'], ['About us', '/about/']],
+    css,
+    body: `<div class="static-privacy">
+<h1>About us</h1>
+<p>ZoeBrick is an independent website for LEGO fans. We compare what the same set costs at shops in the UK, Hong Kong and Taiwan, so you can see whether a price is good before you buy.</p>
+<h2>What you can do here</h2>
+<ul>
+<li><a href="/#catalogue">Look up a set</a> to compare shops and see how its price has changed</li>
+<li><a href="/deals/">Find UK deals</a> at least 20% below LEGO’s full price</li>
+<li><a href="/compare-prices/">Compare the UK, Hong Kong and Taiwan</a> in pounds</li>
+<li><a href="/retiring-soon/">Check which sets are retiring soon</a></li>
+</ul>
+<h2>Where our prices come from</h2>
+<p>We record prices from shops’ own websites, other price lists and marketplace listings. Each set page shows where a price came from and the date we checked it.</p>
+<h2 id="prices">Prices can change</h2>
+<p>The prices we find are a guide, not an offer to sell. Shops can change a price or run out of stock at any time, and a price in store can differ from the one online. The price the shop charges when you buy is the final price. Delivery, import tax and customs charges are not included unless we say so.</p>
+<p>If you spot a wrong price, email <a href="mailto:hello@zoebrick.com">hello@zoebrick.com</a> and we will check it.</p>
+<h2>How we make money</h2>
+<p>Some shop links are affiliate links, so we may earn a commission when you buy. This does not change the price you pay. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
+<h2>Not part of the LEGO Group</h2>
+<p>ZoeBrick is not affiliated with, sponsored by or endorsed by the LEGO Group. LEGO® is a trademark of the LEGO Group.</p>
+</div>`,
+  }));
+
   save('/contact/', layout({
     title: 'Contact Us',
     description: 'Email hello@zoebrick.com for general enquiries, price or catalogue corrections, and partnership or affiliate enquiries.',
@@ -966,7 +994,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
     '</urlset>',
     '',
   ].join('\n'));
-  console.log(`Built ${routes.length - items.length - seasonal.length - retiringTotal - dealsTotal - comparisonsTotal - 7} category pages, ${comparisonsTotal} price comparison pages, ${retiringTotal} retiring-soon pages, ${dealsTotal} deals pages, a new releases page, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
+  console.log(`Built ${routes.length - items.length - seasonal.length - retiringTotal - dealsTotal - comparisonsTotal - 8} category pages, ${comparisonsTotal} price comparison pages, ${retiringTotal} retiring-soon pages, ${dealsTotal} deals pages, a new releases page, ${items.length} set pages, a category directory, ${seasonal.length} seasonal collections and their index, a privacy page, an about page, a contact page, an affiliate disclosure page, a 404 page and a sitemap.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

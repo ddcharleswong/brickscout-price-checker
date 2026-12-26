@@ -878,7 +878,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261225e"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261226a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -985,8 +985,11 @@ test('the undated 10214 HobbyDigi row is retained but excluded from current offe
   const expected = hobbyDigiDates(records.filter((row) => row !== undated));
   assert.ok(expected.includes('2026-11-11'));
 
-  assert.deepEqual(hobbyDigiDates(pricesForSet('10214')), expected);
-  assert.deepEqual(hobbyDigiDates(latestPricesForSet('10214', [invalid, flagged])), expected.slice(-1));
+  // A later daily check that finds the same price adds its own date.
+  const [, confirmed] = require('../data/price-checks.json').HobbyDigi['10214'];
+  const withCheck = [...new Set([...expected, confirmed])];
+  assert.deepEqual(hobbyDigiDates(pricesForSet('10214')), withCheck);
+  assert.deepEqual(hobbyDigiDates(latestPricesForSet('10214', [invalid, flagged])), withCheck.slice(-1));
   assert.deepEqual(hobbyDigiDates(productPrices({ ...product, observations: [...records, invalid, flagged] })), expected.slice(-1));
   const trend = trendChartForSet([...records, invalid, flagged], '10214', testRates);
   assert.deepEqual(hobbyDigiDates(trend.points), expected);
@@ -1020,11 +1023,12 @@ test('homepage and changelog render the simplified footer with the cookie settin
       '<a class="cookie-footer-link" href="/new-releases/">New releases</a>',
       '<a class="cookie-footer-link" href="/retiring-soon/">Retiring soon</a>',
       '<a class="cookie-footer-link" href="/compare-prices/">UK, HK and Taiwan prices</a>',
+      '<a class="cookie-footer-link" href="/about/">About us</a>',
       '<a class="cookie-footer-link" href="/privacy/">Privacy</a>',
       '<a class="cookie-footer-link" href="/contact/">Contact</a>',
       '<a class="cookie-footer-link" href="/affiliate-disclosure/">Affiliate disclosure</a>',
       '<button class="cookie-footer-link" type="button" data-cookie-settings="" aria-controls="cookie-banner">Cookie settings</button>',
-      '</div><p class="footer-copy">Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases. ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p></div></footer>',
+      '</div><p class="footer-copy">Prices on ZoeBrick are a guide and can change at any time. The price the shop charges when you buy is the final price. Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases. ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p></div></footer>',
     ].join(''));
   }
 });
