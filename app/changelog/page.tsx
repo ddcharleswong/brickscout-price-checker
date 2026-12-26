@@ -110,6 +110,19 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.0</p>
+        <h2>See the best buys at the shop you are in</h2>
+        <p style={bodyStyle}>
+          Tap a UK shop on the homepage to see the sets it sells for less than any other UK shop we track,
+          biggest discount first.
+        </p>
+        <p style={bodyStyle}>
+          There is also a new <Link href="/about/" style={sourceLinkStyle}>About us</Link> page, and a reminder on every page that the shop’s own price is the final one.
+          Prices were updated on 26 December.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-25">25 December 2026</time> · v2.7.0</p>
         <h2>Compare prices in the UK, Hong Kong and Taiwan</h2>
         <p style={bodyStyle}>
