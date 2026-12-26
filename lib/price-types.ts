@@ -10,6 +10,8 @@ export type PriceRecord = {
   seller: string;
   sellerUrl?: string;
   offerEnds?: string;
+  // The first day the shop's full list no longer had this price.
+  endedOn?: string;
   offerEndIsDisplayOnly?: boolean;
   amount: number;
   currency: string;
