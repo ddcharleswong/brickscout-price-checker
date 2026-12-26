@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.3 — 2026-12-26
+
+- On 2026-12-26, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 1,011 WebP images for 176 sets, bringing rich set pages from 332 to 508 of 1,806. This daily ZoeBrick gallery and introduction expansion combines the unmerged Batch 6 from PR #101 (80 sets, 470 images) with today's Batch 7 (80 sets, 456 images) and Batch 7b (16 sets, 85 images). Set 60494 currently has only its main image. The other 11 images will be added later. Bumped the asset cache to `?v=20261226d` and refreshed the Hostinger fallback snapshots. PR_URL_TBD
+
 ## v2.8.2 — 2026-12-26
 
 - Replaced the row of shop buttons under the search bar with one picture of a brick toy shop: the first tile in the phone category row ("In a shop?"), and beside the heading on wider screens. Both open a list of UK shops, each with its logo (plain bricks for LEGO UK), how many it has and its biggest discount. The shop chosen last time comes first, which is remembered only in the visitor's browser. The privacy page says so. Links such as `/#best-at-smyths-toys` still work.
