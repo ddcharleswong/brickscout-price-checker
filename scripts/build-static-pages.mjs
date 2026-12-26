@@ -939,6 +939,7 @@ initializeCategorySearch(document.getElementById('directory-category-search'));
 <p>Some shop links are affiliate links, so we may earn a commission when you buy. This does not change the price you pay. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
 <h2>Not part of the LEGO Group</h2>
 <p>ZoeBrick is not affiliated with, sponsored by or endorsed by the LEGO Group. LEGO® is a trademark of the LEGO Group.</p>
+<p>Shop names and logos belong to their owners. We show them only so you can tell which shop we mean; it does not mean the shop is our partner.</p>
 </div>`,
   }));
 
