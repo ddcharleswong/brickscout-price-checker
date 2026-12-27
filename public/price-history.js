@@ -169,16 +169,7 @@ function enhance(chart) {
     const start = rangeStart(asOf, months);
     const lines = allSeries.map((item) => ({ ...item, steps: stepsInRange(item.steps, start) }))
       .filter(({ steps }) => steps.some(({ amount }) => amount !== null));
-    const ranked = lines.map((item) => ({ ...item, now: item.steps.at(-1) }))
-      .filter(({ now }) => now.amount !== null).sort((a, b) => a.now.amount - b.now.amount);
-    const [best, ...others] = ranked;
-    const native = ({ currency, now }) => priceText(now.native, currency) + (currency === 'GBP' ? '' : ` (about ${priceText(now.amount, 'GBP')})`);
-    const more = others.map(({ label, now }) => {
-      const percent = Math.round(100 * (now.amount / best.now.amount - 1));
-      return percent ? `${label} is ${percent}% higher` : `${label} is about the same`;
-    });
-    summary.textContent = !best ? 'No market has a current price.'
-      : `Lowest now: ${best.label}, ${native(best)} at ${best.now.seller}.${more.length ? ` ${more.join('; ')}.` : ''}`;
+    summary.textContent = lines.length ? 'Compare recorded price history across markets.' : 'No price recorded in this range.';
     summary.textContent += ` Prices are converted to pounds at the rates of ${dateText(ratesDate, true)}, without shipping or import tax.`;
     view = undefined;
     tip.hidden = true;
@@ -358,12 +349,9 @@ function enhance(chart) {
   const list = chart.querySelector('.trend-markets');
   const cards = [...list.children].map((card, index) => ({ nodes: [...card.childNodes], item: series[index] }));
   if (allSeries.length) {
-    const best = allSeries.filter(({ steps }) => steps.at(-1).amount !== null)
-      .sort((a, b) => a.steps.at(-1).amount - b.steps.at(-1).amount)[0];
     cards.unshift({ nodes: [
-      html('b', '', 'All markets'),
-      html('strong', '', best ? priceText(best.steps.at(-1).amount, 'GBP') : 'Compare'),
-      html('small', '', best ? `Lowest now: ${best.label}` : 'No current price'),
+      html('strong', '', 'All markets'),
+      html('small', '', 'Compare price history'),
     ] });
   }
   const markets = cards.map(({ nodes, item }) => {

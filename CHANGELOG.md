@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.7 — 2026-12-27
+
+- Dot (ChatGPT) removed the aggregate price, “Lowest now” and percentage ranking from All markets at Charles's request. The view now compares recorded UK, Hong Kong and Taiwan price history on one chart, keeping individual market lines, date ranges, tooltips and fixed exchange rates. No price data or shop eligibility changed. [PR #137](https://github.com/ddcharleswong/brickscout-price-checker/pull/137).
+
 ## v2.8.6 — 2026-12-27
 
 - On 2026-12-27, 馬拉糕 (via Codex CLI) refreshed UK, Hong Kong and Taiwan prices from Muse, added individual product links and marked delisted offers as ended. Cards and set pages hide shop prices older than 30 days. All official LEGO RRPs stay visible for reference, including those for retired sets. An old RRP for a retired set cannot be Cheapest. Price history is preserved. [PR #136](https://github.com/ddcharleswong/brickscout-price-checker/pull/136)
