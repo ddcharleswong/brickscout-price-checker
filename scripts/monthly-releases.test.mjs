@@ -37,9 +37,12 @@ test('sets still to come are listed soonest first, then the last 30 days of rele
   assert.equal(isReleased(set('x', 'December 2026'), '2027-01-01'), true);
 });
 
-test('the homepage lists every announced set in the catalogue, whatever its month', async () => {
-  const { catalogueBootstrap } = await loadCatalogueData('app/catalogue-bootstrap.ts');
-  const { releases } = catalogueBootstrap('2026-12-24');
+test('the full release list keeps every announced set and the homepage shows its first 12', async () => {
+  const { catalogueBootstrap, homepageReleases } = await loadCatalogueData('app/catalogue-bootstrap.ts');
+  const releases = homepageReleases('2026-12-24');
+  const preview = catalogueBootstrap('2026-12-24');
+  assert.equal(preview.releaseCount, releases.length);
+  assert.deepEqual(preview.releases.map(({ set }) => set), releases.slice(0, 12).map(({ set }) => set));
   const sets = releases.map(({ set }) => set);
   const bricksetJanuary = bricksetMonthly.releases.filter(({ launchDate }) => launchDate.startsWith('2027-01-'));
   assert.equal(bricksetJanuary.length, 125);

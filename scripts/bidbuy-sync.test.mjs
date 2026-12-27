@@ -19,6 +19,7 @@ const priceLib = await load(read('lib/price-data.ts')
   .replaceAll("'./price-types'", JSON.stringify(priceTypes))
   .replace("'./price-checks.mjs'", JSON.stringify(new URL('../lib/price-checks.mjs', import.meta.url).href))
   .replace("import priceChecks from '@/data/price-checks.json';", 'const priceChecks = {};')
+  .replace("import confirmedOfferEndings from '@/data/confirmed-offer-endings.json';", `const confirmedOfferEndings = ${read('data/confirmed-offer-endings.json')};`)
   .replace("import priceData from '@/data/prices.json';", `const priceData = ${JSON.stringify(prices)};`));
 test('boxed coverage and dated selling observations', () => {
   assert.equal(taiwanProducts.length,1154);
@@ -47,7 +48,10 @@ test('dated pay-today prices win while list observations are preserved',()=>{
   assert.deepEqual([november[0].amount, november[0].listAmount, november[0].availability], [2099, 2900, 'Backorder : 1-2 weeks']);
   assert.equal(kept.checkedDate, hobbyDigi.map((r) => r.checkedDate).sort().at(-1));
   const fallback={...prices[0],checkedDate:''};
-  assert.equal(priceLib.latestPricesForSet('10214',[fallback]).find(r=>r.marketId==='UK').checkedDate,'2026-10-08');
+  const official = priceLib.latestPricesForSet('10214',[fallback]).find(r=>r.marketId==='UK');
+  assert.equal(official.checkedDate,'2026-10-08');
+  assert.equal(official.amount,219.99);
+  assert.equal(official.endedOn,'2026-12-27');
 });
 
 test('BrickDeal direct listing and historical price evidence are preserved', () => {

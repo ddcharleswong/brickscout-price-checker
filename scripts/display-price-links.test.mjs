@@ -579,11 +579,12 @@ test('all cards show their current linked LEGO UK official price', () => {
       (row) => row.marketId === 'UK' && row.sourceType === 'official-rrp',
     );
     if (!official) continue;
-    eligible++;
     const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
     const link = `href="${official.sellerUrl.replaceAll('&', '&amp;')}"`;
-    assert.equal(priceBlock.split(link).length - 1, 1, p.set);
+    const current = currentPriceRows([official]).length;
+    eligible += current;
+    assert.equal(priceBlock.split(link).length - 1, current, p.set);
   }
   assert.ok(eligible > 0);
 });
@@ -890,7 +891,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261227d"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261227e"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

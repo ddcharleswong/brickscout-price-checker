@@ -24,28 +24,33 @@ export async function loadCatalogueData(entry = 'app/catalogue-data.ts') {
 }
 
 export function catalogueAssets() {
-  const buildPayload = async () => {
-    const { fullCatalogue } = await loadCatalogueData('app/catalogue-bootstrap.ts');
-    return JSON.stringify(fullCatalogue());
+  const buildPayloads = async () => {
+    const { catalogueIndex, retirementIndex } = await loadCatalogueData('app/catalogue-bootstrap.ts');
+    return {
+      'catalogue.json': JSON.stringify(catalogueIndex()),
+      'retirement.json': JSON.stringify(retirementIndex()),
+    };
   };
   return {
     name: 'zoebrick-catalogue-assets',
     generateBundle() {
       if (this.environment.name !== 'client') return;
-      return buildPayload().then((source) => {
-        this.emitFile({ type: 'asset', fileName: 'catalogue.json', source });
+      return buildPayloads().then((payloads) => {
+        for (const [fileName, source] of Object.entries(payloads)) this.emitFile({ type: 'asset', fileName, source });
       });
     },
     configureServer(server) {
-      server.middlewares.use('/catalogue.json', async (_request, response, next) => {
-        try {
-          const json = await buildPayload();
-          response.setHeader('Content-Type', 'application/json; charset=utf-8');
-          response.end(json);
-        } catch (error) {
-          next(error);
-        }
-      });
+      for (const fileName of ['catalogue.json', 'retirement.json']) {
+        server.middlewares.use('/' + fileName, async (_request, response, next) => {
+          try {
+            const json = (await buildPayloads())[fileName];
+            response.setHeader('Content-Type', 'application/json; charset=utf-8');
+            response.end(json);
+          } catch (error) {
+            next(error);
+          }
+        });
+      }
     },
   };
 }

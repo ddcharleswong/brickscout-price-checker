@@ -1,4 +1,9 @@
+import exchangeRates from '@/data/exchange-rates.json';
+import { fxRateWarning } from '@/lib/fx-rate-status.mjs';
+import { displayBuildDate } from '@/lib/build-date';
+
 export function SiteFooter({ version, staticPage = false }: { version: string; staticPage?: boolean }) {
+  const warning = fxRateWarning(exchangeRates.date, displayBuildDate);
   return (
     <footer className={staticPage ? 'static-footer' : undefined} data-site-version={version}>
       <div className="shell footer-layout">
@@ -18,6 +23,7 @@ export function SiteFooter({ version, staticPage = false }: { version: string; s
             Cookie settings
           </button>
         </div>
+        {warning && <p className="footer-copy fx-warning">{warning}</p>}
         <p className="footer-copy">Prices on ZoeBrick are a guide and can change at any time. The price the shop charges when you buy is the final price. Not affiliated with the LEGO Group. As an Amazon Associate I earn from qualifying purchases. ZoeBrick may also earn a commission from qualifying purchases through The Entertainer’s Awin links at the same price.</p>
       </div>
     </footer>

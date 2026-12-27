@@ -171,6 +171,9 @@ function enhance(chart) {
       .filter(({ steps }) => steps.some(({ amount }) => amount !== null));
     summary.textContent = lines.length ? 'Compare recorded price history across markets.' : 'No price recorded in this range.';
     summary.textContent += ` Prices are converted to pounds at the rates of ${dateText(ratesDate, true)}, without shipping or import tax.`;
+    if ((Date.parse(asOf) - Date.parse(ratesDate)) / day > 7) {
+      summary.textContent += ' Exchange rates are more than 7 days old; GBP estimates and cross-market rankings may have changed.';
+    }
     view = undefined;
     tip.hidden = true;
     svg.replaceChildren();

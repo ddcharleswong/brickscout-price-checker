@@ -26,14 +26,14 @@ import { formatPrice } from '@/lib/format-price';
 import { countPriceRanges, facetedShopGroups, matchesShopFilter } from '@/lib/shop-filter';
 import { shopBestBuys, shopBestBuysHash, type ShopBestBuy } from '@/lib/shop-best-buys';
 import type { Product } from './catalogue-types';
-import type { CatalogueBootstrap, FullCatalogue } from './catalogue-bootstrap';
+import type { CatalogueBootstrap, CatalogueIndex, FullCatalogue, RetirementIndex } from './catalogue-bootstrap';
 import { catalogueQueryMatcher } from '@/lib/catalogue-search.mjs';
 import { matchesCategoryQuery } from '@/lib/category-search.mjs';
 import { categoryHref, categoryLabel, categorySearchTerms, matchesCategory } from './catalogue-categories';
 import { setPath } from './set-path';
-import { assetVersion, catalogueUrl, comparePricesLabel, retirementTrackerHash, retirementTrackerLabel } from './catalogue-config';
+import { assetVersion, catalogueUrl, comparePricesLabel, retirementTrackerHash, retirementTrackerLabel, retirementUrl } from './catalogue-config';
 
-const newReleasePageSize = 24;
+const cataloguePreviewSize = 24;
 const mobileThemes = [
   { category: 'Star Wars', thumbnail: 'star-wars' },
   { category: 'Technic', thumbnail: 'technic' },
@@ -55,7 +55,8 @@ function mobileThemeImage(thumbnail: string, loading: 'eager' | 'lazy' = 'lazy')
   );
 }
 
-let catalogueRequest: Promise<FullCatalogue> | undefined;
+let catalogueRequest: Promise<CatalogueIndex> | undefined;
+let retirementRequest: Promise<RetirementIndex> | undefined;
 
 const retirementDateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -66,10 +67,8 @@ function loadCatalogue() {
     try {
       const response = await fetch(catalogueUrl, { cache: 'no-cache' });
       if (!response.ok) throw new Error('Catalogue request failed');
-      const data: FullCatalogue = await response.json();
-      if (!Array.isArray(data.products) || !data.products.length ||
-          !Array.isArray(data.bricksetRetiring?.retiringSoon) ||
-          !Array.isArray(data.bricksetRetiring.alreadyRetired)) {
+      const data: CatalogueIndex = await response.json();
+      if (!Array.isArray(data.products) || !data.products.length) {
         throw new Error('Invalid catalogue response');
       }
       return data;
@@ -79,6 +78,24 @@ function loadCatalogue() {
     }
   })();
   return catalogueRequest;
+}
+
+function loadRetirement() {
+  retirementRequest ??= (async () => {
+    try {
+      const response = await fetch(retirementUrl, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Retirement request failed');
+      const data: RetirementIndex = await response.json();
+      if (!Array.isArray(data.retiringSoon) || !Array.isArray(data.alreadyRetired)) {
+        throw new Error('Invalid retirement response');
+      }
+      return data;
+    } catch (error) {
+      retirementRequest = undefined;
+      throw error;
+    }
+  })();
+  return retirementRequest;
 }
 
 function productCount(count: number) {
@@ -129,10 +146,9 @@ function scrollToCatalogue() {
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
-    deals, categoryImages, seasonal, bestBuyShops,
+    deals, categoryImages, seasonal, bestBuyShops, releaseCount,
   } = initial;
   const [today, setToday] = useState<string>();
-  const [releaseLimit, setReleaseLimit] = useState(newReleasePageSize);
   useEffect(() => {
     const update = () => setToday(londonCalendarDate());
     update();
@@ -144,12 +160,15 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     };
   }, []);
   const releases = useMemo(() => newReleases(initial.releases, today ?? initial.asOf), [initial.releases, initial.asOf, today]);
-  const [fullCatalogue, setFullCatalogue] = useState<FullCatalogue | null>(null);
+  const [fullCatalogue, setFullCatalogue] = useState<CatalogueIndex | null>(null);
+  const [retirement, setRetirement] = useState<RetirementIndex | null>(null);
+  const [retirementLoadFailed, setRetirementLoadFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const products = fullCatalogue?.products ?? initial.products;
   const retry = () => {
     setLoadFailed(false);
+    setRetirementLoadFailed(false);
     setLoadAttempt((attempt) => attempt + 1);
   };
   const [page, setPage] = useState<
@@ -252,6 +271,28 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
     );
     return () => { active = false; };
   }, [isCatalogueRequested, fullCatalogue, loadAttempt]);
+  useEffect(() => {
+    if (page !== 'retiring' || retirement) return;
+    let active = true;
+    loadRetirement().then(
+      (data) => { if (active) setRetirement(data); },
+      () => { if (active) setRetirementLoadFailed(true); },
+    );
+    return () => { active = false; };
+  }, [page, retirement, loadAttempt]);
+  const retirementCards = useMemo<FullCatalogue['bricksetRetiring'] | null>(() => {
+    if (!retirement || !fullCatalogue) return null;
+    const bySet = new Map(fullCatalogue.products.map((product) => [product.set, product]));
+    const join = (cards: RetirementIndex['retiringSoon']) => cards.flatMap(({ set, ...date }) => {
+      const product = bySet.get(set);
+      return product ? [{ product, ...date }] : [];
+    });
+    return {
+      ...retirement,
+      retiringSoon: join(retirement.retiringSoon),
+      alreadyRetired: join(retirement.alreadyRetired),
+    };
+  }, [retirement, fullCatalogue]);
   const searchMatches = useMemo(
     () => products.filter(catalogueFilter(query, theme, [], [])),
     [products, query, theme],
@@ -607,13 +648,13 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
               <div className="category-heading">
                 <div>
                   <h2 id="new-releases-heading">New releases</h2>
-                  <p>{releases.length} announced and just-released sets, coming soonest first.</p>
+                  <p>{releaseCount} announced and just-released sets, coming soonest first.</p>
                   {/* oxlint-disable-next-line next/no-html-link-for-pages -- Built by the static page generator. */}
                   <a href="/new-releases/">See all new releases <span aria-hidden="true">→</span></a>
                 </div>
               </div>
               <div id="new-release-cards" className="product-grid">
-                {releases.slice(0, releaseLimit).map((p: Product) => (
+                {releases.map((p: Product) => (
                   <ProductCard
                     key={p.set}
                     p={p}
@@ -623,16 +664,6 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   />
                 ))}
               </div>
-              {releaseLimit < releases.length && (
-                <button
-                  className="clear new-releases-show-more"
-                  type="button"
-                  aria-controls="new-release-cards"
-                  onClick={() => setReleaseLimit((limit) => limit + newReleasePageSize)}
-                >
-                  Show more
-                </button>
-              )}
               <a className="view-catalogue-link" href="#catalogue">
                 View catalogue ↓
               </a>
@@ -767,8 +798,8 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                   <EmptyState clear={clearCatalogueFilters} />
                 ) : (
                   <>
-                    <div className="product-grid">
-                      {(showAll ? visible : visible.slice(0, 60)).map((p) => (
+                    <div className={needsFull ? "product-grid" : "product-grid catalogue-preview"}>
+                      {(showAll ? visible : visible.slice(0, needsFull ? 60 : cataloguePreviewSize)).map((p) => (
                         <ProductCard
                           key={p.set}
                           p={p}
@@ -779,7 +810,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
                         />
                       ))}
                     </div>
-                    {!showAll && (visibleCount ?? visible.length) > 60 && (
+                    {!showAll && (visibleCount ?? visible.length) > (needsFull ? 60 : cataloguePreviewSize) && (
                       <button
                         className="clear"
                         type="button"
@@ -795,13 +826,13 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
           </section>
         </>
       )}
-      {page === 'retiring' && !fullCatalogue && (
+      {page === 'retiring' && !retirementCards && (
         <section className="shell watchlist-page">
-          {loadFailed ? <ErrorState retry={retry} /> : <LoadingState />}
+          {loadFailed || retirementLoadFailed ? <ErrorState retry={retry} /> : <LoadingState />}
         </section>
       )}
-      {page === 'retiring' && fullCatalogue && (
-        <RetiringTab data={fullCatalogue.bricksetRetiring} watch={watch} onWatch={toggleWatch} />
+      {page === 'retiring' && retirementCards && (
+        <RetiringTab data={retirementCards} watch={watch} onWatch={toggleWatch} />
       )}
       {page === 'watchlist' && (
         <section className="shell watchlist-page">
