@@ -31,9 +31,12 @@ test('the price history moves to the next shop when a listed price ends', () => 
 
 test('most listed prices are on the latest list, so a partial import cannot hide them all', () => {
   const dates = fullListDates(records, checks);
-  const sets = [...new Set(records.filter((entry) => entry.seller === seller).map(({ setNumber }) => setNumber))];
-  const ended = sets.filter((set) => markEndedOffers(
-    addPriceChecks(records.filter((entry) => entry.setNumber === set), set, checks), dates,
-  ).some(({ endedOn }) => endedOn));
-  assert.ok(ended.length < sets.length / 2, `${ended.length} of ${sets.length} ended`);
+  const bySet = Map.groupBy(records, (entry) => entry.setNumber);
+  for (const [shop, lists] of dates) {
+    if (shop !== seller) assert.equal(lists[0], '2026-12-27', shop);
+    const sets = [...bySet].filter(([, rows]) => rows.some((entry) => entry.seller === shop));
+    const ended = sets.filter(([set, rows]) => markEndedOffers(addPriceChecks(rows, set, checks), dates)
+      .some((entry) => entry.seller === shop && entry.endedOn));
+    assert.ok(ended.length < sets.length / 2, `${shop}: ${ended.length} of ${sets.length} ended`);
+  }
 });

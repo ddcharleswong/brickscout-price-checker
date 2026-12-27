@@ -1,7 +1,6 @@
 import type { PriceRecord } from './price-data';
 import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
-import { displayBuildDate, isCurrentOffer } from './display-date';
-import { retirementStatus } from './retirement-status';
+import { displayBuildDate, isCurrentOffer, isFreshPrice } from './display-date';
 import { isSourceUrl, isSellerPriceUrl } from './source-url';
 
 type Rates = Readonly<Record<string, number | undefined>>;
@@ -22,14 +21,10 @@ export function isSoldOut(offer: PriceRecord) {
   return /^(?:sold out|out of stock|(?:currently )?unavailable)\b/i.test(offer.availability?.trim() ?? '');
 }
 
-const maxPriceAgeDays = 30;
-
 // A price can be called the cheapest only if it is not marked sold out and was checked recently.
 // LEGO’s official RRP stays valid until the set retires.
 export function canBeCheapest(offer: PriceRecord, asOf = displayBuildDate) {
-  const age = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
-  const standingRrp = offer.sourceType === 'official-rrp' && age >= 0 && retirementStatus(offer.setNumber) !== 'Retired';
-  return !isSoldOut(offer) && (standingRrp || age <= maxPriceAgeDays);
+  return !isSoldOut(offer) && isFreshPrice(offer, asOf);
 }
 
 function marketIndex(market: string) {

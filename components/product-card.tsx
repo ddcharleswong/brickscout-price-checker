@@ -120,10 +120,10 @@ function computeCardPrices(p: Product, asOf: string) {
   const amazonPrice = amazon.price && !cheapest?.amazon
     ? { ...amazon, price: amazon.price }
     : undefined;
-  // Leave out sold-out and old prices that would look cheaper than the cheapest current one.
+  // Keep official RRPs as references even when they undercut the current winner.
   const offers = deduplicatePrices(prices, featured).flatMap((row) => {
     const gbp = displayOfferGbp(row, exchangeRates.rates, asOf);
-    if (cheapest?.current && gbp !== undefined && gbp < cheapest.amountGbp && !canBeCheapest(row, asOf)) return [];
+    if (row.sourceType !== 'official-rrp' && cheapest?.current && gbp !== undefined && gbp < cheapest.amountGbp && !canBeCheapest(row, asOf)) return [];
     const url = row.sellerUrl ?? (row.offerEnds ? row.source : undefined);
     if (!isSellerPriceUrl(url) && !(row.offerEnds && isSourceUrl(url))) return [];
     return [{

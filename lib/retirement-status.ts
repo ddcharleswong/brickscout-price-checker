@@ -1,5 +1,5 @@
 import bricksetRetiringData from '../data/retiring-soon.json';
-import { displayBuildDate } from './display-date';
+import { displayBuildDate } from './build-date';
 
 type RetirementLists = {
   retiringSoon: readonly { set: string }[];

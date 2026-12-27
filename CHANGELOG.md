@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.6 — 2026-12-27
+
+- On 2026-12-27, 馬拉糕 (via Codex CLI) refreshed UK, Hong Kong and Taiwan prices from Muse, added individual product links and marked delisted offers as ended. Cards and set pages hide shop prices older than 30 days. All official LEGO RRPs stay visible for reference, including those for retired sets. An old RRP for a retired set cannot be Cheapest. Price history is preserved. [PR](PR_URL_TBD)
+
 ## v2.8.5 — 2026-12-27
 
 - On 2026-12-27, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 451 WebP images for 80 sets in Batch 8, bringing rich set pages from 508 to 588 of 1,806 as part of the daily ZoeBrick gallery and introduction expansion. Sets 30364, 30342 and 71053 have only their main image because Brickset lists no additional images for them. Bumped the asset cache to `?v=20261227b` and refreshed the Hostinger fallback snapshots. [PR #135](https://github.com/ddcharleswong/brickscout-price-checker/pull/135)
