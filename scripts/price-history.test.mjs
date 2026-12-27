@@ -194,13 +194,13 @@ test('the all-markets view compares every market in pounds', () => {
     { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', rate: 10, steps: [step('2026-11-14', 1900, 'HobbyDigi'), step('2026-12-22', 1600, 'Kidsland')] },
     { marketId: 'TW', label: 'Taiwan', currency: 'TWD', rate: 40, steps: [step('2026-11-21', 6000, 'BidBuy4U'), step('2026-12-24', null)] },
   ]);
-  assert.deepEqual(list.children[0].children.map(({ textContent }) => textContent), ['All markets', '£160.00', 'Lowest now: Hong Kong']);
+  assert.deepEqual(list.children[0].children.map(({ textContent }) => textContent), ['All markets', 'Compare price history']);
   assert.equal(plot.hidden, false, 'a flat price still counts next to another market');
   for (const market of ['UK', 'HK', 'TW']) assert.equal(nodes(`trend-line trend-${market}`).length, 1);
   assert.deepEqual(nodes('trend-value').map(({ textContent }) => textContent), ['UK £200.00', 'Hong Kong £160.00']);
   assert.deepEqual(nodes('trend-none').map(({ textContent }) => textContent), ['Taiwan no price']);
   assert.equal(nodes('trend-full').length, 0);
-  assert.equal(summary.textContent, 'Lowest now: Hong Kong, HK$1,600 (about £160.00) at Kidsland. UK is 25% higher. Prices are converted to pounds at the rates of 20 Nov 2026, without shipping or import tax.');
+  assert.equal(summary.textContent, 'Compare recorded price history across markets. Prices are converted to pounds at the rates of 20 Nov 2026, without shipping or import tax.');
   assert.deepEqual(ranges.children.map(({ textContent }) => textContent), ['1 month', 'All']);
   svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 0 }));
   const rows = () => tip.children.slice(1).map((row) => row.children[1].textContent);
@@ -210,6 +210,27 @@ test('the all-markets view compares every market in pounds', () => {
   plot.clientWidth = 300;
   resize();
   assert.deepEqual(nodes('trend-value').map(({ textContent }) => textContent), ['UK £200.00', 'HK £160.00']);
+  assert.doesNotMatch(svg.attributes.get('aria-label'), /Lowest now|% higher/);
+});
+
+test('All markets keeps old observations as history without a headline price or current ranking', () => {
+  const { summary, list, nodes, svg, tip } = openChart([
+    { marketId: 'UK', label: 'UK', currency: 'GBP', rate: 1, steps: [
+      { date: '2026-12-22', amount: 18, seller: 'Argos' },
+    ] },
+    { marketId: 'HK', label: 'Hong Kong', currency: 'HKD', rate: 10, steps: [
+      { date: '2026-11-15', amount: 140, seller: 'BrickDeal (Carousell)' },
+    ] },
+    { marketId: 'TW', label: 'Taiwan', currency: 'TWD', rate: 40, steps: [
+      { date: '2026-11-15', amount: 600, seller: 'BidBuy4U' },
+      { date: '2026-12-23', amount: null },
+    ] },
+  ]);
+  assert.deepEqual(list.children[0].children.map(({ textContent }) => textContent), ['All markets', 'Compare price history']);
+  assert.doesNotMatch(summary.textContent, /Lowest now|£14|% higher/);
+  for (const market of ['UK', 'HK', 'TW']) assert.equal(nodes(`trend-line trend-${market}`).length, 1);
+  press(svg, 'ArrowLeft');
+  assert.ok(tip.children.slice(1).some((row) => row.children[1].textContent === 'Hong Kong £14.00 (HK$140)'));
 });
 
 test('end labels never overlap or leave the plot', () => {

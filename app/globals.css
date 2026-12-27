@@ -668,7 +668,7 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 .trend-summary { margin: 12px 0 0; }
 @media (max-width: 600px) {
   .trend-markets { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
-  .trend-market.trend-all { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; }
+  .trend-market.trend-all { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; gap: 8px; }
   .trend-market { padding: 10px 8px; }
   .trend-market, .trend-market small { font-size: 13px; }
   .trend-market strong { font-size: 17px; }
