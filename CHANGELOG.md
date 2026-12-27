@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.6 — 2026-12-27
 
-- On 2026-12-27, 馬拉糕 (via Codex CLI) refreshed UK, Hong Kong and Taiwan prices from Muse, added individual product links and marked delisted offers as ended. Cards and set pages hide shop prices older than 30 days. All official LEGO RRPs stay visible for reference, including those for retired sets. An old RRP for a retired set cannot be Cheapest. Price history is preserved. [PR](PR_URL_TBD)
+- On 2026-12-27, 馬拉糕 (via Codex CLI) refreshed UK, Hong Kong and Taiwan prices from Muse, added individual product links and marked delisted offers as ended. Cards and set pages hide shop prices older than 30 days. All official LEGO RRPs stay visible for reference, including those for retired sets. An old RRP for a retired set cannot be Cheapest. Price history is preserved. [PR #136](https://github.com/ddcharleswong/brickscout-price-checker/pull/136)
 
 ## v2.8.5 — 2026-12-27
 
