@@ -110,6 +110,26 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.5</p>
+        <h2>Batch 8 galleries and English descriptions</h2>
+        <p style={bodyStyle}>
+          We added English descriptions and 451 images across 80 more sets, bringing the total to 588 sets with expanded pages.
+          Sets 30364, 30342 and 71053 each have a single image.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.4</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 27 December check changed 1 of The Entertainer’s UK prices: 75440 went from £51.00 to £48.00.
+          2 sets went out of stock: 11376 and 21067.
+          4 sets came back in stock: 31389, 43294, 75411 and 77261.
+          42679 is now listed at The Entertainer for £20.00.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-26">26 December 2026</time> · v2.8.2</p>
         <h2>A better way to pick the shop you are in</h2>
         <p style={bodyStyle}>
