@@ -160,7 +160,7 @@ test('offer cards render recorded seller links', () => {
     if (url) assert.equal(row.sellerUrl, url);
     const link = `href="${row.sellerUrl.replaceAll('&', '&amp;')}"`;
     const card = renderToStaticMarkup(React.createElement(ProductCard, { p }));
-    assert.ok(card.includes(link), `Missing ${set} offer card link`);
+    assert.equal(card.includes(link), currentPriceRows([row]).length === 1, set);
     if (set === '72168') assert.ok(new URL(row.sellerUrl).pathname.startsWith('/p/'));
   }
 });
@@ -418,6 +418,17 @@ test('unlinked prices and missing rates are skipped, and an announced RRP wins o
   assert.equal(cheapestOffer([announced, unlinked, hk], { GBP: 1 }), undefined);
 });
 
+test('a retired set keeps its old official RRP for reference but it cannot be Cheapest', () => {
+  const asOf = '2026-12-27';
+  const rrp = offer('UK', 'GBP', 20, {
+    setNumber: '40893', sourceType: 'official-rrp', checkedDate: '2026-11-26',
+  });
+  assert.equal(retirementStatus(rrp.setNumber), 'Retired');
+  assert.deepEqual(currentPriceRows([rrp], asOf), [rrp]);
+  assert.equal(canBeCheapest(rrp, asOf), false);
+  assert.deepEqual(currentPriceRows([{ ...rrp, endedOn: asOf }], asOf), []);
+});
+
 test('a current UK official RRP of £19.99 beats a linked £45.99 retailer ask', () => {
   const rrp = offer('UK', 'GBP', 19.99, { sourceType: 'official-rrp', availability: undefined });
   const resale = offer('UK', 'GBP', 45.99);
@@ -524,15 +535,20 @@ test('a card with only an announced RRP has no sort banner, scale or border step
   assert.doesNotMatch(markup, /price-sort-heading|price-scale|--price-step|price-rank/);
 });
 
-test('every card with two or more prices shows them low to high on the price scale', () => {
+test('cards omit the low-to-high scale when a reference RRP undercuts the winner', () => {
   let scaled = 0;
   for (const p of [...products, ...retiringProducts]) {
     if (p.status === 'Unconfirmed') continue;
     for (const Card of [ProductCard, RelatedSetCard]) {
       const card = renderToStaticMarkup(React.createElement(Card, { p, image: {} }));
       if ((card.match(/class="price-(?:offer|benchmark)"/g) ?? []).length < 2) continue;
-      scaled++;
-      assert.match(card, /class="price-scale"/, p.set);
+      const prices = currentPriceRows(productPrices(p));
+      const winner = displayCheapest(p.set, prices);
+      const lowerReference = prices.some((row) => row.sourceType === 'official-rrp' &&
+        row.currency === 'GBP' && !canBeCheapest(row) && row.amount < winner?.amountGbp &&
+        card.includes(`href="${row.sellerUrl.replaceAll('&', '&amp;')}"`));
+      assert.equal(card.includes('class="price-scale"'), !lowerReference, p.set);
+      if (!lowerReference) scaled++;
     }
   }
   assert.ok(scaled > 1000);
@@ -554,7 +570,7 @@ test('every price row on every card shows only the shop and price', () => {
   assert.ok(rows > 1000);
 });
 
-test('all cards show their recorded linked LEGO UK official price', () => {
+test('all cards show their current linked LEGO UK official price', () => {
   let eligible = 0;
   for (const p of [...products, ...retiringProducts]) {
     const prices = productPrices(p);
@@ -567,11 +583,7 @@ test('all cards show their recorded linked LEGO UK official price', () => {
     const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
     const priceBlock = markup.slice(markup.indexOf('class="price-block"'), markup.indexOf('class="card-actions"'));
     const link = `href="${official.sellerUrl.replaceAll('&', '&amp;')}"`;
-    const winner = displayCheapest(p.set, prices, undefined, 0);
-    // The last price of a retired set would look cheaper than any shop that still sells it.
-    const outdated = winner?.current && !canBeCheapest(official) && official.amount < winner.amountGbp;
-    if (outdated) assert.equal(retirementStatus(p.set), 'Retired', p.set);
-    assert.equal(priceBlock.split(link).length - 1, outdated ? 0 : 1, p.set);
+    assert.equal(priceBlock.split(link).length - 1, 1, p.set);
   }
   assert.ok(eligible > 0);
 });
@@ -789,7 +801,7 @@ test('a sole sold-out offer keeps its prominent card price and recorded availabi
     twPrice: undefined,
     offers: [{ retailer: seller, country: 'TW', currency: 'TWD', price: amount, url: sellerUrl, availability, checked: checkedDate }],
   };
-  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p }));
+  const markup = renderToStaticMarkup(React.createElement(ProductCard, { p, asOf: checkedDate }));
   assert.match(markup, /<strong>NT\$7,999<\/strong><small>TW · LEGO Authorized Store Taiwan \(LCSTW\)<\/small>/);
   assert.doesNotMatch(markup, /Sold out|checked \d|class="price-offer"|card-status/i);
 });
@@ -878,7 +890,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261227b"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261227c"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

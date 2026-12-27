@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.6</p>
+        <h2>Updated prices and direct shop links</h2>
+        <p style={bodyStyle}>
+          We refreshed UK, Hong Kong and Taiwan prices and added direct links to John Lewis and Carousell listings.
+          Shop prices older than 30 days now appear only in price history. All official LEGO RRPs stay visible for reference, even for retired sets.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.5</p>
         <h2>Batch 8 galleries and English descriptions</h2>
         <p style={bodyStyle}>

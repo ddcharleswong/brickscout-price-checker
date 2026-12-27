@@ -1,22 +1,18 @@
+import { displayBuildDate } from './build-date';
+import { retirementStatus } from './retirement-status';
 import { hermesSourceType } from './hermes-prices.mjs';
 import type { PriceRecord } from './price-types';
 
-// Unscheduled sale observations stay current through day 30.
-export const STALE_SALE_DAYS = 30;
+export { displayBuildDate, londonDate } from './build-date';
 
-declare const __ZOEBRICK_BUILD_DATE__: string;
+// Both current lists and Cheapest include day 30.
+const maxPriceAgeDays = 30;
 
-export function londonDate(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(date);
-  const part = (type: string) => parts.find((entry) => entry.type === type)?.value;
-  return `${part('year')}-${part('month')}-${part('day')}`;
+export function isFreshPrice(offer: PriceRecord, asOf: string) {
+  const age = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
+  return age <= maxPriceAgeDays ||
+    (offer.sourceType === 'official-rrp' && age >= 0 && retirementStatus(offer.setNumber) !== 'Retired');
 }
-
-export const displayBuildDate = typeof __ZOEBRICK_BUILD_DATE__ === 'string'
-  ? __ZOEBRICK_BUILD_DATE__
-  : londonDate();
 
 export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
   if (offer.endedOn && asOf >= offer.endedOn) return false;
@@ -26,11 +22,12 @@ export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
     offer.source?.startsWith('Smyths Toys UK in-store shelf label');
   if (!shelfCheck && (offer.listAmount === undefined || offer.listAmount <= offer.amount)) return true;
   const daysSinceCheck = (Date.parse(asOf) - Date.parse(offer.checkedDate)) / 86_400_000;
-  return daysSinceCheck <= STALE_SALE_DAYS;
+  return daysSinceCheck <= maxPriceAgeDays;
 }
 
 export function currentPriceRows(prices: PriceRecord[], asOf = displayBuildDate) {
-  const current = prices.filter((price) => isCurrentOffer(price, asOf));
+  const current = prices.filter((price) => isCurrentOffer(price, asOf) &&
+    (price.sourceType === 'official-rrp' || isFreshPrice(price, asOf)));
   const isLegoUk = (row: PriceRecord) => row.marketId === 'UK' && row.seller === 'LEGO UK';
   const hermesSets = new Set(current.filter((row) => isLegoUk(row) &&
     row.sourceType === hermesSourceType).map((row) => row.setNumber));

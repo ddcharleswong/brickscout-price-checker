@@ -52,7 +52,7 @@ On 7 October 2026, a Carousell Hong Kong search result showed toysdotcom asking 
 - Search regional-only products by their LEGO set number, including products sourced from HobbyDigi
 - Sort by price, discount, piece count, and data confidence
 - Product detail views with source links and price evidence
-- “Cheapest” means the lowest price in GBP that is not marked sold out and was checked in the last 30 days. LEGO’s official RRP counts until Brickset lists the set as retired. A set with no such price still shows its lowest recorded price, without the badge. Cards leave out sold-out and old prices that look cheaper than the cheapest one; set pages list them below the price scale
+- Current lists include prices checked up to 30 days ago, including day 30. Official LEGO RRPs remain valid until retirement. Older prices remain in history. “Cheapest” excludes sold-out offers. Owner-supplied Amazon UK prices retain their separate 14-day eligibility rule.
 - Product cards lead with the cheapest current price and show only the shop, its market and the price in its original currency in each row. Set pages hold check dates, stock and source types. No cross-currency savings are inferred
 - Set pages show an interactive price history chart. It opens with the lowest price in every market together, in pounds; each market also has its own chart in its own currency, with LEGO's full price for comparison.
 - Browser-local watchlist and demo price alerts
