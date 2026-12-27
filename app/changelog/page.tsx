@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.5</p>
+        <h2>Batch 8 galleries and English descriptions</h2>
+        <p style={bodyStyle}>
+          We added English descriptions and 451 images across 80 more sets, bringing the total to 588 sets with expanded pages.
+          Sets 30364, 30342 and 71053 each have a single image.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.4</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>

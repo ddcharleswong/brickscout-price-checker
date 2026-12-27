@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.5 — 2026-12-27
+
+- On 2026-12-27, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 451 WebP images for 80 sets in Batch 8, bringing rich set pages from 508 to 588 of 1,806 as part of the daily ZoeBrick gallery and introduction expansion. Sets 30364, 30342 and 71053 have only their main image because Brickset lists no additional images for them. Bumped the asset cache to `?v=20261227b` and refreshed the Hostinger fallback snapshots. [PR #135](https://github.com/ddcharleswong/brickscout-price-checker/pull/135)
+
 ## v2.8.4 — 2026-12-27
 
 - Refreshed The Entertainer UK prices from the 27 December Awin feed for the daily Entertainer feed refresh. 1 Entertainer price changed: 75440 £51 → £48. 2 sets went out of stock: 11376 and 21067. 4 sets came back in stock: 31389, 43294, 75411 and 77261. 42679 is newly listed at The Entertainer for £20. The feed had no set numbers outside the catalogue. Appended 8 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Updated the 21067 structured-data test so its last offer matches the newly recorded Out of stock label. Bumped the asset cache version to `?v=20261227a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-27. [PR #134](https://github.com/ddcharleswong/brickscout-price-checker/pull/134)

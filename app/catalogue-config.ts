@@ -1,4 +1,4 @@
-export const assetVersion = "?v=20261227a";
+export const assetVersion = "?v=20261227b";
 export const catalogueUrl = "/catalogue.json" + assetVersion;
 export const retirementTrackerLabel = 'Retirement Tracker';
 export const comparePricesLabel = 'UK vs HK vs Taiwan';

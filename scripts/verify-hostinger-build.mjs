@@ -5,6 +5,7 @@ import { addPriceChecks } from '../lib/price-checks.mjs';
 import priceChecks from '../data/price-checks.json' with { type: 'json' };
 import ownerPrices from '../data/amazon-uk-owner-prices.json' with { type: 'json' };
 import observations from '../data/prices.json' with { type: 'json' };
+import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
 
 const date = process.env.ZOEBRICK_BUILD_DATE;
@@ -43,7 +44,7 @@ function assertLegoUkPrice(row, set, rrp) {
 
 test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(home.includes(`data-site-version="${packageInfo.version}"`));
-  assert.match(home, /og-zoebrick\.png\?v=20261227a/);
+  assert.match(home, /og-zoebrick\.png\?v=20261227b/);
   assert.match(shipped('index.rsc'), /40868/);
   const card = cardFor(cards(home), '40868');
   assert.ok(card);
@@ -55,7 +56,7 @@ test(`shipped homepage and set page agree on 40868 on ${date}`, () => {
   assert.ok(rows[0].includes(current));
   assert.match(rows[0], />Cheapest</);
   assert.equal(rows.some((row) => row.includes('£59.49')), !past);
-  assert.match(descriptions(html), /Lowest recorded price £59\.49 GBP\./);
+  assert.equal(descriptions(html).replaceAll('&amp;', '&'), richSetContent['40868'].metaDescription);
 });
 
 test(`shipped cards and set pages apply sale expiry and Amazon owner-price exclusions on ${date}`, () => {
