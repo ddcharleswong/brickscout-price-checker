@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.7 — 2026-12-27
 
-- Dot (ChatGPT) removed the aggregate price, “Lowest now” and percentage ranking from All markets at Charles's request. The view now compares recorded UK, Hong Kong and Taiwan price history on one chart, keeping individual market lines, date ranges, tooltips and fixed exchange rates. No price data or shop eligibility changed. PR_URL_TBD.
+- Dot (ChatGPT) removed the aggregate price, “Lowest now” and percentage ranking from All markets at Charles's request. The view now compares recorded UK, Hong Kong and Taiwan price history on one chart, keeping individual market lines, date ranges, tooltips and fixed exchange rates. No price data or shop eligibility changed. [PR #137](https://github.com/ddcharleswong/brickscout-price-checker/pull/137).
 
 ## v2.8.6 — 2026-12-27
 
