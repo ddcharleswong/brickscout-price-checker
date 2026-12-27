@@ -16,6 +16,7 @@ import { confirmedInStock, lastPriceChange } from '../lib/price-checks.mjs';
 import priceChecks from '../data/price-checks.json' with { type: 'json' };
 import bricksetRetiring from '../data/retiring-soon.json' with { type: 'json' };
 import exchangeRates from '../data/exchange-rates.json' with { type: 'json' };
+import { fxRateWarning } from '../lib/fx-rate-status.mjs';
 import series30Figures from '../data/71054-figures.json' with { type: 'json' };
 import richSetContent from '../data/rich-set-content.json' with { type: 'json' };
 import packageInfo from '../package.json' with { type: 'json' };
@@ -178,7 +179,7 @@ function priceRowAttributes(winning, amazon = false) {
 
 function priceSections(item, priceLabel, details) {
   const { announcedRrpLabel, offerSourceLabel, isSellerPriceUrl, carousellSellerProfile,
-    displayCheapest, amazonSortGbp, amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut, formatPrice, asOf } = details;
+    displayCheapest, amazonSortGbp, amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut, formatPrice, retailerLinkGuide, asOf } = details;
   const { product, prices } = item;
   const winner = displayCheapest(product.set, prices, asOf);
   const amazon = amazonUkOffer(product.set);
@@ -193,6 +194,7 @@ function priceSections(item, priceLabel, details) {
     const sponsored = price.seller === 'The Entertainer' && isEntertainerAwinUrl(price.sellerUrl);
     const href = isSellerPriceUrl(price.sellerUrl) ? escape(price.sellerUrl) : '';
     const carousell = carousellSellerProfile(price.seller);
+    const linkGuide = retailerLinkGuide(price.seller, price.sellerUrl, product.set);
     const priceLink = href
       ? `<a class="static-price-link" href="${href}" target="_blank" rel="${sponsored ? entertainerAwinRel : carousell ? 'nofollow noopener' : 'nofollow noopener noreferrer'}">${amount}<span aria-hidden="true">↗</span></a>`
       : amount;
@@ -205,6 +207,7 @@ ${equivalent}
 ${marketLabel(price.marketId)} · ${seller}
 ${winning && winner.current ? '<span class="cheapest-badge">Cheapest</span>' : ''}
 ${isSoldOut(price) ? '<small>Out of stock</small>' : ''}
+${linkGuide ? `<small class="price-link-guide">${escape(linkGuide)}</small>` : ''}
 ${price.checkedDate ? `<small>${checkedTime(price.checkedDate)}</small>` : ''}
 ${official ? `<small>${escape(price.announcedLaunch ? announcedRrpLabel : offerSourceLabel(price.sourceType))}</small>` : ''}</li>` };
   });
@@ -247,7 +250,7 @@ ${unpriced.length ? plainList(unpriced) : ''}`
   return {
     section: `<section><h2>Prices by market<sup class="fx-ref"><a href="#fx-note" aria-label="Exchange rate note">*</a></sup></h2>
 ${priceList}</section>`,
-    footnote: `<p class="fx-note fx-footnote" id="fx-note">* Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p>`,
+    footnote: `<p class="fx-note fx-footnote" id="fx-note">* Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Equivalents are approximate.</p>${fxRateWarning(date, asOf) ? `<p class="fx-note fx-warning">${escape(fxRateWarning(date, asOf))}</p>` : ''}`,
   };
 }
 
@@ -589,7 +592,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
   if (cssFiles.length !== 1) throw new Error('Expected one built catalogue stylesheet');
   const css = `/${cssDir}/${cssFiles[0]}`;
   const [{ fullCatalogue, collectionProducts, homepageReleases }, { catalogueThemes, categoryHref, categoryLabel, categorySearchTerms, categorySlug, matchesCategory },
-    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows }, { retirementStatus, datedRetirementLists }, { ukDeals }, { discountPercent }, { marketComparisons, typicalDifference }] =
+    { productPrices, cataloguePriceObservations, historicalProductPrices }, { announcedRrpLabel, offerSourceLabel, linkedPriceObservations }, { formatPrice, publicOfferAvailability }, { trendChartForSet }, { ProductCard, RelatedSetCard }, { setRoute, setName }, { setMetadata, recordedRelease, recordedFact }, { localWebp }, { isSourceUrl, isSellerPriceUrl, carousellSellerProfile }, { displayCheapest, displayBuildDate, amazonSortGbp }, { amountInGbp, displayOfferGbp, canBeCheapest, isSoldOut }, { publicSetStatus }, { currentPriceRows }, { retailerPriceRows, retailerLinkGuide }, { retirementStatus, datedRetirementLists }, { ukDeals }, { discountPercent }, { marketComparisons, typicalDifference }] =
     await Promise.all([
       'app/catalogue-bootstrap.ts', 'app/catalogue-categories.ts', 'lib/catalogue-price-observations.ts',
       'lib/price-types.ts', 'lib/format-price.ts', 'lib/price-trend.ts', 'components/product-card.tsx', 'app/set-path.ts', 'lib/set-metadata.ts', 'lib/local-product-images.ts', 'lib/source-url.ts', 'lib/display-cheapest.ts', 'lib/cheapest-offer.ts', 'lib/public-set-status.ts', 'lib/display-date.ts', 'lib/retailer-price-url.ts', 'lib/retirement-status.ts', 'lib/best-deals.ts', 'lib/deal-discount.ts', 'lib/market-prices.ts',
@@ -602,6 +605,7 @@ export async function buildStaticPages(outDir = 'dist/client', { asOf } = {}) {
     isSellerPriceUrl,
     isSourceUrl,
     carousellSellerProfile,
+    retailerLinkGuide,
     displayCheapest,
     amazonSortGbp,
     amountInGbp,
@@ -786,7 +790,7 @@ ${page === 1 && comparisons.length ? `<p>${comparisons.length} sets have a curre
 <p>Prices do not include delivery, import tax or customs charges, so buying from abroad can cost more than the difference shown. Marketplace sellers and member-only shops are left out.</p>` : ''}
 ${comparisons.length ? `<p class="static-muted">Biggest difference first · prices checked ${checkedTime(comparisonDates.reduce((a, b) => (b < a ? b : a)))} to ${checkedTime(comparisonDates.reduce(later))}</p>` : '<p>No set has a current price in all three markets.</p>'}</div>
 ${pageItems.length ? comparisonTable(pageItems, formatPrice) : ''}${pagination(path, page, comparisonsTotal)}
-<p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Check stock and the final price with the shop.</p>`,
+<p class="fx-note">Compared in GBP using ${escape(source)} rates dated ${shortDate.format(new Date(date))} (1 GBP = HK$${rates.HKD} / NT$${rates.TWD}). Check stock and the final price with the shop.</p>${fxRateWarning(date, today) ? `<p class="fx-note fx-warning">${escape(fxRateWarning(date, today))}</p>` : ''}`,
     }));
   }
 
@@ -868,6 +872,9 @@ ${decoration}
   const directoryThemes = [
     ...themes.slice(1).sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'en-GB')),
   ];
+  // Public copy of the exact snapshot used by all rendered prices. The next
+  // deployment can recover it if the FX provider is temporarily unavailable.
+  writeFileSync(join(outDir, 'exchange-rates.json'), JSON.stringify(exchangeRates, null, 2) + '\n');
   copyFileSync(new URL('../public/price-history.js', import.meta.url), join(outDir, 'price-history.js'));
   copyFileSync(new URL('../public/llms.txt', import.meta.url), join(outDir, 'llms.txt'));
   copyFileSync(new URL('../lib/category-search.mjs', import.meta.url), join(outDir, 'category-search.js'));

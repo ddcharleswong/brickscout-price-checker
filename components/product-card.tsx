@@ -14,6 +14,7 @@ import { recordedRelease, releaseMonthHeading } from '@/lib/monthly-releases.mjs
 import type { PriceRecord } from '@/lib/price-types';
 import { formatOfferPrice, formatPrice, officialUkSaleDiscount } from '@/lib/format-price';
 import { carousellSellerProfile, isSellerPriceUrl, isSourceUrl } from '@/lib/source-url';
+import { retailerLinkGuide } from '@/lib/retailer-price-url';
 import { amazonUkOffer } from '@/lib/amazon-uk-offer.mjs';
 
 import { entertainerAwinRel, isEntertainerAwinUrl, isUnavailableEntertainerOffer } from '@/lib/entertainer-awin.mjs';
@@ -127,7 +128,7 @@ function computeCardPrices(p: Product, asOf: string) {
     const url = row.sellerUrl ?? (row.offerEnds ? row.source : undefined);
     if (!isSellerPriceUrl(url) && !(row.offerEnds && isSourceUrl(url))) return [];
     return [{
-      offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds) },
+      offer: { ...toPriceOffer(row), url, timed: Boolean(row.offerEnds), linkGuide: retailerLinkGuide(row.seller, url, row.setNumber) },
       gbp,
       related: Boolean(row.offerEnds || row === ukRrpFallback || row === officialUkSale ||
         isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability)),
@@ -172,7 +173,7 @@ type CardActions =
   | { watched: boolean; onWatch: () => void; detailsProduct?: Product | null };
 
 type AmazonCardOffer = ReturnType<typeof amazonUkOffer> & { price: { amount: number; currency: string } };
-type CardOffer = (PriceOffer & { timed?: boolean }) | AmazonCardOffer;
+type CardOffer = (PriceOffer & { timed?: boolean; linkGuide?: string }) | AmazonCardOffer;
 
 type CardPriceRow = { offer: CardOffer; gbp?: number; related: boolean };
 
@@ -218,7 +219,7 @@ function CardPrices({ prices, related = false, gift = false, noPrice = 'Price un
   const featuredUrl = featured?.sellerUrl ?? (featured?.offerEnds ? featured.source : undefined);
   const benchmark = featured && (
     <div className="price-benchmark">
-      <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)}>
+      <SourceLink href={featuredUrl} target="_blank" rel={cheapest?.amazon?.rel ?? sellerLinkRel(featured.seller, featuredUrl)} title={retailerLinkGuide(featured.seller, featuredUrl, featured.setNumber)}>
         <strong>{formatPrice(featured.amount, featured.currency)}</strong>
         <small>{featured.marketId} · {featured.seller}</small>
         {cheapest?.current && <span className="cheapest-badge">Cheapest</span>}
@@ -416,6 +417,7 @@ function ProductOfferList({ offers, start = 0, lastPriceIndex, benchmark }: {
       href={offer.url}
       target="_blank"
       rel={sellerLinkRel(offer.retailer, offer.url)}
+      title={offer.linkGuide}
     >
       <span>{offer.country} · {offer.retailer}</span>
       <strong>{offer.timed ? formatPrice(offer.price, offer.currency) : formatOfferPrice(offer.price, offer.currency)}</strong>

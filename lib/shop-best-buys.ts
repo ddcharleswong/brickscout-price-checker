@@ -1,7 +1,6 @@
 import type { Product } from '../app/catalogue-types';
-import { legoFullPrice } from '../scripts/price-history.mjs';
 import { dealMaxAgeDays, memberShops } from './best-deals';
-import { historicalProductPrices, productPrices } from './catalogue-price-observations';
+import { productFullPrice, productPrices } from './catalogue-price-observations';
 import { canBeCheapest, comparableOfferGbp, isSoldOut } from './cheapest-offer';
 import exchangeRates from '../data/exchange-rates.json';
 import { amazonUkOffer } from './amazon-uk-offer.mjs';
@@ -46,11 +45,7 @@ function bestBuyAt(product: Product, shopId: string, asOf: string, today: string
   if (amazon) others.push({ seller: 'Amazon UK', amount: amazon.amount, currency: amazon.currency });
   const next = others.sort((a, b) => a.amount - b.amount)[0];
   if (next && next.amount < own.amount) return undefined;
-  const history = historicalProductPrices(product).flatMap((row) => {
-    const checkedDate = verifiedObservationDate(row);
-    return checkedDate ? [{ ...row, checkedDate }] : [];
-  });
-  const fullPrice = legoFullPrice(history, own.marketId, own.currency, asOf);
+  const fullPrice = productFullPrice(product, own.marketId, own.currency, asOf);
   if (!fullPrice || own.amount >= fullPrice) return undefined;
   const discount = discountPercent({ amount: own.amount, fullPrice });
   return discount > 0 ? { product, amount: own.amount, currency: own.currency, fullPrice, discount, checked, next } : undefined;

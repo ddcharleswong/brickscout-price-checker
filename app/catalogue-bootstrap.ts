@@ -1,9 +1,10 @@
 import { inSeason, seasonalCollections, seasonalPath, seasonalProducts } from '@/lib/seasonal.mjs';
 import { retirementLists, retirementStatus } from '@/lib/retirement-status';
-import { displayBuildDate } from '@/lib/display-date';
+import { currentPriceRows, displayBuildDate, isCurrentOffer } from '@/lib/display-date';
 import { countPriceRanges, deriveShopGroups } from '@/lib/shop-filter';
 import { shopBestBuys } from '@/lib/shop-best-buys';
-import { productPrices } from '@/lib/catalogue-price-observations';
+import { productFullPrice, productPrices } from '@/lib/catalogue-price-observations';
+import { markets, type PriceRecord } from '@/lib/price-types';
 import { newReleases } from '@/lib/monthly-releases.mjs';
 import type { Product } from './catalogue-types';
 import { products, serializeProduct } from './catalogue-data';
@@ -64,6 +65,40 @@ function bestBuyShops(asOf: string) {
 
 const themes = catalogueThemes(products);
 const serializedProducts = products.map(serializeProduct);
+// The listing is a build-date snapshot: retain current rows (and at most one
+// ended UK row needed by the offer-card reference rule), not the raw history.
+function listingPriceRow({ note: _note, ...row }: PriceRecord): PriceRecord {
+  const source = !row.sellerUrl || row.source.startsWith('Smyths Toys UK in-store shelf label')
+    ? row.source : '';
+  return { ...row, source };
+}
+export function listingProduct(product: Product, asOf = displayBuildDate): Product {
+  const recorded = productPrices(product, asOf);
+  const prices = currentPriceRows(recorded, asOf);
+  const expiredUk = recorded.find((row) => row.marketId === 'UK' && row.checkedDate <= asOf &&
+    !isCurrentOffer(row, asOf));
+  const fullPrices: NonNullable<Product['priceSnapshot']>['fullPrices'] = {};
+  for (const { id, currency } of markets) {
+    const fullPrice = productFullPrice(product, id, currency, asOf);
+    if (fullPrice !== undefined) fullPrices[id as 'UK' | 'HK' | 'TW'] = fullPrice;
+  }
+  const { set, name, theme, pieces, age, rrp, price, retailer, release, month, status,
+    quality, source, official, discount, checked, color, image } = product;
+  return { set, name, theme, pieces, age, rrp, price, retailer, release, month, status,
+    quality, source: status === 'Unconfirmed' ? source : '', official, discount, checked, color, image,
+    priceSnapshot: { asOf, prices: [...prices, ...(expiredUk ? [expiredUk] : [])].map(listingPriceRow), fullPrices } };
+}
+
+const listingByProduct = new WeakMap<Product, Product>();
+function indexedProduct(product: Product, asOf = displayBuildDate) {
+  let compact = listingByProduct.get(product);
+  if (!compact || compact.priceSnapshot?.asOf !== asOf) {
+    compact = listingProduct(product, asOf);
+    listingByProduct.set(product, compact);
+  }
+  return compact;
+}
+
 const shopGroups = deriveShopGroups(serializedProducts);
 const priceRangeCounts = countPriceRanges(serializedProducts);
 const categoryCounts = Object.fromEntries(
@@ -84,8 +119,9 @@ export function homepageReleases(asOf: string) {
 }
 
 export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
+  const allReleases = homepageReleases(asOf);
   return {
-    products: products.slice(0, 60).map(serializeProduct),
+    products: serializedProducts.slice(0, 24).map((product) => indexedProduct(product, asOf)),
     total: products.length,
     themes,
     categoryCounts,
@@ -94,7 +130,8 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
     popularCategories,
     categoryImages: categoryImages as Record<string, { path: string; name: string; width: number; height: number }>,
     asOf,
-    releases: homepageReleases(asOf),
+    releases: allReleases.slice(0, 12).map((product) => indexedProduct(product, asOf)),
+    releaseCount: allReleases.length,
     seasonal: seasonalCollections.flatMap((collection) => {
       if (!collection.enabled || !collection.homepage || !collection.window) return [];
       const matched = collectionProducts(products, collection);
@@ -109,7 +146,7 @@ export function catalogueBootstrap(asOf = process.env.ZOEBRICK_BUILD_DATE || dis
         id: collection.id, title: collection.title, window: collection.window,
         path: seasonalPath(collection), active: inSeason(collection.window, asOf),
         accents: collection.accents, copy: collection.homepage, count: matched.length,
-        products: featured.map(serializeProduct),
+        products: featured.map((product) => indexedProduct(serializedProducts.find(({ set }) => set === product.set)!, asOf)),
       }];
     }),
     deals: homepageDeals(asOf),
@@ -135,3 +172,27 @@ export function fullCatalogue() {
 }
 
 export type FullCatalogue = ReturnType<typeof fullCatalogue>;
+
+export function catalogueIndex(asOf = process.env.ZOEBRICK_BUILD_DATE || displayBuildDate) {
+  return { products: serializedProducts.map((product) => indexedProduct(product, asOf)) };
+}
+
+export type CatalogueIndex = ReturnType<typeof catalogueIndex>;
+
+export function retirementIndex() {
+  const indexCards = (matches: typeof bricksetUpcoming) => matches.map(({ product, exitDate, ukLastAvailable }) => ({
+    set: product.set,
+    exitDate,
+    noLongerSoldByLegoUk: Boolean(ukLastAvailable && bricksetRetiringData.fetchedAt &&
+      ukLastAvailable < bricksetRetiringData.fetchedAt),
+  }));
+  return {
+    uniqueSetCount: new Set([...bricksetUpcoming, ...bricksetPast].map(({ product }) => product.set)).size,
+    sourceUrl: bricksetRetiringData.sourceUrl,
+    fetchedAt: bricksetRetiringData.fetchedAt as string | null,
+    retiringSoon: indexCards(bricksetUpcoming),
+    alreadyRetired: indexCards(bricksetPast),
+  };
+}
+
+export type RetirementIndex = ReturnType<typeof retirementIndex>;

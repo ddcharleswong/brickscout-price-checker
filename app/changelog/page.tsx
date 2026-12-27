@@ -110,6 +110,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.8</p>
+        <h2>Updated exchange rates and Tower Bridge price reference</h2>
+        <p style={bodyStyle}>
+          The UK official price for retired <Link href="/creator/10214-tower-bridge/" style={sourceLinkStyle}>10214 Tower Bridge</Link> is now historical only.
+          HobbyDigi’s Hong Kong price is unchanged. GBP equivalents use a single dated exchange-rate snapshot refreshed with daily price builds.
+          We also verified 756 Argos product links against the recorded prices; shop and seller-profile links show an exact-set search instruction when direct links are unavailable.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.6</p>
         <h2>Updated prices and direct shop links</h2>
         <p style={bodyStyle}>

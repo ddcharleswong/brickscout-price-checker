@@ -56,6 +56,12 @@ export type Product = {
   twAvailability?: string;
   observations?: PriceRecord[];
   officialHistory?: PriceRecord[];
+  // Listing-only data derived at build time. Full observations stay on set pages.
+  priceSnapshot?: {
+    asOf: string;
+    prices: PriceRecord[];
+    fullPrices: Partial<Record<'UK' | 'HK' | 'TW', number>>;
+  };
   image?: string | null;
   announcementSource?: string;
   priorReportSource?: string;

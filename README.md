@@ -278,7 +278,13 @@ left out when every recorded LEGO price could be a sale price: only the unmarked
 daily UK file has one, or another shop lists a full price over 3% higher.
 
 Set pages open on all markets together, converted to pounds at the fixed rates in
-`data/exchange-rates.json`. A button per market shows it in its own currency. The line is the lowest
+`data/exchange-rates.json`. The daily price deployment refreshes this snapshot before
+bundling the homepage or generating set pages. Frankfurter v2 is queried for a
+recent date range; use the newest complete HKD/TWD quote date no later than the
+London build date. If no newer complete quote is available, the latest validated
+published `/exchange-rates.json` or bundled snapshot is retained. The footer and
+GBP comparison notes warn if the snapshot is more than seven days old. All
+rankings use this same snapshot; native-currency observations are unchanged. A button per market shows it in its own currency. The line is the lowest
 price a buyer could find: each shop's price holds until its next check, so checking
 different shops on different days does not look like a price change. A last check
 older than 30 days counts only when the market has nothing newer. LEGO's official
@@ -401,9 +407,14 @@ Run `python3 scripts/build-category-images.py` to regenerate the category
 thumbnails and F1 audit notes from local set photos. The image scripts require
 Pillow with WebP support and the repository's installed Node dependencies.
 
-The build emits `dist/client/catalogue.json` for full-catalogue actions. Ship it
-with the other static files. The homepage prerenders its first 60 cards and
-category counts. After adding prices or localized photos, refresh the Hostinger
+The build emits `dist/client/catalogue.json`, a listing-only index containing
+every set, its current linked offers and precomputed full-price benchmarks, and
+`dist/client/retirement.json`, an independently loaded list of set IDs and exit
+dates. Complete price histories remain in the original source and the individual
+set pages, not the search/Watchlist payload. Ship both files with the other static
+assets. The homepage prerenders 12 New releases and 24 general catalogue cards
+(6 and 12 visible on phones), with links or controls for the complete listings.
+Search and filtered results retain their existing result limits and Show all. After adding prices or localized photos, refresh the Hostinger
 fallback from a successful prerender with `node scripts/hostinger-static.mjs
 --refresh`.
 

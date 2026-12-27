@@ -1,6 +1,7 @@
 import { observationDate, verifiedObservationDate } from './observation-date.mjs';
 import priceData from '@/data/prices.json';
 import priceChecks from '@/data/price-checks.json';
+import confirmedOfferEndings from '@/data/confirmed-offer-endings.json';
 import { addPriceChecks, fullListDates, markEndedOffers } from './price-checks.mjs';
 import { hiddenSellers } from './hermes-prices.mjs';
 import { markets, selectLatestPrices, latestLinkedPrices, type PriceRecord } from './price-types';
@@ -36,6 +37,17 @@ for (const record of records) {
   }
 }
 const listDates = fullListDates(records, priceChecks);
+// Owner-confirmed withdrawal of a specific dated offer, not a new price check.
+// The original price observation stays in prices.json with its original date.
+const endingKey = ({ setNumber, marketId, seller, checkedDate }: Pick<PriceRecord, 'setNumber' | 'marketId' | 'seller' | 'checkedDate'>) =>
+  JSON.stringify([setNumber, marketId, seller, checkedDate]);
+const explicitEndings = new Map(confirmedOfferEndings.map((row) => {
+  if (observationDate(row.checkedDate) !== row.checkedDate || observationDate(row.endedOn) !== row.endedOn ||
+      row.endedOn < row.checkedDate || !records.some((record) => endingKey(record) === endingKey(row))) {
+    throw new Error(`Invalid confirmed offer ending: ${row.setNumber}/${row.seller}`);
+  }
+  return [endingKey(row), row.endedOn];
+}));
 export function pricesForSet(setNumber: string): PriceRecord[] {
   const rows = records.flatMap((record) => {
     if (record.setNumber !== setNumber || hiddenSellers.has(record.seller)) return [];
@@ -43,7 +55,10 @@ export function pricesForSet(setNumber: string): PriceRecord[] {
     if (!checkedDate) return [];
     return [checkedDate === record.checkedDate ? record : { ...record, checkedDate }];
   });
-  return markEndedOffers(addPriceChecks(rows, setNumber, priceChecks), listDates) as PriceRecord[];
+  return (markEndedOffers(addPriceChecks(rows, setNumber, priceChecks), listDates) as PriceRecord[]).map((row) => {
+    const endedOn = explicitEndings.get(endingKey(row));
+    return endedOn && (!row.endedOn || endedOn < row.endedOn) ? { ...row, endedOn } : row;
+  });
 }
 export function latestPricesForSet(
   setNumber: string,

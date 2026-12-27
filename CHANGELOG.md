@@ -2,6 +2,13 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.8 — 2026-12-27
+
+- Dot (ChatGPT) at Charles's request marked the retired LEGO UK 10214 £219.99 reference as ended on 27 December, removing it from current cards, set offers and structured data while retaining the original observation and HobbyDigi price. Repaired the daily FX refresh to use a complete non-future dated snapshot, retain the latest deployed/bundled rates on failure, and warn after seven days; all cross-market comparisons share the same snapshot. PR_URL_TBD.
+- Dot (ChatGPT) reduced the homepage catalogue previews to 24 cards (12 on phones), new releases to 12 (6 on phones), split retirement metadata into a separate lazy-loaded file, and precomputed current-price and full-price listing data so search and Watchlist retain the same results without downloading historical observations.
+
+- Dot (ChatGPT) verified 756 exact Argos product links from its 16 public category pages against the recorded price/full price, including 76320 (£18), and added explicit set-number search cues for generic retailer and Carousell profile links. Existing prices, stock, original observations and approved seller profiles stay unchanged.
+
 ## v2.8.7 — 2026-12-27
 
 - Dot (ChatGPT) removed the aggregate price, “Lowest now” and percentage ranking from All markets at Charles's request. The view now compares recorded UK, Hong Kong and Taiwan price history on one chart, keeping individual market lines, date ranges, tooltips and fixed exchange rates. No price data or shop eligibility changed. [PR #137](https://github.com/ddcharleswong/brickscout-price-checker/pull/137).

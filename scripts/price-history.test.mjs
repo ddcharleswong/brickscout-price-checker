@@ -200,7 +200,7 @@ test('the all-markets view compares every market in pounds', () => {
   assert.deepEqual(nodes('trend-value').map(({ textContent }) => textContent), ['UK £200.00', 'Hong Kong £160.00']);
   assert.deepEqual(nodes('trend-none').map(({ textContent }) => textContent), ['Taiwan no price']);
   assert.equal(nodes('trend-full').length, 0);
-  assert.equal(summary.textContent, 'Compare recorded price history across markets. Prices are converted to pounds at the rates of 20 Nov 2026, without shipping or import tax.');
+  assert.equal(summary.textContent, 'Compare recorded price history across markets. Prices are converted to pounds at the rates of 20 Nov 2026, without shipping or import tax. Exchange rates are more than 7 days old; GBP estimates and cross-market rankings may have changed.');
   assert.deepEqual(ranges.children.map(({ textContent }) => textContent), ['1 month', 'All']);
   svg.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 0 }));
   const rows = () => tip.children.slice(1).map((row) => row.children[1].textContent);

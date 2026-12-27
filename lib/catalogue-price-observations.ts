@@ -1,4 +1,5 @@
 import { displayBuildDate } from './display-date';
+import { legoFullPrice } from '../scripts/price-history.mjs';
 import { hermesSourceType } from './hermes-prices.mjs';
 import { isUnavailableEntertainerOffer } from './entertainer-awin.mjs';
 import type { Product as CatalogueProduct } from '../app/catalogue-types';
@@ -89,13 +90,18 @@ function productPriceRecords(p: CatalogueProduct): PriceRecord[] {
 }
 
 export function historicalProductPrices(product: CatalogueProduct) {
-  return retailerPriceRows(linkedPriceObservations([...productPriceRecords(product), ...(product.officialHistory ?? [])]))
+  const records = productPriceRecords(product);
+  // The official snapshot can repeat the original RRP. A verified ending
+  // recorded later must win the same-day tie while the old amount remains.
+  const ended = records.filter((row) => row.endedOn && row.sourceType === 'official-rrp');
+  return retailerPriceRows(linkedPriceObservations([...records, ...(product.officialHistory ?? []), ...ended]))
     .filter((row) => !isUnavailableEntertainerOffer(row.seller, row.marketId, row.availability) &&
       verifiedObservationDate(row) && Number.isFinite(row.amount) && row.amount > 0 &&
       markets.some(({ id, currency }) => id === row.marketId && currency === row.currency));
 }
 
 export function productPrices(product: CatalogueProduct, asOf = displayBuildDate) {
+  if (product.priceSnapshot) return product.priceSnapshot.prices;
   const records = productPriceRecords(product).filter((row) =>
     row.checkedDate <= asOf || (row.sourceType !== hermesSourceType && !/^(Hermes|Muse) /.test(row.source)));
   const prices = latestLinkedPrices(records);
@@ -116,4 +122,19 @@ export function productPrices(product: CatalogueProduct, asOf = displayBuildDate
       row.sourceType === 'official-rrp' && sellerKey(row) === sellerKey(rrp))) display.push(rrp);
   }
   return retailerPriceRows(display);
+}
+
+// Listing payloads carry the same benchmark calculated on the full history at
+// build time; set pages still read the original observations.
+export function productFullPrice(product: CatalogueProduct, marketId: string, currency: string, asOf: string) {
+  if (product.priceSnapshot) {
+    return markets.some((market) => market.id === marketId && market.currency === currency)
+      ? product.priceSnapshot.fullPrices[marketId as 'UK' | 'HK' | 'TW']
+      : undefined;
+  }
+  const history = historicalProductPrices(product).flatMap((row) => {
+    const checkedDate = verifiedObservationDate(row);
+    return checkedDate ? [{ ...row, checkedDate }] : [];
+  });
+  return legoFullPrice(history, marketId, currency, asOf);
 }

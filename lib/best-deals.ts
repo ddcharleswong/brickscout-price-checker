@@ -1,6 +1,5 @@
 import type { Product } from '../app/catalogue-types';
-import { legoFullPrice } from '../scripts/price-history.mjs';
-import { historicalProductPrices, productPrices } from './catalogue-price-observations';
+import { productFullPrice, productPrices } from './catalogue-price-observations';
 import { currentPriceRows } from './display-date';
 import { displayCheapest } from './display-cheapest';
 import { discountPercent } from './deal-discount';
@@ -39,11 +38,7 @@ function ukSaving(product: Product, asOf: string) {
   const { amount, seller, offerEnds } = cheapest.offer;
   const checked = verifiedObservationDate(cheapest.offer);
   if (!checked || checked > asOf) return undefined;
-  const history = historicalProductPrices(product).flatMap((row) => {
-    const checkedDate = verifiedObservationDate(row);
-    return checkedDate ? [{ ...row, checkedDate }] : [];
-  });
-  const fullPrice = legoFullPrice(history, 'UK', 'GBP', asOf);
+  const fullPrice = productFullPrice(product, 'UK', 'GBP', asOf);
   if (!fullPrice || amount >= fullPrice) return undefined;
   return { amount, seller, offerEnds, checked, fullPrice };
 }

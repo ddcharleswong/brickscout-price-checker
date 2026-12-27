@@ -29,7 +29,7 @@
 .detail-top>.product-art img{padding:18px}
 .price-block{display:grid;min-height:0;gap:7px;padding:10px 0}.price-benchmark>a{color:inherit;text-decoration:none}.price-benchmark{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:1px solid #dbe5f5;border-radius:var(--radius-inset);background:#f1f5fc}.price-benchmark small{display:block;color:var(--muted);font-size:var(--text-small);font-weight:500}.price-benchmark strong{display:block;margin-top:3px;color:#14213d;font-size:19px}.price-offers{display:grid;gap:5px}.price-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:var(--radius-inset);background:#fff;color:var(--ink);text-decoration:none}.price-offer:hover{border-color:#a9c5f2;background:#f8fbff}.price-offer>strong{font-size:var(--text-small);white-space:nowrap}
 .retirement-notice{max-width:860px;margin:12px 0 18px;padding:13px 15px;border:1px solid #f0dca8;border-radius:var(--radius-panel);background:#fff8e8;color:#685825;font-size:var(--text-small);line-height:1.6}.retirement-notice b{color:#514219}.retirement-source-note{display:block;margin-top:5px;color:#7b6d43;font-size:var(--text-small)}
-.clear.retirement-show-more,.clear.new-releases-show-more{min-height:44px;margin-top:8px;padding-inline:12px}
+.clear.retirement-show-more{min-height:44px;margin-top:8px;padding-inline:12px}
 .retirement-notice>.product-grid{max-width:1180px}
 
 .alerts-panel{position:absolute;right:22px;top:65px;width:min(320px,calc(100vw - 44px));padding:18px;background:white;border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:0 8px 25px #15244020;font-size:var(--text-small)}
@@ -587,6 +587,7 @@ html:has(.set-photo-dialog[open]) { overflow: hidden; }
   font-weight: 800;
 }
 .fx-note { margin: 8px 0 0; color: var(--muted); font-size: var(--text-small); }
+.fx-warning { color: #82520a; font-weight: 650; }
 .fx-note.fx-footnote { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .fx-ref { margin-inline-start: .25em; font-size: .65em; vertical-align: super; }
 .static-page .fx-ref a { color: var(--muted); }
@@ -1470,3 +1471,10 @@ html:has(.shop-picker[open]) { overflow: hidden; }
 .shop-best-toggle button[aria-pressed='true'] { border-color: var(--blue); color: var(--blue); }
 .shop-best-toggle button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .shop-best-toggle p { max-width: 70ch; margin: 10px 0 0; color: var(--muted); line-height: 1.5; }
+
+/* Keep the phone homepage a preview; the complete listings remain a tap away.
+   The default catalogue preview rule never applies to search or filter results. */
+@media (max-width: 760px) {
+  #new-release-cards > .product-card:nth-child(n + 7),
+  .catalogue-preview > .product-card:nth-child(n + 13) { display: none; }
+}
