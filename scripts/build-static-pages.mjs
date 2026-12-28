@@ -225,7 +225,8 @@ ${amazonWins ? '<span class="cheapest-badge">Cheapest</span>' : ''}
   });
 
   if (!rows.length) {
-    return { section: '<section><h2>Prices by market</h2><p>No dated prices recorded</p></section>' };
+    return { section: '<section><h2>Prices by market</h2><p>No ' +
+      (item.recorded ? 'current prices' : 'dated prices recorded') + '</p></section>' };
   }
 
   // The shared comparison can prefer confirmed retail within 1%.
@@ -469,7 +470,7 @@ function setPage({
     }));
   const { section: marketPrices, footnote = '' } = unconfirmed
     ? { section: `<section><h2>Reported details</h2><p>${escape(notes)}</p></section>` }
-    : priceSections({ product, prices: currentPrices }, priceLabel, offerDetails);
+    : priceSections({ product, prices: currentPrices, recorded: prices.length > 0 }, priceLabel, offerDetails);
   const videos = setVideos(product);
   const legacyVideos = productVideos(videos,
     rich ? rich.images[0].src + assetVersion : image.primary, isSourceUrl, Boolean(rich));

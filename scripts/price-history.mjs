@@ -52,6 +52,7 @@ export function legoFullPrice(observations, marketId, currency, asOf) {
 // different days does not look like a price change. A last check older than 30 days
 // counts only when the market has nothing newer.
 // Sold-out prices, ended offers and announced prices are left out, as on the price list.
+// LEGO's old official price for a retired set also stops counting after 30 days.
 export function marketLowHistory(observations, currencies, asOf, { isSoldOut, isRetired }) {
   return Object.entries(currencies).flatMap(([marketId, currency]) => {
     const shops = new Map();
@@ -70,7 +71,7 @@ export function marketLowHistory(observations, currencies, asOf, { isSoldOut, is
         const standingRrp = point.sourceType === 'official-rrp' && !isRetired;
         const old = addDays(point.checkedDate, maxPriceAgeDays + 1);
         const { offerEnds, endedOn, listAmount } = point;
-        const end = [next, endedOn, offerEnds && addDays(offerEnds, 1), !next && listAmount > point.amount && old]
+        const end = [next, endedOn, offerEnds && addDays(offerEnds, 1), !next && (listAmount > point.amount || (isRetired && !endedOn && point.sourceType === 'official-rrp')) && old]
           .filter(Boolean).sort(byDate)[0] ?? addDays(asOf, 1);
         spans.push({ point, start: point.checkedDate, end, fresh: next || standingRrp ? end : old });
       }
