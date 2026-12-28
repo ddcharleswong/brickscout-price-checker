@@ -65,18 +65,20 @@ test('current catalogue still shows 76320 at £18 Argos, now linked directly; ge
   const { productPrices } = await loadCatalogueData('lib/catalogue-price-observations.ts');
   const { ProductCard } = await loadCatalogueData('components/product-card.tsx');
   const product = serializeProduct(products.find(({ set }) => set === '76320'));
-  const prices = productPrices(product, '2026-12-27');
+  // Each daily file moves the check date on; the link must follow it.
+  const asOf = checks.Argos['76320'][1];
+  const prices = productPrices(product, asOf);
   const argos = prices.find(({ seller }) => seller === 'Argos');
   assert.equal(argos.amount, 18);
   assert.equal(argos.currency, 'GBP');
   assert.equal(argos.sellerUrl, direct);
   assert.equal(argos.source, 'Hermes UK price CSV');
-  const card = renderToStaticMarkup(createElement(ProductCard, { p: product, image: {}, asOf: '2026-12-27' }));
+  const card = renderToStaticMarkup(createElement(ProductCard, { p: product, image: {}, asOf }));
   assert.ok(card.includes(`href="${direct}"`));
   assert.ok(card.includes('£18.00'));
   assert.doesNotMatch(card, /Shop catalogue · Search for LEGO 76320[^>]*>[^<]*Argos/);
   const fallbackProduct = serializeProduct(products.find(({ set }) => set === '75457'));
-  const fallbackCard = renderToStaticMarkup(createElement(ProductCard, { p: fallbackProduct, image: {}, asOf: '2026-12-27' }));
+  const fallbackCard = renderToStaticMarkup(createElement(ProductCard, { p: fallbackProduct, image: {}, asOf }));
   assert.match(fallbackCard, /title="Seller profile · Search for LEGO 75457"/);
   assert.match(readFileSync('scripts/build-static-pages.mjs', 'utf8'), /class="price-link-guide"/);
 });
