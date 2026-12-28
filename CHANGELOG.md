@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.9 — 2026-12-28
+
+- Refreshed The Entertainer UK prices from the 28 December Awin feed for the daily Entertainer feed refresh. No Entertainer prices changed. 3 sets went out of stock: 21066 Architecture New York City (£98), 43288 Disney Sally's Flowerpot (£36) and 76339 Marvel The Fantastic Four H.E.R.B.I.E. (£40). No sets came back in stock. The feed had no set numbers outside the catalogue. Appended 3 observations to `data/prices.json` and updated `data/the-entertainer-lego.json`. Bumped the asset cache version to `?v=20261228a` and refreshed the Hostinger fallback snapshots. Made by 馬拉糕 daily routine on 2026-12-28.
+
 ## v2.8.8 — 2026-12-27
 
 - Dot (ChatGPT) at Charles's request marked the retired LEGO UK 10214 £219.99 reference as ended on 27 December, removing it from current cards, set offers and structured data while retaining the original observation and HobbyDigi price. Repaired the daily FX refresh to use a complete non-future dated snapshot, retain the latest deployed/bundled rates on failure, and warn after seven days; all cross-market comparisons share the same snapshot. [PR #138](https://github.com/ddcharleswong/brickscout-price-checker/pull/138).

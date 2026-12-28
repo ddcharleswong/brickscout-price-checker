@@ -110,6 +110,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.9</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The 28 December check found no change to The Entertainer’s UK prices.
+          3 sets went out of stock: 21066 Architecture New York City (£98.00), 43288 Disney Sally's Flowerpot (£36.00) and 76339 Marvel The Fantastic Four H.E.R.B.I.E. (£40.00).
+          No sets came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.8</p>
         <h2>Updated exchange rates and Tower Bridge price reference</h2>
         <p style={bodyStyle}>
