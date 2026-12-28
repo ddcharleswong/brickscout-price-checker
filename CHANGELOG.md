@@ -2,6 +2,15 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.11 — 2026-12-28
+
+- Imported 182 prices and stock changes for 28 December: 74 Coupang Taiwan, 64 John Lewis, 41 BidBuy4U, 1 LEGO Taiwan and 1 Argos from `zoebrick-prices.csv`, and 1 from the Costco UK website. The site now shows 7,312 unchanged prices as checked that day.
+- Read all 16 Argos LEGO pages and all 19 Yellow Brick DB pages the same day. Argos keeps its full price: 43018 is £160, now on sale at half that. Offers still on those pages stay current where the CSV leaves them out or marks them out of stock. 37 offers that left their shop's list have ended and stay in the price history.
+- Left out all HobbyDigi prices. 473 of them changed in one day, 472 downwards and mostly back to the 22 December amounts, and its site could not be read to confirm them. The 27 December prices stay. The 55 Costco rows in the CSV were not used: they pair sets with the wrong prices and item numbers (21597 at £24.99, where Costco sells it for £79.99). All 57 LEGO products on Costco’s own two listing pages were read instead: 54 prices are unchanged, 42698 is now £12.97, and two listings that cover several models are left out. Four Coupang prices that are no longer listed, LEGO UK 10474 and 42199, and sets that launch in 2027 are also left out.
+- Kidsland and the three Carousell shops had no rows for 28 December. Charles confirmed that none of their prices had changed, so their 27 December prices count as checked on 28 December.
+- Two tests expected the 27 December check dates and would have failed on every later import. They now follow the latest check.
+- Refreshed the GBP exchange rates. Bumped the asset query to `?v=20261228c` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-28. [PR #142](https://github.com/ddcharleswong/brickscout-price-checker/pull/142)
+
 ## v2.8.10 — 2026-12-28
 
 - On 2026-12-28, 馬拉糕 (via Codex CLI) + 蛋撻 · ZoeBrick 內容 added original English descriptions and Cloudflare R2 galleries with 466 WebP images for 80 sets in Batch 9, bringing rich set pages from 588 to 668 of 1,806 as part of the daily ZoeBrick gallery and introduction expansion. Set 71054 has only its main image because Brickset lists no additional images for it. Bumped the asset cache to `?v=20261228b` and refreshed the Hostinger fallback snapshots. [PR #141](https://github.com/ddcharleswong/brickscout-price-checker/pull/141)
