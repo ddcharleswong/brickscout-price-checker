@@ -111,10 +111,10 @@ export default function ChangelogPage() {
 
       <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.13</p>
-        <h2>Two UK price checks</h2>
+        <h2>Amazon UK price for 40808</h2>
         <p style={bodyStyle}>
-          Amazon UK has 40808 Easter Bunny and Chick Egg Hunt for £5.49.
-          Joybuy UK lists 76467 Luna Lovegood’s House at £55.99, but it’s out of stock.
+          The only new price is £5.49 from Amazon UK for 40808 Easter Bunny and Chick Egg Hunt.
+          At Charles’s request, we removed the out-of-stock Joybuy UK listing for 76467.
         </p>
       </article>
 
