@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.13</p>
+        <h2>Amazon UK price for 40808</h2>
+        <p style={bodyStyle}>
+          The only new price is £5.49 from Amazon UK for 40808 Easter Bunny and Chick Egg Hunt.
+          At Charles’s request, we removed the out-of-stock Joybuy UK listing for 76467.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.12</p>
         <h2>Old LEGO prices removed from retired sets</h2>
         <p style={bodyStyle}>
