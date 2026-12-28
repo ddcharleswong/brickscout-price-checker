@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.9 — 2026-12-28
 
-- Codex via 馬拉糕 appended 990 BidBuy4U pay-today prices in the weekly recrawl so Charles can track seasonal changes between Black Friday and Christmas and compare retailers with official stores. Only set 10341 changed, rising from NT$6,400 to NT$8,000. LEGO UK and HobbyDigi stopped at HTTP 403 challenges. PR_URL_TBD
+- Codex via 馬拉糕 appended 990 BidBuy4U pay-today prices in the weekly recrawl so Charles can track seasonal changes between Black Friday and Christmas and compare retailers with official stores. Only set 10341 changed, rising from NT$6,400 to NT$8,000. LEGO UK and HobbyDigi stopped at HTTP 403 challenges. [PR #140](https://github.com/ddcharleswong/brickscout-price-checker/pull/140)
 
 ## v2.8.8 — 2026-12-27
 
