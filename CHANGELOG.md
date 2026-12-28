@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.13 — 2026-12-28
 
-- Charles asked on 28 Dec 2026 to check items 1 and 2 from that day’s X LEGO news list and add them to ZoeBrick. 馬拉糕 via Codex CLI added the owner-supplied Amazon UK price of £5.49 and verified ASIN for 40808, and recorded Joybuy UK’s £55.99 listing for 76467 as out of stock so it cannot win Cheapest. PR_URL_TBD
+- Charles asked on 28 Dec 2026 to check items 1 and 2 from that day’s X LEGO news list and add them to ZoeBrick. 馬拉糕 via Codex CLI added the owner-supplied Amazon UK price of £5.49 and verified ASIN for 40808, and recorded Joybuy UK’s £55.99 listing for 76467 as out of stock so it cannot win Cheapest. [PR #144](https://github.com/ddcharleswong/brickscout-price-checker/pull/144)
 
 ## v2.8.12 — 2026-12-28
 
