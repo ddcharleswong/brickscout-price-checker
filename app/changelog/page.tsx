@@ -110,11 +110,20 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.10</p>
+        <h2>Batch 9 galleries and English descriptions</h2>
+        <p style={bodyStyle}>
+          We added English descriptions and 466 images across 80 more sets, bringing the total to 668 sets with expanded pages.
+          Set 71054 has a single gallery image.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.9</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>
           The 28 December check found no change to The Entertainer’s UK prices.
-          3 sets went out of stock: 21066 Architecture New York City (£98.00), 43288 Disney Sally's Flowerpot (£36.00) and 76339 Marvel The Fantastic Four H.E.R.B.I.E. (£40.00).
+          3 sets went out of stock: 21066 Architecture New York City (£98.00), 43288 Disney Sally&apos;s Flowerpot (£36.00) and 76339 Marvel The Fantastic Four H.E.R.B.I.E. (£40.00).
           No sets came back in stock.
         </p>
       </article>
