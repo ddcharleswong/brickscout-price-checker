@@ -16,6 +16,8 @@ export function isFreshPrice(offer: PriceRecord, asOf: string) {
 
 export function isCurrentOffer(offer: PriceRecord, asOf = displayBuildDate) {
   if (offer.endedOn && asOf >= offer.endedOn) return false;
+  // LEGO no longer sells a retired set, so its old official price is only history.
+  if (offer.sourceType === 'official-rrp' && retirementStatus(offer.setNumber) === 'Retired') return false;
   if (offer.offerEnds) return offer.checkedDate <= asOf && asOf <= offer.offerEnds;
   // A Smyths shelf check expires even when the photo has no readable RRP.
   const shelfCheck = offer.marketId === 'UK' && offer.seller === 'Smyths Toys' &&
