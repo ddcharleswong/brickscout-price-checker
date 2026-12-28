@@ -418,15 +418,22 @@ test('unlinked prices and missing rates are skipped, and an announced RRP wins o
   assert.equal(cheapestOffer([announced, unlinked, hk], { GBP: 1 }), undefined);
 });
 
-test('a retired set keeps its old official RRP for reference but it cannot be Cheapest', () => {
+test('a retired set no longer lists its old official RRP as a current price', () => {
   const asOf = '2026-12-27';
   const rrp = offer('UK', 'GBP', 20, {
     setNumber: '40893', sourceType: 'official-rrp', checkedDate: '2026-11-26',
   });
   assert.equal(retirementStatus(rrp.setNumber), 'Retired');
-  assert.deepEqual(currentPriceRows([rrp], asOf), [rrp]);
+  const shop = offer('UK', 'GBP', 30, { setNumber: '40893', checkedDate: asOf });
+  assert.deepEqual(currentPriceRows([rrp, shop], asOf), [shop]);
   assert.equal(canBeCheapest(rrp, asOf), false);
-  assert.deepEqual(currentPriceRows([{ ...rrp, endedOn: asOf }], asOf), []);
+  const onSale = { ...rrp, setNumber: '10311' };
+  assert.notEqual(retirementStatus(onSale.setNumber), 'Retired');
+  assert.deepEqual(currentPriceRows([onSale], asOf), [onSale]);
+  // The history keeps the amount.
+  const train = products.find(({ set }) => set === '10254');
+  assert.ok(!currentPriceRows(productPrices(train), asOf).some(({ marketId }) => marketId === 'UK'));
+  assert.ok(productPrices(train).some(({ seller, amount }) => seller === 'LEGO UK' && amount === 74.99));
 });
 
 test('a current UK official RRP of £19.99 beats a linked £45.99 retailer ask', () => {
@@ -891,7 +898,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261228c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261228d"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

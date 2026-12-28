@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.12</p>
+        <h2>Old LEGO prices removed from retired sets</h2>
+        <p style={bodyStyle}>
+          Retired sets no longer show LEGO’s old official UK price as if you could still buy them there.
+          The amounts stay in the price history.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.11</p>
         <h2>Daily price update</h2>
         <p style={bodyStyle}>

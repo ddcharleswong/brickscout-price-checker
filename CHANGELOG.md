@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.12 — 2026-12-28
+
+- After Charles reported 10254, retired sets no longer list LEGO's old official UK price as a current price on cards, set pages or in structured data. LEGO does not sell them any more, so £74.99 for a 2016 set misled. PR #138 ended that price for 10214 only; the rule now covers every set whose Brickset exit date has passed, 318 set pages at this build, and replaces the v2.8.6 decision to keep those prices for reference. A set LEGO UK still sells after that date keeps its checked shop price.
+- The price history keeps the amounts. For a retired set, LEGO's official price now counts there for 30 days after its last check and then reads “Last price” and “No current price”.
+- Set pages with recorded prices but none current say “No current prices” instead of “No dated prices recorded”.
+- Advent calendars from earlier years are not on Brickset's retired list and keep their official prices for now.
+- Bumped the asset query to `?v=20261228d` and refreshed the Hostinger snapshots. Made by Claude Code on 2026-12-28. [PR #143](https://github.com/ddcharleswong/brickscout-price-checker/pull/143)
+
 ## v2.8.11 — 2026-12-28
 
 - Imported 182 prices and stock changes for 28 December: 74 Coupang Taiwan, 64 John Lewis, 41 BidBuy4U, 1 LEGO Taiwan and 1 Argos from `zoebrick-prices.csv`, and 1 from the Costco UK website. The site now shows 7,312 unchanged prices as checked that day.
