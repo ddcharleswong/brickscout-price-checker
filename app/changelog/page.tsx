@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.9</p>
+        <h2>990 BidBuy4U prices checked in Taiwan</h2>
+        <p style={bodyStyle}>
+          Set 10341 rose from NT$6,400 on 24 December to NT$8,000 on 28 December.
+          The other 989 prices matched their previous checks.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.8</p>
         <h2>Updated exchange rates and Tower Bridge price reference</h2>
         <p style={bodyStyle}>

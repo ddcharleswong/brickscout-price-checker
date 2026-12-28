@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.9 — 2026-12-28
+
+- Codex via 馬拉糕 appended 990 BidBuy4U pay-today prices in the weekly recrawl so Charles can track seasonal changes between Black Friday and Christmas and compare retailers with official stores. Only set 10341 changed, rising from NT$6,400 to NT$8,000. LEGO UK and HobbyDigi stopped at HTTP 403 challenges. PR_URL_TBD
+
 ## v2.8.8 — 2026-12-27
 
 - Dot (ChatGPT) at Charles's request marked the retired LEGO UK 10214 £219.99 reference as ended on 27 December, removing it from current cards, set offers and structured data while retaining the original observation and HobbyDigi price. Repaired the daily FX refresh to use a complete non-future dated snapshot, retain the latest deployed/bundled rates on failure, and warn after seven days; all cross-market comparisons share the same snapshot. [PR #138](https://github.com/ddcharleswong/brickscout-price-checker/pull/138).

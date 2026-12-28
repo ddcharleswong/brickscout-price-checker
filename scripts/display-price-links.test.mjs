@@ -342,7 +342,7 @@ test('dated pay-today amounts and availability flow into offer records', () => {
     const p = applyDatedPrices({ set, twPrice: list });
     const offer = productOffers(serializeProduct(p)).find((row) => row.retailer === 'BidBuy4U');
     assert.equal(p.twPrice, amount);
-    assert.equal(p.twListPrice, undefined);
+    assert.equal(p.twListPrice, list);
     assert.ok(observations.some((row) => row.setNumber === set && row.seller === 'BidBuy4U' && row.listAmount === list));
     assert.equal(offer.price, amount);
     // Hermes UK checks do not set the product-level checked date.
@@ -891,7 +891,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261227e"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261228a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }

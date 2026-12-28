@@ -34,7 +34,7 @@ test('dated pay-today prices win while list observations are preserved',()=>{
     const row=priceLib.latestPricesForSet(set).find(r=>r.marketId===market && r.seller===seller);
     assert.equal(row.amount,amount);
     assert.ok(prices.some(r => r.setNumber === set && r.seller === seller && r.amount === amount && r.listAmount === list));
-    assert.equal(row.listAmount, undefined);
+    assert.equal(row.listAmount, list);
     const latestCheckDate = prices
       .filter((record) => record.setNumber === set && record.marketId === market && record.seller === seller)
       .map((record) => record.checkedDate)
