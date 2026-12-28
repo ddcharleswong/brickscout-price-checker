@@ -110,6 +110,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.11</p>
+        <h2>Daily price update</h2>
+        <p style={bodyStyle}>
+          Updated 182 prices and stock changes at Coupang Taiwan, John Lewis, BidBuy4U, LEGO Taiwan, Argos and Costco.
+          More than 7,000 other prices were checked and have not changed.
+          Offers that shops no longer list have ended and stay in the price history.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.10</p>
         <h2>Batch 9 galleries and English descriptions</h2>
         <p style={bodyStyle}>
