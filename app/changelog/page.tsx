@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.9</p>
+        <h2>Batch 9 galleries and English descriptions</h2>
+        <p style={bodyStyle}>
+          We added English descriptions and 466 images across 80 more sets, bringing the total to 668 sets with expanded pages.
+          Set 71054 has a single gallery image.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-27">27 December 2026</time> · v2.8.8</p>
         <h2>Updated exchange rates and Tower Bridge price reference</h2>
         <p style={bodyStyle}>
