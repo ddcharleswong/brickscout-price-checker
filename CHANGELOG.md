@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.13 — 2026-12-28
+
+- Charles asked on 28 Dec 2026 to check items 1 and 2 from that day’s X LEGO news list and add them to ZoeBrick. 馬拉糕 via Codex CLI added the owner-supplied Amazon UK price of £5.49 and verified ASIN for 40808, and recorded Joybuy UK’s £55.99 listing for 76467 as out of stock so it cannot win Cheapest. PR_URL_TBD
+
 ## v2.8.12 — 2026-12-28
 
 - After Charles reported 10254, retired sets no longer list LEGO's old official UK price as a current price on cards, set pages or in structured data. LEGO does not sell them any more, so £74.99 for a 2016 set misled. PR #138 ended that price for 10214 only; the rule now covers every set whose Brickset exit date has passed, 318 set pages at this build, and replaces the v2.8.6 decision to keep those prices for reference. A set LEGO UK still sells after that date keeps its checked shop price.

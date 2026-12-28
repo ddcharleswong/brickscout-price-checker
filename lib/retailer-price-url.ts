@@ -16,6 +16,7 @@ const retailerHomepages = new Map([
   // Coupang Taiwan prices as listed by Yellow Brick DB, which links on to each Coupang product.
   ['Coupang Taiwan (Yellow Brick DB)', 'https://www.yellowbrickdb.com/'],
   ['HobbyDigi', 'https://www.hobbydigi.com/'],
+  ['Joybuy UK', 'https://www.joybuy.co.uk/'],
   ['LEGO Authorized Store Taiwan (LCSTW)', 'https://www.lcstw.com.tw/'],
   ['LEGO Certified Store HK (Kidsland)', 'https://lego.kidslandgroup.com/'],
   ['toysdotcom (Carousell)', 'https://www.carousell.com.hk/'],

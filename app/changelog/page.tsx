@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.13</p>
+        <h2>Two UK price checks</h2>
+        <p style={bodyStyle}>
+          Amazon UK has 40808 Easter Bunny and Chick Egg Hunt for £5.49.
+          Joybuy UK lists 76467 Luna Lovegood’s House at £55.99, but it’s out of stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.12</p>
         <h2>Old LEGO prices removed from retired sets</h2>
         <p style={bodyStyle}>

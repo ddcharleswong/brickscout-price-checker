@@ -190138,5 +190138,18 @@
     "checkedDate": "2026-12-28",
     "source": "Costco UK listing, 28 Dec 2026",
     "sourceType": "retailer-ask"
+  },
+  {
+    "setNumber": "76467",
+    "marketId": "UK",
+    "seller": "Joybuy UK",
+    "sellerUrl": "https://www.joybuy.co.uk/dp/lego-harry-potter-76467-luna-lovegoods/100023603",
+    "amount": 55.99,
+    "listAmount": 89.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-28",
+    "availability": "Out of stock",
+    "source": "Joybuy UK product page, 28 Dec 2026",
+    "sourceType": "retailer-ask"
   }
 ]
