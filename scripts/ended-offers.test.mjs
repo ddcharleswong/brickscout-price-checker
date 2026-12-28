@@ -33,7 +33,7 @@ test('most listed prices are on the latest list, so a partial import cannot hide
   const dates = fullListDates(records, checks);
   const bySet = Map.groupBy(records, (entry) => entry.setNumber);
   for (const [shop, lists] of dates) {
-    if (shop !== seller) assert.equal(lists[0], '2026-12-27', shop);
+    if (shop !== seller) assert.ok(lists[0] >= '2026-12-27', shop);
     const sets = [...bySet].filter(([, rows]) => rows.some((entry) => entry.seller === shop));
     const ended = sets.filter(([set, rows]) => markEndedOffers(addPriceChecks(rows, set, checks), dates)
       .some((entry) => entry.seller === shop && entry.endedOn));

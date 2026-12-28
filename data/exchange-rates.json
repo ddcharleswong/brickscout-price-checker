@@ -1,16 +1,16 @@
 {
   "base": "GBP",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "rateDates": {
-    "HKD": "2026-12-27",
-    "TWD": "2026-12-27"
+    "HKD": "2026-12-28",
+    "TWD": "2026-12-28"
   },
   "source": "Frankfurter v2",
   "sourceUrl": "https://api.frankfurter.dev/v2/rates?base=GBP&quotes=HKD,TWD",
   "rates": {
     "GBP": 1,
-    "HKD": 10.0313,
-    "TWD": 42.268
+    "HKD": 10.0273,
+    "TWD": 42.245
   },
-  "lastAttemptDate": "2026-12-27"
+  "lastAttemptDate": "2026-12-28"
 }
