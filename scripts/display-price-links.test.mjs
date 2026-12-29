@@ -898,7 +898,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261228e"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261229b"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
@@ -1072,7 +1072,7 @@ test('Carousell card and related price links use the recorded listing or approve
       ...base, set: 'carousell-link-fixture', rrp: null, price: null, offers: [],
       observations: [{
         setNumber: 'carousell-link-fixture', seller, sellerUrl, source, marketId: 'HK', currency: 'HKD',
-        checkedDate: '2026-11-28', sourceType: 'marketplace-ask', amount: 120,
+        checkedDate: ratedDate, sourceType: 'marketplace-ask', amount: 120,
       }],
     };
     for (const Card of [ProductCard, RelatedSetCard]) {
