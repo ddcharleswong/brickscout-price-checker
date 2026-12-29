@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.17 — 2026-12-29
+
+- 馬拉糕 via Codex removed the £50 minimum full price from the homepage’s “Best LEGO deals right now” section at Charles’s request on 2026-12-29 so low-price deals like LEGO 40808 can qualify under the same ranking and selection rules. PR_URL_TBD
+
 ## v2.8.16 — 2026-12-29
 
 - On 2026-12-29 (Europe/London), 馬拉糕 via Codex CLI imported The Entertainer UK’s daily Awin feed to keep product cards and Prices by market current. Sets 43031, 77261 and 75411 went out of stock. Prices were unchanged and no sets returned to stock. Appended three observations, preserved all previous history, bumped the asset cache to `?v=20261229c` and refreshed the Hostinger fallback snapshots. [PR #147](https://github.com/ddcharleswong/brickscout-price-checker/pull/147)

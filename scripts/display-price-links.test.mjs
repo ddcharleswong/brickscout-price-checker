@@ -706,14 +706,14 @@ test('the homepage deals are current UK prices well below LEGO’s full price', 
   const cleanPhotos = require('../data/clean-photos.json');
   assert.ok(cleanPhotos.includes(deals[0].product.image));
   for (const { product, amount, fullPrice, seller, checked, until } of deals) {
-    assert.ok(amount <= fullPrice * 0.8 && fullPrice >= 50, product.set);
+    assert.ok(amount <= fullPrice * 0.8, product.set);
     assert.ok(checked >= '2026-12-17' && checked <= asOf && until >= asOf, product.set);
     assert.ok(productPrices(products.find(({ set }) => set === product.set), asOf).some((row) =>
       row.marketId === 'UK' && row.seller === seller && row.amount === amount), product.set);
   }
 });
 
-test('deals leave out old, sold-out, member-only, small and unpriced offers', () => {
+test('homepage deals include low-priced sets and exclude stale, sold-out, member-only, unpriced and under-20% offers', () => {
   const asOf = '2026-12-24';
   const row = (set, seller, amount, extra = {}) => ({
     setNumber: set, marketId: 'UK', seller, sellerUrl: `https://www.${seller === 'LEGO UK' ? 'lego.com' : 'johnlewis.com'}/${set}`,
@@ -728,23 +728,24 @@ test('deals leave out old, sold-out, member-only, small and unpriced offers', ()
   });
   const pick = (list, clean = () => false) => bestDeals(list, asOf, clean).map(({ product }) => product.set);
   const good = deal('900001', 'A', 60);
+  const cheap = deal('900005', 'E', 5.49, {}, 10.99);
   assert.deepEqual(pick([
     good,
     deal('900002', 'B', 50, { checkedDate: '2026-12-16' }),
     deal('900003', 'C', 50, { availability: 'Sold out' }),
     deal('900004', 'D', 50, { seller: 'Costco UK' }),
-    deal('900005', 'E', 10, {}, 20),
+    cheap,
     deal('900006', 'F', 50, {}, 0),
     deal('900007', 'G', 81),
     { ...deal('900008', 'H', 50), status: 'Unconfirmed' },
-  ]), ['900001']);
+  ]), ['900005', '900001']);
   const better = deal('900009', 'A', 40);
   const other = deal('900010', 'B', 55);
   assert.deepEqual(pick([good, better, other]), ['900009', '900010']);
   assert.deepEqual(pick([good, better, other], ({ set }) => set === '900010'), ['900010', '900009']);
   assert.deepEqual(bestDeals([good], '2026-12-30', () => false).length, 1);
   // The deals page also lists small sets, but no saving under 20%.
-  assert.deepEqual(ukDeals([deal('900005', 'E', 10, {}, 20), good, better, deal('900007', 'G', 81)], asOf)
+  assert.deepEqual(ukDeals([cheap, good, better, deal('900007', 'G', 81)], asOf)
     .map(({ product }) => product.set), ['900009', '900005', '900001']);
   // The Highest discount order counts every UK shop, and savings too small for the homepage.
   assert.deepEqual([good, better, deal('900007', 'G', 81), deal('900012', 'I', 100), deal('900013', 'J', 50, {}, 0)]
@@ -898,7 +899,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261229c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261229d"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
