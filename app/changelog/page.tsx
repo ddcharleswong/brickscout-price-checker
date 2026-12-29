@@ -110,6 +110,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-29">29 December 2026</time> · v2.8.16</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          Three sets went out of stock at The Entertainer UK: 43031 Olivia Rodrigo&apos;s Dual Guitar (£93.50),
+          77261 Ferrari 499P (£23.00) and 75411 Darth Maul Mech (£13.00).
+          Prices stayed the same and no sets came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-29">29 December 2026</time> · v2.8.15</p>
         <h2>Batch 10 galleries and English descriptions</h2>
         <p style={bodyStyle}>
