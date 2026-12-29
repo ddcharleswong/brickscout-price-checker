@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.16 — 2026-12-29
+
+- On 2026-12-29 (Europe/London), 馬拉糕 via Codex CLI imported The Entertainer UK’s daily Awin feed to keep product cards and Prices by market current. Sets 43031, 77261 and 75411 went out of stock. Prices were unchanged and no sets returned to stock. Appended three observations, preserved all previous history, bumped the asset cache to `?v=20261229c` and refreshed the Hostinger fallback snapshots. [PR #147](https://github.com/ddcharleswong/brickscout-price-checker/pull/147)
+
 ## v2.8.15 — 2026-12-29
 
 - On 2026-12-29, 馬拉糕 (via Codex CLI, copy by 蛋撻 · ZoeBrick 內容) added original English descriptions and Cloudflare R2 galleries with 432 WebP images for 80 sets in Batch 10, bringing rich set pages from 668 to 748 of 1,806 as part of the daily ZoeBrick gallery and introduction expansion. Sets 30420 and 42233 have only their main image. Bumped the asset cache to `?v=20261229b` and refreshed the Hostinger fallback snapshots. [PR #146](https://github.com/ddcharleswong/brickscout-price-checker/pull/146)
