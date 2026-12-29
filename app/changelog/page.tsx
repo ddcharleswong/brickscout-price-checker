@@ -119,6 +119,15 @@ export default function ChangelogPage() {
       </article>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-29">29 December 2026</time> · v2.8.14</p>
+        <h2>Prices and stock checked in the UK, Hong Kong and Taiwan</h2>
+        <p style={bodyStyle}>
+          We updated prices at John Lewis, HobbyDigi, Brick Empire, BidBuy4U and Coupang Taiwan.
+          Offers that left the shops’ full listings remain in price history.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-28">28 December 2026</time> · v2.8.13</p>
         <h2>Amazon UK price for 40808</h2>
         <p style={bodyStyle}>

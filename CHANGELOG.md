@@ -6,6 +6,13 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 - On 2026-12-29, 馬拉糕 (via Codex CLI, copy by 蛋撻 · ZoeBrick 內容) added original English descriptions and Cloudflare R2 galleries with 432 WebP images for 80 sets in Batch 10, bringing rich set pages from 668 to 748 of 1,806 as part of the daily ZoeBrick gallery and introduction expansion. Sets 30420 and 42233 have only their main image. Bumped the asset cache to `?v=20261229b` and refreshed the Hostinger fallback snapshots. [PR #146](https://github.com/ddcharleswong/brickscout-price-checker/pull/146)
 
+## v2.8.14 — 2026-12-29
+
+- Charles reported that Muse had updated its CSV. 馬拉糕 (via Codex CLI) appended 153 observations for existing offers. BidBuy4U had 23 price and 2 stock changes, John Lewis had 6 price changes, 92 stock changes and 4 improved product links, Coupang Taiwan had 24 price changes, HobbyDigi had 3 and Brick Empire had 1. Some John Lewis rows changed in more than one way. [PR #145](https://github.com/ddcharleswong/brickscout-price-checker/pull/145)
+- Confirmed 4,704 unchanged prices across BidBuy4U (955), Argos (844), LEGO UK (742), HobbyDigi (622), LCSTW (535), Smyths Toys (400), Coupang Taiwan (327) and John Lewis (279). Kept regular Argos prices and held back conflicting or lower HobbyDigi prices and two unconfirmed LEGO UK changes. Full lists ended 39 Coupang Taiwan, 20 HobbyDigi and 2 Argos offers. Their history remains available.
+- Skipped inconsistent 29 December Hamleys rows and unreliable Costco price matches. Kidsland, BrickDeal and toysdotcom had no new rows. No new seller and set combinations were added.
+- Updated the asset version to `?v=20261229a`. The Carousell link test now dates its fixture to the build day so the 30-day filter keeps it visible.
+
 ## v2.8.13 — 2026-12-28
 
 - 馬拉糕 via Codex CLI added only the owner-supplied Amazon UK price of £5.49 for 40808 and its verified ASIN. At Charles’s request, the out-of-stock Joybuy UK row for 76467 was removed before release. [PR #144](https://github.com/ddcharleswong/brickscout-price-checker/pull/144)
