@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.17 — 2026-12-29
 
-- 馬拉糕 via Codex removed the £50 minimum full price from the homepage’s “Best LEGO deals right now” section at Charles’s request on 2026-12-29 so low-price deals like LEGO 40808 can qualify under the same ranking and selection rules. PR_URL_TBD
+- 馬拉糕 via Codex removed the £50 minimum full price from the homepage’s “Best LEGO deals right now” section at Charles’s request on 2026-12-29 so low-price deals like LEGO 40808 can qualify under the same ranking and selection rules. [PR #148](https://github.com/ddcharleswong/brickscout-price-checker/pull/148)
 
 ## v2.8.16 — 2026-12-29
 
