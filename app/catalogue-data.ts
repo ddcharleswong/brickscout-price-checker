@@ -6985,7 +6985,7 @@ const baseProducts: Product[] = [
     set: '42233',
     name: 'Lego 42233 Mighty Machines Series 1 - Random Box',
     theme: 'Technic',
-    pieces: 0,
+    pieces: null,
     age: 'Not verified',
     rrp: null,
     price: null,
