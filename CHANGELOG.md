@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.14 — 2026-12-29
 
-- Charles reported that Muse had updated its CSV. 馬拉糕 (via Codex CLI) appended 153 observations for existing offers. BidBuy4U had 23 price and 2 stock changes, John Lewis had 6 price changes, 92 stock changes and 4 improved product links, Coupang Taiwan had 24 price changes, HobbyDigi had 3 and Brick Empire had 1. Some John Lewis rows changed in more than one way. PR_URL_TBD
+- Charles reported that Muse had updated its CSV. 馬拉糕 (via Codex CLI) appended 153 observations for existing offers. BidBuy4U had 23 price and 2 stock changes, John Lewis had 6 price changes, 92 stock changes and 4 improved product links, Coupang Taiwan had 24 price changes, HobbyDigi had 3 and Brick Empire had 1. Some John Lewis rows changed in more than one way. [PR #145](https://github.com/ddcharleswong/brickscout-price-checker/pull/145)
 - Confirmed 4,704 unchanged prices across BidBuy4U (955), Argos (844), LEGO UK (742), HobbyDigi (622), LCSTW (535), Smyths Toys (400), Coupang Taiwan (327) and John Lewis (279). Kept regular Argos prices and held back conflicting or lower HobbyDigi prices and two unconfirmed LEGO UK changes. Full lists ended 39 Coupang Taiwan, 20 HobbyDigi and 2 Argos offers. Their history remains available.
 - Skipped inconsistent 29 December Hamleys rows and unreliable Costco price matches. Kidsland, BrickDeal and toysdotcom had no new rows. No new seller and set combinations were added.
 - Updated the asset version to `?v=20261229a`. The Carousell link test now dates its fixture to the build day so the 30-day filter keeps it visible.
