@@ -110,6 +110,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-30">30 December 2026</time> · v2.8.18</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          Two prices changed at The Entertainer UK: 72150 Pokemon Munchlax rose from £48 to £60,
+          and 72151 Pokemon Eevee rose from £44 to £55.
+          Set 75646 One Piece Garp&apos;s Marine Battleship (£120) went out of stock.
+          Set 31163 Creator 3 in 1 Playful Cat (£20) came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-29">29 December 2026</time> · v2.8.16</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>

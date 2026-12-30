@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.18 — 2026-12-30
+
+- On 2026-12-30 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. Prices changed for 72150 Pokemon Munchlax (£48 to £60) and 72151 Pokemon Eevee (£44 to £55). Set 75646 One Piece Garp's Marine Battleship went out of stock (£120). Set 31163 Creator 3 in 1 Playful Cat returned to stock (£20). Appended four observations, preserved all previous history, and found no new sets outside the catalogue. Bumped the asset cache to `?v=20261230a` and refreshed the Hostinger fallback snapshots. [PR](PR_URL_TBD)
+
 ## v2.8.17 — 2026-12-29
 
 - 馬拉糕 via Codex removed the £50 minimum full price from the homepage’s “Best LEGO deals right now” section at Charles’s request on 2026-12-29 so low-price deals like LEGO 40808 can qualify under the same ranking and selection rules. [PR #148](https://github.com/ddcharleswong/brickscout-price-checker/pull/148)
