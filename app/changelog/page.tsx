@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-30">30 December 2026</time> · v2.8.22</p>
+        <h2>Four new Hamleys UK prices</h2>
+        <p style={bodyStyle}>
+          On 29 December, Hamleys had 10954 (£17.99), 60466 (£54.99), 76446 (£44.99)
+          and 76340 (£29.99) in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-30">30 December 2026</time> · v2.8.20</p>
         <h2>Price and stock checks in the UK, Hong Kong and Taiwan</h2>
         <p style={bodyStyle}>

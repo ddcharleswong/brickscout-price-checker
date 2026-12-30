@@ -194355,5 +194355,49 @@
     "source": "Hermes TW price CSV",
     "sourceType": "official-store",
     "availability": "Sold out (store listing)"
+  },
+  {
+    "setNumber": "76340",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-marvel-advent-calendar-2026-76340",
+    "amount": 29.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-29",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "60466",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-city-yellow-bulldozer-construction-site-building-toy-playset-60466",
+    "amount": 54.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-29",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "76446",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-harry-potter-knight-bus-adventure-vehicle-toy-set-76446",
+    "amount": 44.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-29",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "10954",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-duplo-my-first-number-train-toy-for-toddlers-1-5-10954",
+    "amount": 17.99,
+    "currency": "GBP",
+    "checkedDate": "2026-12-29",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
   }
 ]

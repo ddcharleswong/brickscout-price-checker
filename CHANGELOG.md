@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.22 — 2026-12-30
+
+- On 2026-12-30, 馬拉糕 via Codex added only the four new Hamleys UK prices Charles approved that day from Muse’s 29 Dec afternoon rescan. Product cards and Prices by market now include 10954 (£17.99), 60466 (£54.99), 76446 (£44.99) and 76340 (£29.99), all in stock when checked on 2026-12-29. Excluded this partial Hamleys list from automatic offer endings so no other Hamleys offers changed. Bumped the asset cache to `?v=20261230e` and refreshed the Hostinger fallback snapshots. [PR #152](https://github.com/ddcharleswong/brickscout-price-checker/pull/152)
+
 ## v2.8.21 — 2026-12-30
 
 - On 2026-12-30, 馬拉糕 via Codex merged main (v2.8.20, PR #151 Muse prices) into the Batch 11 branch so [PR #150](https://github.com/ddcharleswong/brickscout-price-checker/pull/150) can be released after #151. Kept both the Batch 11 rich content and the 30 Dec prices, bumped the asset cache to `?v=20261230d` and refreshed the Hostinger fallback snapshots.
