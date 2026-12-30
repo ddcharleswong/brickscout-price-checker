@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.19 — 2026-12-30
 
-- On 2026-12-30, 馬拉糕 via Codex added Batch 11 English copy by 蛋撻 and 461 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 828. Buyers can now review photos, highlights and FAQs for these sets before comparing offers. PR_URL_TBD
+- On 2026-12-30, 馬拉糕 via Codex added Batch 11 English copy by 蛋撻 and 461 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 828. Buyers can now review photos, highlights and FAQs for these sets before comparing offers. [PR #150](https://github.com/ddcharleswong/brickscout-price-checker/pull/150)
 
 ## v2.8.18 — 2026-12-30
 
