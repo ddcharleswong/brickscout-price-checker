@@ -2,6 +2,12 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.20 — 2026-12-30
+
+- Charles asked whether today’s new Muse prices were on the site. On 2026-12-30, 馬拉糕 (via Codex CLI) from the Muse CSV refreshed existing offers for product cards and Prices by market. Appended 210 observations covering 75 price changes at Coupang Taiwan, 55 prices and 77 stock changes at John Lewis, 14 stock changes at BidBuy4U and one price increase at Smyths Toys. No new seller listings were added. PR_URL_TBD
+- Confirmed unchanged prices at BidBuy4U (963), Argos (843), LEGO UK (734), HobbyDigi (609), LCSTW (535), Smyths Toys (399), Coupang Taiwan (270) and John Lewis (256). Full listings ended 21 HobbyDigi, 20 Coupang Taiwan, five BidBuy4U and one Argos offer. Kept Argos regular prices, held questionable HobbyDigi values and skipped the unconfirmed LEGO UK reduction on 10474.
+- Excluded Hamleys pending Charles’s approval and Costco because its search results are unreliable. Kidsland, BrickDeal, Toysdotcom and Brick Empire had no new rows. Preserved The Entertainer’s separate daily refresh. Updated the asset cache to `?v=20261230c` and refreshed the Hostinger fallback snapshots.
+
 ## v2.8.18 — 2026-12-30
 
 - On 2026-12-30 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. Prices changed for 72150 Pokemon Munchlax (£48 to £60) and 72151 Pokemon Eevee (£44 to £55). Set 75646 One Piece Garp's Marine Battleship went out of stock (£120). Set 31163 Creator 3 in 1 Playful Cat returned to stock (£20). Appended four observations, preserved all previous history, and found no new sets outside the catalogue. Bumped the asset cache to `?v=20261230a` and refreshed the Hostinger fallback snapshots. [PR #149](https://github.com/ddcharleswong/brickscout-price-checker/pull/149)
