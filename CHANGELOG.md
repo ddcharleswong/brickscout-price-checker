@@ -2,11 +2,19 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.21 — 2026-12-30
+
+- On 2026-12-30, 馬拉糕 via Codex merged main (v2.8.20, PR #151 Muse prices) into the Batch 11 branch so [PR #150](https://github.com/ddcharleswong/brickscout-price-checker/pull/150) can be released after #151. Kept both the Batch 11 rich content and the 30 Dec prices, bumped the asset cache to `?v=20261230d` and refreshed the Hostinger fallback snapshots.
+
 ## v2.8.20 — 2026-12-30
 
 - Charles asked whether today’s new Muse prices were on the site. On 2026-12-30, 馬拉糕 (via Codex CLI) from the Muse CSV refreshed existing offers for product cards and Prices by market. Appended 211 observations covering 75 price changes at Coupang Taiwan, 55 prices and 77 stock changes at John Lewis, 14 stock changes at BidBuy4U and one price increase at Smyths Toys. LCSTW listed 71857 as sold out at NT$2,799. No new seller listings were added. [PR #151](https://github.com/ddcharleswong/brickscout-price-checker/pull/151)
 - Confirmed or retained prices at BidBuy4U (963), Argos (843), LEGO UK (734), HobbyDigi (606), LCSTW (534), Smyths Toys (399), Coupang Taiwan (270) and John Lewis (256). Full listings ended 21 HobbyDigi, 20 Coupang Taiwan, five BidBuy4U and one Argos offer. HobbyDigi offers for 80121, 42231 and 42125 remain ended because the lower CSV prices were held back. Kept Argos regular prices, held questionable HobbyDigi values and skipped the unconfirmed LEGO UK reduction on 10474.
 - Excluded Hamleys pending Charles’s approval and Costco because its search results are unreliable. Kidsland, BrickDeal, Toysdotcom and Brick Empire had no new rows. Preserved The Entertainer’s separate daily refresh. Updated the asset cache to `?v=20261230c` and refreshed the Hostinger fallback snapshots.
+
+## v2.8.19 — 2026-12-30
+
+- On 2026-12-30, 馬拉糕 via Codex added Batch 11 English copy by 蛋撻 and 461 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 828. Buyers can now review photos, highlights and FAQs for these sets before comparing offers. [PR #150](https://github.com/ddcharleswong/brickscout-price-checker/pull/150)
 
 ## v2.8.18 — 2026-12-30
 
