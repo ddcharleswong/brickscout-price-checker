@@ -114,7 +114,8 @@ export default function ChangelogPage() {
         <h2>Price and stock checks in the UK, Hong Kong and Taiwan</h2>
         <p style={bodyStyle}>
           Prices changed at John Lewis, Smyths Toys and Coupang Taiwan. We also updated stock
-          at John Lewis and BidBuy4U. Offers that left full shop listings remain in price history.
+          at John Lewis and BidBuy4U. LCSTW listed 71857 as sold out at NT$2,799.
+          The HobbyDigi offers for 80121, 42231 and 42125 remain in price history only.
         </p>
       </article>
 

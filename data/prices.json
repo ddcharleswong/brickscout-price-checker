@@ -194343,5 +194343,17 @@
     "checkedDate": "2026-12-30",
     "source": "Muse TW price CSV",
     "sourceType": "retailer-ask"
+  },
+  {
+    "setNumber": "71857",
+    "marketId": "TW",
+    "seller": "LEGO Authorized Store Taiwan (LCSTW)",
+    "sellerUrl": "https://www.lcstw.com.tw/categories/themes",
+    "amount": 2799,
+    "currency": "TWD",
+    "checkedDate": "2026-12-30",
+    "source": "Hermes TW price CSV",
+    "sourceType": "official-store",
+    "availability": "Sold out (store listing)"
   }
 ]
