@@ -110,6 +110,23 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-31">31 December 2026</time> · v2.8.25</p>
+        <h2>Price and stock checks in the UK, Hong Kong and Taiwan</h2>
+        <p style={bodyStyle}>
+          Prices changed at John Lewis, HobbyDigi, Kidsland, BidBuy4U and Coupang Taiwan.
+          We also updated stock for 78 listings, including eight at Kidsland.
+          On Carousell Hong Kong, Brick Empire had 507 unchanged asking prices and seven changes.
+          BrickDeal had 924 unchanged prices and eight changes. All 387 checked prices at toysdotcom were unchanged.
+        </p>
+        <p style={bodyStyle}>
+          Earlier Hamleys UK scans matched some prices to the wrong sets. We checked the set number
+          and price on each of 55 product pages for this update. All 51 previously listed prices
+          stayed the same. We added four offers, restored three and removed 11 missing from the full list.
+          Six sets were out of stock. Product cards and Prices by market now link directly to all 55 products.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-31">31 December 2026</time> · v2.8.23</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>
