@@ -2,6 +2,12 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.25 — 2026-12-31
+
+- Charles asked on 2026-12-31 whether today’s price update was done. On 2026-12-31, 馬拉糕 (via Codex CLI) from the Muse CSV refreshed existing offers on product cards and Prices by market. Appended 198 observations covering 84 price changes at Coupang Taiwan, 40 prices and 35 stock changes at John Lewis, two prices and eight stock changes at Kidsland, two prices at HobbyDigi, one price and 34 stock changes at BidBuy4U and one stock change at LCSTW. No new listings were added. PR_URL_TBD
+- Confirmed or retained 5,887 prices across Kidsland (1,279), BidBuy4U (945), Argos (843), LEGO UK (735), HobbyDigi (600), LCSTW (533), Smyths Toys (400), John Lewis (302) and Coupang Taiwan (250). Full lists ended 23 Coupang Taiwan, four HobbyDigi, two BidBuy4U and one LCSTW offer. Kept Argos regular prices, preserved earlier HobbyDigi endings and skipped five unconfirmed LEGO UK changes.
+- Excluded the partial Hamleys scan and unreliable Costco results. The Carousell shops had no new rows. Preserved The Entertainer’s separate daily feed. Updated the asset cache to `?v=20261231c` and refreshed the Hostinger fallback snapshots.
+
 ## v2.8.24 — 2026-12-31
 
 - On 2026-12-31, 馬拉糕 via Codex added Batch 12 English copy by 蛋撻 and 429 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 908. Buyers can review photos, highlights and FAQs before comparing offers. Marked piece counts for 71051 and 71052 as unknown so cards omit misleading zeroes. [PR #154](https://github.com/ddcharleswong/brickscout-price-checker/pull/154)
