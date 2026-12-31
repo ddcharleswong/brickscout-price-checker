@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.23 — 2026-12-31
 
-- On 2026-12-31 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. No listed prices changed. Sets 43292 Disney Moana Pua (£48) and 43294 Disney Rapunzel's Mini Tower (£18) went out of stock, and no sets returned to stock. Appended two observations, preserved all previous history, and found no new sets outside the catalogue. Bumped the asset cache to `?v=20261231a` and refreshed the Hostinger fallback snapshots. [PR](PR_URL_TBD)
+- On 2026-12-31 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. No listed prices changed. Sets 43292 Disney Moana Pua (£48) and 43294 Disney Rapunzel's Mini Tower (£18) went out of stock, and no sets returned to stock. Appended two observations, preserved all previous history, and found no new sets outside the catalogue. Bumped the asset cache to `?v=20261231a` and refreshed the Hostinger fallback snapshots. [PR #153](https://github.com/ddcharleswong/brickscout-price-checker/pull/153)
 
 ## v2.8.22 — 2026-12-30
 
