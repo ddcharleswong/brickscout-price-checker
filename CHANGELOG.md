@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.23 — 2026-12-31
+
+- On 2026-12-31 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. No listed prices changed. Sets 43292 Disney Moana Pua (£48) and 43294 Disney Rapunzel's Mini Tower (£18) went out of stock, and no sets returned to stock. Appended two observations, preserved all previous history, and found no new sets outside the catalogue. Bumped the asset cache to `?v=20261231a` and refreshed the Hostinger fallback snapshots. [PR](PR_URL_TBD)
+
 ## v2.8.22 — 2026-12-30
 
 - On 2026-12-30, 馬拉糕 via Codex added only the four new Hamleys UK prices Charles approved that day from Muse’s 29 Dec afternoon rescan. Product cards and Prices by market now include 10954 (£17.99), 60466 (£54.99), 76446 (£44.99) and 76340 (£29.99), all in stock when checked on 2026-12-29. Excluded this partial Hamleys list from automatic offer endings so no other Hamleys offers changed. Bumped the asset cache to `?v=20261230e` and refreshed the Hostinger fallback snapshots. [PR #152](https://github.com/ddcharleswong/brickscout-price-checker/pull/152)
