@@ -110,6 +110,16 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2026-12-31">31 December 2026</time> · v2.8.23</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          Two sets went out of stock at The Entertainer UK: 43292 Disney Moana Pua (£48)
+          and 43294 Disney Rapunzel&apos;s Mini Tower (£18).
+          Prices stayed the same and no sets came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-30">30 December 2026</time> · v2.8.22</p>
         <h2>Four new Hamleys UK prices</h2>
         <p style={bodyStyle}>
