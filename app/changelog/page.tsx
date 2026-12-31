@@ -117,7 +117,12 @@ export default function ChangelogPage() {
           We also updated stock for 78 listings, including eight at Kidsland.
           On Carousell Hong Kong, Brick Empire had 507 unchanged asking prices and seven changes.
           BrickDeal had 924 unchanged prices and eight changes. All 387 checked prices at toysdotcom were unchanged.
-          We left Hamleys out because the rescan still matched some prices to the wrong sets.
+        </p>
+        <p style={bodyStyle}>
+          Earlier Hamleys UK scans matched some prices to the wrong sets. We checked the set number
+          and price on each of 55 product pages for this update. All 51 previously listed prices
+          stayed the same. We added four offers, restored three and removed 11 missing from the full list.
+          Six sets were out of stock. Product cards and Prices by market now link directly to all 55 products.
         </p>
       </article>
 
