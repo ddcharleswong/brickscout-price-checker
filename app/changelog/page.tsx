@@ -115,6 +115,9 @@ export default function ChangelogPage() {
         <p style={bodyStyle}>
           Prices changed at John Lewis, HobbyDigi, Kidsland, BidBuy4U and Coupang Taiwan.
           We also updated stock for 78 listings, including eight at Kidsland.
+          On Carousell Hong Kong, Brick Empire had 507 unchanged asking prices and seven changes.
+          BrickDeal had 924 unchanged prices and eight changes. All 387 checked prices at toysdotcom were unchanged.
+          We left Hamleys out because the rescan still matched some prices to the wrong sets.
         </p>
       </article>
 
