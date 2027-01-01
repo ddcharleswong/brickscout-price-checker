@@ -200558,5 +200558,49 @@
     "source": "The Entertainer Awin product feed, 1 Jan 2027",
     "sourceType": "retailer-ask",
     "availability": "In stock"
+  },
+  {
+    "setNumber": "76787",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-wednesday-backpack-76787",
+    "amount": 28,
+    "currency": "GBP",
+    "checkedDate": "2027-01-01",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "76460",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-harry-potter-hogwarts-castle-sorting-hat-ceremony-76460",
+    "amount": 12.99,
+    "currency": "GBP",
+    "checkedDate": "2027-01-01",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "42661",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-friends-costume-party-with-unicorn-and-fairy-pretend-play-building-kit-42661",
+    "amount": 28,
+    "currency": "GBP",
+    "checkedDate": "2027-01-01",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
+  },
+  {
+    "setNumber": "31140",
+    "marketId": "UK",
+    "seller": "Hamleys",
+    "sellerUrl": "https://www.hamleys.com/lego-creator-3-in-1-magical-unicorn-toy-animal-playset-31140",
+    "amount": 8.99,
+    "currency": "GBP",
+    "checkedDate": "2027-01-01",
+    "source": "Muse UK price CSV",
+    "sourceType": "hermes-uk"
   }
 ]
