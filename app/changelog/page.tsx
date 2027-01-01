@@ -110,6 +110,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-01">1 January 2027</time> · v2.8.28</p>
+        <h2>Hamleys UK and three Carousell Hong Kong shops</h2>
+        <p style={bodyStyle}>
+          馬拉糕 via Codex added fresh Muse scans for four shops left out of today’s earlier update (PR #157).
+          At Hamleys, three sets returned to stock, the Wednesday Backpack (76787) returned at £28
+          and four offers ended. On Carousell Hong Kong, we confirmed 1,826 unchanged asking prices
+          across Brick Empire (513), BrickDeal (928) and toysdotcom (385).
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2027-01-01">1 January 2027</time> · v2.8.27</p>
         <h2>New prices at John Lewis, Kidsland and Coupang Taiwan</h2>
         <p style={bodyStyle}>
