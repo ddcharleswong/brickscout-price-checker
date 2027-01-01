@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-01">1 January 2027</time> · v2.8.27</p>
+        <h2>New prices at John Lewis, Kidsland and Coupang Taiwan</h2>
+        <p style={bodyStyle}>
+          We updated 177 prices and 29 stock listings across the UK, Hong Kong and Taiwan.
+          We also marked 23 offers as ended after they disappeared from the latest shop lists.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-31">31 December 2026</time> · v2.8.25</p>
         <h2>Price and stock checks in the UK, Hong Kong and Taiwan</h2>
         <p style={bodyStyle}>

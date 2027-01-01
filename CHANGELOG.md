@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.27 — 2027-01-01
+
+- On 2027-01-01, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-01. Confirmed 5,844 existing prices and appended 200 observations. Six John Lewis offers changed both price and stock. No store gained new listings. PR_URL_TBD
+- Argos confirmed 843 regular prices, LEGO UK confirmed 714, LCSTW confirmed 534 and Smyths Toys confirmed 400. None had imported price changes, stock changes or new endings. We held back 22 unconfirmed LEGO UK price changes.
+- BidBuy4U confirmed 977 prices and changed two stock statuses. John Lewis confirmed 302 prices, changed 30 prices and updated 24 stock statuses. Neither store ended offers. BidBuy4U had no price changes.
+- HobbyDigi confirmed 597 prices and ended five offers, with no price or stock changes. Kidsland confirmed 1,283 prices, changed two prices, updated three stock statuses and ended one offer. Coupang Taiwan (Yellow Brick DB) confirmed 194 prices, changed 145 and ended 17 offers, with no stock changes.
+- Excluded Hamleys because today’s 52-row scan was incomplete compared with yesterday’s 55 verified sets. The three Carousell HK shops had no rows dated today. Skipped Costco as unreliable. The Entertainer uses a separate feed.
+
 ## v2.8.25 — 2026-12-31
 
 - Charles asked on 2026-12-31 whether today’s price update was done. On 2026-12-31, 馬拉糕 (via Codex CLI) from the Muse CSV refreshed existing offers on product cards and Prices by market. Appended 198 observations covering 84 price changes at Coupang Taiwan, 40 prices and 35 stock changes at John Lewis, two prices and eight stock changes at Kidsland, two prices at HobbyDigi, one price and 34 stock changes at BidBuy4U and one stock change at LCSTW. No new listings were added. [PR #155](https://github.com/ddcharleswong/brickscout-price-checker/pull/155)
