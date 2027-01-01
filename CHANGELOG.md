@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.26 — 2027-01-01
 
-- 馬拉糕 via Codex added 68 first-time, in-stock The Entertainer UK prices to cards and Prices by market, preserving existing prices and history. Kept 38 unmatched sets in the feed snapshot only. Updated tests for the New Year retirement and release transitions and for lower announced RRPs when a shop price becomes available. Bumped the asset cache to `?v=20270101a` and refreshed Hostinger fallbacks so visitors see the update. [PR](PR_URL_TBD)
+- 馬拉糕 via Codex added 68 first-time, in-stock The Entertainer UK prices to cards and Prices by market, preserving existing prices and history. Kept 38 unmatched sets in the feed snapshot only. Updated tests for the New Year retirement and release transitions and for lower announced RRPs when a shop price becomes available. Bumped the asset cache to `?v=20270101a` and refreshed Hostinger fallbacks so visitors see the update. This unblocks the daily price imports that failed on 2027-01-01. [PR #156](https://github.com/ddcharleswong/brickscout-price-checker/pull/156)
 
 ## v2.8.25 — 2026-12-31
 
