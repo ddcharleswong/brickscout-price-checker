@@ -2,6 +2,15 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.27 — 2027-01-01
+
+- On 2027-01-01, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-01. Confirmed 5,844 existing prices and appended 200 observations. Six John Lewis offers changed both price and stock. No store gained new listings. [PR #157](https://github.com/ddcharleswong/brickscout-price-checker/pull/157)
+- Argos confirmed 843 regular prices, LEGO UK confirmed 714, LCSTW confirmed 534 and Smyths Toys confirmed 400. None had imported price changes, stock changes or new endings. We held back 22 unconfirmed LEGO UK price changes.
+- BidBuy4U confirmed 977 prices and changed two stock statuses. John Lewis confirmed 302 prices, changed 30 prices and updated 24 stock statuses. Neither store ended offers. BidBuy4U had no price changes.
+- HobbyDigi confirmed 597 prices and ended five offers, with no price or stock changes. Kidsland confirmed 1,283 prices, changed two prices, updated three stock statuses and ended one offer. Coupang Taiwan (Yellow Brick DB) confirmed 194 prices, changed 145 and ended 17 offers, with no stock changes.
+- Excluded Hamleys because today’s 52-row scan was incomplete compared with yesterday’s 55 verified sets. The three Carousell HK shops had no rows dated today. Skipped Costco as unreliable. The Entertainer uses a separate feed.
+- On 2027-01-01, 馬拉糕 via Codex merged origin/main (PR #156) into PR #157 to combine the test date fixes and The Entertainer prices with the Muse import.
+
 ## v2.8.26 — 2027-01-01
 
 - 馬拉糕 via Codex added 68 first-time, in-stock The Entertainer UK prices to cards and Prices by market, preserving existing prices and history. Kept 38 unmatched sets in the feed snapshot only. Updated tests for the New Year retirement and release transitions and for lower announced RRPs when a shop price becomes available. Bumped the asset cache to `?v=20270101a` and refreshed Hostinger fallbacks so visitors see the update. This unblocks the daily price imports that failed on 2027-01-01. [PR #156](https://github.com/ddcharleswong/brickscout-price-checker/pull/156)
