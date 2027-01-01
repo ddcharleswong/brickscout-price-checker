@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.29 — 2027-01-01
+
+- On 2027-01-01, 馬拉糕 via Codex added Batch 13 English copy by 蛋撻 and 445 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 988. Buyers can review photos, highlights and FAQs before comparing offers. Updated the asset cache to `?v=20270101d`. PR_URL_TBD
+
 ## v2.8.28 — 2027-01-01
 
 - On 2027-01-01, 馬拉糕 via Codex added the four Muse rescans omitted from [PR #157](https://github.com/ddcharleswong/brickscout-price-checker/pull/157) to product cards and Prices by market so visitors can see today's Hamleys UK and Carousell HK prices. Updated the asset cache to `?v=20270101c`. [PR #158](https://github.com/ddcharleswong/brickscout-price-checker/pull/158)
