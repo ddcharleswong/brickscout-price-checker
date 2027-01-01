@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.30 — 2027-01-01
 
-- On 2027-01-01, 馬拉糕 via Codex updated the homepage at Charles’s request on 2027-01-01 to celebrate the new year. CSS bricks build 2026, replace the 6 with a 7, then reveal Chinese and English greetings. Visitors who prefer reduced motion see the final greeting immediately. The headline moved to the right. The headline is now visible on mobile, and the desktop shop button sits to the left of the search area. Updated the asset cache to `?v=20270101e`. [PR](PR_URL_TBD)
+- On 2027-01-01, 馬拉糕 via Codex updated the homepage at Charles’s request on 2027-01-01 to celebrate the new year. CSS bricks build 2026, replace the 6 with a 7, then reveal Chinese and English greetings. Visitors who prefer reduced motion see the final greeting immediately. The headline moved to the right. The headline is now visible on mobile, and the desktop shop button sits to the left of the search area. Updated the asset cache to `?v=20270101e`. [PR](https://github.com/ddcharleswong/brickscout-price-checker/pull/160)
 
 ## v2.8.29 — 2027-01-01
 
