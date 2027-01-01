@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.26 — 2027-01-01
+
+- 馬拉糕 via Codex added 68 first-time, in-stock The Entertainer UK prices to cards and Prices by market, preserving existing prices and history. Kept 38 unmatched sets in the feed snapshot only. Updated tests for the New Year retirement and release transitions and for lower announced RRPs when a shop price becomes available. Bumped the asset cache to `?v=20270101a` and refreshed Hostinger fallbacks so visitors see the update. This unblocks the daily price imports that failed on 2027-01-01. [PR #156](https://github.com/ddcharleswong/brickscout-price-checker/pull/156)
+
 ## v2.8.25 — 2026-12-31
 
 - Charles asked on 2026-12-31 whether today’s price update was done. On 2026-12-31, 馬拉糕 (via Codex CLI) from the Muse CSV refreshed existing offers on product cards and Prices by market. Appended 198 observations covering 84 price changes at Coupang Taiwan, 40 prices and 35 stock changes at John Lewis, two prices and eight stock changes at Kidsland, two prices at HobbyDigi, one price and 34 stock changes at BidBuy4U and one stock change at LCSTW. No new listings were added. [PR #155](https://github.com/ddcharleswong/brickscout-price-checker/pull/155)

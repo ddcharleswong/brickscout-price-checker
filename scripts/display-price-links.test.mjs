@@ -241,7 +241,7 @@ test('a repeat check of the same price does not count as a page update', () => {
 
 test('listing and related cards show only the Brickset retirement badge for each set', () => {
   for (const [set, expected] of [
-    ['21323', ['Retiring soon']],
+    ['21323', [ratedDate <= '2026-12-31' ? 'Retiring soon' : 'Retired']],
     ['40893', ['Retired']],
     ['11390', []],
   ]) {
@@ -899,7 +899,7 @@ test('announced RRPs are linked references outside the cheapest-offer ranking', 
       assert.equal(p.status, 'Announced');
       assert.equal(p.pieces, null);
       assert.equal(p.image, '/product-images/71054-series-30.webp');
-      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20261231c"/);
+      assert.match(card, /<img[^>]+src="\/product-images\/71054-series-30\.webp\?v=20270101a"/);
       assert.match(card, /href="https:\/\/www\.lego\.com\/en-gb\/"[^>]*><strong>£3\.49<\/strong><small>UK · LEGO UK<\/small><\/a>/);
       assert.doesNotMatch(card, /price-offer|\p{Script=Han}|\b9\s*(?:<[^>]*>\s*)*(?:pieces|minifigures|figures)/iu);
     }
