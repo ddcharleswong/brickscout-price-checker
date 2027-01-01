@@ -143,6 +143,50 @@ function scrollToCatalogue() {
   });
 }
 
+// Each continuous run of studs forms one brick on a four-by-seven grid.
+const yearDigits = {
+  2: ['####', '...#', '...#', '####', '#...', '#...', '####'],
+  0: ['####', '#..#', '#..#', '#..#', '#..#', '#..#', '####'],
+  6: ['####', '#...', '#...', '####', '#..#', '#..#', '####'],
+  7: ['####', '...#', '...#', '...#', '...#', '...#', '...#'],
+};
+
+function NewYearBanner() {
+  return (
+    <div className="new-year-banner" role="img" aria-label="2027 新年快樂 Happy New Year 2027">
+      <div className="brick-year" aria-hidden="true">
+        {([2, 0, 2, 6, 7] as const).map((digit, index) => (
+          <div className="year-digit" key={index} data-digit={digit}>
+            {yearDigits[digit].map((row, y) =>
+              Array.from(row.matchAll(/#+/g), ({ index: x, 0: studs }) => {
+                const delay = (6 - y) * 90 + x * 20;
+                return (
+                  <span
+                    key={y * 4 + x}
+                    style={{
+                      gridRow: y + 1,
+                      // Offset each stud equally along the diagonal of the 7.
+                      translate: digit === 7 && y ? `${-y / 3}em 0` : undefined,
+                      gridColumn: `${x + 1} / span ${studs.length}`,
+                      animationDelay: digit === 6
+                        ? `${delay + 360}ms, ${1950 + y * 30 + x * 20}ms`
+                        : `${delay + (digit === 7 ? 2350 : index * 120)}ms`,
+                    }}
+                  />
+                );
+              })
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="year-greeting">
+        <strong lang="zh-Hant">新年快樂</strong>
+        <small>Happy New Year 2027</small>
+      </div>
+    </div>
+  );
+}
+
 export default function Catalogue({ initial, version }: { initial: CatalogueBootstrap; version: string }) {
   const {
     total, themes, categoryCounts, popularCategories, shopGroups: initialShopGroups, priceRangeCounts: initialPriceRangeCounts,
@@ -520,6 +564,7 @@ export default function Catalogue({ initial, version }: { initial: CatalogueBoot
         <>
           <section className="catalogue-hero">
             <div className="shell">
+              <NewYearBanner />
               <h1>Compare LEGO set prices</h1>
               <p>Search by set number or name to compare prices from different sellers.</p>
               <form onSubmit={(e) => e.preventDefault()}>

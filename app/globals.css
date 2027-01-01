@@ -1132,7 +1132,7 @@ button.trend-market[aria-pressed="true"] { border-color: var(--blue); background
 
   .catalogue-app > .catalogue-hero { padding: 12px 0; }
   .catalogue-hero form { margin-top: 0; }
-  .catalogue-hero :is(h1, p) {
+  .catalogue-hero p {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1415,20 +1415,139 @@ body:has(.static-page) > .static-page { flex: 1; width: min(1220px, calc(100% - 
   .catalogue-app #header-nav > :is(a, button) { height: auto; min-height: 32px; padding: 4px 10px; }
 }
 
+.catalogue-hero > .shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  text-align: right;
+}
+.catalogue-hero h1 { text-wrap: balance; }
+.catalogue-hero > .shell > p {
+  margin: 0;
+  justify-self: end;
+  text-align: right;
+}
+.new-year-banner {
+  --greeting-width: clamp(200px, 24vw, 310px);
+  --banner-gap: clamp(24px, 4vw, 56px);
+  position: relative;
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--banner-gap);
+  padding: 18px 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: #f4c64d;
+  color: #14213d;
+  text-align: center;
+}
+.new-year-banner::before, .new-year-banner::after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  width: .5em;
+  height: 1em;
+  font-size: clamp(8px, 1.4vw, 20px);
+  border-radius: 2px;
+  background: #1768e5;
+  box-shadow: -2em -1.4em #e34a3f, 2em -2.7em #14785b, 2.4em 1.3em #f5f6f2, -.8em 2.6em #e34a3f;
+  transform: rotate(30deg);
+}
+.new-year-banner::after { left: auto; right: 7%; transform: scaleX(-1) rotate(30deg); }
+.brick-year {
+  --start-offset: calc((var(--greeting-width) + var(--banner-gap)) / 2);
+  display: grid;
+  grid-template-columns: repeat(4, 4em);
+  gap: 1em;
+  font-size: clamp(10px, 1.65vw, 23px);
+  color: #14213d;
+}
+.year-digit {
+  display: grid;
+  grid-template: repeat(7, 1em) / repeat(4, 1em);
+}
+.year-digit[data-digit="0"] { color: #1768e5; }
+.year-digit:nth-child(3) { color: #14785b; }
+.year-digit[data-digit="7"] span:not(:first-child) { rotate: 18.435deg; scale: 1 1.06; }
+.year-digit[data-digit="6"], .year-digit[data-digit="7"] {
+  grid-area: 1 / 4;
+  color: #e34a3f;
+}
+.year-digit[data-digit="6"] { display: none; }
+.year-digit span {
+  border-radius: .16em;
+  background:
+    radial-gradient(circle at 50% 44%, #fff5 26%, transparent 30%) 0 0 / 1em 1em,
+    radial-gradient(circle at 50% 55%, #14213d70 29%, transparent 33%) 0 0 / 1em 1em,
+    currentColor;
+  box-shadow: 0 0 0 .045em #14213d99, inset 0 -.13em #14213d55, inset 0 .08em #fff5;
+}
+.year-greeting { width: var(--greeting-width); }
+.year-greeting strong {
+  display: block;
+  font: 900 clamp(38px, 4.8vw, 64px)/1.2 Arial, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+}
+.year-greeting small {
+  display: block;
+  font-size: clamp(14px, 1.55vw, 21px);
+  margin-top: 4px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+@media (max-width: 600px) {
+  .new-year-banner { flex-direction: column; gap: 8px; padding: 12px 0; }
+  .new-year-banner::before, .new-year-banner::after { font-size: 1.6vw; }
+  .brick-year { --start-offset: 0px; font-size: min(3vw, 12px); }
+  .year-greeting strong { font-size: 24px; }
+  .year-greeting small { margin-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brick-year { animation: year-slide .45s 2.9s ease-in-out both; }
+  .year-digit span { animation: brick-drop .45s ease-out both; }
+  .year-digit[data-digit="6"] { display: grid; }
+  .year-digit[data-digit="6"] span {
+    animation: brick-drop .45s ease-out both, brick-pop .35s ease-in forwards;
+  }
+  .year-greeting strong { animation: greeting-pop .4s 3.2s ease-out both; }
+  .year-greeting small { animation: greeting-pop .4s 3.4s ease-out both; }
+}
+@keyframes brick-drop {
+  from { transform: translateY(-10em) rotate(-12deg); opacity: 0; }
+  40% { opacity: 1; }
+  68%, to { transform: translateY(0); }
+  83% { transform: translateY(-.35em); }
+}
+@keyframes brick-pop {
+  30% { transform: translateY(-.6em) scale(1.1); }
+  to { transform: translate(2em, -4em) rotate(45deg); opacity: 0; }
+}
+@keyframes year-slide {
+  from { transform: translateX(var(--start-offset)); }
+  to { transform: translateX(0); }
+}
+@keyframes greeting-pop {
+  from { transform: scale(.55); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  to { transform: scale(1); }
+}
+
 /* Best buys at the shop a visitor is standing in */
 .hero-shop { display: none; }
 @media (min-width: 761px) {
   .catalogue-hero > .shell:has(.hero-shop) {
-    display: grid;
-    grid-template-columns: minmax(0, 700px) auto;
-    justify-content: space-between;
-    align-items: center;
-    column-gap: 40px;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 32px;
   }
-  .catalogue-hero > .shell:has(.hero-shop) > :not(.hero-shop) { grid-column: 1; }
   .hero-shop {
     display: grid;
-    grid-area: 1 / 2 / span 3 / auto;
+    grid-area: 2 / 1 / span 3 / auto;
+    align-self: center;
     justify-items: center;
     position: relative;
     z-index: 2;
