@@ -241,7 +241,7 @@ test('a repeat check of the same price does not count as a page update', () => {
 
 test('listing and related cards show only the Brickset retirement badge for each set', () => {
   for (const [set, expected] of [
-    ['21323', ['Retiring soon']],
+    ['21323', [ratedDate <= '2026-12-31' ? 'Retiring soon' : 'Retired']],
     ['40893', ['Retired']],
     ['11390', []],
   ]) {

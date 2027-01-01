@@ -119,6 +119,15 @@ export default function ChangelogPage() {
       </article>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-01">1 January 2027</time> · v2.8.26</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The Entertainer UK added 68 sets that were not previously listed there.
+          Existing prices stayed the same, and no sets went out of stock or came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2026-12-31">31 December 2026</time> · v2.8.25</p>
         <h2>Price and stock checks in the UK, Hong Kong and Taiwan</h2>
         <p style={bodyStyle}>

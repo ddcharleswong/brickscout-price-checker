@@ -53,3 +53,10 @@ test('the full release list keeps every announced set and the homepage shows its
   assert.ok(sets.indexOf('30739') > sets.indexOf('42728'), 'priced sets come first on the same date');
   assert.deepEqual(newReleases(releases, '2026-12-24'), releases);
 });
+
+test('a New Year release changes from Coming to Released on launch day', () => {
+  const product = { release: '1 January 2027' };
+  assert.equal(isReleased(product, '2026-12-31'), false);
+  assert.equal(isReleased(product, '2027-01-01'), true);
+  assert.equal(isReleased(product, '2027-01-02'), true);
+});

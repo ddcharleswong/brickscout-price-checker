@@ -1,3 +1,4 @@
+import { isReleased, recordedRelease, releaseMonthHeading } from '../lib/monthly-releases.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -369,7 +370,16 @@ test('home snapshot uses full product cards in New releases and the main catalog
   assert.match(releases, /<div id="new-release-cards" class="product-grid">/);
   const releaseCards = productCards(releases);
   assert.equal(listedSets(releases).length, 12);
-  assert.match(releases.replaceAll('<!-- -->', ''), /class="release-date">Coming 1 January 2027</);
+  const snapshotDate = snapshot('index.rsc').match(/"asOf":"(\d{4}-\d{2}-\d{2})"/)?.[1];
+  assert.ok(snapshotDate);
+  assert.deepEqual(listedSets(releases), homepageReleases(snapshotDate).slice(0, 12).map(({ set }) => set));
+  for (const card of releaseCards) {
+    const product = productsBySet.get(listedSets(card)[0]);
+    const { month, day } = recordedRelease(product);
+    const label = isReleased(product, snapshotDate) ? 'Released' : 'Coming';
+    const date = [day, releaseMonthHeading(month)].filter(Boolean).join(' ');
+    assert.ok(card.replaceAll('<!-- -->', '').includes(`class="release-date">${label} ${date}</p>`), product.set);
+  }
   assert.doesNotMatch(releases, /new-releases-show-more/);
   assert.match(releases, /href="\/new-releases\/">See all new releases/);
   const catalogue = home.split('id="catalogue"')[1];
@@ -1173,10 +1183,10 @@ test('11391 has a single announced UK RRP on its Modular Buildings card and deta
   assert.equal(productJsonLd(html).offers, undefined);
 });
 
-for (const { set, name, theme, path, pieces, amount, age, categoryPage = '' } of [
+for (const { set, name, theme, path, pieces, amount, shopPrice, age, categoryPage = '' } of [
   {
     set: '42728', name: 'Heartlake City Art &amp; Design School', theme: 'Friends',
-    path: '/friends/42728-heartlake-city-art-design-school/', pieces: '711', amount: '£64.99', age: '8+', categoryPage: 'page/2/',
+    path: '/friends/42728-heartlake-city-art-design-school/', pieces: '711', amount: '£64.99', shopPrice: 65, age: '8+', categoryPage: 'page/2/',
   },
   {
     set: '31222', name: 'Vincent van Gogh – Almond Blossom', theme: 'Art',
@@ -1184,7 +1194,7 @@ for (const { set, name, theme, path, pieces, amount, age, categoryPage = '' } of
   },
   {
     set: '11394', name: 'French Bulldog Puppy', theme: 'Icons',
-    path: '/icons/11394-french-bulldog-puppy/', pieces: '1,417', amount: '£119.99', age: '18+', categoryPage: 'page/2/',
+    path: '/icons/11394-french-bulldog-puppy/', pieces: '1,417', amount: '£119.99', shopPrice: 120, age: '18+', categoryPage: 'page/2/',
   },
 ]) {
   test(`${set} shows its announced UK RRP and R2 image on the card and detail page`, () => {
@@ -1199,8 +1209,15 @@ for (const { set, name, theme, path, pieces, amount, age, categoryPage = '' } of
     assert.ok(card.includes(`src="${product.image}"`));
     assert.ok(card.includes(`${pieces}<small>pieces</small>`));
     assert.ok(card.includes(`<p>1 January 2027${age ? ` · Ages ${age}` : ''}</p>`));
-    assert.ok(card.includes(`<strong>${amount}</strong><small>UK · LEGO UK</small></a>`));
-    assert.doesNotMatch(card, /Cheapest|price-offer|amazon\.co\.uk/i);
+    const badge = shopPrice ? '<span class="cheapest-badge">Cheapest</span>' : '';
+    assert.ok(card.includes(`<strong>${amount}</strong><small>UK · LEGO UK</small>${badge}</a>`));
+    assert.doesNotMatch(card, /amazon\.co\.uk/i);
+    if (shopPrice) {
+      assert.ok(card.includes(`<span>UK · The Entertainer</span><strong>${formatPrice(shopPrice, 'GBP')}</strong>`));
+      assert.equal(card.match(/Cheapest/g)?.length, 1);
+    } else {
+      assert.doesNotMatch(card, /Cheapest|price-offer/i);
+    }
 
     const html = document(path);
     const main = html.split('<h2>Related sets</h2>')[0];
@@ -1210,13 +1227,25 @@ for (const { set, name, theme, path, pieces, amount, age, categoryPage = '' } of
     assert.ok(main.includes(`<dt>Pieces</dt><dd>${pieces}</dd>`));
     assert.ok(main.includes('<dt>Release</dt><dd>1 January 2027</dd>'));
     assert.ok(main.includes(`<dt>Age</dt><dd>${age || setFacts[set]?.age || '—'}</dd>`));
-    assert.match(main, /<h2>Announced price<\/h2>/);
     const rows = priceRows(html);
-    assert.equal(rows.length, 1);
+    assert.equal(rows.length, shopPrice ? 2 : 1);
     assert.ok(rows[0].includes(`>${amount} GBP<span`));
     assert.match(rows[0], /Official RRP \(announced\)/);
-    assert.doesNotMatch(main, /Cheapest|Prices by market|See price on Amazon|amazon\.co\.uk/i);
-    assert.equal(productJsonLd(html).offers, undefined);
+    assert.doesNotMatch(main, /See price on Amazon|amazon\.co\.uk/i);
+    const { offers } = productJsonLd(html);
+    if (shopPrice) {
+      assert.ok(main.includes(marketHeading));
+      assert.ok(rows[0].includes(badge));
+      assert.match(rows[1], />The Entertainer<\/a>/);
+      assert.ok(rows[1].includes(`>${formatPrice(shopPrice, 'GBP')} GBP<span`));
+      assert.doesNotMatch(rows[1], /Cheapest/);
+      assert.deepEqual(offers.map(({ seller, price, priceCurrency }) => [seller.name, price, priceCurrency]),
+        [['The Entertainer', shopPrice, 'GBP']]);
+    } else {
+      assert.match(main, /<h2>Announced price<\/h2>/);
+      assert.doesNotMatch(main, /Cheapest|Prices by market/);
+      assert.equal(offers, undefined);
+    }
     assert.ok(document(`/set/${set}/`).includes(`location.replace("${path}"`));
   });
 }
