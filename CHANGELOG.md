@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.28 — 2027-01-01
 
-- On 2027-01-01, 馬拉糕 via Codex added the four Muse rescans omitted from [PR #157](https://github.com/ddcharleswong/brickscout-price-checker/pull/157) to product cards and Prices by market. Updated the asset cache to `?v=20270101c`. PR_URL_TBD
+- On 2027-01-01, 馬拉糕 via Codex added the four Muse rescans omitted from [PR #157](https://github.com/ddcharleswong/brickscout-price-checker/pull/157) to product cards and Prices by market so visitors can see today's Hamleys UK and Carousell HK prices. Updated the asset cache to `?v=20270101c`. [PR #158](https://github.com/ddcharleswong/brickscout-price-checker/pull/158)
 - Hamleys UK verified 52 product pages. Confirmed 48 unchanged offers, marked three back in stock, restored 76787 at £28 and ended four absent offers.
 - Muse confirmed 1,826 unchanged Carousell HK asking prices from listing pages (513 Brick Empire, 928 BrickDeal and 385 toysdotcom). Following PR #155, recorded checks only because a different listing URL at the same price does not establish a price change. Preserved seller links, conditions and notes. Added or ended no Carousell offers because the scans cover existing seller-set pairs and are partial lists.
 - Consolidated three additional listings, skipped 153 rows without catalogue matches and four new seller-set candidates, and kept eight listings for three gift-with-purchase sets unpriced.
