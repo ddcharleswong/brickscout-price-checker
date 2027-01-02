@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.32 — 2027-01-02
 
-- On 2027-01-02, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-02 to refresh product cards and Prices by market. Confirmed 5,959 offers, appended 95 observations and added no new listings at any store. Bumped the asset cache to `?v=20270102b`. PR_URL_TBD
+- On 2027-01-02, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-02 to refresh product cards and Prices by market. Confirmed 5,959 offers, appended 95 observations and added no new listings at any store. Bumped the asset cache to `?v=20270102b`. [PR #162](https://github.com/ddcharleswong/brickscout-price-checker/pull/162)
 - Argos confirmed 843 regular prices, LEGO UK confirmed 714 and Smyths Toys confirmed 400. None had imported changes or endings. We held back 22 unconfirmed LEGO UK prices.
 - BidBuy4U confirmed 978 offers and changed one stock status. Kidsland confirmed 1,286 and changed three stock statuses. LCSTW confirmed 532 and changed two stock statuses. None had price changes or endings.
 - John Lewis confirmed 326 offers, changed 14 prices and updated 31 stock statuses. No offers ended.
