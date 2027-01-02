@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-02">2 January 2027</time> · v2.8.32</p>
+        <h2>UK, Hong Kong and Taiwan price checks</h2>
+        <p style={bodyStyle}>
+          We confirmed 5,959 offers across nine shops. Prices changed on 14 sets at John Lewis
+          and 44 at Coupang Taiwan. Four HobbyDigi offers and 20 Coupang Taiwan offers ended.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2027-01-02">2 January 2027</time> · v2.8.31</p>
         <h2>The Entertainer price and stock refresh</h2>
         <p style={bodyStyle}>
