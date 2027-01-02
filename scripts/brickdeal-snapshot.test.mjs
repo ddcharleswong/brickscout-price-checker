@@ -86,16 +86,16 @@ test('BrickDeal profile snapshot rows stay dated and explicitly unverified', () 
     assert.match(row.availability, /profile capture is partial/);
     assert.ok(row.condition);
   }
-  assert.equal(brickDealRows.length, 1687);
+  assert.equal(brickDealRows.length, 1688);
   const original = brickDealRows.filter((row) => row.checkedDate < '2026-12-22');
   assert.equal(original.length, 1021);
   assert.equal(new Set(original.map((row) => row.setNumber)).size, 1011);
   for (const row of brickDealRows) {
     if (row.checkedDate >= '2026-12-22') {
-      assert.equal(row.source, ['2026-12-27', '2026-12-31'].includes(row.checkedDate) ? 'Muse HK price CSV' : 'Hermes HK price CSV');
+      assert.equal(row.source, ['2026-12-27', '2026-12-31', '2027-01-02'].includes(row.checkedDate) ? 'Muse HK price CSV' : 'Hermes HK price CSV');
       assert.equal(row.sourceType, 'marketplace-ask');
       assert.match(row.availability, /stock not independently confirmed/);
-      if (['2026-12-22', '2026-12-31'].includes(row.checkedDate)) assert.ok(row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
+      if (['2026-12-22', '2026-12-31', '2027-01-02'].includes(row.checkedDate)) assert.ok(row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
     } else assert.equal(row.sellerUrl, row.source);
     assert.ok(row.sellerUrl === profileUrl || row.sellerUrl.startsWith('https://www.carousell.com.hk/p/'));
   }

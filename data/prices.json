@@ -201681,5 +201681,77 @@
     "checkedDate": "2027-01-02",
     "source": "Hermes TW price CSV",
     "sourceType": "retailer-ask"
+  },
+  {
+    "setNumber": "76348",
+    "marketId": "HK",
+    "seller": "Brick Empire (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/%F0%9F%8E%8A%E2%9D%A4%EF%B8%8F%E5%85%A8%E6%96%B0%E7%8F%BE%E8%B2%A8%E2%9D%A4%EF%B8%8F%F0%9F%8E%8A-lego%C2%AE-76348-epic-battle-avengers-doomsday-%E5%8F%B2%E8%A9%A9%E7%B4%9A%E5%B0%8D%E6%B1%BA%EF%BC%9A%E3%80%8A%E5%BE%A9%E4%BB%87%E8%80%85%E8%81%AF%E7%9B%9F-5%EF%BC%9A%E6%9C%AB%E6%97%A5%E9%99%8D%E8%87%A8%E3%80%8B-marvel-%E6%BC%AB%E5%A8%81-1467263522/",
+    "amount": 980,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
+  },
+  {
+    "setNumber": "76294",
+    "marketId": "HK",
+    "seller": "Brick Empire (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/%F0%9F%A5%B0%E5%85%A8%E6%96%B0%E7%8F%BE%E8%B2%A8%EF%BC%9A-lego-76294%E3%80%8Ax%E6%88%B0%E8%AD%A6-97%E3%80%8Bx%E5%AD%B8%E9%99%A2%EF%BC%88the-x-mansion%EF%BC%89-1333910018/",
+    "amount": 3150,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
+  },
+  {
+    "setNumber": "72160",
+    "marketId": "HK",
+    "seller": "Brick Empire (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/%E2%9D%A4%EF%B8%8F%F0%9F%8E%8A%E5%85%A8%E6%96%B0%E7%8F%BE%E8%B2%A8%EF%BC%8C%E5%B9%B3%E9%81%8E%E7%88%86%E8%B2%B7%EF%BC%8C%E5%BF%AB%E9%81%8E%E4%BB%A3%E8%B3%BC%F0%9F%8E%8A%E2%9D%A4%EF%B8%8F-lego-72160-arcanine-%E9%A2%A8%E9%80%9F%E7%8B%97-pok%C3%A9mon-1456939095/",
+    "amount": 580,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
+  },
+  {
+    "setNumber": "76313",
+    "marketId": "HK",
+    "seller": "Brick Empire (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/lego-76313-marvel-logo-minifigures-%E6%BC%AB%E5%A8%81%E6%A8%99%E8%AA%8C%E5%92%8C%E4%BA%BA%E5%81%B6-marvel-%E6%BC%AB%E5%A8%81-1347246411/",
+    "amount": 980,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
+  },
+  {
+    "setNumber": "71836",
+    "marketId": "HK",
+    "seller": "BrickDeal (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/%E2%9A%A0%EF%B8%8F%E2%9A%A0%EF%B8%8F%E7%8E%A9%E5%AE%B6%E7%9B%92%E2%80%BC%EF%B8%8F%E2%80%BC%EF%B8%8F%F0%9F%8E%8A%F0%9F%8E%8A%E9%81%8E%E8%90%AC%E5%A5%BD%E8%A9%95%F0%9F%8E%89%F0%9F%8E%89%E4%BF%A1%E5%BF%83%E4%BF%9D%E8%AD%89%F0%9F%92%AF%E8%A6%81%E5%B0%B1%E5%87%BA%E5%83%B9%E2%98%91%EF%B8%8F%E5%94%94%E6%B4%97%E5%95%8F%E6%9C%89%E5%86%87%E2%9C%96%EF%B8%8F%F0%9F%97%A3%E7%8F%BE%E6%99%82%E9%BB%9E2%E6%97%A5%E5%85%A7%E4%BA%A4%E6%94%B6%E2%80%BC%EF%B8%8F%E5%85%A8%E6%96%B0%E6%9C%AA%E9%96%8B%E7%9B%92-lego-71836-ninjago%C2%AE-arc-dragon-of-focus-1%E7%9B%92-%E8%AC%9D%E7%B5%95-%E8%AC%9B%E5%83%B9l-1356775708/",
+    "amount": 680,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
+  },
+  {
+    "setNumber": "31214",
+    "marketId": "HK",
+    "seller": "toysdotcom (Carousell)",
+    "sellerUrl": "https://www.carousell.com.hk/p/1368012871/",
+    "amount": 450,
+    "currency": "HKD",
+    "checkedDate": "2027-01-02",
+    "source": "Muse HK price CSV",
+    "sourceType": "marketplace-ask",
+    "availability": "Marketplace asking price; current stock not independently confirmed"
   }
 ]
