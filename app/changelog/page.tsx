@@ -110,6 +110,15 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-02">2 January 2027</time> · v2.8.31</p>
+        <h2>The Entertainer price and stock refresh</h2>
+        <p style={bodyStyle}>
+          The Entertainer UK marked Star Wars SMART Play set 75427 as out of stock (£100).
+          Existing prices stayed the same, and no sets came back in stock.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2027-01-01">1 January 2027</time> · v2.8.28</p>
         <h2>Hamleys UK and three Carousell Hong Kong shops</h2>
         <p style={bodyStyle}>
