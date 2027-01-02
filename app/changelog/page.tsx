@@ -110,6 +110,17 @@ export default function ChangelogPage() {
       </header>
 
       <article style={panelStyle}>
+        <p style={bodyStyle}><time dateTime="2027-01-02">2 January 2027</time> · v2.8.33</p>
+        <h2>Hamleys UK and three Carousell Hong Kong shops</h2>
+        <p style={bodyStyle}>
+          馬拉糕 via Claude Code added fresh Muse scans for four shops left out of today’s earlier update (PR #162).
+          At Hamleys, 50 offers were unchanged and two ended (60466 and 75437).
+          On Carousell Hong Kong, we confirmed 1,815 asking prices across Brick Empire (509), BrickDeal (922)
+          and toysdotcom (384). Asking prices changed on four sets at Brick Empire, one at BrickDeal and one at toysdotcom.
+        </p>
+      </article>
+
+      <article style={panelStyle}>
         <p style={bodyStyle}><time dateTime="2027-01-02">2 January 2027</time> · v2.8.32</p>
         <h2>UK, Hong Kong and Taiwan price checks</h2>
         <p style={bodyStyle}>

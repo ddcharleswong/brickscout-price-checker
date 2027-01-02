@@ -2,6 +2,14 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.33 — 2027-01-02
+
+- On 2027-01-02, 馬拉糕 via Claude Code added the four rescanned Muse shops left out of [PR #162](https://github.com/ddcharleswong/brickscout-price-checker/pull/162) to product cards and Prices by market, so visitors can see today’s Hamleys UK and Carousell HK prices. Appended six observations. Updated the asset cache to `?v=20270102c`. [PR #164](https://github.com/ddcharleswong/brickscout-price-checker/pull/164)
+- Hamleys UK’s complete 50-set list confirmed 50 unchanged offers and ended two (60466 and 75437), which Hamleys has delisted.
+- Confirmed 1,815 unchanged Carousell HK asking prices (509 Brick Empire, 922 BrickDeal and 384 toysdotcom). Six asks changed: Brick Empire 76348 (HK$880 to HK$980), 76294 (HK$3,450 to HK$3,150), 72160 (HK$620 to HK$580) and 76313 (HK$829 to HK$980), BrickDeal 71836 (HK$600 to HK$680) and toysdotcom 31214 (HK$430 to HK$450). Ended no Carousell offers because those scans are not full lists.
+- Held 24 new Carousell listings from three short runs in the scan because their prices did not fit their set numbers, such as BrickDeal 71861 at HK$600 while the shop’s recorded listing stayed at HK$2,100. Offers the scan confirmed through another listing kept their recorded prices. toysdotcom 43249 and 76328 had no other listing, so they keep their last checked prices.
+- Skipped 13 rows without a set number, 275 without a catalogue match and 159 new seller-set candidates. Consolidated 40 additional listings and kept nine listings for gift-with-purchase sets unpriced.
+
 ## v2.8.32 — 2027-01-02
 
 - On 2027-01-02, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-02 to refresh product cards and Prices by market. Confirmed 5,959 offers, appended 95 observations and added no new listings at any store. Bumped the asset cache to `?v=20270102b`. [PR #162](https://github.com/ddcharleswong/brickscout-price-checker/pull/162)
