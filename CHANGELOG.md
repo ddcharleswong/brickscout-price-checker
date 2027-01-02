@@ -2,6 +2,10 @@
 
 The site version comes from `package.json`. Bump it and the lockfile's root version on every live change. Releases use this changelog without Git tags.
 
+## v2.8.33 — 2027-01-02
+
+- On 2027-01-02, 馬拉糕 via Claude Code added Batch 14 English copy by 蛋撻 and 442 Cloudflare R2 gallery images for 80 more ZoeBrick sets, bringing the total to 1,068. Buyers can review photos, highlights and FAQs before comparing offers. Updated the asset cache to `?v=20270102c`. [PR #163](https://github.com/ddcharleswong/brickscout-price-checker/pull/163)
+
 ## v2.8.32 — 2027-01-02
 
 - On 2027-01-02, 馬拉糕 via Codex routine ran the daily Muse price import for 2027-01-02 to refresh product cards and Prices by market. Confirmed 5,959 offers, appended 95 observations and added no new listings at any store. Bumped the asset cache to `?v=20270102b`. [PR #162](https://github.com/ddcharleswong/brickscout-price-checker/pull/162)
