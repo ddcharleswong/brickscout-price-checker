@@ -4,7 +4,7 @@ The site version comes from `package.json`. Bump it and the lockfile's root vers
 
 ## v2.8.31 — 2027-01-02
 
-- On 2027-01-02 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. No listed prices changed. Set 75427 Star Wars SMART Play With SMART Brick Throne Room Duel and A-Wing went out of stock (£100). No sets returned to stock. Appended one out-of-stock observation, preserved all previous history, and found no new set numbers outside the catalogue. Bumped the asset cache to `?v=20270102a` and refreshed the Hostinger fallback snapshots. [PR](PR_URL_TBD)
+- On 2027-01-02 (Europe/London), 馬拉糕 daily routine imported The Entertainer UK’s daily Awin feed for the daily Entertainer feed refresh, so product cards and Prices by market stay current. No listed prices changed. Set 75427 Star Wars SMART Play With SMART Brick Throne Room Duel and A-Wing went out of stock (£100). No sets returned to stock. Appended one out-of-stock observation, preserved all previous history, and found no new set numbers outside the catalogue. Bumped the asset cache to `?v=20270102a` and refreshed the Hostinger fallback snapshots. [PR #161](https://github.com/ddcharleswong/brickscout-price-checker/pull/161)
 
 ## v2.8.30 — 2027-01-01
 
